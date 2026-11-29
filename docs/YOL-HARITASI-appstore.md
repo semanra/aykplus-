@@ -100,6 +100,6 @@ Her aşama ayrı sürüm(ler)dir. Her aşamanın başında plan sunulur ve onay 
 - Ana ekran widget'ı (kalan kalori/protein, sıradaki antrenman).
 
 ### Sonra (karar verildiğinde)
-- Abonelik (Apple uygulama içi satın alma, "satın alımı geri yükle", Pro özellik seçimi).
+- Abonelik (Apple uygulama içi satın alma, "satın alımı geri yükle", Pro özellik seçimi). (28 Kasım 2026 notu: abonelik gelince herkese açık web uygulaması (GitHub Pages) Pro özellikleri ücretsiz sunmaya devam eder → web sürümünü kapatma/kısıtlama kararı o zaman kullanıcıda. Deneyenlere TestFlight daveti verilir, web adresi değil; davette "ileride bazı özellikler ücretli olabilir" notu. Hesap/sunucu gerekmez: StoreKit cihazda doğrular.)
 - iPhone–iPad eşitleme (iCloud).
 - "Daha Büyük Yazı" desteği, VoiceOver baştan sona deneme. **Yapıldı (v61):** Yazı boyutu ayarı (Sistem / Normal / Büyük / En büyük) ve VoiceOver adlandırma düzeltmeleri; gerçek iPhone'da VoiceOver ile elden deneme kullanıcıda.

@@ -35,6 +35,8 @@ Aşama B, her biri ayrı test edilip telefona gelen üç sürümdür. Her sürü
    - **Besin listesinin hızı (B12):** iPhone'da açılış süresi ölçülür. Uygulamada dosya telefonun içinden geldiği için büyük ihtimalle sorun kalmaz; 300 ms'yi geçerse besin listesi arkadan yüklenir.
    - **Fotoğraf belleği (B13):** paylaşım kartındaki fotoğraf en fazla 1440 piksele küçültülür, iş bitince bellek boşaltılır.
 
+5. **Deneyenler (28 Kasım 2026, kullanıcı isteği):** ilk derleme yalnız kullanıcıya (TestFlight iç test, Apple onayı yok). Kullanıcı onaylayınca TestFlight dış test grubu "Arkadaşlar" + herkese açık davet bağlantısı (ilk derlemede Beta App Review ~1 gün; test açıklaması, iletişim e-postası, gizlilik bağlantısı gerekir). Her deneyenin verisi kendi telefonunda.
+
 ### B2 — v87: iCloud yedeği ve veri güvenliği
 
 **Ne olacak:** verilerin kendiliğinden iCloud Drive'a yedeklenir. Telefon kaybolsa veya değişse de veri kurtarılır.
@@ -82,6 +84,18 @@ Aşama B, her biri ayrı test edilip telefona gelen üç sürümdür. Her sürü
 ## Değişen tek alışkanlık
 
 Web uygulamasında bir değişiklik 1–2 dakikada telefonuna geliyordu. **Uygulamada her değişiklik yeni bir derleme ister:** Codemagic'te ~15 dakika, sonra TestFlight'ta "Güncelle". Bu yüzden küçük düzeltmeleri toplayıp birlikte göndereceğiz. Web uygulaması eskisi gibi anında güncellenmeye devam eder.
+
+## Kurulum sonucu (28 Kasım 2026)
+
+- App Store Connect uygulama no 6840189919; API anahtarı "Codemagic" (App Manager); Codemagic kişisel ücretsiz hesap (500 dk/ay, kart yok), depo herkese açık adresle bağlı (GitHub izni yok); imza: Apple Distribution sertifikası + "AYK Plus App Store" profili (ikisi de Kasım 2027'ye kadar).
+- Derleme 1 (commit 1b837c5): 3 dk, TestFlight'ta hazır, iç grup "Ben" (otomatik dağıtım).
+- **Apple uyarısı ITMS-90725:** iOS 26.5 SDK ile derlendi; **Nisan 2027'den itibaren iOS 27 SDK (Xcode 27) zorunlu.** `codemagic.yaml` `xcode: latest` → Xcode 27 çıkınca kendiliğinden; Mart 2027'de derleme kaydında Xcode sürümü kontrol edilecek.
+
+## B2 sonucu (29 Kasım 2026)
+
+- v87 yazıldı: iCloud yedeği (ayrıntı `docs/SURUM-GECMISI.md` v87). Bağımsız inceleme 3 kritik veri riski buldu (yeni telefonda iCloud listesi gelmeden yazma, iki cihazın birbirini ezmesi, fabrika ayarından sonra boş verinin yedeği ezmesi) — hepsi düzeltildi ve teste bağlandı.
+- Apple: kapsayıcı `iCloud.com.aykplus.app` açıldı, App ID'de iCloud (CloudKit destekli) + kapsayıcı, "AYK Plus App Store" profili yenilendi, Codemagic'e yeniden alındı.
+- TestFlight dış inceleme gönderimi Apple tarafında 422 hatası veriyor; Apple Destek talebi 103028145571 (29 Kasım).
 
 ## Riskler ve önlemler
 

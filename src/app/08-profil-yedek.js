@@ -157,7 +157,7 @@ function renderProfileSummary() {
   const w = num(state.weight, 0), tw = num(st.targetWeight, 0);
   const wl = w ? (g !== "keep" && tw ? fmtW(w, { body: true }) + " → " + fmtW(tw, { body: true }) : fmtW(w, { body: true })) : "";
   const d = backupAgeDays();
-  const bk = d < 0 ? t("Telefon dışına hiç yedek alınmadı") : d === 0 ? t("Son yedek: bugün") : tn(d, "Son yedek: {n} gün önce");
+  const bk = icloudRecent() ? t("iCloud yedeği açık") : d < 0 ? t("Telefon dışına hiç yedek alınmadı") : d === 0 ? t("Son yedek: bugün") : tn(d, "Son yedek: {n} gün önce");
   const kcal = isFinite(tg.calTarget) ? Math.round(tg.calTarget).toLocaleString(locale()) : "—", pro = isFinite(tg.proTarget) ? String(Math.round(tg.proTarget)) : "—";
   const av = src ? `<img src="${esc(src)}" alt="" class="w-full h-full object-cover" />`
     : `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"></path></svg>`;
@@ -615,6 +615,7 @@ async function resetToDefaults() {
   // v41: sıfırlamadan önceki hâl iç yedekte (Profil → Otomatik iç yedekler). v82: yazılamazsa açık onay
   if (!(await storageSnapshotNow())
     && !(await askConfirm(t("Önceki hâl yedeklenemedi"), t("Şu anki verilerin iç yedeğe kaydedilemedi. Sıfırlarsan önceki hâle dönemezsin. Önce Yedekle ile dosya alman önerilir. Yine de devam edilsin mi?"), t("Yine de sıfırla"), true))) return;
+  if (typeof icloudForget === "function") icloudForget();   // v87: iCloud'daki eski yedeğin üzerine sormadan yazılmasın
   state = freshState();   // v44: kurulum ekranı yeniden açılır
   state.today = logicalToday();
   closeSettings();
@@ -628,16 +629,16 @@ function hasMeaningfulData() {
   return state.workoutLogs.length > 0 || state.weightLogs.length > 1 || Object.keys(state.customFoods).length > 0 || Object.keys(state.dailyLogs).length > 2;
 }
 function renderBanner() {
-  const ref = state.lastBackupAt || state.createdAt || Date.now();
+  const ref = Math.max(num(state.lastBackupAt, 0), icloudOkAt()) || state.createdAt || Date.now();   // v87: iCloud yedeği de sayılır
   const days = Math.floor((Date.now() - ref) / DAY_MS);
-  const need = hasMeaningfulData() && days >= 7 && Date.now() > (state.backupSnoozeUntil || 0);
+  const need = hasMeaningfulData() && days >= 7 && !icloudRecent() && Date.now() > (state.backupSnoozeUntil || 0);
   $("backupBanner").classList.toggle("hidden", !need);
-  $("backupDot").classList.toggle("hidden", !(hasMeaningfulData() && days >= 7));
+  $("backupDot").classList.toggle("hidden", !(hasMeaningfulData() && days >= 7 && !icloudRecent()));
   if (need) $("backupBannerText").textContent = state.lastBackupAt ? tn(days, "Son yedeğin {n} gün önce. Verilerini korumak için yedekle.") : t("Henüz hiç yedek almadın. Verilerin sadece bu telefonda.");
 }
 // v58: YEDEK DURUMU — telefon dışı kopya (yedek dosyası / kodu) ve otomatik iç yedek ayrı ayrı, renkli noktayla.
 function backupAgeDays() { return state.lastBackupAt ? Math.max(0, Math.floor((Date.now() - state.lastBackupAt) / DAY_MS)) : -1; }
-function backupLevel() { const d = backupAgeDays(); return d < 0 ? "bad" : d < 7 ? "ok" : d < 30 ? "warn" : "bad"; }
+function backupLevel() { if (icloudRecent()) return "ok"; const d = backupAgeDays(); return d < 0 ? "bad" : d < 7 ? "ok" : d < 30 ? "warn" : "bad"; }   // v87: iCloud yedeği son 2 günde → iyi
 const BK_DOT = { ok: "bg-[var(--d-gr)]", warn: "bg-[var(--t-warn-icon)]", bad: "bg-[var(--t-danger)]", none: "bg-[var(--t-line2)]" };
 function bkRow(id, lvl, title, val) {
   return `<div class="flex items-center gap-3 min-h-[44px]"><i class="w-2.5 h-2.5 rounded-full shrink-0 ${BK_DOT[lvl]}" aria-hidden="true"></i>
@@ -648,7 +649,9 @@ function renderBackupStatus() {
   const d = backupAgeDays();
   const off = d < 0 ? t("Hiç alınmadı") : d === 0 ? t("Bugün") : tn(d, "{n} gün önce");
   const idb = storeMode === "idb" && !!aykDB;
-  box.innerHTML = bkRow("pfBkOff", backupLevel(), t("Telefon dışı yedek (dosya)"), off)
+  icloudRender(); icloudRefresh();   // v87
+  const fl = (() => { const x = backupAgeDays(); return x < 0 ? "bad" : x < 7 ? "ok" : x < 30 ? "warn" : "bad"; })();
+  box.innerHTML = bkRow("pfBkOff", icloudRecent() && fl !== "ok" ? "none" : fl, t("Telefon dışı yedek (dosya)"), off)
     + bkRow("pfBkAuto", idb ? "none" : "bad", t("Otomatik iç yedek"), idb ? "…" : t("Bu cihazda yok"));
   if (!idb) return;
   const day = logicalToday(), yday = todayStr(new Date(new Date(day + "T12:00:00").getTime() - DAY_MS));

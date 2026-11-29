@@ -39,6 +39,18 @@
 	<string>Used to save your workout share cards to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Used to pick a photo for your profile or a workout share card. Photos stay on your device.</string>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.com.aykplus.app</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>AYK+</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>None</string>
+		</dict>
+	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

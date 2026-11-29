@@ -93,6 +93,7 @@ function bootApp() {
     writeMirror();
   });
   window.addEventListener("pagehide", () => writeMirror());
+  icloudInit();   // v87: iPhone uygulamasında iCloud yedeği (web'de hiçbir şey yapmaz)
   if (state.settings.onboarded === false) openOnboarding();   // v44: yeni kurulum → ilk açılış kurulumu
   loadFoodsEn();   // v51: İngilizceyse besin adları dosyası (Türkçede istek yok)
   window.aykBootMs = performance.now();   // v86: Tanılama'da açılış süresi (B12)

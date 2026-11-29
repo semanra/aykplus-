@@ -1,6 +1,6 @@
 # v86 (Aşama B1): iPhone uygulaması (Capacitor) yardımcıları — sahte window.Capacitor ile;
 # parmakla yakınlaştırma ayarı (web + uygulama), tanılama günlüğü, web uygulamasının değişmediği
-import os, sys, subprocess, time, json, base64
+import os, sys, subprocess, time, json, base64, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ortak_tohum import TEST_INIT
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -60,7 +60,7 @@ try:
     pg.evaluate("for (let i = 0; i < 40; i++) diagLog('x', 'h' + i)")
     check(len(pg.evaluate("diagRead()")) == 30, "tanılama: en fazla 30 kayıt")
     txt = pg.evaluate("diagText()")
-    check("AYK+ v86" in txt and "| web |" in txt and "foods.js:" in txt and "boot:" in txt and "h39" in txt, "tanılama metni: sürüm, ortam, yükleme süresi, kayıtlar")
+    check(re.search(r"AYK\+ v\d+", txt) is not None and "| web |" in txt and "foods.js:" in txt and "boot:" in txt and "h39" in txt, "tanılama metni: sürüm, ortam, yükleme süresi, kayıtlar")
     check(pg.evaluate("window.aykBootMs") > 0, "açılış süresi ölçülüyor")
     check(pg.evaluate("JSON.stringify(state).includes('ornek hata')") is False and "ayk_tani" not in json.dumps(pg.evaluate("aykStoredState()")), "tanılama kullanıcı kaydına girmiyor")
     pg.evaluate("openProfile('about')"); pg.wait_for_timeout(80)
