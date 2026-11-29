@@ -273,4 +273,17 @@ Object.assign(EN, {
   "Yedek telefona yazıldı; iCloud'a yüklenmesi bekleniyor (internet gerekir).": "The backup is saved on the phone and waiting to upload to iCloud (needs internet).",
   "Üzerine yaz": "Overwrite",
   "iCloud yedeği açık": "iCloud backup on",
+  // v88: etiket okuma
+  "Etiketin fotoğrafını çek": "Photograph the label",
+  "Galeriden seç": "Choose from Photos",
+  "Etiket okunamadı": "Couldn't read the label",
+  "Kamera izni yok. iPhone Ayarlar → AYK+ → Kamera'yı aç.": "No camera access. Turn on Camera in iPhone Settings → AYK+.",
+  "Fotoğraf işlenemedi. Değerleri elle yazabilirsin.": "The photo couldn't be processed. You can type the values in.",
+  "kalori": "calories", "karbonhidrat": "carbs",
+  "Etikette besin tablosu bulunamadı. Tablo net ve düz görünecek şekilde yeniden çek ya da değerleri elle yaz.": "No nutrition table found. Take the photo again with the table sharp and straight, or type the values in.",
+  "Etiketten okundu; işaretli kutuları paketle karşılaştırıp kaydet.": "Read from the label; compare the highlighted boxes with the package, then save.",
+  "Değerler 1 porsiyon ({g} g) için.": "Values are per serving ({g} g).",
+  "Değerler 1 porsiyon için; porsiyonun kaç gram olduğunu yaz.": "Values are per serving; enter how many grams a serving is.",
+  "Değerlerin 100 g'a mı porsiyona mı ait olduğu anlaşılamadı; kontrol et.": "Couldn't tell whether the values are per 100 g or per serving; please check.",
+  "Okunamayan: {l}. Elle yaz.": "Not read: {l}. Type them in.",
 });

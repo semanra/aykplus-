@@ -87,7 +87,7 @@ try:
     pg.evaluate("state.gymActive = false; state.activeTab = 'nutrition'; renderAll()")
 
     # --- 4) Koç: aynı gün çift tartı tek nokta
-    res = pg.evaluate("""() => { const now = Date.now(), keep = state.weightLogs;
+    res = pg.evaluate("""() => { const now = new Date().setHours(12, 0, 0, 0), keep = state.weightLogs;   // öğlen: "1 saat önce" aynı günde kalsın (gece 00–01 arası test düşüyordu)
       const L = []; for (let i = 0; i < 4; i++) { const ts = now - (20 - i * 6) * DAY_MS; L.push({date: '', weight: 90 - i, ts}); L.push({date: '', weight: 95, ts: ts - 3600000}); }
       state.weightLogs = L; const r = coachAnalysis(); state.weightLogs = keep; return r; }""")
     check(res["n"] == 4 and res.get("ready"), "koç: 8 tartı / 4 gün → 4 nokta (n=%s, ready=%s)" % (res["n"], res.get("ready")))

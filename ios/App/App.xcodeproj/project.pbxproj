@@ -18,6 +18,7 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		AA0000000000000000000011 /* AykICloudPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000012 /* AykICloudPlugin.swift */; };
 		AA0000000000000000000013 /* AykBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000014 /* AykBridgeViewController.swift */; };
+		AA0000000000000000000021 /* AykOcrPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022 /* AykOcrPlugin.swift */; };
 		AA0000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
@@ -36,6 +37,7 @@
 		AA0000000000000000000012 /* AykICloudPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykICloudPlugin.swift; sourceTree = "<group>"; };
 		AA0000000000000000000014 /* AykBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykBridgeViewController.swift; sourceTree = "<group>"; };
 		AA0000000000000000000015 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		AA0000000000000000000022 /* AykOcrPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykOcrPlugin.swift; sourceTree = "<group>"; };
 		AA0000000000000000000003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AA0000000000000000000004 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -75,6 +77,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				AA0000000000000000000014 /* AykBridgeViewController.swift */,
 				AA0000000000000000000012 /* AykICloudPlugin.swift */,
+				AA0000000000000000000022 /* AykOcrPlugin.swift */,
 				AA0000000000000000000015 /* App.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -176,6 +179,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				AA0000000000000000000013 /* AykBridgeViewController.swift in Sources */,
 				AA0000000000000000000011 /* AykICloudPlugin.swift in Sources */,
+				AA0000000000000000000021 /* AykOcrPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

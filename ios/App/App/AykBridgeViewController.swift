@@ -5,5 +5,6 @@ import Capacitor
 class AykBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AykICloudPlugin())
+        bridge?.registerPluginInstance(AykOcrPlugin())   // v88: etiket okuma
     }
 }

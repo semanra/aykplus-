@@ -1121,6 +1121,13 @@
       </div>
       <div class="space-y-2.5 text-xs">
         <p id="cfHint" class="hidden text-[13px] text-[var(--w-muted)]"></p>
+        <div id="cfOcr" class="hidden space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-ocr-camera onclick="ocrScan('camera')" class="w-btn min-h-[44px] rounded-[var(--w-r-btn)] text-[14px] font-semibold" data-t="Etiketin fotoğrafını çek">Etiketin fotoğrafını çek</button>
+            <button type="button" data-ocr-photos onclick="ocrScan('photos')" class="min-h-[44px] rounded-[var(--w-r-btn)] text-[14px] font-semibold bg-[var(--w-elev)] text-[var(--w-text)]" data-t="Galeriden seç">Galeriden seç</button>
+          </div>
+          <p id="cfOcrMsg" class="hidden text-[13px] leading-snug text-[var(--w-text1)]" role="status"></p>
+        </div>
         <div id="cfKind" class="grid grid-cols-2 gap-1 p-1 rounded-[var(--w-r-btn)] bg-[var(--w-elev)]" role="group" aria-label="Besin mi, içecek mi?" data-t-aria="Besin mi, içecek mi?">
           <button type="button" data-cf-kind="food" onclick="cfSetKind('food')" class="min-h-[44px] rounded-[var(--w-r-btn)] text-[14px] font-semibold" data-t="Besin|tür">Besin</button>
           <button type="button" data-cf-kind="drink" onclick="cfSetKind('drink')" class="min-h-[44px] rounded-[var(--w-r-btn)] text-[14px] font-semibold" data-t="İçecek|tür">İçecek</button>
@@ -1854,7 +1861,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v87</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v88</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>

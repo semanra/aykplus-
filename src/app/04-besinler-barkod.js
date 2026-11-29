@@ -820,6 +820,7 @@ function openCustomFoodModal() {
   const k = cfKindNext || foodUI.kind; cfKindNext = null;
   cfSetKind(k);
   if (cfKind === "drink") { $("cfTitle").textContent = t("Kendi içeceğini tanımla"); $("cfDef").value = "250"; $("cfP").value = "0"; $("cfC").value = "10"; $("cfF").value = "0"; }
+  if (typeof ocrSync === "function") ocrSync();   // v88: etiket okuma düğmeleri (yalnız uygulamada)
   openModal("customFoodModal");
 }
 // v14: barkod bulunamayınca doğrudan etiket formu (ürün bu barkodla kaydedilir)
