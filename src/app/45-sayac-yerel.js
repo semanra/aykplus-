@@ -10,7 +10,7 @@
 // Sayaç kodu (02-arayuz.js) her değişiklikte nativeTimerSync() çağırır. Testler window.Capacitor taklidiyle.
 // ============================================================================
 const NT_NOTIF_ID = 7001;
-let ntPermAsked = false, ntLiveOn = false, ntLastKey = "";
+let ntPermAsked = false, ntLastKey = "";
 
 function ntPlugins() {
   if (!isNative()) return null;
@@ -42,13 +42,16 @@ async function nativeTimerSync(force = false) {
   const key = running ? timer.endAt + "|" + timer.label : "";
   if (key === ntLastKey) return;
   ntLastKey = key;
-  // önce eski bildirimi kaldır (süre uzatıldı / sayaç durdu / bitti)
-  if (P.LN) { try { await P.LN.cancel({ notifications: [{ id: NT_NOTIF_ID }] }); } catch (e) { /* yoksay */ } }
-  if (!running) { ntLiveEnd(P); return; }
-  if (!ntSettingOn("restNotify")) { ntLiveEnd(P); return; }
+  // önce eski bildirimi kaldır (süre uzatıldı / sayaç durdu / bitti); teslim edilmişse Bildirim Merkezi'nden de
+  if (P.LN) {
+    try { await P.LN.cancel({ notifications: [{ id: NT_NOTIF_ID }] }); } catch (e) { /* yoksay */ }
+    if (!running) { try { await P.LN.removeDeliveredNotifications({ notifications: [{ id: NT_NOTIF_ID }] }); } catch (e) { /* yoksay */ } }
+  }
+  if (ntLastKey !== key) return;   // beklerken sayaç değişti: yeni çağrı halleder (inceleme bulgusu: durmuş sayaç kilit ekranında kalıyordu)
+  if (!running || !ntSettingOn("restNotify")) { ntLiveEnd(P); return; }
   const label = timerLabelText(timer.label);
   if (P.LN && await ntEnsurePermission(P.LN)) {
-    if (ntLastKey !== key) return;   // bu arada sayaç değişti
+    if (ntLastKey !== key) return;
     try {
       await P.LN.schedule({ notifications: [{
         id: NT_NOTIF_ID, title: t("{ad} bitti!", { ad: label }), body: t("Sıradaki sete geç."),
@@ -56,20 +59,25 @@ async function nativeTimerSync(force = false) {
       }] });
     } catch (e) { diagLog("bildirim-kur", e); }
   }
+  if (ntLastKey !== key) return;
   ntLiveStart(P, label);
 }
 function ntLiveStart(P, label) {
   if (!P.LIVE) return;
   try {
     Promise.resolve(P.LIVE.start({ endsAt: timer.endAt, title: label, done: t("BİTTİ!") }))
-      .then(() => { ntLiveOn = true; }).catch(e => { if (!/unsupported|disabled/i.test(String(e && (e.code || e.message)))) diagLog("canli-sayac", e); });
+      .catch(e => { if (!/unsupported|disabled/i.test(String(e && (e.code || e.message)))) diagLog("canli-sayac", e); });
   } catch (e) { /* yoksay */ }
 }
+// Her durumda kaldır (iOS uygulamayı kapattıysa önceki oturumdan kalmış olabilir); eklenti sıralı çalışır
 function ntLiveEnd(P) {
-  if (!P.LIVE || !ntLiveOn) return;
-  ntLiveOn = false;
+  if (!P.LIVE) return;
   try { Promise.resolve(P.LIVE.end()).catch(() => {}); } catch (e) { /* yoksay */ }
 }
+// Açılışta: sayaç sürmüyorsa önceki oturumdan kalan kilit ekranı sayacı / bildirim temizlenir
+function nativeTimerBoot() { if (ntPlugins()) nativeTimerSync(true); }
+// Uzun süre arka planda kalıp dönünce biten sayaç için geç "bitti" sesi/titreşimi çalınmaz
+function nativeTimerLate() { return isNative() && timer && timer.endAt && Date.now() - timer.endAt > 3000; }
 
 // Titreşim: kind = "set" (hafif dokunuş) | "done" (sayaç bitti)
 function nativeHaptic(kind) {

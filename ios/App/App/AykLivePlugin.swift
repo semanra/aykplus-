@@ -16,6 +16,13 @@ public class AykLivePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise)
     ]
 
+    // Çağrılar SIRAYLA çalışır (inceleme bulgusu: ayrı Task'ler sırasız koşunca "başlat → bitir" tersine dönüp sayaç kalabiliyordu)
+    private var chain: Task<Void, Never>?
+    private func enqueue(_ op: @escaping () async -> Void) {
+        let prev = chain
+        chain = Task { await prev?.value; await op() }
+    }
+
     @objc func start(_ call: CAPPluginCall) {
         guard #available(iOS 16.2, *) else { call.reject("unsupported", "unsupported"); return }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { call.reject("disabled", "disabled"); return }
@@ -25,9 +32,9 @@ public class AykLivePlugin: CAPPlugin, CAPBridgedPlugin {
         let title = String((call.getString("title") ?? "AYK+").prefix(60))
         let done = String((call.getString("done") ?? "").prefix(20))
         let state = AykSayacAttributes.ContentState(startedAt: Date(), endsAt: endsAt, title: title)
-        // Bitişten 15 sn sonra "eski" sayılır; sistem kendisi de kaldırabilir
-        let content = ActivityContent(state: state, staleDate: endsAt.addingTimeInterval(15))
-        Task {
+        // Bitiş anında "eski" olur → görünüm "BİTTİ!" yazar
+        let content = ActivityContent(state: state, staleDate: endsAt)
+        enqueue {
             let existing = Activity<AykSayacAttributes>.activities
             if let first = existing.first {
                 await first.update(content)
@@ -46,7 +53,7 @@ public class AykLivePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func end(_ call: CAPPluginCall) {
         guard #available(iOS 16.2, *) else { call.resolve(); return }
-        Task {
+        enqueue {
             for a in Activity<AykSayacAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
             call.resolve()
         }

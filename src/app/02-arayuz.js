@@ -217,7 +217,8 @@ function finishTimer() {
   clearInterval(timer.iv);
   timer.finishedAt = Date.now();
   timerPersist();
-  beep();
+  const late = typeof nativeTimerLate === "function" && nativeTimerLate();   // v89: uygulamaya geç dönüldüyse ses/titreşim yok (bildirim zaten çaldı)
+  if (!late) beep();
   try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) { /* yoksay */ }
   $("restPillTime").textContent = t("BİTTİ!");
   $("restPillTime").className = "t-display text-[30px] leading-none tabular-nums text-[var(--d-over)]";
@@ -226,7 +227,7 @@ function finishTimer() {
   toast(t("{ad} bitti!", { ad: timerLabelText(timer.label) }));
   setTimeout(() => { if (!timer.running) resetTimerUI(); }, 4500);
   if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
-  if (typeof nativeHaptic === "function") nativeHaptic("done");
+  if (!late && typeof nativeHaptic === "function") nativeHaptic("done");
 }
 
 function adjustTimer(delta) {

@@ -23,7 +23,8 @@ FAKE = """(() => {
       checkPermissions: async () => ({ display: N.perm }),
       requestPermissions: async () => { N.asked++; N.perm = N.askAnswer; return { display: N.perm }; },
       schedule: async o => { N.scheduled.push(o.notifications[0]); return {}; },
-      cancel: async () => { N.cancelled++; }
+      cancel: async () => { N.cancelled++; },
+      removeDeliveredNotifications: async () => { N.removed = (N.removed || 0) + 1; }
     },
     Haptics: { impact: async o => { N.hap.push('impact:' + o.style); }, notification: async o => { N.hap.push('notif:' + o.type); } },
     AykLive: {
@@ -52,6 +53,9 @@ try:
     c = b.new_context(color_scheme="dark", viewport={"width": 390, "height": 844}, locale="tr-TR")
     c.add_init_script(FAKE); c.add_init_script(TEST_INIT)
     pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(URL); boot(pg)
+    pg.wait_for_timeout(150)
+    check(n(pg)["liveEnd"] >= 1 and n(pg)["live"] == [], "açılışta önceki oturumdan kalan kilit ekranı sayacı temizlenir")
+    E0 = n(pg)["liveEnd"]
     pg.evaluate("startTimer(90, 'Dinlenme • Bench Press')"); pg.wait_for_timeout(200)
     N = n(pg)
     check(N["asked"] == 1, "ilk sayaçta bildirim izni bir kez soruldu")
@@ -71,11 +75,19 @@ try:
     c0 = N["cancelled"]
     pg.evaluate("stopTimer()"); pg.wait_for_timeout(150)
     N = n(pg)
-    check(N["cancelled"] > c0 and N["liveEnd"] == 1, "durdurunca bildirim iptal, kilit ekranı kapandı")
+    check(N["cancelled"] > c0 and N["liveEnd"] == E0 + 1 and N.get("removed", 0) >= 1, "durdurunca bildirim iptal (teslim edilen de silinir), kilit ekranı kapandı")
+    # hızlı başlat → durdur: kilit ekranı sayacı başlamamalı / kalmamalı
+    L0 = len(N["live"])
+    pg.evaluate("startTimer(60, 'Dinlenme'); stopTimer()"); pg.wait_for_timeout(300)
+    check(len(n(pg)["live"]) == L0, "hemen durdurulan sayaç kilit ekranında başlatılmaz")
     # bitince: iptal + titreşim
     pg.evaluate("startTimer(1, 'Dinlenme')"); pg.wait_for_timeout(1600)
     N = n(pg)
-    check(not pg.evaluate("timer.running") and "notif:SUCCESS" in N["hap"] and N["liveEnd"] == 2, "sayaç bitti: başarı titreşimi, kilit ekranı kapandı")
+    check(not pg.evaluate("timer.running") and "notif:SUCCESS" in N["hap"] and N["liveEnd"] >= E0 + 2, "sayaç bitti: başarı titreşimi, kilit ekranı kapandı")
+    # uygulamaya geç dönüş: sayaç çoktan bitmiş → ses/titreşim yok (bildirim zaten çaldı)
+    h0 = n(pg)["hap"].count("notif:SUCCESS")
+    pg.evaluate("startTimer(30, 'Dinlenme'); timer.endAt = Date.now() - 60000; tickTimer()"); pg.wait_for_timeout(150)
+    check(not pg.evaluate("timer.running") and n(pg)["hap"].count("notif:SUCCESS") == h0, "geç dönüşte bitiş titreşimi tekrar çalmaz")
     # set tamamlanınca hafif titreşim
     pg.evaluate("switchTab('gym')"); pg.wait_for_timeout(100)
     ok = pg.evaluate("""() => { const d = activeDay(); if (!d || !d.exercises.length) return false;

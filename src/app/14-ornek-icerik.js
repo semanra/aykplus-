@@ -85,7 +85,7 @@ function samplePrograms(level) {
     id: "day_s" + tag + "_" + di, name: t(name),
     exercises: exs.map(([exName, setCount, target, def]) => target === "t"
       ? { name: exName, kind: "time", targetInfo: setCount + "x" + def + " sn", note: "", sets: makeTimeSets(setCount, def) }
-      : { name: exName, targetInfo: setCount + "x" + target, note: t("Hedef: {n} Set x {hedef} Tekrar", { n: setCount, hedef: target }), sets: makeSets(setCount, target, 0, def) })
+      : { name: exName, kind: "weight", targetInfo: setCount + "x" + target, note: t("Hedef: {n} Set x {hedef} Tekrar", { n: setCount, hedef: target }), sets: makeSets(setCount, target, 0, def) })
   }));
 }
 

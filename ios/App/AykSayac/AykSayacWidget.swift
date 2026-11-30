@@ -16,7 +16,7 @@ struct AykSayacBundle: WidgetBundle {
 struct AykSayacLive: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: AykSayacAttributes.self) { context in
-            AykSayacLockView(state: context.state, doneText: context.attributes.doneText)
+            AykSayacLockView(state: context.state, doneText: context.attributes.doneText, stale: context.isStale)
                 .activityBackgroundTint(Color.black)
                 .activitySystemActionForegroundColor(aykAccent)
         } dynamicIsland: { context in
@@ -28,12 +28,12 @@ struct AykSayacLive: Widget {
                     Text(context.state.title).font(.headline).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    AykSayacTime(state: context.state).font(.title2.monospacedDigit().weight(.bold)).foregroundColor(aykAccent)
+                    AykSayacTime(state: context.state, doneText: context.attributes.doneText, stale: context.isStale).font(.title2.monospacedDigit().weight(.bold)).foregroundColor(aykAccent)
                 }
             } compactLeading: {
                 Image(systemName: "timer").foregroundColor(aykAccent)
             } compactTrailing: {
-                AykSayacTime(state: context.state).monospacedDigit().foregroundColor(aykAccent).frame(maxWidth: 52)
+                AykSayacTime(state: context.state, doneText: context.attributes.doneText, stale: context.isStale).monospacedDigit().foregroundColor(aykAccent).frame(maxWidth: 52)
             } minimal: {
                 Image(systemName: "timer").foregroundColor(aykAccent)
             }
@@ -41,18 +41,24 @@ struct AykSayacLive: Widget {
     }
 }
 
-// Geri sayım: başlangıç ≤ bitiş olmalı (aksi hâlde aralık geçersiz olur)
+// Geri sayım: başlangıç ≤ bitiş olmalı (aksi hâlde aralık geçersiz olur). Bitince (stale) "BİTTİ!" yazar.
 struct AykSayacTime: View {
     let state: AykSayacAttributes.ContentState
+    let doneText: String
+    let stale: Bool
     var body: some View {
-        let start = min(state.startedAt, state.endsAt)
-        Text(timerInterval: start...state.endsAt, countsDown: true)
+        if stale || state.endsAt <= Date() {
+            Text(doneText.isEmpty ? "0:00" : doneText)
+        } else {
+            Text(timerInterval: min(state.startedAt, state.endsAt)...state.endsAt, countsDown: true)
+        }
     }
 }
 
 struct AykSayacLockView: View {
     let state: AykSayacAttributes.ContentState
     let doneText: String
+    let stale: Bool
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: "timer").font(.system(size: 28, weight: .semibold)).foregroundColor(aykAccent)
@@ -61,7 +67,7 @@ struct AykSayacLockView: View {
                 Text(state.title).font(.headline).foregroundColor(.white).lineLimit(1)
             }
             Spacer(minLength: 8)
-            AykSayacTime(state: state)
+            AykSayacTime(state: state, doneText: doneText, stale: stale)
                 .font(.system(size: 40, weight: .heavy).monospacedDigit())
                 .foregroundColor(aykAccent)
                 .multilineTextAlignment(.trailing)
