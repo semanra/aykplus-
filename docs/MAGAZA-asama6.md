@@ -159,11 +159,12 @@ Sonuç yaşı Apple hesaplar (beklenen: 4+ ya da 9+/13+). Gizlilik sayfasında "
 
 > AYK+ needs no account. On first launch a 7-step setup appears; choose "Add sample content" in step 6 to fill in a sample menu, workout program and mobility routine. Barcode scanning (Nutrition → add food → barcode) and nutrition-label reading (the custom food form → "Take photo" / "From library") use the camera or a photo; text is read on-device with Apple Vision. iCloud backup runs automatically when iCloud Drive is on (Profile → Backup). The rest timer (Training → start a workout → complete a set) shows a notification and a Lock Screen / Dynamic Island countdown. All data stays on the device; the only network request is the barcode lookup to Open Food Facts.
 
-## 13. Ekran görüntüleri (sıradaki iş)
+## 13. Ekran görüntüleri (HAZIR, 30 Kasım 2026)
 
-- Boyutlar: iPhone 6,9" (1320×2868) zorunlu, iPhone 6,5" (1284×2778), iPad 13" (2064×2752). TR + EN.
-- 6–8 ekran: Beslenme bugün · Besin ekle/barkod · Antrenman aktif + sayaç · Kas haritası / bitiş özeti · Mobilite seans · İlerleme grafikleri · Paylaşım kartı · Profil yedek/iCloud.
-- Otomatik üretim betiği + üst başlık yazısı; önce kullanıcı onayı.
+- Üretim: `python scripts/magaza/ekranlar.py` (yalnız çerçeve: `--yalniz-cerceve`) → `build/magaza/<tr|en>/<iphone-6.9|iphone-6.5|ipad-13>/`; kopya: Masaüstü\AYK-magaza-ekranlari. Boyutlar 1320×2868, 1284×2778, 2064×2752 (RGB, şeffaflık yok).
+- 9 ekran: 01 vitrin (3 cihaz + Hesap yok / Reklam yok / İnternetsiz çalışır) · 02 antrenman · 03 beslenme (büyütülmüş kart) · 04 kas haritası (büyütülmüş) · 05 ilerleme (büyütülmüş grafik) · 06 besinler (1.800+) · 07 mobilite · 08 gizlilik kartı · 09 paylaşım.
+- ChatGPT + Gemini eleştirisiyle düzenlendi (ortak öneriler: ilk ekranda ana vaat, fark yaratan 'hesap yok / reklam yok' öne, önemli bölge büyütülsün, monotonluk kırılsın). Apple 2.3.3: ekranların yarısından fazlası gerçek uygulama (9'un 8'i). Gemini'nin '6,3 inç zorunlu' iddiası Apple sayfasıyla doğrulanmadı.
+- Abonelik gelince: 'ücretsiz' ifadesi zaten kullanılmadı; 'Reklam yok' sürdükçe geçerli.
 
 ## Karakter kontrolü
 
