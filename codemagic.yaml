@@ -11,9 +11,12 @@ workflows:
     integrations:
       app_store_connect: AYK ASC
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.aykplus.app
+      ios_signing:   # v89: uygulama + kilit ekranı sayacı uzantısı (Codemagic → Code signing identities'teki adlar)
+        provisioning_profiles:
+          - ayk_appstore
+          - ayk_sayac
+        certificates:
+          - AYK Dagitim
       vars:
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
