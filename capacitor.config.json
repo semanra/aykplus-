@@ -11,6 +11,7 @@
   },
   "plugins": {
     "SplashScreen": { "launchShowDuration": 0, "launchAutoHide": true, "backgroundColor": "#000000", "showSpinner": false },
-    "StatusBar": { "overlaysWebView": true, "style": "DARK" }
+    "StatusBar": { "overlaysWebView": true, "style": "DARK" },
+    "LocalNotifications": { "presentationOptions": [] }
   }
 }

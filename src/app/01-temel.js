@@ -494,6 +494,8 @@ function normalizeStateInner(raw) {
   s.settings.mobSuggest = s.settings.mobSuggest !== false;   // v71: kaslara göre esneme önerisi (varsayılan açık)
   s.settings.anim = s.settings.anim !== false;   // v55: uygulama içi animasyonlar (varsayılan açık)
   s.settings.zoom = s.settings.zoom === true;   // v86: parmakla yakınlaştırma (varsayılan kapalı)
+  s.settings.restNotify = s.settings.restNotify !== false;   // v89: iPhone uygulamasında dinlenme bildirimi + kilit ekranı (varsayılan açık)
+  s.settings.haptic = s.settings.haptic !== false;   // v89: iPhone uygulamasında titreşim (varsayılan açık)
   if (!["system", "normal", "large", "xlarge"].includes(s.settings.textSize)) s.settings.textSize = "system";   // v61
   {   // v67: paylaşım seçimleri (fotoğraf şablonu ve fotoğraf asla kaydedilmez)
     const sh = isObj(s.settings.share) ? s.settings.share : {}, ss = isObj(sh.stats) ? sh.stats : {};

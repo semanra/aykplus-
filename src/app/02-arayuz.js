@@ -179,6 +179,7 @@ function resumeTimer() {
   timer.running = true; timer.finishedAt = 0;
   clearInterval(timer.iv); timer.iv = setInterval(tickTimer, 250);
   tickTimer();
+  if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
 }
 
 // Sayaç etiketi kayıtta Türkçe ("Dinlenme" / "Dinlenme • hareket adı"); yalnızca gösterirken çevrilir
@@ -201,6 +202,7 @@ function startTimer(sec, label = "Dinlenme") {
   timerPersist();
   $("restPillInner").classList.remove("timer-flash");
   tickTimer();
+  if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
 }
 
 function tickTimer() {
@@ -223,6 +225,8 @@ function finishTimer() {
   if (typeof animRestPulse === "function") animRestPulse(0);   // v55 ANİM: dinlenme nabzı (0'da durur)
   toast(t("{ad} bitti!", { ad: timerLabelText(timer.label) }));
   setTimeout(() => { if (!timer.running) resetTimerUI(); }, 4500);
+  if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
+  if (typeof nativeHaptic === "function") nativeHaptic("done");
 }
 
 function adjustTimer(delta) {
@@ -230,6 +234,7 @@ function adjustTimer(delta) {
   timer.endAt += delta * 1000;
   timerPersist();
   tickTimer();
+  if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
 }
 
 function stopTimer() {
@@ -237,6 +242,7 @@ function stopTimer() {
   clearInterval(timer.iv);
   timerPersist();
   resetTimerUI();
+  if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
 }
 
 function renderTimerUI(rem) {

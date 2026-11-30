@@ -393,6 +393,7 @@ function toggleSetDone(exIdx, sIdx) {
   if (s.done && ssG) { const p = nextSetPtr(activeDay()); if (p && p.e > exIdx && p.e <= ssG.last) ssGo = p.e; }
   if (!s.done && !workoutInProgress()) state.workoutStartedAt = 0;
   if (s.done) {
+    if (typeof nativeHaptic === "function") nativeHaptic("set");   // v89: iPhone uygulamasında hafif titreşim
     if (ex.kind === "weight") {
       const cur = e1rm(s.kg, s.reps);
       const hasHist = historyFor(ex.name).length > 0;

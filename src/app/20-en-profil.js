@@ -286,4 +286,11 @@ Object.assign(EN, {
   "Değerler 1 porsiyon için; porsiyonun kaç gram olduğunu yaz.": "Values are per serving; enter how many grams a serving is.",
   "Değerlerin 100 g'a mı porsiyona mı ait olduğu anlaşılamadı; kontrol et.": "Couldn't tell whether the values are per 100 g or per serving; please check.",
   "Okunamayan: {l}. Elle yaz.": "Not read: {l}. Type them in.",
+  // v89: bildirim / titreşim
+  "Dinlenme bitince bildirim": "Notify when rest ends",
+  "Telefon kilitliyken de haber verir; kalan süre kilit ekranında görünür.": "Alerts you even when the phone is locked; the time left shows on the Lock Screen.",
+  "Titreşim": "Haptics",
+  "Set tamamlanınca ve sayaç bitince hafifçe titrer.": "A light vibration when you complete a set and when the timer ends.",
+  "Bildirimler kapalı; dinlenme bitince haber veremem. iPhone Ayarlar → AYK+ → Bildirimler'den açabilirsin.": "Notifications are off, so I can't alert you when rest ends. Turn them on in iPhone Settings → AYK+ → Notifications.",
+  "Sıradaki sete geç.": "Time for your next set.",
 });

@@ -40,3 +40,28 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
+
+  # v89: imzasız KONTROL derlemesi — Swift kodu derleniyor mu? TestFlight'a bir şey göndermez, Apple girişi istemez.
+  # Deneme dallarında (main dışı) yeni iPhone kodunu yayına almadan doğrulamak için elle başlatılır.
+  ios-derleme-kontrol:
+    name: AYK+ iOS derleme kontrolü (imzasız)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Paketler
+        script: npm ci
+      - name: Web dosyaları → www/
+        script: node scripts/native.mjs
+      - name: iOS projesine kopyala
+        script: npx cap sync ios
+      - name: Derle (imzasız)
+        script: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derle.log | grep -E "error:|warning: .*Ayk|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" /tmp/derle.log
+    artifacts:
+      - /tmp/derle.log

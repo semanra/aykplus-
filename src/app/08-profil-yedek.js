@@ -2,7 +2,7 @@
 // AYARLAR
 // ---------------------------------------------------------------------------
 // Profil sayfası (eski Ayarlar penceresinin yerini aldı). Alan kimlikleri (setAge, setBf, ...) aynı kaldı.
-const PF_FIELDS = ["setSex", "setAge", "setHeight", "setHeightFt", "setHeightIn", "pfWeight", "setTarget", "setActivity", "setProtein", "setWater", "setWaterAuto", "setBf", "setTargetBf", "setRest", "setSound", "setAwake", "setWarmup", "setMobSuggest", "setMobVoice", "setSplash", "setAnim", "setZoom", "setDayStart"];
+const PF_FIELDS = ["setSex", "setAge", "setHeight", "setHeightFt", "setHeightIn", "pfWeight", "setTarget", "setActivity", "setProtein", "setWater", "setWaterAuto", "setBf", "setTargetBf", "setRest", "setSound", "setAwake", "setWarmup", "setMobSuggest", "setMobVoice", "setSplash", "setAnim", "setZoom", "setRestNotify", "setHaptic", "setDayStart"];
 function profileIsOpen() { const el = $("profilePage"); return !!el && !el.classList.contains("hidden"); }
 // v58: yazı kutularının kayıttan gösterilen değerleri (fillProfileFields ve yazarken kayıt denetimi ortak kullanır)
 function pfTextVals() {
@@ -36,6 +36,8 @@ function fillProfileFields(skipId) {
   $("setSplash").checked = st.splash !== false;
   $("setAnim").checked = st.anim !== false;   // v55
   $("setZoom").checked = !!st.zoom;   // v86
+  $("setRestNotify").checked = st.restNotify !== false; $("setHaptic").checked = st.haptic !== false;   // v89
+  document.querySelectorAll("[data-native-only]").forEach(el => el.classList.toggle("hidden", !isNative()));
   $("setDayStart").value = String(dayStartHour());
   updateBfHint();
 }
@@ -410,6 +412,9 @@ function applyProfileFields(changedId, opts = {}) {
   st.splash = $("setSplash").checked;
   st.anim = $("setAnim").checked;   // v55
   st.zoom = $("setZoom").checked;   // v86: parmakla yakınlaştırma
+  const rnBefore = st.restNotify !== false;
+  st.restNotify = $("setRestNotify").checked; st.haptic = $("setHaptic").checked;   // v89
+  if (rnBefore !== st.restNotify && typeof nativeTimerSync === "function") nativeTimerSync(true);
   st.dayStartHour = Math.max(0, Math.min(5, parseInt($("setDayStart").value, 10) || 0));
   if (w) state.weight = w;
   if (live && changedId) {   // kutuda yazılan, kayda girecek değerle aynı değilse (kırpma / yuvarlama) şimdilik kaydetme
