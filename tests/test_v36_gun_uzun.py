@@ -58,12 +58,12 @@ try:
     check(d["water"] == 2 and d["mealsDone"] == 2 and d.get("manual"), "1. basış: gün arşivlendi")
     pg.evaluate("addWater(1); state.mobilityRoutine.routines[0].items[1].done = true; renderAll()"); pg.evaluate("void manualNewDay()"); ok(pg)
     s = st(pg); d = s["dailyLogs"]["2026-03-09"]
-    check(d["water"] == 2 and d["mealsDone"] == 2, f"2. basış: önceki özet ezilmedi ({pick(d, 'water', 'mealsDone')})")
+    check(d["water"] == 3 and d["mealsDone"] == 2, f"2. basış: önceki özet ezilmedi, sonradan içilen su eklendi (v90) ({pick(d, 'water', 'mealsDone')})")
     check(len(s["mobilityLog"]["2026-03-09"]) == 2, "mobilite günlüğü birleşti (iki hareket)")
     pg.evaluate("addWater(3)")
     pg.clock.set_system_time(T("2026-03-10T08:00:00")); vis(pg)
     s = st(pg); d = s["dailyLogs"]["2026-03-09"]
-    check(d["water"] == 3 and d["mealsDone"] == 2 and s["today"] == "2026-03-10", f"gece yarısı: özet sıfırlarla ezilmedi, büyük değer tutuldu ({pick(d, 'water', 'mealsDone')})")
+    check(d["water"] == 6 and d["mealsDone"] == 2 and s["today"] == "2026-03-10", f"gece yarısı: özet sıfırlarla ezilmedi, sonradan yapılanlar eklendi (v90) ({pick(d, 'water', 'mealsDone')})")
     ctx.close()
 
     # ===== 3) SAAT İLERİ GİDİP GERİ GELİNCE bugünün arşivi korunur =====

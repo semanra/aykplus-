@@ -296,7 +296,20 @@ function archiveDay(dateKey) {
   // v36: aynı gün "Yeni gün" düğmesiyle daha önce arşivlendiyse (manual) yeni özet eskisini EZMEZ: her sayaçta büyük olan
   // tutulur (çift sayım yok, kayıp yok). Eskiden gün içinde düğmeye basınca gece yarısı günün özeti sıfırlarla eziliyordu.
   const old = state.dailyLogs[dateKey], cur = state.dailyLogs[dateKey] = log;
-  if (old && old.manual) {
+  if (old && old.manual && old.split) {
+    // v90: "Yeni gün" düğmesinden sonra tikler sıfırlandı; bu özetteki yenen/su/öğün YENİ yapılanlardır → eskisinin ÜSTÜNE
+    // eklenir (eskiden büyük olan tutuluyordu: 1.298 + 499 kcal → 1.298, 499 kcal kayboluyordu). Takviye listesi aynı olduğu
+    // için orada büyük olan tutulur. Birleşen özet tekrar "split" sayılmaz (aynı gün yeniden arşivlenirse ikinci kez eklenmez).
+    const oa = Array.isArray(old.added) ? pdSum(old.added) : { k: 0, p: 0 };
+    cur.eatenKcal = Math.max(0, num(old.eatenKcal, 0) - oa.k) + num(cur.eatenKcal, 0);
+    cur.eatenP = Math.max(0, num(old.eatenP, 0) - oa.p) + num(cur.eatenP, 0);
+    cur.water = round1(num(old.water, 0) + num(cur.water, 0));
+    cur.mealsDone = num(old.mealsDone, 0) + num(cur.mealsDone, 0);
+    cur.mealsTotal = num(old.mealsTotal, 0) + num(cur.mealsTotal, 0);
+    cur.supps = Math.max(num(old.supps, 0), num(cur.supps, 0));
+    if (num(old.mealsDone, 0) > dm.filter(m => m.done).length && Array.isArray(old.meals)) cur.meals = old.meals;   // v36 kuralı aynı
+    cur.manual = true;
+  } else if (old && old.manual) {
     const oa = Array.isArray(old.added) ? pdSum(old.added) : { k: 0, p: 0 };   // v85: sonradan eklenenler aşağıda yeniden eklenir
     ["eatenKcal", "eatenP", "water", "mealsDone", "supps"].forEach(k => { cur[k] = Math.max(num(old[k], 0) - (k === "eatenKcal" ? oa.k : k === "eatenP" ? oa.p : 0), num(cur[k], 0)); });
     if (num(old.mealsDone, 0) > dm.filter(m => m.done).length && Array.isArray(old.meals)) cur.meals = old.meals;
@@ -348,7 +361,7 @@ async function manualNewDay() {
   if (!(await askConfirm(t("Yeni güne geçilsin mi?"), t("Su, takviye, öğün ve mobilite tikleri sıfırlanır. Bugünün özeti Beslenme → Geçmiş'e kaydedilir."), t("Yeni güne geç")))) return;
   const key = state.today || logicalToday();
   archiveDay(key);
-  if (state.dailyLogs[key]) { state.dailyLogs[key].manual = true; markPartDirty("dailyLogs"); }   // v36: gece yarısı bu özet ezilmesin (archiveDay)
+  if (state.dailyLogs[key]) { state.dailyLogs[key].manual = true; state.dailyLogs[key].split = true; markPartDirty("dailyLogs"); }   // v36: gece yarısı bu özet ezilmesin; v90: sonradan yenenler üstüne eklenir (archiveDay)
   resetDaily();
   state.today = logicalToday();
   renderAll();

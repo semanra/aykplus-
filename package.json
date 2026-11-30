@@ -7,7 +7,9 @@
     "test": "python3 tests/run_all.py",
     "test:webkit": "python3 tests/run_all.py --webkit",
     "kontrol": "python3 scripts/kontrol/kontrol.py",
-    "sim": "python3 tests/sim/simulasyon.py"
+    "sim": "python3 tests/sim/simulasyon.py",
+    "sim:dokunma": "python3 tests/sim/dokunma.py && python3 tests/sim/dokunma.py --webkit --port 8893",
+    "sim:zaman": "python3 tests/sim/zaman.py && python3 tests/sim/zaman.py --webkit --port 8894"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",

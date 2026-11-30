@@ -67,7 +67,8 @@ function todayStr(d = new Date()) {
 }
 // v21: Beslenme günü (Profil → Gün geçişi, 00:00–05:00). Örn. 03:00 seçiliyse 02:30'da hâlâ önceki gün sayılır.
 function dayStartHour() { const h = parseInt(state && state.settings ? state.settings.dayStartHour : 0, 10); return h >= 0 && h <= 5 ? h : 0; }
-function logicalNow() { return new Date(Date.now() - dayStartHour() * 3600000); }
+// v90: saat farkı çıkarılmaz, duvar saatine bakılır (yaz/kış saati gecesinde gün 1 saat erken/geç dönüyordu)
+function logicalNow() { const d = new Date(), h = dayStartHour(); if (h && d.getHours() < h) d.setDate(d.getDate() - 1); return d; }
 function logicalToday() { return todayStr(logicalNow()); }
 function fmtDateIn(loc, ts, withTime) {
   const o = { day: "2-digit", month: "short" };
