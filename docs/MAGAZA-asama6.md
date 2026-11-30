@@ -149,7 +149,7 @@ Sonuç yaşı Apple hesaplar (beklenen: 4+ ya da 9+/13+). Gizlilik sayfasında "
 - Apple, AB'de yayınlanan her uygulama için geliştiricinin tacir olup olmadığını sorar; beyan yoksa uygulama AB mağazalarında gösterilmez (17 Şubat 2025'ten beri).
 - **Tacir:** Adres, telefon ve e-posta Apple tarafından belge ile doğrulanır ve AB mağaza sayfasında herkese açık görünür.
 - **Tacir değil:** İletişim bilgisi gösterilmez; AB kullanıcılarına "bu geliştiriciyle yapılan sözleşmelerde AB tüketici hukuku uygulanmaz" notu gösterilir.
-- **KARAR (30 Kasım 2026):** 1) Şimdi her ülkede ücretsiz, AB için "tacir değilim". 2) Abonelik gelince yalnız Türkiye + ABD; abonelikten ÖNCE uygulama AB mağazalarından geçici kaldırılır. 3) Sonra "tacir" beyanı (ev adresi yerine iş adresi) + AB'de abonelik. Abonelikten önce muhasebeci (GVK 20/B istisnası, W-8BEN) ve web sürümünün durumu konuşulacak.
+- **KARAR (30 Kasım 2026, kullanıcı):** 1) Şimdi her ülkede ücretsiz, AB için "tacir değilim". 2) Abonelik gelince HER ÜLKEDE AYNI ANDA ücretli; o zaman "tacir" beyanına geçilir (adres/telefon AB mağazasında görünür; ev adresi yerine iş adresi düşünülebilir). Abonelikten önce muhasebeci (GVK 20/B istisnası, W-8BEN) ve web sürümünün durumu konuşulacak.
 
 ## 12. İnceleme notu (App Review Information)
 
