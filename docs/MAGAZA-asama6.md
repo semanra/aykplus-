@@ -1,0 +1,175 @@
+# Aşama 6 — App Store mağaza hazırlığı (30 Kasım 2026)
+
+Bu dosya App Store Connect'e girilecek her şeyin hazır hâlidir. Metinler kopyala-yapıştır içindir; karakter sayıları Apple sınırına göre kontrol edildi (bkz. en alttaki tablo).
+App Store Connect uygulama no: 6840189919. Paket kimliği: com.aykplus.app.
+
+---
+
+## 1. Ad ve alt başlık
+
+| Alan | Sınır | Türkçe (Türkiye mağazası) | İngilizce (ABD/İngiltere ve diğerleri) |
+|---|---|---|---|
+| Ad | 30 | AYK+: Spor, Makro ve Mobilite | AYK+: Gym, Macro & Mobility |
+| Alt başlık | 30 | Kalori, antrenman ve esneme | Calorie, workout & stretch log |
+
+Ad kontrolü (30 Kasım 2026): App Store'da "AYK+" adıyla başka uygulama bulunamadı; en yakın "AYK Rewards" (Myanmar, sadakat programı), çakışma yok. Ad zaten App Store Connect'te bizim kaydımızla ayrılmış durumda.
+
+## 2. Tanıtım metni (170 karakter; inceleme olmadan her an değiştirilebilir)
+
+**TR:** Menünü kur, antrenmanını kaydet, esnemeni unutma. Hesap yok, reklam yok; bütün verilerin telefonunda ve iCloud'unda kalır.
+
+**EN:** Plan your meals, log every set, never skip mobility. No account, no ads: all your data stays on your phone and in your own iCloud.
+
+## 3. Açıklama (4000 karakter)
+
+### TR
+
+AYK+ beslenmeni, antrenmanını ve mobiliteni tek yerde toplar. Hesap açman gerekmez, reklam yoktur, verilerin hiçbir sunucuya gitmez.
+
+BESLENME
+• Hedefine göre kalori ve makro hesabı: kilo ver, koru ya da al
+• Antrenman günü ve dinlenme günü için ayrı menüler
+• 1.800'den fazla besin, Türk mutfağından 120'yi aşkın tarif, markalı içecekler
+• Barkod okut ya da besin değeri etiketinin fotoğrafını çek, değerler forma dolsun
+• Su ve takviye takibi, günlük ve haftalık geçmiş
+• Kilo trendine bakıp hedefini ayarlamanı öneren kalori koçu
+
+ANTRENMAN
+• Kendi programını kur; set, tekrar, kilo ve zorluk kaydet
+• Bir sonraki seferde ne kaldıracağını söyleyen ilerleme önerileri
+• Dinlenme sayacı: bitince bildirim ve titreşim, kilit ekranında ve Dynamic Island'da geri sayım
+• 190'ı aşkın hareketlik kütüphane, görseller, süperset ve devre
+• Plaka hesaplayıcı, kişisel rekorlar, ayrıntılı takvim
+• Hangi kası ne kadar çalıştırdığını gösteren 3D kas haritası
+• Antrenmanını hikâye ya da gönderi kartı olarak paylaş
+
+MOBİLİTE
+• Hazır rutinler ya da kendi rutinin; nefes dairesiyle süre sayacı
+• Çalıştığın kaslara göre esneme önerisi
+• İsteğe bağlı sesli yönlendirme
+
+İLERLEME
+• Kilo, ölçü, güç ve beslenme grafikleri
+• Aylık ve yıllık özet
+
+VERİLERİN SENİN
+• Her şey telefonunda saklanır; iCloud Drive'a otomatik yedek
+• Yedek dosyası ve tabloya (CSV) aktarma
+• Türkçe ve İngilizce, kg ve lb, koyu ve aydınlık tema, büyük yazı desteği
+
+AYK+ genel bilgi amaçlıdır, tıbbi tavsiye yerine geçmez. Beslenme ya da egzersiz planını değiştirmeden önce bir doktora veya diyetisyene danış.
+
+### EN
+
+AYK+ brings your nutrition, training and mobility together in one place. No account to create, no ads, and your data never goes to any server.
+
+NUTRITION
+• Calorie and macro targets for your goal: lose, maintain or gain
+• Separate menus for training days and rest days
+• 1,800+ foods, 120+ Turkish recipes and branded drinks
+• Scan a barcode or snap the nutrition label and the values fill in for you
+• Water and supplement tracking, daily and weekly history
+• A calorie coach that watches your weight trend and suggests adjustments
+
+TRAINING
+• Build your own program; log sets, reps, weight and effort
+• Progression tips that tell you what to lift next time
+• Rest timer with notification and haptics, plus a countdown on the Lock Screen and in the Dynamic Island
+• 190+ exercise library with images, supersets and circuits
+• Plate calculator, personal records and a detailed calendar
+• A 3D muscle map that shows how much each muscle worked
+• Share your workout as a story or post card
+
+MOBILITY
+• Ready-made routines or your own, with a breathing-circle timer
+• Stretch suggestions based on the muscles you trained
+• Optional voice guidance
+
+PROGRESS
+• Weight, measurement, strength and nutrition charts
+• Monthly and yearly recap
+
+YOUR DATA STAYS YOURS
+• Everything is stored on your phone, with automatic backup to iCloud Drive
+• Backup file and spreadsheet (CSV) export
+• English and Turkish, kg and lb, dark and light themes, larger text support
+
+AYK+ is for general information only and is not medical advice. Talk to a doctor or dietitian before changing your diet or exercise plan.
+
+## 4. Anahtar kelimeler (100 karakter, virgülle, boşluksuz; ad ve alt başlıktaki kelimeler tekrar edilmez)
+
+**TR:** kalori,protein,diyet,fitness,egzersiz,set,kilo,beslenme,barkod,program,ağırlık,su,takip,vücut,kas
+
+**EN:** calories,protein,diet,fitness,exercise,sets,weight,nutrition,barcode,tracker,lifting,bodybuilding
+
+## 5. "Bu sürümde yenilikler" (ilk yayında istenmez; sonraki sürümler için örnek)
+
+**TR:** Hata düzeltmeleri ve iyileştirmeler.
+**EN:** Bug fixes and improvements.
+
+## 6. Bağlantılar
+
+- Gizlilik politikası: https://semanra.github.io/aykplus-/privacy.html
+- Destek: https://semanra.github.io/aykplus-/support.html
+- Pazarlama sitesi: boş bırakılabilir.
+
+## 7. Kategori, fiyat, ülkeler
+
+- Birincil kategori: **Sağlık ve Fitness** (Health & Fitness). İkincil: **Yemek ve İçecek** (Food & Drink).
+- Fiyat: **Ücretsiz**, uygulama içi satın alma yok (abonelik sonra; kararı kullanıcıda).
+- Ülkeler: bütün ülkeler; AB "tacir" beyanı kararına göre AB ülkeleri dahil/hariç (bkz. 11).
+
+## 8. Uygulama gizliliği formu (App Privacy)
+
+- "Bu uygulamadan veri topluyor musunuz?" → **Hayır, veri toplamıyoruz** (Data Not Collected).
+- Gerekçe (Apple tanımı): "toplamak" = veriyi cihaz dışına, gerçek zamanlı isteği karşılamaktan daha uzun süre erişilebilecek şekilde göndermek. Bizde:
+  - Barkod numarası yalnızca o an ürün bilgisi almak için Open Food Facts'e gider; kişisel veri değil, bize ya da reklamcıya gelmez.
+  - iCloud yedeği kullanıcının kendi Apple hesabındaki iCloud Drive'a gider; geliştirici erişemez (Apple bu durumu "toplama" saymaz).
+  - Analiz, reklam, hata bildirimi aracı yok.
+- Gizlilik bildirimi dosyası (`ios/App/App/PrivacyInfo.xcprivacy`, 30 Kasım 2026): takip yok, toplanan veri yok; tek "gerekçeli API" dosya zaman damgası (C617.1, iCloud yedeğinin tarihini okumak için).
+
+## 9. Yaş derecelendirmesi
+
+Sorulara verilecek cevaplar: şiddet, cinsellik, küfür, kumar, alkol/uyuşturucu, korku, kullanıcı içeriği/sohbet, web tarayıcı, reklam → **Yok / Hayır**.
+"Tıbbi veya tedaviye yönelik bilgi" / "Sağlık ve zindelik konuları" → **Evet (seyrek/hafif)**: kalori, protein ve egzersiz önerisi var, tıbbi teşhis yok.
+Sonuç yaşı Apple hesaplar (beklenen: 4+ ya da 9+/13+). Gizlilik sayfasında "çocuklara yönelik değil" yazıyor; bu bir çelişki değil.
+
+## 10. İçerik hakları, şifreleme
+
+- Üçüncü taraf içerik: **Evet, gerekli haklara sahibim.**
+  - USDA besin verisi: ABD kamu malı.
+  - Open Food Facts: ODbL (Hakkında'da belirtiliyor).
+  - Yazı tipi Barlow Condensed: OFL. Barkod okuyucu zxing: Apache-2.0.
+  - Hareket görselleri ve 3D kas haritası: kullanıcının Gemini Pro aboneliğiyle üretildi. Google'ın Gemini kullanım şartları üretilen içerik üzerinde hak iddia etmiyor ve ticari kullanımı yasaklamıyor; yayından önce güncel şartlara son bir kez bakılmalı (yapılacak).
+- Şifreleme: Info.plist'te `ITSAppUsesNonExemptEncryption = false` (yalnız standart HTTPS). Form sorulursa: "Yalnızca muaf şifreleme".
+
+## 11. AB Dijital Hizmetler Yasası (DSA) — "tacir" beyanı
+
+- Apple, AB'de yayınlanan her uygulama için geliştiricinin tacir olup olmadığını sorar; beyan yoksa uygulama AB mağazalarında gösterilmez (17 Şubat 2025'ten beri).
+- **Tacir:** Adres, telefon ve e-posta Apple tarafından belge ile doğrulanır ve AB mağaza sayfasında herkese açık görünür.
+- **Tacir değil:** İletişim bilgisi gösterilmez; AB kullanıcılarına "bu geliştiriciyle yapılan sözleşmelerde AB tüketici hukuku uygulanmaz" notu gösterilir.
+- Kullanıcı kararı bekleniyor (bkz. sohbet notu, 30 Kasım 2026).
+
+## 12. İnceleme notu (App Review Information)
+
+- Giriş bilgisi: **Gerekmez** (hesap yok).
+- İletişim: kullanıcının adı, telefonu, e-postası (Apple'a özel, mağazada görünmez).
+- Not (EN):
+
+> AYK+ needs no account. On first launch a 7-step setup appears; choose "Add sample content" in step 6 to fill in a sample menu, workout program and mobility routine. Barcode scanning (Nutrition → add food → barcode) and nutrition-label reading (the custom food form → "Take photo" / "From library") use the camera or a photo; text is read on-device with Apple Vision. iCloud backup runs automatically when iCloud Drive is on (Profile → Backup). The rest timer (Training → start a workout → complete a set) shows a notification and a Lock Screen / Dynamic Island countdown. All data stays on the device; the only network request is the barcode lookup to Open Food Facts.
+
+## 13. Ekran görüntüleri (sıradaki iş)
+
+- Boyutlar: iPhone 6,9" (1320×2868) zorunlu, iPhone 6,5" (1284×2778), iPad 13" (2064×2752). TR + EN.
+- 6–8 ekran: Beslenme bugün · Besin ekle/barkod · Antrenman aktif + sayaç · Kas haritası / bitiş özeti · Mobilite seans · İlerleme grafikleri · Paylaşım kartı · Profil yedek/iCloud.
+- Otomatik üretim betiği + üst başlık yazısı; önce kullanıcı onayı.
+
+## Karakter kontrolü
+
+| Alan | Sınır | TR | EN |
+|---|---|---|---|
+| Ad | 30 | 29 | 27 |
+| Alt başlık | 30 | 27 | 30 |
+| Tanıtım | 170 | 122 | 130 |
+| Açıklama | 4000 | ~1570 | ~1590 |
+| Anahtar kelime | 100 | 97 | 97 |

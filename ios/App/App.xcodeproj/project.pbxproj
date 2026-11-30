@@ -25,6 +25,7 @@
 		AA0000000000000000000013 /* AykBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000014 /* AykBridgeViewController.swift */; };
 		AA0000000000000000000021 /* AykOcrPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022 /* AykOcrPlugin.swift */; };
 		AA0000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* InfoPlist.strings */; };
+		AC0000000000000000000031 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000032 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -74,6 +75,7 @@
 		AA0000000000000000000022 /* AykOcrPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykOcrPlugin.swift; sourceTree = "<group>"; };
 		AA0000000000000000000003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AA0000000000000000000004 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		AC0000000000000000000032 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +135,7 @@
 				AA0000000000000000000022 /* AykOcrPlugin.swift */,
 				BB0000000000000000000002 /* AykLivePlugin.swift */,
 				AA0000000000000000000015 /* App.entitlements */,
+				AC0000000000000000000032 /* PrivacyInfo.xcprivacy */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -245,6 +248,7 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				AA0000000000000000000001 /* InfoPlist.strings in Resources */,
+				AC0000000000000000000031 /* PrivacyInfo.xcprivacy in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
