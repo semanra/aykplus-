@@ -98,9 +98,11 @@ AYK+ is for general information only and is not medical advice. Talk to a doctor
 
 ## 4. Anahtar kelimeler (100 karakter, virgülle, boşluksuz; ad ve alt başlıktaki kelimeler tekrar edilmez)
 
-**TR:** kalori,protein,diyet,fitness,egzersiz,set,kilo,beslenme,barkod,program,ağırlık,su,takip,vücut,kas
+**TR:** protein,diyet,fitness,egzersiz,kilo,beslenme,barkod,ağırlık,takip,vücut,kas,sayacı,öğün,zayıflama
 
-**EN:** calories,protein,diet,fitness,exercise,sets,weight,nutrition,barcode,tracker,lifting,bodybuilding
+**EN:** protein,diet,counter,meal,food,tracker,weight,lifting,bodybuilding,strength,nutrition,barcode,loss
+
+(1 Aralık 2026 güncellemesi, App Store Connect'e girildi: alt başlıkta geçen "kalori/calories" çıkarıldı; az aranan "set, su, program" yerine "sayacı, öğün, zayıflama" / "counter, meal, food, loss, strength". Apple ad + alt başlık + anahtar kelimeleri birleştirir: "Calorie" + "counter", "weight" + "loss".)
 
 ## 5. "Bu sürümde yenilikler" (ilk yayında istenmez; sonraki sürümler için örnek)
 
@@ -159,7 +161,11 @@ Sonuç yaşı Apple hesaplar (beklenen: 4+ ya da 9+/13+). Gizlilik sayfasında "
 
 > AYK+ needs no account. On first launch a 7-step setup appears; choose "Add sample content" in step 6 to fill in a sample menu, workout program and mobility routine. Barcode scanning (Nutrition → add food → barcode) and nutrition-label reading (the custom food form → "Take photo" / "From library") use the camera or a photo; text is read on-device with Apple Vision. iCloud backup runs automatically when iCloud Drive is on (Profile → Backup). The rest timer (Training → start a workout → complete a set) shows a notification and a Lock Screen / Dynamic Island countdown. All data stays on the device; the only network request is the barcode lookup to Open Food Facts.
 
-## 13. Ekran görüntüleri (HAZIR, 30 Kasım 2026)
+## 13. Ekran görüntüleri
+
+**v4 (1 Aralık 2026, kullanıcı v3'ü beğenmedi; ChatGPT + Gemini ortak kararı + iki tur eleştiri):** cihaz çerçevesi kaldırıldı; her ekranda tek büyük gerçek ekran (yuvarlak köşe), aynı kart iki kez yok, bölüm renkli zemin (Antrenman turkuaz, Beslenme zümrüt, Mobilite lavanta, İlerleme grafit) + hafif ışıma + grain (ızgara kalktı). Ekranlar **uygulama kipinde** çekilir (`FAKE_NATIVE`, iCloud yedeği görünür). Sıra: 01 vitrin (4 bölüm 2×2, hepsi tam görünür) · 02 antrenman · 03 beslenme · 04 ilerleme · 05 kas haritası · 06 besinler · 07 mobilite · 08 gizlilik (3 madde + gerçek "Veri ve yedekleme" ekranı) · 09 paylaş. Başlık düzeltmeleri: "sayaç otomatik başlar", "hedefini takip et", "grafikte izle", "Rehberli esneme rutinleri" ("Esnemeyi atlama" iki AI'ya göre iki anlamlı). Kırpmalar `CROPS` (iPad'de pencereler yatay da kırpılır). Eski v3: Masaüstü\AYK-magaza-ekranlari-eski-v3.
+
+Eski not (v3, 30 Kasım 2026):
 
 - Üretim: `python scripts/magaza/ekranlar.py` (yalnız çerçeve: `--yalniz-cerceve`) → `build/magaza/<tr|en>/<iphone-6.9|iphone-6.5|ipad-13>/`; kopya: Masaüstü\AYK-magaza-ekranlari. Boyutlar 1320×2868, 1284×2778, 2064×2752 (RGB, şeffaflık yok).
 - 9 ekran: 01 vitrin (3 cihaz + Hesap yok / Reklam yok / İnternetsiz çalışır) · 02 antrenman · 03 beslenme (büyütülmüş kart) · 04 kas haritası (büyütülmüş) · 05 ilerleme (büyütülmüş grafik) · 06 besinler (1.800+) · 07 mobilite · 08 gizlilik kartı · 09 paylaşım.
@@ -174,4 +180,4 @@ Sonuç yaşı Apple hesaplar (beklenen: 4+ ya da 9+/13+). Gizlilik sayfasında "
 | Alt başlık | 30 | 27 | 30 |
 | Tanıtım | 170 | 122 | 130 |
 | Açıklama | 4000 | ~1570 | ~1590 |
-| Anahtar kelime | 100 | 97 | 97 |
+| Anahtar kelime | 100 | 97 | 98 |

@@ -1,8 +1,11 @@
 # Aşama 6: App Store ekran görüntüleri (TR + EN).
 # 1) Örnek içerikle (kurulumdaki örnek menü / ileri program / günlük esneme + 10 haftalık sahte geçmiş) uygulama ekranları çekilir.
-# 2) Her ekran koyu zemin + üst başlıkla mağaza boyutlarına yerleştirilir: iPhone 6,9" 1320×2868, 6,5" 1284×2778, iPad 13" 2064×2752.
-# Çıktı: build/magaza/<dil>/<boyut>/NN-ad.png  (+ build/magaza/ham/ çekilmiş ham ekranlar). Kullanım: python scripts/magaza/ekranlar.py
-import os, sys, base64, json
+# 2) Her ekran bölüm renginde zemin + üst başlıkla mağaza boyutlarına yerleştirilir: iPhone 6,9" 1320×2868, 6,5" 1284×2778, iPad 13" 2064×2752.
+# v4 (1 Aralık 2026, ChatGPT + Gemini ortak kararı): cihaz çerçevesi YOK; tek büyük gerçek ekran (yuvarlak köşe), her ekranda tek mesaj,
+# aynı kart iki kez gösterilmez, bölüm renkleri uygulamadaki gibi (Mobilite lavanta), gizlilik ekranı gerçek Profil → Yedekleme sayfasıyla.
+# Çıktı: build/magaza/<dil>/<boyut>/NN-ad.png  (+ build/magaza/ham/ çekilmiş ham ekranlar).
+# Kullanım: python scripts/magaza/ekranlar.py [--yalniz-cerceve] [--dil tr] [--boyut iphone-6.9]
+import os, sys, base64
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "scripts", "kontrol")); sys.path.insert(0, os.path.join(REPO, "tests"))
 from ortak import server, NO_ANIM
@@ -61,109 +64,128 @@ SETUP = r"""async (lang) => {
 }"""
 
 WAIT_SHARE = "return new Promise(r => { const w = () => document.querySelector('#shareTrack [data-share-tpl] img[src]') ? setTimeout(r, 400) : setTimeout(w, 50); w(); })"
-# (ad, js, kök seçici veya None) — sırayla
+# (ham ekran adı, js) — sırayla çekilir
 SHOTS = [
-  ("01-beslenme", "switchTab('nutrition'); setNutriView('today'); window.scrollTo(0, 0)", None),
-  ("02-antrenman", "switchTab('gym'); setGymView('today'); startWorkout(); [[0,0],[0,1],[0,2],[1,0]].forEach(([e,s]) => toggleSetDone(e,s)); state.workoutStartedAt = Date.now() - 52 * 60e3; startTimer(90); window.scrollTo(0, 0)", None),
-  ("03-kas-haritasi", "stopTimer(); void finishAndLogWorkout(); return new Promise(r => setTimeout(() => { document.getElementById('uiDlgOk').click(); setTimeout(r, 900); }, 300))", "#finishModal"),
-  ("04-ilerleme", "closeModal('finishModal'); switchTab('progress'); setProgressView('guc'); window.scrollTo(0, 0)", None),
-  ("05-mobilite", "switchTab('mobility'); mobSesStart(mobRoutines()[0].id)", "#mobTimer"),
-  ("06-besinler", "mobTimerClose(); switchTab('nutrition'); setNutriView('foods'); window.scrollTo(0, 0)", None),
-  ("07-paylasim", "switchTab('gym'); void openShareCard(state.workoutLogs.length - 1); " + WAIT_SHARE, "#shareModal"),
+  ("01-beslenme", "switchTab('nutrition'); setNutriView('today'); window.scrollTo(0, 0)"),
+  ("02-antrenman", "switchTab('gym'); setGymView('today'); startWorkout(); [[0,0],[0,1],[0,2],[1,0]].forEach(([e,s]) => toggleSetDone(e,s)); state.workoutStartedAt = Date.now() - 52 * 60e3; startTimer(90); window.scrollTo(0, 0)"),
+  ("03-kas-haritasi", "stopTimer(); void finishAndLogWorkout(); return new Promise(r => setTimeout(() => { document.getElementById('uiDlgOk').click(); setTimeout(r, 900); }, 300))"),
+  ("04-ilerleme", "closeModal('finishModal'); switchTab('progress'); setProgressView('guc'); window.scrollTo(0, 0)"),
+  ("05-mobilite", "switchTab('mobility'); mobSesStart(mobRoutines()[0].id)"),
+  ("06-besinler", "mobTimerClose(); switchTab('nutrition'); setNutriView('foods'); window.scrollTo(0, 0)"),
+  ("07-paylasim", "switchTab('gym'); void openShareCard(state.workoutLogs.length - 1); " + WAIT_SHARE),
+  ("08-gizlilik", "closeShare(); await icloudSync(true); openProfile('data'); renderBackupStatus()"),
 ]
-# Mağaza sırası (ChatGPT + Gemini eleştirisi, 30 Kasım 2026): ilk ekran "hepsi tek uygulamada + hesap yok / reklam yok" vitrini,
-# önemli bölge büyütülmüş kartla (callout) gösterilir, başlıklar fayda odaklı. (çıktı adı, tür, ham ekran, büyütülecek bölge seçicisi)
+# Mağaza sırası: (çıktı adı, tür, ham ekran, bölüm teması, kırpma [üst, alt] ham ekranın CSS pikseli; None = tam ekran)
 ORDER = [
-  ("01-vitrin", "hero", None, None),
-  ("02-antrenman", "dev", "02-antrenman", None),
-  ("03-beslenme", "dev", "01-beslenme", ".n-hero"),
-  ("04-kas-haritasi", "dev", "03-kas-haritasi", "#finMapBox"),
-  ("05-ilerleme", "dev", "04-ilerleme", ".p-chart"),
-  ("06-besinler", "dev", "06-besinler", None),
-  ("07-mobilite", "dev", "05-mobilite", None),
-  ("08-gizlilik", "priv", None, None),
-  ("09-paylasim", "dev", "07-paylasim", None),
+  ("01-vitrin", "hero", None, "gym", None),
+  ("02-antrenman", "dev", "02-antrenman", "gym", "antrenman"),
+  ("03-beslenme", "dev", "01-beslenme", "nutri", "beslenme"),
+  ("04-ilerleme", "dev", "04-ilerleme", "prog", "ilerleme"),
+  ("05-kas-haritasi", "dev", "03-kas-haritasi", "gym", "kas"),
+  ("06-besinler", "dev", "06-besinler", "nutri", "besinler"),
+  ("07-mobilite", "dev", "05-mobilite", "mob", "mobilite"),
+  ("08-gizlilik", "priv", "08-gizlilik", "gym", "gizlilik"),
+  ("09-paylasim", "dev", "07-paylasim", "gym", "paylasim"),
 ]
-CALLOUT_SEL = {o[2]: o[3] for o in ORDER if o[3]}
-CAPTIONS = {   # ad: (bölüm etiketi, satır 1, satır 2)
-  "tr": {"01-vitrin": ("AYK+", "Antrenman, beslenme", "esneme tek yerde"), "02-antrenman": ("Antrenman", "Setini saniyede gir", "sayaç kendiliğinden"),
-         "03-beslenme": ("Beslenme", "Kalori ve makro", "hedefine göre"), "04-kas-haritasi": ("Kas haritası", "Hangi kas çalıştı", "anında gör"),
-         "05-ilerleme": ("İlerleme", "Güç artışını izle", "tahmini 1RM ile"), "06-besinler": ("Besinler", "1.800+ besin", "saniyede ekle"),
-         "07-mobilite": ("Mobilite", "Esnemeyi atlama", "rehberli rutinler"), "08-gizlilik": ("Gizlilik", "Hesap yok. Reklam yok.", "veriler sende"),
+# Kırpma: (üst, alt[, sol, sağ]) ham ekranın CSS pikseli, telefon 390×844 / iPad 820×1180. Alt değer None = ekranın sonu.
+CROPS = {
+  "phone": {"antrenman": (0, 770), "beslenme": (0, 770), "ilerleme": (0, 770), "kas": (92, 844), "besinler": (0, 770),
+            "mobilite": (0, 844), "gizlilik": (0, 378), "paylasim": (92, 844)},
+  "ipad": {"gizlilik": (0, 380, 140, 680), "kas": (212, 968, 184, 636), "paylasim": (195, 986, 184, 636)},
+}
+THEMES = {   # zemin, vurgu, vurgu rgb, başlık 2. satır degradesi
+  "gym":   ("#040606", "#1FD1C1", "31,209,193", "#5FF5E6,#1FD1C1"),
+  "nutri": ("#040705", "#22C55E", "34,197,94", "#6EE7A0,#22C55E"),
+  "mob":   ("#0B0A1A", "#B3A6FF", "179,166,255", "#D9D2FF,#B3A6FF"),
+  "prog":  ("#0A0B0D", "#E4E4E7", "228,228,231", "#FFFFFF,#A1A1AA"),
+}
+CAPTIONS = {   # ad: (üst etiket, satır 1, satır 2)
+  "tr": {"01-vitrin": ("Hepsi bir arada", "Antrenman, beslenme", "esneme tek yerde"),
+         "02-antrenman": ("Antrenman", "Setini gir", "sayaç otomatik başlar"),
+         "03-beslenme": ("Beslenme", "Kalori ve makro", "hedefini takip et"),
+         "04-ilerleme": ("İlerleme", "Güç artışını", "grafikte izle"),
+         "05-kas-haritasi": ("Kas haritası", "Hangi kas çalıştı", "anında gör"),
+         "06-besinler": ("Besinler", "1.800+ besin", "saniyede ekle"),
+         "07-mobilite": ("Mobilite", "Rehberli", "esneme rutinleri"),
+         "08-gizlilik": ("Gizlilik", "Hesap yok, reklam yok", "veriler sende"),
          "09-paylasim": ("Paylaş", "Emeğini", "paylaş")},
-  "en": {"01-vitrin": ("AYK+", "Workouts, macros, mobility", "all in one app"), "02-antrenman": ("Training", "Log sets in seconds", "auto rest timer"),
-         "03-beslenme": ("Nutrition", "Hit your macros", "built for your goal"), "04-kas-haritasi": ("Muscle map", "See every muscle", "you worked"),
-         "05-ilerleme": ("Progress", "Track your strength", "with estimated 1RM"), "06-besinler": ("Foods", "1,800+ foods", "log in seconds"),
-         "07-mobilite": ("Mobility", "Never skip mobility", "guided routines"), "08-gizlilik": ("Privacy", "No account. No ads.", "your data stays yours"),
-         "09-paylasim": ("Share", "Show your", "hard work")},
+  "en": {"01-vitrin": ("All in one", "Workouts, macros", "and mobility"),
+         "02-antrenman": ("Training", "Log every set", "rest timer auto-starts"),
+         "03-beslenme": ("Nutrition", "Calories & macros", "tracked to your goal"),
+         "04-ilerleme": ("Progress", "See your strength", "climb on the chart"),
+         "05-kas-haritasi": ("Muscle map", "See every muscle", "you worked"),
+         "06-besinler": ("Foods", "1,800+ foods", "add in seconds"),
+         "07-mobilite": ("Mobility", "Guided", "stretch routines"),
+         "08-gizlilik": ("Privacy", "No account, no ads", "your data stays yours"),
+         "09-paylasim": ("Share", "Share your", "workout")},
 }
 BADGES = {"tr": ["Hesap yok", "Reklam yok", "İnternetsiz çalışır"], "en": ["No account", "No ads", "Works offline"]}
-PRIVACY = {"tr": ["Hesap yok, üyelik yok", "Reklam ve izleme yok", "Veriler telefonunda", "Kendi iCloud'una otomatik yedek"],
-           "en": ["No account, no sign-up", "No ads, no tracking", "Data stays on your phone", "Automatic backup to your own iCloud"]}
+MODULES = {"tr": ["Antrenman", "Beslenme", "Mobilite", "İlerleme"], "en": ["Training", "Nutrition", "Mobility", "Progress"]}
+PRIV_CHIPS = {"tr": ["Hesap ve üyelik yok", "Reklam ve izleme yok", "Veriler telefonunda, yedek iCloud'unda"],
+              "en": ["No account, no sign-up", "No ads, no tracking", "Data on your phone, backup in your iCloud"]}
 # boyut adı: (CSS genişlik, CSS yükseklik, ölçek, cihaz)
 SIZES = {"iphone-6.9": (440, 956, 3, "phone"), "iphone-6.5": (428, 926, 3, "phone"), "ipad-13": (1032, 1376, 2, "ipad")}
-STATUS_H = {"phone": 47, "ipad": 24}          # cihazın saat/pil çubuğu (ham ekran bu kadar kısa çekilir)
-RAW_VIEW = {"phone": (390, 844 - 47, 3), "ipad": (820, 1180 - 24, 2)}
+RAW_VIEW = {"phone": (390, 844, 3), "ipad": (820, 1180, 2)}
+HERO_CROP = {"phone": 600, "ipad": 820}   # vitrinde dört bölümün üst kısmı
+
+# Mağazadaki ürün iPhone uygulaması: ekranlar uygulama kipinde çekilir (iCloud yedeği yüklenmiş görünür; test_v87_icloud.py'deki taklit)
+FAKE_NATIVE = """(() => { const st = { text: null, mod: 0 };
+  window.Capacitor = { isNativePlatform: () => true, Plugins: { StatusBar: { setStyle: async () => {} },
+    AykICloud: { status: async () => ({ available: true, exists: st.text != null, modified: st.mod, uploaded: true, uploadError: '' }),
+      write: async o => { st.text = o.text; st.mod = Date.now(); return { ok: true, modified: st.mod, uploaded: true }; },
+      read: async () => { if (st.text == null) { const e = new Error('notfound'); e.code = 'notfound'; throw e; } return { text: st.text }; } } } };
+})();"""
 
 def shoot_raw(p, url, lang, view):
     w, h, s = RAW_VIEW[view]
     b = p.chromium.launch()
     ctx = b.new_context(locale="tr-TR" if lang == "tr" else "en-US", color_scheme="dark", viewport={"width": w, "height": h}, device_scale_factor=s)
+    ctx.add_init_script(FAKE_NATIVE)
     ctx.add_init_script(NO_ANIM + ";window.AYK_PF_FLAT = false;")
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_function("window.aykBooted === true"); pg.evaluate(SETUP, lang); pg.wait_for_timeout(500)
     d = os.path.join(OUT, "ham", lang, view); os.makedirs(d, exist_ok=True)
-    boxes = {}
-    for name, js, root in SHOTS:
+    for name, js in SHOTS:
         pg.evaluate("async () => { " + js + " }"); pg.wait_for_timeout(700)
         pg.evaluate("document.getElementById('toastWrap').innerHTML = ''")
         pg.screenshot(path=os.path.join(d, name + ".png"))
-        sel = CALLOUT_SEL.get(name)
-        if sel:
-            boxes[name] = pg.evaluate("s => { const e = [...document.querySelectorAll(s)].find(x => x.getBoundingClientRect().height > 0); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }", sel)
-    json.dump(boxes, open(os.path.join(d, "kutular.json"), "w"))
     b.close()
     if errs: print("SAYFA HATASI", lang, view, errs[:3])
     return d
 
-STATUS_SVG = """<svg viewBox="0 0 74 13" height="%(h)s" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0.5" width="3" height="11.5" rx="1"/>
-<path d="M31 11.6l2-2.2a3 3 0 0 0-4 0zM27.6 7.9l1.3 1.4a4.6 4.6 0 0 1 6.2 0l1.3-1.4a6.6 6.6 0 0 0-8.8 0zM25.3 5.4l1.3 1.4a8 8 0 0 1 10.8 0l1.3-1.4a10 10 0 0 0-13.4 0z" transform="translate(-1 0)"/>
-<rect x="47.5" y="0.75" width="22" height="11.5" rx="3.3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><rect x="49.5" y="2.7" width="18" height="7.6" rx="1.8"/><path d="M71 4.6v3.8a2 2 0 0 0 0-3.8z" fill-opacity=".45"/></svg>"""
+NOISE = ("data:image/svg+xml;base64," + base64.b64encode(b'<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>').decode())
 
 CSS = """@font-face { font-family: AYKD; src: url(data:font/woff2;base64,%(font)s) format('woff2'); }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%%;overflow:hidden}
-body{background:#030405;font-family:-apple-system,'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;position:relative}
-body:before{content:'';position:absolute;inset:0;background:radial-gradient(90%% 45%% at 50%% 0%%, rgba(31,209,193,.30), transparent 70%%),radial-gradient(70%% 40%% at 50%% 105%%, rgba(31,209,193,.16), transparent 70%%)}
-body:after{content:'';position:absolute;inset:0;opacity:.07;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:%(grid)spx %(grid)spx;
-  -webkit-mask-image:radial-gradient(80%% 50%% at 50%% 0%%,#000,transparent 75%%)}
-.top{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-top:%(top)spx}
+body{background:%(bg)s;font-family:-apple-system,'Segoe UI',system-ui,sans-serif;position:relative}
+body:before{content:'';position:absolute;inset:0;background:radial-gradient(75%% 38%% at 50%% 8%%, rgba(%(rgb)s,.26), transparent 70%%),
+  radial-gradient(90%% 40%% at 50%% 100%%, rgba(%(rgb)s,.12), transparent 70%%)}
+body:after{content:'';position:absolute;inset:0;opacity:.045;background-image:url(%(noise)s);background-size:%(nz)spx %(nz)spx;pointer-events:none;z-index:9}
+.top{position:absolute;left:0;right:0;top:%(top)spx;z-index:3;display:flex;flex-direction:column;align-items:center}
 .brand{display:flex;align-items:center;gap:%(bgap)spx;margin-bottom:%(kgap)spx}
-.brand img{width:%(icon)spx;height:%(icon)spx;border-radius:22%%;box-shadow:0 6px 24px rgba(31,209,193,.35)}
+.brand img{width:%(icon)spx;height:%(icon)spx;border-radius:22%%;box-shadow:0 6px 24px rgba(%(rgb)s,.35)}
 .brand b{font-family:AYKD;font-style:italic;font-weight:800;color:#fff;font-size:%(bfs)spx;letter-spacing:.5px}
-.kick{color:#1FD1C1;font-weight:700;font-size:%(kfs)spx;letter-spacing:.24em;text-transform:uppercase;margin-bottom:%(kgap)spx;display:flex;align-items:center;gap:10px}
-.kick:before,.kick:after{content:'';width:%(line)spx;height:1.5px;background:linear-gradient(90deg,transparent,#1FD1C1)}
-.kick:after{background:linear-gradient(90deg,#1FD1C1,transparent)}
+.kick{color:%(acc)s;font-weight:700;font-size:%(kfs)spx;letter-spacing:.24em;text-transform:uppercase;margin-bottom:%(kgap)spx;display:flex;align-items:center;gap:10px;opacity:.9}
+.kick:before,.kick:after{content:'';width:%(line)spx;height:1.5px;background:linear-gradient(90deg,transparent,%(acc)s)}
+.kick:after{background:linear-gradient(90deg,%(acc)s,transparent)}
 h1{font-family:AYKD,'Arial Narrow',sans-serif;font-style:italic;font-weight:800;color:#fff;text-align:center;text-transform:uppercase;letter-spacing:.3px;
-   font-size:%(fs)spx;line-height:1.0;margin:0 16px;white-space:nowrap}
-h1 span{display:block;background:linear-gradient(90deg,#5FF5E6,#1FD1C1);-webkit-background-clip:text;color:transparent;padding-right:.08em}
-.badges{display:flex;gap:%(bdg)spx;margin-top:%(bdm)spx}
-.badges i{font-style:normal;color:#E7FFFC;font-weight:650;font-size:%(bdf)spx;padding:%(bdp)spx %(bdp2)spx;border-radius:99px;background:rgba(31,209,193,.14);box-shadow:0 0 0 1px rgba(31,209,193,.45) inset}
-.stage{position:relative;z-index:1;flex:1;width:100%%}
-.dev{position:absolute;padding:var(--bz);border-radius:var(--dr);
-  background:linear-gradient(145deg,#3a3d42,#16171a 40%%,#0b0c0d 60%%,#2b2d31);box-shadow:0 0 0 1.5px #4a4d52 inset,0 40px 90px rgba(0,0,0,.8),0 0 120px rgba(31,209,193,.16)}
-.scr{position:relative;border-radius:var(--sr);overflow:hidden;background:#000}
-.sb{display:flex;align-items:center;justify-content:space-between;color:#fff;font-weight:600;background:#000}
-.scr img{display:block;width:100%%}
-.co{position:absolute;z-index:4;border-radius:%(cor)spx;overflow:hidden;box-shadow:0 0 0 1.5px rgba(31,209,193,.7),0 30px 70px rgba(0,0,0,.85),0 0 60px rgba(31,209,193,.25);background-repeat:no-repeat}
-.list{position:relative;z-index:1;margin-top:%(lgap0)spx;width:%(lw)spx;display:flex;flex-direction:column;gap:%(lg)spx}
-.row{display:flex;align-items:center;gap:%(rg)spx;padding:%(rp)spx;border-radius:%(rr)spx;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:0 0 0 1px rgba(255,255,255,.08) inset}
-.ic{flex:none;width:%(ics)spx;height:%(ics)spx;border-radius:%(icr)spx;background:rgba(31,209,193,.14);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(31,209,193,.4) inset}
-.ic svg{width:55%%;height:55%%}
-.row span{color:#fff;font-weight:650;font-size:%(rfs)spx;line-height:1.2}
-.logo{position:relative;z-index:1;margin-top:%(lgap)spx;width:%(licon)spx;height:%(licon)spx;border-radius:22%%;box-shadow:0 10px 40px rgba(31,209,193,.4)}
+   font-size:%(fs)spx;line-height:.98;margin:0 %(m)spx;white-space:nowrap}
+h1 span{display:block;background:linear-gradient(90deg,%(grad)s);-webkit-background-clip:text;color:transparent;padding-right:.08em}
+.pills{display:flex;gap:%(bdg)spx;margin-top:%(bdm)spx;flex-wrap:nowrap}
+.pills i{font-style:normal;color:#fff;font-weight:650;font-size:%(bdf)spx;padding:%(bdp)spx %(bdp2)spx;border-radius:99px;background:rgba(%(rgb)s,.14);box-shadow:0 0 0 1px rgba(%(rgb)s,.45) inset;white-space:nowrap}
+.pills.mods i{background:rgba(255,255,255,.06);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;color:#E4E4E7}
+.scr{position:absolute;z-index:2;overflow:hidden;background:#000;border-radius:%(r)spx;
+  box-shadow:0 0 0 1px rgba(255,255,255,.10) inset,0 %(sy)spx %(sb)spx rgba(0,0,0,.6),0 0 %(gl)spx rgba(%(rgb)s,.18);background-repeat:no-repeat}
+.scr:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 1px rgba(255,255,255,.10) inset}
+.chips{position:absolute;left:0;right:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:%(cg)spx}
+.chip{display:flex;align-items:center;gap:%(rg)spx;width:%(cw)spx;padding:%(cp)spx %(cp2)spx;border-radius:%(cr)spx;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:0 0 0 1px rgba(%(rgb)s,.30) inset}
+.chip .ic{flex:none;width:%(ics)spx;height:%(ics)spx;border-radius:50%%;background:rgba(%(rgb)s,.16);display:flex;align-items:center;justify-content:center}
+.chip .ic svg{width:60%%;height:60%%}
+.chip span{color:#fff;font-weight:650;font-size:%(rfs)spx;line-height:1.25}
 """
-CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#1FD1C1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="%s" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 
 def font_b64():
     import re
@@ -173,86 +195,105 @@ def font_b64():
 
 def b64(path): return base64.b64encode(open(path, "rb").read()).decode()
 
-def device(view, img, dw, u, style=""):
-    """Cihaz çerçevesi; dw = dış genişlik (px). Konum style ile verilir."""
-    ph = view == "phone"; rw = RAW_VIEW[view][0]
-    bz = dw * (0.031 if ph else 0.02); sw = dw - 2 * bz; k = sw / rw
-    sbh = STATUS_H[view] * k
-    sb = (f'<div class="sb" style="height:{sbh:.1f}px;padding:0 {sw * 0.075:.1f}px;font-size:{sbh * (0.32 if ph else 0.5):.1f}px">'
-          f'<span>9:41</span>{STATUS_SVG % {"h": round(sbh * (0.30 if ph else 0.42), 1)}}</div>')
-    vars_ = f"--bz:{bz:.1f}px;--dr:{dw * (0.165 if ph else 0.04):.1f}px;--sr:{sw * (0.135 if ph else 0.025):.1f}px;width:{dw:.1f}px;"
-    return f'<div class="dev" style="{vars_}{style}"><div class="scr">{sb}<img src="data:image/png;base64,{img}"></div></div>', bz, sbh, k
+def screen(img, view, crop, x, y, width, style=""):
+    """Çerçevesiz gerçek ekran: ham görüntünün [üst, alt] kısmı, genişlik width (CSS px)."""
+    rw, rh, _ = RAW_VIEW[view]
+    y0, y1 = crop if crop else (0, rh)
+    y1 = rh if y1 is None else y1
+    k = width / rw; hh = (y1 - y0) * k
+    return (f'<div class="scr" style="left:{x:.1f}px;top:{y:.1f}px;width:{width:.1f}px;height:{hh:.1f}px;'
+            f'background-image:url(data:image/png;base64,{img});background-size:{width:.1f}px auto;background-position:0 {-y0 * k:.1f}px;{style}"></div>'), hh
 
-def page_html(lang, view, w, h, name, kind, raw_dir, fb, icon):
+def page_html(lang, view, w, h, name, kind, raw_dir, theme, crop_key, fb, icon):
     k, l1, l2 = CAPTIONS[lang][name]
+    bg, acc, rgb, grad = THEMES[theme]
     ph = view == "phone"; u = w / (440 if ph else 1032)
-    g = dict(font=fb, grid=int(28 if ph else 44), top=int((40 if ph else 60) * u), kfs=round((12.5 if ph else 20) * u, 1), kgap=int((11 if ph else 16) * u),
-             line=int((22 if ph else 40) * u), fs=round((40 if ph else 66) * u, 1), bgap=int(10 * u), icon=int((34 if ph else 56) * u), bfs=round((24 if ph else 40) * u, 1),
-             bdg=int(8 * u), bdm=int((14 if ph else 22) * u), bdf=round((12.5 if ph else 20) * u, 1), bdp=int((6 if ph else 9) * u), bdp2=int((12 if ph else 18) * u),
-             cor=int((18 if ph else 22) * u), lgap0=int((40 if ph else 64) * u), lw=int(w * (0.84 if ph else 0.62)), lg=int((12 if ph else 18) * u), rg=int((14 if ph else 22) * u),
-             rp=int((16 if ph else 26) * u), rr=int((20 if ph else 30) * u), ics=int((40 if ph else 64) * u), icr=int((12 if ph else 18) * u),
-             rfs=round((16.5 if ph else 27) * u, 1), lgap=int((44 if ph else 70) * u), licon=int((84 if ph else 130) * u))
+    m = (24 if ph else 60) * u                        # yan boşluk
+    g = dict(font=fb, bg=bg, acc=acc, rgb=rgb, grad=grad, noise=NOISE, nz=int(160 * u / 3 * (3 if ph else 2)),
+             top=int((36 if ph else 56) * u), kfs=round((11 if ph else 18) * u, 1), kgap=int((10 if ph else 16) * u), line=int((22 if ph else 40) * u),
+             fs=round((40 if ph else 64) * u, 1), m=int(m), bgap=int(10 * u), icon=int((30 if ph else 48) * u), bfs=round((22 if ph else 36) * u, 1),
+             bdg=int((7 if ph else 12) * u), bdm=int((14 if ph else 22) * u), bdf=round((12 if ph else 19) * u, 1), bdp=int((6 if ph else 9) * u), bdp2=int((12 if ph else 18) * u),
+             r=round((20 if ph else 26) * u, 1), sy=int(14 * u), sb=int(36 * u), gl=int(60 * u),
+             cg=int((10 if ph else 16) * u), cw=int(w - 2 * m), cp=int((13 if ph else 20) * u), cp2=int((16 if ph else 26) * u), cr=int((18 if ph else 26) * u),
+             rg=int((12 if ph else 18) * u), ics=int((30 if ph else 46) * u), rfs=round((15 if ph else 24) * u, 1))
     css = CSS % g
     head = f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>{css}</style></head><body>'
+    title_h = g["fs"] * 0.98 * 2
     if kind == "hero":
-        badges = "".join(f"<i>{x}</i>" for x in BADGES[lang])
-        top = f'<div class="top"><div class="brand"><img src="data:image/png;base64,{icon}"><b>AYK+</b></div><h1>{l1}<span>{l2}</span></h1><div class="badges">{badges}</div></div>'
-        cw = w * (0.66 if ph else 0.47); sw_ = w * (0.54 if ph else 0.40)
-        side = lambda nm, st: device(view, b64(os.path.join(raw_dir, nm + ".png")), sw_, u, st)[0]
-        left = side("01-beslenme", f"left:{-w * (0.05 if ph else 0.0):.0f}px;top:{h * 0.07:.0f}px;transform:rotate(-10deg);filter:brightness(.8)")
-        right = side("03-kas-haritasi", f"right:{-w * (0.05 if ph else 0.0):.0f}px;top:{h * 0.07:.0f}px;transform:rotate(10deg);filter:brightness(.8)")
-        center = device(view, b64(os.path.join(raw_dir, "02-antrenman.png")), cw, u, f"left:{(w - cw) / 2:.0f}px;top:{h * 0.02:.0f}px;z-index:2")[0]
-        return head + top + f'<div class="stage">{left}{right}{center}</div></body></html>'
-    top = f'<div class="top"><div class="kick">{k}</div><h1>{l1}<span>{l2}</span></h1></div>'
+        pills = "".join(f"<i>{x}</i>" for x in BADGES[lang])
+        top = (f'<div class="top"><div class="brand"><img src="data:image/png;base64,{icon}"><b>AYK+</b></div>'
+               f'<h1>{l1}<span>{l2}</span></h1><div class="pills">{pills}</div></div>')
+        y_top = g["top"] + g["icon"] + g["kgap"] + title_h + g["bdm"] + g["bdf"] * 1.3 + 2 * g["bdp"] + (30 if ph else 46) * u
+        gap = (10 if ph else 18) * u; lab = (26 if ph else 38) * u; m = (16 if ph else 48) * u
+        tiles = [("02-antrenman", "gym"), ("01-beslenme", "nutri"), ("05-mobilite", "mob"), ("04-ilerleme", "prog")]
+        rw, rh, _ = RAW_VIEW[view]; ch = HERO_CROP[view]
+        avail = h - (26 if ph else 40) * u - y_top
+        tw = min((w - 2 * m - gap) / 2, ((avail - gap - 2 * lab) / 2) * rw / ch); th = tw * ch / rw
+        x0 = (w - 2 * tw - gap) / 2; y0 = y_top + max(0, (avail - (2 * th + gap + 2 * lab)) * 0.4)
+        out = ""
+        for i, (raw, th_key) in enumerate(tiles):
+            cx = x0 + (i % 2) * (tw + gap); cy = y0 + (i // 2) * (th + lab + gap)
+            sc, _ = screen(b64(os.path.join(raw_dir, raw + ".png")), view, (0, ch), cx, cy, tw)
+            ac = THEMES[th_key][1]
+            out += sc + (f'<div style="position:absolute;z-index:3;left:{cx:.1f}px;top:{cy + th:.1f}px;width:{tw:.1f}px;height:{lab:.1f}px;display:flex;align-items:center;justify-content:center;'
+                         f'gap:{6 * u:.1f}px;color:#fff;font-weight:700;font-size:{g["bdf"]}px"><i style="width:{7 * u:.1f}px;height:{7 * u:.1f}px;border-radius:50%;background:{ac};box-shadow:0 0 {8 * u:.1f}px {ac}"></i>{MODULES[lang][i]}</div>')
+        return head + top + out + "</body></html>"
+    top = f'<div class="top flow"><div class="kick">{k}</div><h1>{l1}<span>{l2}</span></h1></div>'
+    img = b64(os.path.join(raw_dir, dict((o[0], o[2]) for o in ORDER)[name] + ".png"))
+    rw, rh, _ = RAW_VIEW[view]
+    cr = CROPS[view].get(crop_key) or (0, rh)
+    y0, y1 = cr[:2]; y1 = rh if y1 is None else y1
+    x0, x1 = cr[2:4] if len(cr) == 4 else (0, rw)            # isteğe bağlı yatay kırpma (iPad'de ortadaki dar içerik)
+    ch = y1 - y0; cw_ = x1 - x0; posy = 0 if ch >= rh else y0 / (rh - ch) * 100; posx = 0 if cw_ >= rw else x0 / (rw - cw_) * 100
+    maxw = (w - 2 * m if ph else w * 0.56) if kind == "priv" else ((w - 2 * m) if ph else w * 0.64)
+    extra = ""
     if kind == "priv":
-        rows = "".join(f'<div class="row"><div class="ic">{CHECK}</div><span>{x}</span></div>' for x in PRIVACY[lang])
-        return head + top + f'<div class="list">{rows}</div><img class="logo" src="data:image/png;base64,{icon}"></body></html>'
-    raw = dict((o[0], o[2]) for o in ORDER)[name]
-    img = b64(os.path.join(raw_dir, raw + ".png"))
-    dw = w * (0.80 if ph else 0.74)
-    dev, bz, sbh, kk = device(view, img, dw, u, f"left:{(w - dw) / 2:.0f}px;top:{int((26 if ph else 40) * u)}px")
-    co = ""
-    boxes = json.load(open(os.path.join(raw_dir, "kutular.json")))
-    bx = boxes.get(raw)
-    if bx:
-        x, y, bw, bh = bx; pad = 6; x -= pad; y -= pad; bw += 2 * pad; bh += 2 * pad
-        scale = (w * (0.90 if ph else 0.62)) / bw          # büyütülmüş kart genişliği
-        cw_, ch_ = bw * scale, bh * scale
-        rw = RAW_VIEW[view][0]; full_w = rw * scale
-        top_px = int((26 if ph else 40) * u) + bz + sbh + (y + bh) * kk - ch_ * 0.35   # kartın alt kısmı cihazdaki yerine yakın
-        co = (f'<div class="co" style="left:{(w - cw_) / 2:.0f}px;top:{top_px:.0f}px;width:{cw_:.0f}px;height:{ch_:.0f}px;'
-              f'background-image:url(data:image/png;base64,{img});background-size:{full_w:.1f}px auto;background-position:{-x * scale:.1f}px {-y * scale:.1f}px"></div>')
-    return head + top + f'<div class="stage">{dev}{co}</div></body></html>'
+        chips = "".join(f'<div class="chip"><div class="ic">{CHECK % acc}</div><span>{x}</span></div>' for x in PRIV_CHIPS[lang])
+        extra = f'<div class="chips flow">{chips}</div>'
+    logo = ""
+    scr = (f'<div class="stage" data-k="{("p" if kind == "priv" else 0.4)}"><div class="scr" data-ar="{cw_ / ch:.5f}" data-maxw="{maxw:.1f}" '
+           f'style="background-image:url(data:image/png;base64,{img});background-size:{rw / cw_ * 100:.3f}% auto;background-position:{posx:.3f}% {posy:.3f}%"></div>{logo}</div>')
+    gap = int((24 if ph else 36) * u); bot = int((30 if ph else 44) * u)
+    lay = (f'<style>body{{display:flex;flex-direction:column;align-items:center}} .flow{{position:relative;top:auto;margin-top:{g["top"]}px}}'
+           f' .chips.flow{{margin-top:{gap}px}} .stage{{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-start;padding:{gap}px 0 {bot}px;position:relative;z-index:2}}'
+           f' .stage .scr{{position:relative}}</style>')
+    return head + lay + top + extra + scr + "</body></html>"
 
-FIT_JS = """() => { const h = document.querySelector('h1'); let f = parseFloat(getComputedStyle(h).fontSize);
-  while (h.scrollWidth > document.body.clientWidth - 28 && f > 18) { f -= 1; h.style.fontSize = f + 'px'; }
-  const st = document.querySelector('.stage'); if (!st) return;
-  st.querySelectorAll('.dev').forEach(d => { const r = d.getBoundingClientRect(); const lim = innerHeight * 0.975;
-    if (r.bottom > lim && !d.style.transform) { const k = (lim - r.top) / r.height; const w = parseFloat(d.style.width) * k;
-      const L = (innerWidth - w) / 2; d.style.width = w + 'px'; d.style.left = L + 'px';
-      d.style.setProperty('--bz', parseFloat(getComputedStyle(d).getPropertyValue('--bz')) * k + 'px');
-      const sb = d.querySelector('.sb'); sb.style.height = sb.offsetHeight * k + 'px'; } }); }"""
+FIT_JS = """() => { document.querySelectorAll('h1, .pills').forEach(h => { let f = parseFloat(getComputedStyle(h.tagName === 'H1' ? h : h.firstElementChild).fontSize);
+  while (h.scrollWidth > document.body.clientWidth - 24 && f > 10) { f -= 0.5; if (h.tagName === 'H1') h.style.fontSize = f + 'px'; else h.querySelectorAll('i').forEach(i => i.style.fontSize = f + 'px'); } });
+  document.querySelectorAll('.stage .scr').forEach(s => { const st = s.parentElement, cs = getComputedStyle(st);
+    const H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), ar = +s.dataset.ar;
+    const wd = Math.min(+s.dataset.maxw, H * ar); s.style.width = wd + 'px'; s.style.height = wd / ar + 'px';
+    const free = H - wd / ar, lg = st.querySelector('.plogo');
+    if (lg) lg.style.top = (parseFloat(cs.paddingTop) + wd / ar + free / 2) + 'px'; else if (free > 0 && st.dataset.k === 'p') { const c = document.querySelector('.chips'); c.style.marginTop = (parseFloat(getComputedStyle(c).marginTop) + free * 0.42) + 'px'; }
+    else if (free > 0) s.style.marginTop = free * +st.dataset.k + 'px'; }); }"""
 
-def compose(p, raw_dirs):
+def compose(p, raw_dirs, langs, sizes):
     fb = font_b64(); icon = b64(os.path.join(REPO, "icon-512.png")); b = p.chromium.launch()
-    for lang in ("tr", "en"):
-        for size, (w, h, s, view) in SIZES.items():
+    for lang in langs:
+        for size in sizes:
+            w, h, s, view = SIZES[size]
             d = os.path.join(OUT, lang, size); os.makedirs(d, exist_ok=True)
             for f in os.listdir(d): os.remove(os.path.join(d, f))
             ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=s); pg = ctx.new_page()
-            for name, kind, _, _ in ORDER:
-                pg.set_content(page_html(lang, view, w, h, name, kind, raw_dirs[(lang, view)], fb, icon)); pg.wait_for_timeout(200)
+            for name, kind, _, theme, crop_key in ORDER:
+                pg.set_content(page_html(lang, view, w, h, name, kind, raw_dirs[(lang, view)], theme, crop_key, fb, icon)); pg.wait_for_timeout(200)
                 pg.evaluate(FIT_JS)
                 pg.screenshot(path=os.path.join(d, name + ".png"))
             ctx.close()
     b.close()
 
+def arg(flag, default):
+    return [sys.argv[sys.argv.index(flag) + 1]] if flag in sys.argv else default
+
 if __name__ == "__main__":
-    only_compose = "--yalniz-cerceve" in sys.argv   # ham ekranlar varsa yeniden çekmeden yalnız çerçeveyi üret
+    only_compose = "--yalniz-cerceve" in sys.argv   # ham ekranlar varsa yeniden çekmeden yalnız yerleşimi üret
+    langs = arg("--dil", ["tr", "en"]); sizes = arg("--boyut", list(SIZES))
+    views = sorted({SIZES[s][3] for s in sizes})
     with server(REPO) as url, sync_playwright() as p:
         raw = {}
-        for lang in ("tr", "en"):
-            for view in ("phone", "ipad"):
+        for lang in langs:
+            for view in views:
                 raw[(lang, view)] = os.path.join(OUT, "ham", lang, view) if only_compose else shoot_raw(p, url, lang, view)
-        compose(p, raw)
+        compose(p, raw, langs, sizes)
     print("Bitti:", OUT)
