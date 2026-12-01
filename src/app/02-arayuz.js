@@ -27,10 +27,15 @@ function toast(msg, type = "ok", action = null) {
   [...wrap.children].forEach(c => { if (c.textContent === el.textContent) c.remove(); });
   while (wrap.children.length >= 2) ([...wrap.children].find(c => !c.querySelector("button")) || wrap.firstElementChild).remove();   // "Geri al" düğmeli olan en son silinir
   wrap.appendChild(el);
+  toastPlace();
   const life = action ? 6000 : type === "pr" ? 3500 : 2400;
   setTimeout(() => { el.style.transition = "opacity .3s"; el.style.opacity = "0"; }, life);
   setTimeout(() => el.remove(), life + 400);
 }
+
+// v91: bir pencere (alttan açılan sayfa / onay penceresi) açıkken bildirim üste alınır; altta pencerenin Kaydet / Vazgeç düğmelerinin üstüne biniyordu
+function toastOverlayOpen() { return [...document.querySelectorAll('.fixed.inset-0[class*="bg-black/"]')].some(m => !m.classList.contains("hidden")); }
+function toastPlace() { const w = $("toastWrap"); if (w) w.classList.toggle("toast-top", toastOverlayOpen()); }
 
 window.addEventListener("error", e => { toast(t("Hata: {m}", { m: e.message || t("bilinmeyen") }), "error"); });
 
@@ -51,8 +56,9 @@ function openModal(id) {
   const wasHidden = m.classList.contains("hidden");
   m.classList.remove("hidden"); m.classList.add("flex");
   if (wasHidden && typeof animSheetIn === "function") animSheetIn(m);   // v57 ANİM: pencereler
+  toastPlace();
 }
-function closeModal(id) { const m = $(id); m.classList.add("hidden"); m.classList.remove("flex"); }
+function closeModal(id) { const m = $(id); m.classList.add("hidden"); m.classList.remove("flex"); toastPlace(); }
 document.addEventListener("click", e => {
   const el = e.target;
   if (el && el.id && ["customFoodModal", "pickerModal", "exerciseModal", "chartModal", "calModal", "recapModal", "exSheet", "mealModal", "shopModal", "finishModal"].includes(el.id)) closeModal(el.id);
@@ -87,6 +93,7 @@ function uiAsk({ title, message = "", input = null, ok = t("Tamam"), cancel = t(
     const wasHidden = m.classList.contains("hidden");
     m.classList.remove("hidden"); m.classList.add("flex");
     if (wasHidden && typeof animSheetIn === "function") animSheetIn(m);   // v57 ANİM: pencereler
+    toastPlace();
     if (input) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) { /* yoksay */ } }
   });
 }
@@ -96,6 +103,7 @@ function uiDialogDone(okPressed) {
   uiDlg = null;
   const m = $("uiDialog");
   m.classList.add("hidden"); m.classList.remove("flex");
+  toastPlace();
   const inp = $("uiDlgInput");
   inp.blur();
   d.resolve(okPressed ? (d.input ? inp.value : true) : null);
