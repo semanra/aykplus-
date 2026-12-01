@@ -98,8 +98,10 @@ try:
     check(not pg.evaluate(RUNNING, "#proBar"), "1q: azalırken oynamaz")
     # 1r) seri büyüdüğünde sayar
     pg.evaluate("() => { localStorage.setItem('ayk_anim_seri', JSON.stringify({ 'mob-seri': 0, 'mob-hafta': 0 })); state.mobilityLog = {}; state.mobilityLog[todayStr(logicalNow())] = ['x']; state.activeTab = 'mobility'; renderAll(); }")
-    pg.wait_for_timeout(60)
-    check(pg.evaluate(RUNNING, "[data-seri]"), "1r: mobilite serisi artınca sayı pıt yapar")
+    # v91: sabit 60 ms yerine koşul beklenir (WebKit mobilite ekranını çizerken animasyonu birkaç ms geç başlatabiliyor)
+    try: pg.wait_for_function("() => [...document.querySelectorAll('[data-seri]')].some(el => el.getAnimations().some(a => a.playState === 'running'))", timeout=600); r1 = True
+    except Exception: r1 = False
+    check(r1, "1r: mobilite serisi artınca sayı pıt yapar")
     pg.wait_for_timeout(1000)
     seri = pg.evaluate("() => [...document.querySelectorAll('[data-seri]')].map(e => e.textContent)")
     check(all(x.strip() and x.strip() != '0' for x in seri), f"1s: seri son değerde ({seri})")
