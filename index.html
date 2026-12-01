@@ -1806,7 +1806,7 @@
             <div id="pfBackupStatus" class="-my-1"></div>
             <div id="pfICloud" class="hidden space-y-2.5" data-pf-row></div>
             <p id="lastBackupText" class="text-[13px] text-[var(--t-muted)]">Henüz yedek alınmadı.</p>
-            <p class="text-[12.5px] leading-snug text-[var(--t-dim)]" data-t="İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. Ara sıra yedek dosyası kaydedip iCloud Drive'a koy.">İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. Ara sıra yedek dosyası kaydedip iCloud Drive'a koy.</p>
+            <!-- v92: uygulamada iCloud yedeği otomatik; web metni ("iCloud Drive'a koy") yalnız web'de --><p data-web-only class="text-[12.5px] leading-snug text-[var(--t-dim)]" data-t="İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. Ara sıra yedek dosyası kaydedip iCloud Drive'a koy.">İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. Ara sıra yedek dosyası kaydedip iCloud Drive'a koy.</p><p data-native-only class="hidden text-[12.5px] leading-snug text-[var(--t-dim)]" data-t="İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. iCloud yedeği kapalıysa ara sıra yedek dosyası kaydet.">İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. iCloud yedeği kapalıysa ara sıra yedek dosyası kaydet.</p>
             <button onclick="exportBackupFile()" data-pf-title class="t-btn w-full h-[52px] rounded-xl text-[15px]" data-t="Yedek dosyası kaydet">Yedek dosyası kaydet</button>
             <label class="t-btn-ghost w-full h-12 rounded-xl text-[14px] flex items-center justify-center text-center cursor-pointer">
               <span data-t="Dosyadan geri yükle">Dosyadan geri yükle</span>
@@ -1874,7 +1874,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v91</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v92</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>
@@ -8050,6 +8050,7 @@ function fillProfileFields(skipId) {
   $("setZoom").checked = !!st.zoom;   // v86
   $("setRestNotify").checked = st.restNotify !== false; $("setHaptic").checked = st.haptic !== false;   // v89
   document.querySelectorAll("[data-native-only]").forEach(el => el.classList.toggle("hidden", !isNative()));
+  document.querySelectorAll("[data-web-only]").forEach(el => el.classList.toggle("hidden", isNative()));   // v92
   $("setDayStart").value = String(dayStartHour());
   updateBfHint();
 }
@@ -12655,6 +12656,7 @@ Object.assign(EN, {
   "Açığı azalt": "Decrease deficit", "Açığı artır": "Increase deficit",
   "Beslenme → Menülerim'deki hedef kartıyla aynı ayardır.": "This is the same setting as the goal card in Nutrition → Plans.",
   // v58: yedek durumu
+  "İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. iCloud yedeği kapalıysa ara sıra yedek dosyası kaydet.": "Internal backups stay on this phone; if you lose the phone or delete the app, they go too. If iCloud backup is off, save a backup file now and then.",
   "İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. Ara sıra yedek dosyası kaydedip iCloud Drive'a koy.": "Internal backups stay on this phone; if you lose the phone or delete the app, they go too. Now and then, save a backup file and put it in iCloud Drive.",
   "Telefon dışı yedek (dosya)": "Backup file (Files / iCloud)", "Otomatik iç yedek": "On-device auto backup",   // v60: daha anlaşılır
   "Hiç alınmadı": "Never", "Bu cihazda yok": "Not on this device",

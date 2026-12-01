@@ -38,6 +38,7 @@ function fillProfileFields(skipId) {
   $("setZoom").checked = !!st.zoom;   // v86
   $("setRestNotify").checked = st.restNotify !== false; $("setHaptic").checked = st.haptic !== false;   // v89
   document.querySelectorAll("[data-native-only]").forEach(el => el.classList.toggle("hidden", !isNative()));
+  document.querySelectorAll("[data-web-only]").forEach(el => el.classList.toggle("hidden", isNative()));   // v92
   $("setDayStart").value = String(dayStartHour());
   updateBfHint();
 }

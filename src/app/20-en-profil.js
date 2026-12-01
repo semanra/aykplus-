@@ -100,6 +100,7 @@ Object.assign(EN, {
   "Açığı azalt": "Decrease deficit", "Açığı artır": "Increase deficit",
   "Beslenme → Menülerim'deki hedef kartıyla aynı ayardır.": "This is the same setting as the goal card in Nutrition → Plans.",
   // v58: yedek durumu
+  "İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. iCloud yedeği kapalıysa ara sıra yedek dosyası kaydet.": "Internal backups stay on this phone; if you lose the phone or delete the app, they go too. If iCloud backup is off, save a backup file now and then.",
   "İç yedekler bu telefonda durur; telefon kaybolursa ya da uygulama silinirse onlar da gider. Ara sıra yedek dosyası kaydedip iCloud Drive'a koy.": "Internal backups stay on this phone; if you lose the phone or delete the app, they go too. Now and then, save a backup file and put it in iCloud Drive.",
   "Telefon dışı yedek (dosya)": "Backup file (Files / iCloud)", "Otomatik iç yedek": "On-device auto backup",   // v60: daha anlaşılır
   "Hiç alınmadı": "Never", "Bu cihazda yok": "Not on this device",
