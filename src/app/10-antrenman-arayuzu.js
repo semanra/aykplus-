@@ -7,6 +7,7 @@
 // EKİPMAN TİPİ & KİLO KADEMELERİ
 // ---------------------------------------------------------------------------
 const EQUIP_LABEL = { plates: "Plakalı (bar / plaka)", stack: "Ağırlık yığını (makine / kablo)", dumbbell: "Dambıl", bodyweight: "Vücut ağırlığı" };
+const isEquip = v => typeof v === "string" && Object.prototype.hasOwnProperty.call(EQUIP_LABEL, v);   // v94: "constructor" gibi değerler geçmesin
 const EQUIP_SHORT = { plates: "Plakalı", stack: "Makine", dumbbell: "Dambıl", bodyweight: "Vücut ağ." };
 
 function autoEquip(name) {
@@ -18,7 +19,7 @@ function autoEquip(name) {
 }
 function equipOf(ex) {
   if (ex.kind !== "weight") return null;
-  return ex.equip && EQUIP_LABEL[ex.equip] ? ex.equip : autoEquip(ex.name);
+  return isEquip(ex.equip) ? ex.equip : autoEquip(ex.name);
 }
 function usesLevels(ex) { const e = equipOf(ex); return e === "stack" || e === "dumbbell"; }
 
@@ -144,7 +145,7 @@ function updateExEquipUI() {
   $("exLvTitle").textContent = eq === "dumbbell" ? t("Salonundaki dambıl kiloları") : t("Makinenin kilo kademeleri");
 }
 function fillExLevels(v) {
-  $("exEquip").value = v.equip && EQUIP_LABEL[v.equip] ? v.equip : "auto";
+  $("exEquip").value = isEquip(v.equip) ? v.equip : "auto";
   const L = v.levels || null;
   $("exLvStart").value = L && L.mode === "step" ? fmtWNum(num(L.start)) : "";
   $("exLvStep").value = L && L.mode === "step" ? fmtWNum(num(L.step)) : "";

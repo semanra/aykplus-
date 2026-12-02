@@ -59,6 +59,6 @@ Biri hazır bir yedek dosyası verip içine `https://...` adresi koyarsa uygulam
 - `scripts/gizli_tara.py`: her commit'ten önce kendiliğinden çalışan gizli anahtar taraması (git pre-commit kancası; `--hepsi`, `--gecmis`). Üçüncü parti araç (gitleaks) indirmek yerine yalnız Python standart kitaplığı.
 - CLAUDE.md kuralları: tarama kancası atlanmaz; üçüncü parti araç kurmadan önce incelenir ve kullanıcıdan izin alınır.
 
-## Önerilen düzeltme sürümü (onay bekliyor)
+## Düzeltmeler
 
-Madde 2, 3, 4, 5 (+ isteğe bağlı 9) tek küçük sürümde, testleriyle: hepsi web tarafı, kullanıcı verisini değiştirmez (yalnız 2'de dış adresli fotoğraf alanı boşaltılır).
+**v94 (2 Aralık 2026):** madde 2, 3, 4, 5 ve 9 düzeltildi (`tests/test_v94_guvenlik.py`). Madde 1 (ortak adres kökü) depo ayrımında dikkate alınacak; 6–8 ve 10 bilgi amaçlı, şimdilik değişiklik yok.

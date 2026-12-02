@@ -194,7 +194,7 @@ function exKgIn(val, orig, def) {
 }
 function readExLevels() {
   const sel = $("exEquip").value;
-  const equip = EQUIP_LABEL[sel] ? sel : "";
+  const equip = isEquip(sel) ? sel : "";
   const oL = (exModal.orig && exModal.orig.levels) || {};
   const addon = Math.max(0, exKgIn($("exLvAddon").value, oL.addon, 0));
   let levels = null;

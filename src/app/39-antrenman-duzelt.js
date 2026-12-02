@@ -100,7 +100,7 @@ function saveEditLog() {
   if (!d.list.some(x => x.sets.length)) { sayAlert(t("Hiç set kalmadı"), t("Bütün kaydı silmek istiyorsan Geçmiş'teki çöp kutusunu kullan.")); return; }
   snapshot();
   // 1) seansları yaz (setsiz kalan seans silinir); dizinler kayarsın diye sondan başa
-  const byKey = {};
+  const byKey = Object.create(null);   // v94: "constructor" adlı hareket de güvenli
   d.list.forEach(x => { (byKey[x.key] = byKey[x.key] || []).push(x); });
   Object.keys(byKey).forEach(key => {
     const arr = exHist(key);

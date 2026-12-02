@@ -66,7 +66,7 @@ function renderPastDay() {
 
 function pdPickFood() {
   const db = getFoodDB();
-  const cats = {};
+  const cats = Object.create(null);
   Object.keys(db).forEach(id => {
     const f = db[id];
     if (isHiddenFood(f)) return;

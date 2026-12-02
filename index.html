@@ -1885,7 +1885,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v93</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v94</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>
@@ -3548,6 +3548,9 @@ function normalizeStateInner(raw) {
   s.deficit = num(s.deficit, 700);
   s.waterLiters = num(s.waterLiters, 0);
   if (!s.createdAt) s.createdAt = Date.now();
+  // v94 (güvenlik): profil fotoğrafı yalnız cihazda küçültülmüş görsel (data:image/…); yedek dosyasından gelen dış adres
+  // (https://…) her açılışta o sunucuya istek attırırdı → boşaltılır (fotoğraf yeniden seçilebilir)
+  if (typeof s.customIconDataUrl !== "string" || !/^data:image\//i.test(s.customIconDataUrl)) s.customIconDataUrl = "";
   delete s._okunamayanBolumler;   // v41: kurtarma kopyasındaki ham metin kayda taşınmasın
   // v35: bozuk "bugün" tarihi gün geçişini sessizce durdurmasın (checkNewDay bugünün tarihini yazar; arşivlenecek gün uydurulmaz)
   if (typeof s.today !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s.today)) delete s.today;
@@ -6259,7 +6262,7 @@ function exKgIn(val, orig, def) {
 }
 function readExLevels() {
   const sel = $("exEquip").value;
-  const equip = EQUIP_LABEL[sel] ? sel : "";
+  const equip = isEquip(sel) ? sel : "";
   const oL = (exModal.orig && exModal.orig.levels) || {};
   const addon = Math.max(0, exKgIn($("exLvAddon").value, oL.addon, 0));
   let levels = null;
@@ -8629,10 +8632,13 @@ async function restoreFromText(text, opts = {}) {
   return true;
 }
 
+const BACKUP_MAX_BYTES = 50 * 1048576;
 function importBackupFile(event, opts = {}) {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
+  // v94 (güvenlik): çok büyük dosya sekmeyi dondurmasın (5 yıllık yoğun kullanım ~2,2 milyon karakter ≈ 3 MB)
+  if (file.size > BACKUP_MAX_BYTES) { sayAlert(t("Dosya çok büyük"), t("Bu dosya bir AYK+ yedeği olamayacak kadar büyük ({n} MB).", { n: String(Math.round(file.size / 1048576)) })); return; }
   const reader = new FileReader();
   reader.onload = e => restoreFromText(e.target.result, opts);
   reader.onerror = () => sayAlert(t("Dosya okunamadı"), t("Dosya okunamadı."));
@@ -9688,6 +9694,7 @@ function setHistRange(n) { histRange = n; renderProgress(); }
 // EKİPMAN TİPİ & KİLO KADEMELERİ
 // ---------------------------------------------------------------------------
 const EQUIP_LABEL = { plates: "Plakalı (bar / plaka)", stack: "Ağırlık yığını (makine / kablo)", dumbbell: "Dambıl", bodyweight: "Vücut ağırlığı" };
+const isEquip = v => typeof v === "string" && Object.prototype.hasOwnProperty.call(EQUIP_LABEL, v);   // v94: "constructor" gibi değerler geçmesin
 const EQUIP_SHORT = { plates: "Plakalı", stack: "Makine", dumbbell: "Dambıl", bodyweight: "Vücut ağ." };
 
 function autoEquip(name) {
@@ -9699,7 +9706,7 @@ function autoEquip(name) {
 }
 function equipOf(ex) {
   if (ex.kind !== "weight") return null;
-  return ex.equip && EQUIP_LABEL[ex.equip] ? ex.equip : autoEquip(ex.name);
+  return isEquip(ex.equip) ? ex.equip : autoEquip(ex.name);
 }
 function usesLevels(ex) { const e = equipOf(ex); return e === "stack" || e === "dumbbell"; }
 
@@ -9825,7 +9832,7 @@ function updateExEquipUI() {
   $("exLvTitle").textContent = eq === "dumbbell" ? t("Salonundaki dambıl kiloları") : t("Makinenin kilo kademeleri");
 }
 function fillExLevels(v) {
-  $("exEquip").value = v.equip && EQUIP_LABEL[v.equip] ? v.equip : "auto";
+  $("exEquip").value = isEquip(v.equip) ? v.equip : "auto";
   const L = v.levels || null;
   $("exLvStart").value = L && L.mode === "step" ? fmtWNum(num(L.start)) : "";
   $("exLvStep").value = L && L.mode === "step" ? fmtWNum(num(L.step)) : "";
@@ -10769,7 +10776,7 @@ function updateRecipeSummary() {
 }
 function rcAddIngredient() {
   const db = getFoodDB();
-  const cats = {};
+  const cats = Object.create(null);
   Object.keys(db).forEach(id => {
     if (id === rcp.id) return;
     const f = db[id];
@@ -12665,7 +12672,7 @@ Object.assign(EN, {
   // v59: Profil ana ekranı ve bölümleri
   "Kişisel bilgiler": "Personal details", "Fotoğraf, cinsiyet, yaş, boy": "Photo, sex, age, height",
   "Kilo ve hedefler": "Weight and goals", "Hedef, kilo, yağ oranı, su, ölçüler": "Goal, weight, body fat, water, measurements",
-  "Görünüm ve dil": "Appearance and language", "Gizlilik politikası": "Privacy policy", "Destek ve iletişim": "Support and contact", "Tema, dil, birim, yazı boyutu, animasyonlar": "Theme, language, units, text size, animations",
+  "Görünüm ve dil": "Appearance and language", "Gizlilik politikası": "Privacy policy", "Dosya çok büyük": "File too large", "Bu dosya bir AYK+ yedeği olamayacak kadar büyük ({n} MB).": "This file is too large to be an AYK+ backup ({n} MB).", "Destek ve iletişim": "Support and contact", "Tema, dil, birim, yazı boyutu, animasyonlar": "Theme, language, units, text size, animations",
   "Antrenman ve mobilite": "Training and mobility", "Dinlenme, ses, ekran, ısınma, sesli yönlendirme": "Rest, sound, screen, warm-up, voice guidance",
   "Gün geçişi, bulunamayan aramalar": "Day change, searches with no results",
   "Veri ve yedekleme": "Data and backup", "Yedek dosyası, iç yedekler, kayıt alanı": "Backup file, internal backups, storage",
@@ -18132,7 +18139,7 @@ function saveEditLog() {
   if (!d.list.some(x => x.sets.length)) { sayAlert(t("Hiç set kalmadı"), t("Bütün kaydı silmek istiyorsan Geçmiş'teki çöp kutusunu kullan.")); return; }
   snapshot();
   // 1) seansları yaz (setsiz kalan seans silinir); dizinler kayarsın diye sondan başa
-  const byKey = {};
+  const byKey = Object.create(null);   // v94: "constructor" adlı hareket de güvenli
   d.list.forEach(x => { (byKey[x.key] = byKey[x.key] || []).push(x); });
   Object.keys(byKey).forEach(key => {
     const arr = exHist(key);
@@ -18294,7 +18301,7 @@ function renderPastDay() {
 
 function pdPickFood() {
   const db = getFoodDB();
-  const cats = {};
+  const cats = Object.create(null);
   Object.keys(db).forEach(id => {
     const f = db[id];
     if (isHiddenFood(f)) return;

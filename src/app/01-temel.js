@@ -515,6 +515,9 @@ function normalizeStateInner(raw) {
   s.deficit = num(s.deficit, 700);
   s.waterLiters = num(s.waterLiters, 0);
   if (!s.createdAt) s.createdAt = Date.now();
+  // v94 (güvenlik): profil fotoğrafı yalnız cihazda küçültülmüş görsel (data:image/…); yedek dosyasından gelen dış adres
+  // (https://…) her açılışta o sunucuya istek attırırdı → boşaltılır (fotoğraf yeniden seçilebilir)
+  if (typeof s.customIconDataUrl !== "string" || !/^data:image\//i.test(s.customIconDataUrl)) s.customIconDataUrl = "";
   delete s._okunamayanBolumler;   // v41: kurtarma kopyasındaki ham metin kayda taşınmasın
   // v35: bozuk "bugün" tarihi gün geçişini sessizce durdurmasın (checkNewDay bugünün tarihini yazar; arşivlenecek gün uydurulmaz)
   if (typeof s.today !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s.today)) delete s.today;

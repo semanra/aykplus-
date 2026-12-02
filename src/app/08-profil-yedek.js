@@ -605,10 +605,13 @@ async function restoreFromText(text, opts = {}) {
   return true;
 }
 
+const BACKUP_MAX_BYTES = 50 * 1048576;
 function importBackupFile(event, opts = {}) {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
+  // v94 (güvenlik): çok büyük dosya sekmeyi dondurmasın (5 yıllık yoğun kullanım ~2,2 milyon karakter ≈ 3 MB)
+  if (file.size > BACKUP_MAX_BYTES) { sayAlert(t("Dosya çok büyük"), t("Bu dosya bir AYK+ yedeği olamayacak kadar büyük ({n} MB).", { n: String(Math.round(file.size / 1048576)) })); return; }
   const reader = new FileReader();
   reader.onload = e => restoreFromText(e.target.result, opts);
   reader.onerror = () => sayAlert(t("Dosya okunamadı"), t("Dosya okunamadı."));

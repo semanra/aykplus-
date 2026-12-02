@@ -179,7 +179,7 @@ function updateRecipeSummary() {
 }
 function rcAddIngredient() {
   const db = getFoodDB();
-  const cats = {};
+  const cats = Object.create(null);
   Object.keys(db).forEach(id => {
     if (id === rcp.id) return;
     const f = db[id];

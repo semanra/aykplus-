@@ -69,13 +69,18 @@ public class AykOcrPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerControllerD
         }
     }
 
+    // v94: pending yalnız ana iş parçacığında okunur/yazılır (Vision arka planda biter; yarış → nadir çökme)
     private func finishCancelled() {
-        let c = pending; pending = nil
-        c?.reject("cancelled", "cancelled")
+        DispatchQueue.main.async {
+            let c = self.pending; self.pending = nil
+            c?.reject("cancelled", "cancelled")
+        }
     }
     private func finishError(_ msg: String) {
-        let c = pending; pending = nil
-        c?.reject(msg, "error")
+        DispatchQueue.main.async {
+            let c = self.pending; self.pending = nil
+            c?.reject(msg, "error")
+        }
     }
 
     // Bellek için en uzun kenar 2000 px; yön düzeltilmiş
@@ -102,8 +107,10 @@ public class AykOcrPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerControllerD
                     let b = o.boundingBox   // Vision: sol alt köşe başlangıç → sol üste çevrilir
                     lines.append(["text": cand.string, "x": b.origin.x, "y": 1 - b.origin.y - b.size.height, "w": b.size.width, "h": b.size.height])
                 }
-                let c = self.pending; self.pending = nil
-                c?.resolve(["lines": lines])
+                DispatchQueue.main.async {
+                    let c = self.pending; self.pending = nil
+                    c?.resolve(["lines": lines])
+                }
             }
             req.recognitionLevel = .accurate
             req.usesLanguageCorrection = false   // sayılar düzeltilmesin
