@@ -27,16 +27,27 @@
   section + section { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 24px; }
   .date { font-size: 14px; }
   .links a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* v93: uygulama penceresinde (iframe) uygulamanın teması; ana ekran uygulamasında "Uygulamaya dön" */
+  html.t-dark { --bg: #000; --card: #141416; --line: #2A2A2E; --text: #F4F4F5; --muted: #A1A1AA; --acc: #1FD1C1; color-scheme: dark; }
+  html.t-light { --bg: #F2F2F5; --card: #FFFFFF; --line: #E4E4E7; --text: #09090B; --muted: #52525B; --acc: #0E7C72; color-scheme: light; }
+  html.in-app header { display: none; }
+  html.in-app main { padding-top: 4px; }
+  html.in-app body { background: transparent; }
+  html.in-app.t-dark body { background: #141416; }
+  html.in-app.t-light body { background: #FFFFFF; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-weight: 700; text-decoration: none; }
+  .back[hidden] { display: none; }
 </style>
 </head>
 <body>
 <main>
+  <a id="backApp" class="back" href="./" hidden>← Uygulamaya dön · Back to app</a>
   <header><img src="icon.png" alt="" /><h1>AYK+</h1></header>
   <nav class="lang" aria-label="Dil / Language"><a href="#tr" lang="tr">Türkçe</a><a href="#en" lang="en">English</a></nav>
 
   <section id="tr" lang="tr">
     <h1>Gizlilik politikası</h1>
-    <p class="date">Son güncelleme: 30 Kasım 2026</p>
+    <p class="date">Son güncelleme: 2 Aralık 2026</p>
     <div class="box"><p><b>Kısaca:</b> AYK+ senin hakkında hiçbir veri toplamaz. Hesap, sunucu, reklam, analiz ya da izleme aracı yoktur. Girdiğin her şey yalnızca kendi cihazında durur.</p></div>
 
     <h2>1. Verilerin nerede?</h2>
@@ -44,8 +55,8 @@
 
     <h2>2. İnternete ne gider?</h2>
     <ul>
-      <li><b>Barkod okutma:</b> Bir ürünün barkodunu okuttuğunda yalnızca barkod numarası <a href="https://world.openfoodfacts.org/privacy" rel="noopener">Open Food Facts</a>'e gönderilir. Bu istekle cihazının internet adresi (IP) de onlara ulaşır. Başka hiçbir bilgi gönderilmez.</li>
-      <li><b>Uygulama dosyaları:</b> App Store uygulamasının dosyaları uygulamanın içindedir; yalnızca bu gizlilik sayfası ya da destek sayfası açılınca GitHub Pages'e bağlanılır. Web sürümü ise GitHub Pages üzerinden indirilir ve güncellenir. GitHub, sunucu kayıtlarında IP adresini tutabilir (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub gizlilik bildirimi</a>).</li>
+      <li><b>Barkod okutma:</b> Bir ürünün barkodunu okuttuğunda yalnızca barkod numarası <a target="_blank" href="https://world.openfoodfacts.org/privacy" rel="noopener">Open Food Facts</a>'e gönderilir. Bu istekle cihazının internet adresi (IP) de onlara ulaşır. Başka hiçbir bilgi gönderilmez.</li>
+      <li><b>Uygulama dosyaları:</b> App Store uygulamasının dosyaları, bu gizlilik ve destek sayfaları dahil, uygulamanın içindedir; uygulama GitHub Pages'e bağlanmaz. Destek sayfasındaki "Hata bildir" bağlantısına dokunursan GitHub tarayıcıda açılır. Web sürümü ise GitHub Pages üzerinden indirilir ve güncellenir. GitHub, sunucu kayıtlarında IP adresini tutabilir (<a target="_blank" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub gizlilik bildirimi</a>).</li>
       <li><b>Kaynak bağlantıları:</b> Hakkında bölümündeki bir bilimsel kaynağa dokunursan o site tarayıcıda açılır.</li>
     </ul>
 
@@ -79,7 +90,7 @@
 
   <section id="en" lang="en">
     <h1>Privacy policy</h1>
-    <p class="date">Last updated: 30 November 2026</p>
+    <p class="date">Last updated: 2 December 2026</p>
     <div class="box"><p><b>In short:</b> AYK+ collects no data about you. There are no accounts, no servers, no ads and no analytics or tracking tools. Everything you enter stays on your own device.</p></div>
 
     <h2>1. Where is your data?</h2>
@@ -87,8 +98,8 @@
 
     <h2>2. What goes over the internet?</h2>
     <ul>
-      <li><b>Barcode scanning:</b> When you scan a product barcode, only the barcode number is sent to <a href="https://world.openfoodfacts.org/privacy" rel="noopener">Open Food Facts</a>. Your device's internet (IP) address reaches them with that request. Nothing else is sent.</li>
-      <li><b>App files:</b> The App Store app's files are inside the app; it only connects to GitHub Pages when you open this privacy page or the support page. The web version is downloaded and updated from GitHub Pages. GitHub may keep IP addresses in its server logs (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>).</li>
+      <li><b>Barcode scanning:</b> When you scan a product barcode, only the barcode number is sent to <a target="_blank" href="https://world.openfoodfacts.org/privacy" rel="noopener">Open Food Facts</a>. Your device's internet (IP) address reaches them with that request. Nothing else is sent.</li>
+      <li><b>App files:</b> The App Store app's files, including this privacy page and the support page, are inside the app; the app does not connect to GitHub Pages. If you tap "Report a bug" on the support page, GitHub opens in your browser. The web version is downloaded and updated from GitHub Pages. GitHub may keep IP addresses in its server logs (<a target="_blank" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>).</li>
       <li><b>Source links:</b> If you tap a scientific source in the About section, that website opens in your browser.</li>
     </ul>
 
@@ -120,5 +131,22 @@
     <p>If this policy changes, the new version is published on this page with a new date. For questions, see the <a href="support.html#en">support page</a>.</p>
   </section>
 </main>
+<script>
+/* v93: Uygulama penceresinde açıldıysa (iframe) üst bilgi gizlenir ve uygulamanın teması kullanılır (?tema=dark | light).
+   Ana ekran uygulamasında sayfa uygulamanın yerine açıldıysa (eski sürüm) "Uygulamaya dön" düğmesi görünür. */
+(function () {
+  var d = document.documentElement, inApp = false;
+  try { inApp = window.self !== window.top; } catch (e) { inApp = true; }
+  if (inApp) {
+    d.classList.add("in-app");
+    var m = /[?&]tema=(dark|light)/.exec(location.search);
+    if (m) d.classList.add("t-" + m[1]);
+  } else if (window.navigator.standalone === true) {
+    var b = document.getElementById("backApp");
+    b.hidden = false;
+    b.addEventListener("click", function (e) { e.preventDefault(); location.replace("./"); });
+  }
+})();
+</script>
 </body>
 </html>

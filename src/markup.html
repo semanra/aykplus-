@@ -1519,6 +1519,17 @@
     </div>
   </div>
 
+  <!-- v93: gizlilik / destek sayfası penceresi (openDocPage) -->
+  <div id="docModal" class="fixed inset-0 bg-black/80 hidden items-end md:items-center justify-center z-50">
+    <div role="dialog" aria-modal="true" aria-labelledby="docTitle" class="sheet w-full md:max-w-2xl bg-[var(--t-surface)] border-t border-[var(--t-line)] md:border rounded-t-[28px] md:rounded-[28px] text-[var(--t-text)] flex flex-col overflow-hidden" style="height: 92vh;">
+      <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-2 shrink-0">
+        <h3 id="docTitle" class="text-[20px] font-extrabold" data-t="Gizlilik politikası">Gizlilik politikası</h3>
+        <button id="docClose" onclick="closeDocPage()" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-[14px] bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <iframe id="docFrame" src="about:blank" class="flex-1 w-full border-0 block bg-transparent"></iframe>
+    </div>
+  </div>
+
   <!-- PROFİL SAYFASI (tam ekran, yeni tema) — eski Ayarlar penceresinin yerini aldı -->
   <div id="profilePage" data-pf-view="home" class="tm fixed inset-0 z-[47] hidden flex-col text-[var(--t-text)]" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
     <div class="pf-top shrink-0 bg-[var(--t-bg)] border-b border-[var(--t-elev)] px-4 pb-2">
@@ -1857,8 +1868,8 @@
             <p id="pfAboutHealth" class="text-[13px] leading-snug text-[var(--t-muted)]"></p>
             <p id="pfAboutPrivacy" class="text-[13px] leading-snug text-[var(--t-muted)]"></p>
             <div class="grid grid-cols-2 gap-2" data-pf-row>
-              <a id="pfPrivacyLink" href="privacy.html" target="_blank" rel="noopener" data-pf-title class="t-btn-ghost min-h-[44px] px-2 rounded-xl text-[13px] flex items-center justify-center text-center" data-t="Gizlilik politikası">Gizlilik politikası</a>
-              <a id="pfSupportLink" href="support.html" target="_blank" rel="noopener" class="t-btn-ghost min-h-[44px] px-2 rounded-xl text-[13px] flex items-center justify-center text-center" data-t="Destek ve iletişim">Destek ve iletişim</a>
+              <a id="pfPrivacyLink" href="privacy.html" onclick="return openDocPage('privacy')" data-pf-title class="t-btn-ghost min-h-[44px] px-2 rounded-xl text-[13px] flex items-center justify-center text-center" data-t="Gizlilik politikası">Gizlilik politikası</a>
+              <a id="pfSupportLink" href="support.html" onclick="return openDocPage('support')" class="t-btn-ghost min-h-[44px] px-2 rounded-xl text-[13px] flex items-center justify-center text-center" data-t="Destek ve iletişim">Destek ve iletişim</a>
             </div>
             <details id="pfMethod" data-pf-row class="bg-[var(--t-elev)] rounded-2xl px-3.5 py-1">
               <summary class="min-h-[48px] flex items-center cursor-pointer text-[14px] font-semibold text-[var(--t-text)]" data-t="Hesap yöntemi ve kaynaklar">Hesap yöntemi ve kaynaklar</summary>
@@ -1874,7 +1885,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v92</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v93</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>

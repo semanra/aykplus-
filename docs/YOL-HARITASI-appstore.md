@@ -96,6 +96,12 @@ Her aşama ayrı sürüm(ler)dir. Her aşamanın başında plan sunulur ve onay 
 - (23 Kasım 2026, isteğe bağlı) "Bugün yaktığın" bilgisi Sağlık'tan okunup YALNIZCA gösterilir; kalori hedefini ve menüyü değiştirmez (bkz. KALDIRILDI). İzin metinleri, gizlilik formunun güncellenmesi.
 - Eski fikir (14 Kasım): kilo, antrenman ve aktif enerji yazma; isteğe bağlı kilo okuma — ileride ayrıca konuşulur.
 
+### Yayından sonra — kod deposunu gizleme (2 Aralık 2026 kararı)
+- GitHub'da kalınır (Google Sites önerisi reddedildi: GitHub sayfası uygulamanın görünüşüne daha yakın, Issues zaten var).
+- Uygulama yayına girip birkaç gün sorunsuz çalıştıktan SONRA: kod deposunun adı değişir (ör. `aykplus-kod`) ve **gizli** olur; yeni, herkese açık `aykplus-` deposunda yalnızca `privacy.html` + `support.html` (+ `icon.png`) durur, Issues açık → mağazadaki adresler (`https://semanra.github.io/aykplus-/privacy.html`, `/support.html`) aynı kalır.
+- Önce kontrol listesi: (1) web uygulamasından yedek dosyası al, (2) iPhone uygulamasına yükle ve verileri gözle doğrula, (3) ancak sonra web sürümü kapanır / güncellenmez olur (sahibi uygulamada sıfırdan da başlayabilir — bkz. kullanıcı notu), (4) depo gizlenince Codemagic'in depoya erişimini dene (bir derleme başlat).
+- Ayrı destek e-postası: şimdilik yok (destek sayfası + GitHub Issues yeterli; kullanıcı isterse eklenir).
+
 ### Yayından sonra
 - Ana ekran widget'ı (kalan kalori/protein, sıradaki antrenman).
 

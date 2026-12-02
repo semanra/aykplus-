@@ -62,6 +62,7 @@ function closeModal(id) { const m = $(id); m.classList.add("hidden"); m.classLis
 document.addEventListener("click", e => {
   const el = e.target;
   if (el && el.id && ["customFoodModal", "pickerModal", "exerciseModal", "chartModal", "calModal", "recapModal", "exSheet", "mealModal", "shopModal", "finishModal"].includes(el.id)) closeModal(el.id);
+  if (el && el.id === "docModal") closeDocPage();   // v93
 });
 
 // Temalı onay / metin penceresi. Sonuç: onay → true (veya yazılan metin), vazgeç → null.

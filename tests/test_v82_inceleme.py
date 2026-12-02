@@ -27,6 +27,8 @@ try:
     def ctx(locale="tr-TR"):
         c = b.new_context(color_scheme="dark", viewport={"width": 390, "height": 844}, locale=locale, service_workers="block")
         c.add_init_script(TEST_INIT)
+        # 2 Aralık 2026: test internete çıkmasın (Open Food Facts'e gerçek istek gidiyordu) → "ürün yok" yanıtı
+        c.route("**/world.openfoodfacts.org/**", lambda route: route.fulfill(status=404, content_type="application/json", body='{"status":0}', headers={"Access-Control-Allow-Origin": "*"}))
         pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(URL); boot(pg)
         return c, pg
     c, pg = ctx()

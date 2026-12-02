@@ -58,6 +58,19 @@ const METHOD_LINKS = {
   "AMDR: yağ kalorinin %20–35'i": "https://doi.org/10.17226/10490",
   "Whittaker ve Wu 2021 (az yağlı beslenme ve testosteron)": "https://doi.org/10.1016/j.jsbmb.2021.105878"
 };
+// v93: gizlilik / destek sayfaları uygulamanın kendi penceresinde (#docModal, iframe; uygulamadaki kopya → internetsiz de açılır).
+// Eskiden ana ekran uygulamasında sayfa uygulamanın yerine açılıyordu ve geri dönüş yoktu. "?tema=dark|light" sayfaya
+// uygulamanın temasını söyler (sw.js önbellekte sorguyu yok sayar); sayfanın içindeki dış bağlantılar target="_blank" ile Safari'de açılır.
+function openDocPage(page) {
+  const en = curLang() === "en";
+  const f = $("docFrame");
+  $("docTitle").textContent = page === "support" ? t("Destek ve iletişim") : t("Gizlilik politikası");
+  f.setAttribute("title", $("docTitle").textContent);
+  f.setAttribute("src", (page === "support" ? "support.html" : "privacy.html") + "?tema=" + (themeIsLight() ? "light" : "dark") + (en ? "#en" : ""));
+  openModal("docModal");
+  return false;
+}
+function closeDocPage() { closeModal("docModal"); $("docFrame").setAttribute("src", "about:blank"); }
 function renderAbout() {
   const en = curLang() === "en";
   const dec = (n, d) => n.toFixed(d).replace(".", en ? "." : ",");   // ondalık ayırıcı dile göre (Türkçe "1,55", İngilizce "1.55")
@@ -65,8 +78,8 @@ function renderAbout() {
   const li = x => "<li>" + esc(t(x)) + "</li>";
   $("pfAboutHealth").textContent = t(HEALTH_NOTE);
   $("pfAboutPrivacy").textContent = t(PRIVACY_NOTE);
-  $("pfPrivacyLink").setAttribute("href", appPageUrl(en ? "privacy.html#en" : "privacy.html"));   // v61: gizlilik / destek sayfaları (depoda, GitHub Pages); v86: uygulamada web adresi (Safari)
-  $("pfSupportLink").setAttribute("href", appPageUrl(en ? "support.html#en" : "support.html"));
+  $("pfPrivacyLink").setAttribute("href", en ? "privacy.html#en" : "privacy.html");   // v61: gizlilik / destek sayfaları; v93: dokununca uygulama penceresinde (openDocPage)
+  $("pfSupportLink").setAttribute("href", en ? "support.html#en" : "support.html");
   $("pfMethodBody").innerHTML = [
     "<p><b>" + t("Günlük harcama.") + "</b> " + t("Dinlenirken harcadığın enerji Mifflin-St Jeor denklemiyle bulunur. Yağ oranını girdiysen bunun yerine yağsız kütleye dayalı Katch-McArdle denklemi kullanılır. Sonra hareketlilik çarpanıyla çarpılır.") + "</p>",
     "<p><b>" + t("Hareketlilik çarpanları") + "</b> " + t("(antrenman günü · dinlenme günü): az hareketli {l0} · {l1}, orta {m0} · {m1}, çok hareketli {h0} · {h1}.", {

@@ -108,10 +108,12 @@ try:
     n = pg.evaluate("window.__sh.length")
     pg.evaluate("void shareShopList()"); pg.wait_for_function(f"window.__sh.length > {n}")
     check(isinstance(pg.evaluate("window.__sh[window.__sh.length - 1].text"), str), "alışveriş listesi metin olarak paylaşıldı")
-    # gizlilik / destek: Safari'de web adresi
+    # gizlilik / destek: v93'ten beri uygulamanın kendi penceresinde (ayrıntı test_v93_belge.py)
     pg.evaluate("openProfile('about')"); pg.wait_for_timeout(80)
-    check(pg.get_attribute("#pfPrivacyLink", "href") == "https://semanra.github.io/aykplus-/privacy.html", "uygulama: gizlilik bağlantısı web adresi")
-    check(pg.get_attribute("#pfSupportLink", "href").startswith("https://semanra.github.io/aykplus-/support.html"), "uygulama: destek bağlantısı web adresi")
+    check(pg.get_attribute("#pfPrivacyLink", "href") == "privacy.html", "uygulama: gizlilik bağlantısı uygulamadaki sayfa")
+    pg.evaluate("openDocPage('support')"); pg.wait_for_timeout(80)
+    check(pg.is_visible("#docModal") and pg.get_attribute("#docFrame", "src") == "support.html?tema=dark", "uygulama: destek sayfası uygulama penceresinde")
+    pg.evaluate("closeDocPage()")
     check("| app |" in pg.evaluate("diagText()"), "tanılamada ortam 'app'")
     # dosya adındaki yasak karakterler
     check(pg.evaluate("nativeSafeName('a/b:c?.json')") == "a-b-c-.json", "dosya adı temizleniyor")

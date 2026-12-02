@@ -12,12 +12,18 @@ Bu klasör uygulamanın tüm kaynak kodu ve geçmişi (git) ile birlikte gelir.
 
    npm install
    npm run build
-   pip install playwright
-   python -m playwright install chromium
+   pip install playwright pillow numpy scipy
+   python -m playwright install chromium webkit
    npm test
+   npm run test:webkit
 
    - "npm run build" src/ klasöründeki dosyalardan index.html'i üretir. index.html'i elle düzenlemeyin.
-   - "npm test" 8 test paketini çalıştırır; hepsi geçmeli.
+   - "npm test" bütün test paketlerini (2 Aralık 2026: 82) Chromium'da, "npm run test:webkit" iPhone'daki
+     Safari motorunda (WebKit) çalıştırır; ikisinde de hepsi geçmeli.
+   - pillow: kontrol aracı (npm run kontrol) ve görsel testleri; numpy + scipy: 3D kas haritası testi
+     (tests/test_v68_kas3d.py). Bunlar kurulu değilse o testler hata verir.
+   - Bir kez: python scripts/gizli_tara.py --kur  (her commit'ten önce yanlışlıkla eklenmiş
+     anahtar / şifre var mı diye bakar)
 
 3) Uygulamayı bilgisayarda açıp denemek için:
 

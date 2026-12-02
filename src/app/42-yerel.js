@@ -14,9 +14,7 @@ function capPlugin(name) {
   if (C.Plugins && C.Plugins[name]) return C.Plugins[name];
   try { return C.registerPlugin ? C.registerPlugin(name) : null; } catch (e) { return null; }
 }
-// Uygulamanın içinden açılan sayfalar (gizlilik, destek) web adresinden Safari'de açılır; yerel dosyaya gidilirse geri dönüş yok
-const WEB_BASE = "https://semanra.github.io/aykplus-/";
-function appPageUrl(page) { return isNative() ? WEB_BASE + page : page; }
+// v93: gizlilik / destek sayfaları web adresinden değil, uygulamanın kendi penceresinde açılır (openDocPage, 08-profil-yedek.js)
 
 // ---------------------------------------------------------------------------
 // Dosya paylaşma (yedek, CSV, paylaşım kartı): WKWebView'da <a download> çalışmaz →
