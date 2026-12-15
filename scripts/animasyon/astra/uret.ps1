@@ -33,6 +33,7 @@ try {
         if ($LASTEXITCODE -ne 0) {throw 'lif.py'}
     }
     Invoke-AykBlender 'sema_malzeme.py'
+    if (-not $env:ACILAR) { & (Join-Path $PSScriptRoot 'karsilastir.ps1') }
 } finally {
     foreach ($key in $onceki.Keys) {
         [Environment]::SetEnvironmentVariable($key,$onceki[$key])

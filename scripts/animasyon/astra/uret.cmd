@@ -15,6 +15,7 @@ if /i "%~1"=="doku-hazir" goto render
 "%BL%\5.3\python\bin\python.exe" scripts/animasyon/lif.py 4096 || goto hata
 :render
 "%BL%\blender.exe" %SAHNE% scripts/animasyon/sema_malzeme.py || goto hata
+if not defined ACILAR powershell.exe -NoProfile -File scripts\animasyon\karsilastir.ps1 || goto hata
 popd
 exit /b 0
 :hata

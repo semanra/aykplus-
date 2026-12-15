@@ -5,7 +5,8 @@ kl=Path(__file__).resolve().parent
 sys.path.insert(0,str(kl))
 import heykel,ortak
 b=bpy.data.objects['AYK_Govde'];r=b.parent
-heykel.govde(b,r)
+# Liflerin omuzla esnemesi i?in kal?b?, son hacim d?zeltmesinden ?nce ?rnekle.
+heykel.govde(b,r,kalip=True)
 ortak.dinlenme_pozu(r)
 for s,k in [('L',1),('R',-1)]:
     ortak.dondur(r,'upperleg01.'+s,(0,1,0),2.5*k)

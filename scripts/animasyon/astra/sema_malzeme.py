@@ -11,6 +11,8 @@ OUT.mkdir(exist_ok=True)
 sc=bpy.context.scene
 b=bpy.data.objects['AYK_Govde']; rig=b.parent
 heykel.govde(b,rig)
+import duzeltici
+duzeltici.kur(b,rig)
 ayar=json.loads(os.getenv('VURGU','{"Ön Bacak":1,"Arka Bacak & Kalça":0.65,"İç Bacak":0.36}'))
 def resim(ad):
     im=bpy.data.images.load(str(D/ad),check_existing=True)
@@ -133,8 +135,18 @@ ct.links.new(blur.outputs[0],add.inputs[7])
 ct.links.new(add.outputs[2],out.inputs[0])
 sc.frame_set(1)
 def kamera(ad):
-    aci={'on':0,'capraz':35,'yan':90,'arka':180,'kafa_on':0,'kafa_yan':90}[ad]
-    if ad.startswith('kafa'):
+    aci={'on':0,'capraz':35,'yan':90,'arka':180,'kafa_on':0,'kafa_yan':90,'omuz_yan':90,'omuz_capraz':35,'squat_alt':35}[ad]
+    if ad.startswith('omuz'):
+        from mathutils import Vector
+        sc.camera.data.lens=78
+        ortak.kamera(aci,1.11,1.51,1.451)
+        sc.camera.location+=Vector((.166,-.012,0))
+    elif ad=='squat_alt':
+        sc.camera.data.lens=50
+        ortak.kamera(aci,2.35,1.05,.625)
+        from mathutils import Vector
+        sc.camera.location+=Vector((-.213,-.149,0))
+    elif ad.startswith('kafa'):
         sc.camera.data.lens=85
         ortak.kamera(aci,1.03,1.68,1.675)
     else:
@@ -150,7 +162,13 @@ if os.getenv('KAYDET','1')=='1':
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(D/'ayk.blend'))
-for ad in os.getenv('ACILAR','on,capraz,yan,arka,kafa_on,kafa_yan').split(','):
+acilar=os.getenv('ACILAR','on,capraz,yan,arka,kafa_on,kafa_yan,omuz_yan,omuz_capraz,squat_alt').split(',')
+for ad in sorted(acilar,key=lambda a:a=='squat_alt'):
+    if ad=='squat_alt':
+        import squat
+        kare=max(range(squat.KARE),key=lambda f:squat.egri(f/squat.KARE))
+        sc.frame_set(kare)
+        print('Squat',kare,squat.poz(squat.egri(kare/squat.KARE)))
     if not ad:continue
     kamera(ad)
     sc.render.filepath=str(OUT/(ad+'.png'))

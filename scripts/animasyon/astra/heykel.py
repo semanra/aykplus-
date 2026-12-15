@@ -1,15 +1,79 @@
-"""Dinlenme ağında oranlar, boyun ve manken başı. Ölçüler verilen MPFB gövdesinde mm."""
+﻿"""Dinlenme ağında oranlar, boyun ve manken başı. Ölçüler verilen MPFB gövdesinde mm."""
 import bpy, bmesh, math
 import numpy as np
 from math import sin,cos,pi,exp,sqrt
-from mathutils import Vector
+from mathutils import Vector, Matrix
 import ortak
 
 def gec(a,b,x):
     t=max(0,min(1,(x-a)/(b-a)))
     return t*t*(3-2*t)
 
-def govde(b,rig):
+def omuz_kusagi(b,rig):
+    """Pozdaki silueti mm ile biçimlendir, ters ağırlıklı dönüşümle A pozuna taşı."""
+    me=b.data
+    bpy.context.view_layer.update()
+    ev=b.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    poz=[v.co.copy() for v in ev.data.vertices]
+    kemik={g.index:g.name for g in b.vertex_groups if g.name in rig.data.bones and rig.data.bones[g.name].use_deform}
+    mat={i:rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() for i,n in kemik.items()}
+    for v,p in zip(me.vertices,poz):
+        X,y,z=p*1000
+        x=abs(X)
+        if z<1130 or z>1660 or x>345:continue
+        def g(c,r):return exp(-(c/r)**2)
+        s=1 if X>0 else -1
+        on=gec(-20,-72,y)
+        ar=gec(4,61,y)
+        # Üst trapezin boyundan akromiona eğimi ve dış ucun üzerindeki çentik.
+        t=gec(1485,1580,z)*gec(1650,1590,z)
+        dz=t*(6*g(x-66,30)-25*g(x-153,60)-11*g(x-206,62))
+        # Dış konturda eklemden dirseğe kadar kademeli daralma.
+        dis=gec(123,294,x)*gec(1185,1460,z)
+        dx=-44*dis+4*gec(202,292,x)*g(z-1375,58)
+        # Klaviküler, lateral ve spinal deltoid. Ön ve arka başlar kolun
+        # iki yanına açılır, altta humerustaki ortak yapışmaya doğru iner.
+        cap=gec(1320,1418,z)*gec(1590,1512,z)
+        ant=g(x-224+.32*(z-1470),54)*g(z-1479,88)
+        post=g(x-227+.26*(z-1470),58)*g(z-1467,84)
+        lat=g(x-276,49)*g(z-1464,68)
+        dy=cap*(-on*(34*ant+15*lat)+ar*(23*post+9*lat))
+        dx+=cap*(6*lat-2*g(z-1410,30)*gec(220,289,x))
+        dz+=6*g(x-232,56)*g(z-1540,40)
+        # Pektoralin sternum çizgisi ve alt kenarı, koltuk altında incelen dış uç.
+        alt=1344+42*(x/160)**4
+        pc=on*gec(180,121,x)*gec(alt-12,alt+38,z)*gec(1556,1482,z)
+        dy-=pc*(12+19*g(x-83,79))*g(z-1446,101)*(.56+.44*gec(0,32,x))
+        dy+=on*4*g(x-169+.44*(z-1460),18)*g(z-1460,70)
+        # Latissimusun alt ucu bele dokunmadan kaybolur.
+        kanat=gec(1135,1300,z)*gec(1455,1340,z)*gec(76,154,x)*gec(191,163,x)
+        dx+=kanat*(8+6*ar)*gec(-80,-15,y)
+        dy+=ar*kanat*9
+        if abs(dx)+abs(dy)+abs(dz)<.0001:continue
+        w={a.group:a.weight for a in v.groups if a.group in mat}
+        if not w:continue
+        # MPFB'de kol sarkınca karşılıklı geçen iki koltuk altı yüzeyini
+        # aynı konumdaki gövde ve kol ağırlıklarını ayırarak aç.
+        pay=sum(a for i,a in w.items() if kemik[i].startswith('upperarm'))
+        oyuk=gec(1270,1340,z)*gec(1460,1400,z)*gec(133,170,x)*gec(225,187,x)*gec(76,34,abs(y))
+        dx+=oyuk*(23*gec(.21,.83,pay)-8)
+        # Üst kapağı köprücük kemiğine bağla, göğüs dış ucunun kolla sürüklenmesini azalt.
+        yan='L' if s>0 else 'R'
+        sabit=b.vertex_groups['shoulder01.'+yan]
+        k=gec(1315,1440,z)*gec(285,174,x)*(.56+.26*gec(1480,1560,z))
+        for i in list(w):
+            if not kemik[i].startswith('upperarm') or k==0:continue
+            a=k*w[i]
+            w[i]-=a
+            w[sabit.index]=w.get(sabit.index,0)+a
+            b.vertex_groups[i].add([v.index],w[i],'REPLACE')
+            sabit.add([v.index],w[sabit.index],'REPLACE')
+        M=Matrix(((0,)*4,)*4)
+        for i,a in w.items():M+=mat[i]*(a/sum(w.values()))
+        v.co=M.inverted() @ (p+Vector((s*dx,dy,dz))*.001)
+    me.update()
+
+def govde(b,rig,kalip=False):
     # Makroları ve yardımcı nokta maskesini pişir. UV, ağırlık ve kemikler korunur.
     for m in b.modifiers: m.show_viewport=(m.type=='MASK')
     ev=b.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -99,6 +163,7 @@ def govde(b,rig):
         for j,aci in enumerate([8,1,-3,-5],2):
             ortak.dondur(rig,"finger%d-1.%s"%(j,side),(1,0,0),aci)
     ortak.dondur(rig,"head",(1,0,0),2)
+    if not kalip:omuz_kusagi(b,rig)
     return b
 
 def egri(rows,t):
@@ -122,8 +187,8 @@ def bas(rig,mat):
     # z, genişlik yarısı, öndeki ve arkadaki y, çene altından kulağa yükselme, düzlem
     rows=[(1608,5,-116,-109,0,1),(1611,21,-131,-88,6,1),
           (1619,39,-141,-52,18,.94),(1632,55,-144,-17,25,.87),
-          (1651,64,-143,12,27,.84),(1673,69,-144,35,21,.87),
-          (1698,75,-143,51,12,.92),(1721,78,-144,61,5,.95),
+          (1651,64,-143,18,21,.84),(1673,69,-144,40,12,.87),
+          (1698,75,-143,52,7,.92),(1721,78,-144,61,5,.95),
           (1745,78,-145,64,0,.97),(1768,78,-145,62,0,.98),
           (1794,75,-141,54,0,1),(1816,67,-131,41,0,1),
           (1834,52,-112,21,0,1),(1847,31,-87,-6,0,1),(1853,11,-62,-32,0,1),(1854,1,-48,-46,0,1)]

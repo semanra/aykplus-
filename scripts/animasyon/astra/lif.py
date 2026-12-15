@@ -198,6 +198,11 @@ def boya(p):
         serit(z,u,1533,1682,[48,69,82,89],[106,100,99,95],mix,.44,.2,2)
         serit(z,u,1550,1702,[103,112,123,138],[164,157,149,141],mix,.49,.28,-2)
         serit(z,u,1556,1700,[165,158,153,159],[192,188,184,181],mix,.42,.31)
+        # Ense tabanında ve kulağın altında lifler mat baş tonuna karışır.
+        yum=sm(1601,1667,z+11*np.cos(u/62))*sm(95,63,x)
+        a*=1-yum
+        h*=1-yum
+        f*=1-yum
     return (np.clip(np.stack([.64+a*.77,.49+h*.86,.5+f*.53],-1),0,1)*255+.5).astype('uint8')
 
 if __name__=='__main__':

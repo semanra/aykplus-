@@ -109,46 +109,47 @@ def poz(p):
     }
 
 
-# --- animasyon: her kareye anahtar
-sc = bpy.context.scene
-sc.render.fps = FPS
-sc.frame_start, sc.frame_end = 0, KARE - 1
-rapor = []
-for f in range(KARE):
-    p = egri(f / KARE)
-    m = poz(p)
-    # ayak kayması ölçümü (bilek dinlenme yerinden ne kadar oynadı)
-    m["topuk_kayma_mm"] = max((eklem(rig, "foot." + s) - R["bilek" + s]).length * 1000 for s in "LR")
-    rapor.append((f, p, m))
-    for pb in rig.pose.bones:
-        pb.keyframe_insert("location", frame=f)
-        pb.keyframe_insert("rotation_quaternion" if pb.rotation_mode == "QUATERNION" else "rotation_euler", frame=f)
+if __name__ == "__main__":
+    # --- animasyon: her kareye anahtar
+    sc = bpy.context.scene
+    sc.render.fps = FPS
+    sc.frame_start, sc.frame_end = 0, KARE - 1
+    rapor = []
+    for f in range(KARE):
+        p = egri(f / KARE)
+        m = poz(p)
+        # ayak kayması ölçümü (bilek dinlenme yerinden ne kadar oynadı)
+        m["topuk_kayma_mm"] = max((eklem(rig, "foot." + s) - R["bilek" + s]).length * 1000 for s in "LR")
+        rapor.append((f, p, m))
+        for pb in rig.pose.bones:
+            pb.keyframe_insert("location", frame=f)
+            pb.keyframe_insert("rotation_quaternion" if pb.rotation_mode == "QUATERNION" else "rotation_euler", frame=f)
 
-with open(os.path.join(OUT, "form_raporu.txt"), "w", encoding="utf-8") as fh:
-    fh.write("kare\tderinlik\tdiz_buk\tkalca_buk\tgovde_egim\tbilek_kayma_mm\n")
-    for f, p, m in rapor:
-        fh.write(f"{f}\t{p:.2f}\t{m['diz']:.1f}\t{m['kalca']:.1f}\t{m['govde']:.1f}\t{m['topuk_kayma_mm']:.1f}\n")
-alt = max(rapor, key=lambda r: r[1])[2]
-print(f"ALT NOKTA: diz {alt['diz']:.1f}°, kalça {alt['kalca']:.1f}°, gövde eğimi {alt['govde']:.1f}°")
-print("EN FAZLA BILEK KAYMASI mm:", max(r[2]["topuk_kayma_mm"] for r in rapor))
+    with open(os.path.join(OUT, "form_raporu.txt"), "w", encoding="utf-8") as fh:
+        fh.write("kare\tderinlik\tdiz_buk\tkalca_buk\tgovde_egim\tbilek_kayma_mm\n")
+        for f, p, m in rapor:
+            fh.write(f"{f}\t{p:.2f}\t{m['diz']:.1f}\t{m['kalca']:.1f}\t{m['govde']:.1f}\t{m['topuk_kayma_mm']:.1f}\n")
+    alt = max(rapor, key=lambda r: r[1])[2]
+    print(f"ALT NOKTA: diz {alt['diz']:.1f}°, kalça {alt['kalca']:.1f}°, gövde eğimi {alt['govde']:.1f}°")
+    print("EN FAZLA BILEK KAYMASI mm:", max(r[2]["topuk_kayma_mm"] for r in rapor))
 
-ortak.vurgu_ayarla(body, {"Ön Bacak": 1.0, "Arka Bacak & Kalça": 1.0, "İç Bacak": 0.45})
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "squat.blend"))
-
-# --- kontrol: alt noktada 4 açıdan sabit görüntü
-alt_kare = max(rapor, key=lambda r: r[1])[0]
-sc.frame_set(alt_kare)
-for a, ad in ((0, "on"), (35, "capraz"), (90, "yan"), (180, "arka")):
-    ortak.kamera(a, mesafe=3.3, yukseklik=0.95, hedef_z=0.72)
-    sc.render.filepath = os.path.join(OUT, f"alt_{ad}.png")
-    bpy.ops.render.render(write_still=True)
-
-if not KONTROL:
-    sc.render.image_settings.file_format = "PNG"
-    for a, ad in ((35, "capraz"), (90, "yan")):
-        ortak.kamera(a, mesafe=3.3, yukseklik=0.95, hedef_z=0.78)
-        sc.render.filepath = os.path.join(OUT, ad, "kare_")
-        bpy.ops.render.render(animation=True)
-    ortak.kamera(35, mesafe=3.3, yukseklik=0.95, hedef_z=0.78)
+    ortak.vurgu_ayarla(body, {"Ön Bacak": 1.0, "Arka Bacak & Kalça": 1.0, "İç Bacak": 0.45})
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "squat.blend"))
-print("TAMAM")
+
+    # --- kontrol: alt noktada 4 açıdan sabit görüntü
+    alt_kare = max(rapor, key=lambda r: r[1])[0]
+    sc.frame_set(alt_kare)
+    for a, ad in ((0, "on"), (35, "capraz"), (90, "yan"), (180, "arka")):
+        ortak.kamera(a, mesafe=3.3, yukseklik=0.95, hedef_z=0.72)
+        sc.render.filepath = os.path.join(OUT, f"alt_{ad}.png")
+        bpy.ops.render.render(write_still=True)
+
+    if not KONTROL:
+        sc.render.image_settings.file_format = "PNG"
+        for a, ad in ((35, "capraz"), (90, "yan")):
+            ortak.kamera(a, mesafe=3.3, yukseklik=0.95, hedef_z=0.78)
+            sc.render.filepath = os.path.join(OUT, ad, "kare_")
+            bpy.ops.render.render(animation=True)
+        ortak.kamera(35, mesafe=3.3, yukseklik=0.95, hedef_z=0.78)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "squat.blend"))
+    print("TAMAM")
