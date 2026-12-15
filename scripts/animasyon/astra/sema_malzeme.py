@@ -10,9 +10,13 @@ OUT=KL.parents[1]/'sonuc'
 OUT.mkdir(exist_ok=True)
 sc=bpy.context.scene
 b=bpy.data.objects['AYK_Govde']; rig=b.parent
+import silu_oturt
+silu_oturt.hazirla()
 heykel.govde(b,rig)
 import duzeltici
 duzeltici.kur(b,rig)
+import temas
+temas.kur(b,rig)
 ayar=json.loads(os.getenv('VURGU','{"Ön Bacak":1,"Arka Bacak & Kalça":0.65,"İç Bacak":0.36}'))
 def resim(ad):
     im=bpy.data.images.load(str(D/ad),check_existing=True)
@@ -82,7 +86,7 @@ vur=op('MULTIPLY',aktif,nab.outputs[0],-1090,-660)
 ciz=op('SUBTRACT',lif,.5,-1300,0)
 katsayi=op('ADD',op('MULTIPLY',vur,.41,-1100,-270),.58,-900,-170)
 doku=op('ADD',ton,op('MULTIPLY',ciz,katsayi,-680,0),-480,240)
-doku=op('MAXIMUM',doku,.14,-280,240)
+doku=op('MAXIMUM',doku,.055,-280,240)
 tq=ortak.hex_lin('#1FD1C1')
 renk=mix('MIX',(.875,.875,.875,1),tq,op('POWER',vur,.68,-650,-440),-170,-165)
 bag(mix('MULTIPLY',renk,doku,1,85,185),s.inputs['Base Color'])
@@ -99,7 +103,7 @@ su=b.modifiers.new('Detay','SUBSURF');su.levels=1;su.render_levels=2
 tx=bpy.data.textures.new('Anatomi','IMAGE');tx.image=resim('tx_form.png');tx.extension='EXTEND'
 dp=b.modifiers.new('Kas kesiti','DISPLACE')
 dp.texture=tx;dp.texture_coords='UV';dp.uv_layer='Lif'
-dp.strength=float(os.getenv('KABAR','.0062'));dp.mid_level=.49
+dp.strength=float(os.getenv('KABAR','.005'));dp.mid_level=.49
 b.modifiers.move(0,2)
 print([m.name for m in b.modifiers])
 sc.render.engine='BLENDER_EEVEE'
@@ -163,6 +167,25 @@ if os.getenv('KAYDET','1')=='1':
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(D/'ayk.blend'))
 acilar=os.getenv('ACILAR','on,capraz,yan,arka,kafa_on,kafa_yan,omuz_yan,omuz_capraz,squat_alt').split(',')
+if os.getenv('ORTO','0' if os.getenv('ACILAR') else '1')=='1':
+    # Sadece ortografik karşılaştırmada kas vurgusunu sıfırla
+    n=vur.node.inputs[0]
+    nt.links.remove(n.links[0])
+    n.default_value=0
+    sc.camera.data.type='ORTHO'
+    sc.camera.data.ortho_scale=2
+    sc.render.resolution_x,sc.render.resolution_y=800,2000
+    for ad,aci in [('yan',90),('on',0),('arka',180)]:
+        ortak.kamera(aci,3,.925,.925)
+        sc.render.filepath=str(silu_oturt.T/('orto_'+ad+'.png'))
+        bpy.ops.render.render(write_still=True)
+    sc.camera.data.type='PERSP'
+    sc.render.resolution_x=sc.render.resolution_y=720
+    nt.links.new(aktif,n)
+su.levels=2
+P,E=silu_oturt.al(b)
+np.save(silu_oturt.T/'son.npy',silu_oturt.sinir(P,E))
+su.levels=1
 for ad in sorted(acilar,key=lambda a:a=='squat_alt'):
     if ad=='squat_alt':
         import squat

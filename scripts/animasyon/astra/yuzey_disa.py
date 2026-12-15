@@ -1,20 +1,21 @@
-"""Doku hesaplamak için deformasyondan önceki UV ve şema pozundaki konumlar."""
+"""UV pişirme için son dinlenme pozundaki alt bölünmüş ağı dışa aktar."""
 import bpy,sys,numpy as np
 from pathlib import Path
 kl=Path(__file__).resolve().parent
 sys.path.insert(0,str(kl))
-import heykel,ortak
-b=bpy.data.objects['AYK_Govde'];r=b.parent
-# Liflerin omuzla esnemesi i?in kal?b?, son hacim d?zeltmesinden ?nce ?rnekle.
-heykel.govde(b,r,kalip=True)
-ortak.dinlenme_pozu(r)
-for s,k in [('L',1),('R',-1)]:
-    ortak.dondur(r,'upperleg01.'+s,(0,1,0),2.5*k)
+import heykel,silu_oturt as so
+so.hazirla()
+b=bpy.data.objects['AYK_Govde']
+heykel.govde(b,b.parent)
+sub=b.modifiers.new('Örnek','SUBSURF')
+sub.levels=1
+b.modifiers.move(1,0)
+P,E=so.al(b)
 me=b.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
 me.calc_loop_triangles()
-co=np.array([v.co[:] for v in me.vertices],np.float32)
-tv=np.array([t.vertices[:] for t in me.loop_triangles])
+n=np.array([v.normal[:] for v in me.vertices],np.float32)
+tv=np.array([t.vertices[:] for t in me.loop_triangles],np.int32)
 uv=np.array([l.uv[:] for l in me.uv_layers['Lif'].data],np.float32)
 tuv=uv[np.array([t.loops[:] for t in me.loop_triangles])]
-print(co.min(0),co.max(0),tuv.min((0,1)),tuv.max((0,1)))
-np.savez(kl.parents[1]/'build/animasyon/sema/yuzey.npz',co=co,tv=tv,tuv=tuv)
+np.savez(so.T/'poz.npz',co=np.column_stack((P,n)).astype('f'),tv=tv,tuv=tuv)
+np.save(so.T/'kesit.npy',so.sinir(P,E))

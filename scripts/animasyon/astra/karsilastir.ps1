@@ -1,42 +1,55 @@
-# Karsilastirma panosu. Her siluet kendi tepe ve taban sinirina gore olceklenir.
-$ErrorActionPreference = 'Stop'
+param([string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe')
+$ErrorActionPreference='Stop'
+$kok=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$gecici=Join-Path $kok 'build\tmp'
+$env:TEMP=$gecici
+$env:TMP=$gecici
+$env:PYTHONDONTWRITEBYTECODE='1'
+$env:BLENDER_USER_CONFIG=Join-Path $gecici 'config'
+$env:BLENDER_USER_CACHE=Join-Path $gecici 'cache'
+& $Blender --background --factory-startup --python-exit-code 1 --python (Join-Path $PSScriptRoot 'olcum.py')
+if ($LASTEXITCODE -ne 0) {throw 'olcum.py'}
 Add-Type -AssemblyName System.Drawing
-$kok = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$pano = [System.Drawing.Bitmap]::new(1920,900)
-$g = [System.Drawing.Graphics]::FromImage($pano)
+$pano=[System.Drawing.Bitmap]::new(3160,1540)
+$g=[System.Drawing.Graphics]::FromImage($pano)
 $g.Clear([System.Drawing.Color]::Black)
-$g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-$g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-function Add-AykGorunum([string]$dosya,[int]$merkez,[int]$yari,[int]$sira) {
-    $b=[System.Drawing.Bitmap]::new((Join-Path $kok $dosya))
+$g.InterpolationMode=[System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+$g.PixelOffsetMode=[System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+function Add-AykGorunum([string]$ad,[double]$merkez,[double]$ust,[double]$boy,[int]$x,[int]$en) {
+    $im=[System.Drawing.Bitmap]::new((Join-Path $kok $ad))
     try {
-        $ust=$b.Height
-        $alt=-1
-        # Orta bolumdeki bas ve ayaklar, turkuaz halenin disinda kalir.
-        for ($x=$merkez-$yari; $x -lt $merkez+$yari; $x+=3) {
-            for ($y=0; $y -lt $ust; $y++) {
-                if ($b.GetPixel($x,$y).R -gt 38) { $ust=$y; break }
-            }
-            for ($y=$b.Height-1; $y -gt $alt; $y--) {
-                if ($b.GetPixel($x,$y).R -gt 38) { $alt=$y; break }
-            }
-        }
-        if ($alt -le $ust) {throw $dosya}
-        $k=860.0/($alt-$ust+1)
-        $hedef=[System.Drawing.RectangleF]::new(384*$sira+192-$yari*$k,20-2*$k,2*$yari*$k,860+4*$k)
-        $kaynak=[System.Drawing.RectangleF]::new($merkez-$yari,$ust-2,2*$yari,$alt-$ust+5)
-        $g.DrawImage($b,$hedef,$kaynak,[System.Drawing.GraphicsUnit]::Pixel)
-        Write-Output "$dosya $merkez ($ust - $alt)"
-    } finally {$b.Dispose()}
+        $w=$en*$boy/1480
+        $hedef=[System.Drawing.RectangleF]::new($x,26,$en,1488)
+        $kaynak=[System.Drawing.RectangleF]::new(($merkez-$w/2),($ust-$boy*4/1480),$w,($boy*1488/1480))
+        $g.DrawImage($im,$hedef,$kaynak,[System.Drawing.GraphicsUnit]::Pixel)
+    } finally {$im.Dispose()}
 }
 try {
-    Add-AykGorunum 'referans/sema_renkli_tam.png' 480 435 0
-    Add-AykGorunum 'sonuc/on.png' 360 128 1
-    Add-AykGorunum 'referans/sema_renkli_tam.png' 1354 435 2
-    Add-AykGorunum 'sonuc/arka.png' 360 128 3
-    Add-AykGorunum 'sonuc/yan.png' 345 120 4
+    Add-AykGorunum 'referans/anatomy.jpg' 196.67 18 983 0 580
+    Add-AykGorunum 'build/tmp/orto_on.png' 400 71 1858 580 580
+    Add-AykGorunum 'referans/anatomy.jpg' 573 18 983 1160 580
+    Add-AykGorunum 'build/tmp/orto_arka.png' 400 71 1858 1740 580
+    Add-AykGorunum 'referans/anatomy_yan.png' 881.6 49 2260 2320 420
+    Add-AykGorunum 'build/tmp/orto_yan.png' 352 71 1858 2740 420
     $pano.Save((Join-Path $kok 'sonuc/karsilastirma.png'),[System.Drawing.Imaging.ImageFormat]::Png)
-} finally {
-    $g.Dispose()
-    $pano.Dispose()
+} finally {$g.Dispose();$pano.Dispose()}
+# Fark haritasinin aciklamasi
+$im=[System.Drawing.Bitmap]::new((Join-Path $gecici 'fark.png'))
+$g=[System.Drawing.Graphics]::FromImage($im)
+$font=[System.Drawing.Font]::new('Segoe UI',24,[System.Drawing.FontStyle]::Bold)
+$g.TextRenderingHint='AntiAliasGridFit'
+function Add-AykMetin([string]$metin,[int]$x,[int]$y,[string]$renk) {
+    $firca=[System.Drawing.SolidBrush]::new([System.Drawing.ColorTranslator]::FromHtml($renk))
+    $g.DrawString($metin,$font,$firca,($x-$g.MeasureString($metin,$font).Width/2),$y)
+    $firca.Dispose()
 }
+try {
+    $baslik=Get-Content (Join-Path $gecici 'iou.txt') -Encoding UTF8
+    Add-AykMetin $baslik[0] 380 15 '#E2E8EF'
+    Add-AykMetin $baslik[1] 1140 15 '#E2E8EF'
+    Add-AykMetin $baslik[2] 1790 15 '#E2E8EF'
+    Add-AykMetin 'Ortak alan' 415 1952 '#ABB7CA'
+    Add-AykMetin ('Yaln'+[char]305+'z '+[char]231+'izim') 1030 1952 '#FF8056'
+    Add-AykMetin ('Yaln'+[char]305+'z model') 1645 1952 '#23EBDA'
+    $im.Save((Join-Path $kok 'sonuc/silu_karsilastirma.png'),[System.Drawing.Imaging.ImageFormat]::Png)
+} finally {$g.Dispose();$font.Dispose();$im.Dispose()}

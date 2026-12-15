@@ -137,6 +137,9 @@ def govde(b,rig,kalip=False):
     for _ in range(6):
         bmesh.ops.smooth_vert(bm,verts=boyun,factor=.43,use_axis_x=True,use_axis_y=True,use_axis_z=True)
     bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    # Açık boyun kesiti yüzünden Blender ters yön seçebilir.
+    if bm.calc_volume(signed=True)<0:
+        bmesh.ops.reverse_faces(bm,faces=list(bm.faces))
     for f in bm.faces:f.smooth=True
     bm.to_mesh(me);bm.free()
     me.update()
@@ -163,7 +166,10 @@ def govde(b,rig,kalip=False):
         for j,aci in enumerate([8,1,-3,-5],2):
             ortak.dondur(rig,"finger%d-1.%s"%(j,side),(1,0,0),aci)
     ortak.dondur(rig,"head",(1,0,0),2)
-    if not kalip:omuz_kusagi(b,rig)
+    if not kalip:
+        omuz_kusagi(b,rig)
+        import silu_oturt
+        silu_oturt.uygula(b,rig)
     return b
 
 def egri(rows,t):
@@ -208,8 +214,15 @@ def bas(rig,mat):
             # Kesintisiz burun sırtı, yumuşak uç, filtresiz alt yüz ve mandibula
             h+=12*g(0,1714,10,26)+12.6*g(0,1694,10.5,11)+4*g(10,1691,9,7)
             h+=3*g(0,1669,27,17)+3.2*g(0,1631,23,12)+5*g(47,1651,18,21)
-            y-=h*gec(0,.48,c)
-        return x,y,z
+            y-=.27*h*gec(0,.48,c)
+            # Ana çizimdeki düz yanak yüzeyleri ve mandibula kırığı
+            hat=31+.395*(z-1625)
+            alt=gec(1615,1644,z)*gec(1731,1703,z)
+            yan=gec(hat-5,hat+6,u)
+            y+=alt*gec(0,.46,c)*(5.4*yan-3.8*gec(hat-28,hat-4,u))
+            y-=gec(0,.48,c)*3.5*gec(40,63,u)*gec(1690,1734,z)*gec(1800,1760,z)
+        # Çizimdeki kısa çene, düz yüz ve öne taşınmış kranium
+        return .939*x,.975*y-13,1854+(z-1854)*.885
     ag(128,106,yuz)
     for sg in (-1,1):
         def kulak(a,t):
@@ -220,7 +233,7 @@ def bas(rig,mat):
             h=exp(-((u*u+v*v-.63)/.22)**2)
             x=sg*(76+v*4+u*9+q*10+(3.3*h-4*exp(-5*(u*u+v*v)))*gec(0,.4,q))
             y=-32+u*(17+2*v)+6*v-3.5*q
-            return x,y,1712+31*v
+            return x*.927,y-5,1726+26*v
         ag(48,42,kulak)
     me=bpy.data.meshes.new('Kranium')
     me.from_pydata(verts,[],faces)

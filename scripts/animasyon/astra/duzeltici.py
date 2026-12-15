@@ -90,12 +90,13 @@ def kur(b,rig):
         guc=np.clip((aci('L')-.75)/1.1,0,1)
         tepe=np.exp(-((v+.083)/.075)**2-((u-.004)/.075)**2)
         ust=np.clip((h+.058)/.076,0,1)
-        V[:,2]+=.033*guc*tepe*ust**2*(3-2*ust)
+        V[:,2]+=.019*guc*tepe*ust**2*(3-2*ust)
         X,Y,Z=ref[sec].T
         kapak=np.exp(-((abs(X)-.20)/.064)**2-((Y+.061)/.145)**2-((Z-1.51)/.091)**2)
-        V[:,1]+=guc*kapak*((Y+.055)*.22+(Z-1.5)*.32)
-        V[:,1]+=guc*kapak*(Y-.028)*.38*np.exp(-((Y-.028)/.035)**2)
+        V[:,1]+=guc*kapak*((Y+.055)*.11+(Z-1.5)*.13)
         delta=(np.linalg.inv(M)@(V-Q)[:,:,None])[:,:,0]
+        gecis=np.clip((Z-1.265)/.09,0,1)
+        delta*=(gecis**2*(3-2*gecis))[:,None]
         keys.append(delta)
         acilar.append(aci('L'))
     for pb in rig.pose.bones:pb.matrix_basis=eski[pb.name]

@@ -9,7 +9,8 @@ b=bpy.data.objects['AYK_Govde']
 r=b.parent
 bpy.data.objects['AYK_Bas'].hide_viewport=True
 assert [m.type for m in b.modifiers]==['SUBSURF','DISPLACE','ARMATURE']
-assert len(b.data.shape_keys.key_blocks)==7
+assert len(b.data.shape_keys.key_blocks)==8
+assert 'Squat.Temas' in b.data.shape_keys.key_blocks
 assert all(im.packed_file for im in bpy.data.images if im.name.startswith('tx_'))
 def oku():
     dg=bpy.context.evaluated_depsgraph_get()
@@ -23,6 +24,8 @@ def bolge():
     f=np.empty(3*len(me.loop_triangles),np.int32)
     me.loop_triangles.foreach_get('vertices',f)
     F=f.reshape(-1,3)
+    # Render ayrıntısında karın, kalça ve diz temaslarını da tara.
+    if detay:return F
     merkez=P[F].mean(1)
     return F[(abs(merkez[:,0])>.06)&(merkez[:,2]>1.1)]
 def kontrol(f,T):
@@ -59,7 +62,9 @@ for detay in [False,True]:
         poz_hazirla(f)
         toplam+=kontrol(f,T)
         if f==42:
+            assert b.data.shape_keys.key_blocks['Squat.Temas'].value>.99
             assert all(b.data.shape_keys.key_blocks['Omuz.'+s+'.3'].value>.99 for s in 'LR')
     poz_hazirla('ileri')
     toplam+=kontrol('ileri',T)
     print('Detay',detay,'ucgen',len(T),'poz',len(kareler)+1,'kesisim',toplam,flush=True)
+    if toplam:raise RuntimeError('Ağda kesişim var')

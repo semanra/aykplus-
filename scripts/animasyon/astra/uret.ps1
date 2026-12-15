@@ -29,11 +29,17 @@ try {
     }
     if (-not $DokuHazir) {
         Invoke-AykBlender 'yuzey_disa.py'
-        & $python (Join-Path $PSScriptRoot 'lif.py') 4096
-        if ($LASTEXITCODE -ne 0) {throw 'lif.py'}
+        & $python (Join-Path $PSScriptRoot 'anatomi.py') 4096
+        if ($LASTEXITCODE -ne 0) {throw 'anatomi.py'}
     }
     Invoke-AykBlender 'sema_malzeme.py'
-    if (-not $env:ACILAR) { & (Join-Path $PSScriptRoot 'karsilastir.ps1') }
+    if (-not $env:ACILAR) {
+        & (Join-Path $PSScriptRoot 'karsilastir.ps1') -Blender $Blender
+        if ($env:KAYDET -ne '0') {
+            & $Blender --background --factory-startup --gpu-backend opengl build/animasyon/sema/ayk.blend --python-exit-code 1 --python (Join-Path $PSScriptRoot 'omuz_test.py')
+            if ($LASTEXITCODE -ne 0) {throw 'omuz_test.py'}
+        }
+    }
 } finally {
     foreach ($key in $onceki.Keys) {
         [Environment]::SetEnvironmentVariable($key,$onceki[$key])
