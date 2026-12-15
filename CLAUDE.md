@@ -25,7 +25,7 @@ src/app/            ← Uygulama mantığı, bölümlere ayrılmış (v34). Derl
                       00-depolama (v41: IndexedDB, ayna, iç yedekler) · 01-temel (yardımcılar, durum) · 02-arayuz (bildirim, pencere, ses, sayaç, gün dönümü, sekmeler, tema)
                       03-beslenme · 04-besinler-barkod · 05-secici-hareket · 06-mobilite · 07-grafik-ilerleme
                       08-profil-yedek · 09-kas-plaka-koc-takviye · 10-antrenman-arayuzu · 11-mutfak-akilli
-                      12-besin-veritabani · 13-cizim-baslat (renderAll + başlat) · 14-ornek-icerik · 15-kurulum · 16-dil · 17-sozluk-en · 18-en-ortak · 19-en-beslenme · 20-en-profil · 21-en-antrenman · 22-en-mobilite · 23-en-ilerleme-kurulum · 24-en-besin · 25-en-rehber · 27-animasyon (v55) · 26-birim (v53: lb / in gösterim yardımcıları) · 28-yazi-boyutu (v61) · 29-csv (v61) · 30-gorsel (v63: hareket görseli eşlemesi EX_IMG) · 31-paylasim (v67: paylaşım kartları + #shareModal) · 32-kas-harita (v68: 3D kas haritası çizicisi) · 33-kutuphane (v73: hareket kütüphanesi bölümleri/ekipman/favoriler; v74: hareketi değiştir) · 34-superset (v75) · 35-takvim (v76) · 36-ozet (v77: aylık/yıllık özet) · 37-not (v78: hareket notu `state.exNotes`) · 38-cila-anim (v80: yeni özelliklerin animasyonları) · 39-antrenman-duzelt (v85) · 40-elle-hedef (v85) · 41-gecmis-gun (v85) · 42-yerel (v86: iPhone uygulaması yardımcıları `isNative`/`capPlugin`/`nativeShareFile`, yakınlaştırma `applyZoom`, tanılama `diagLog`) · 43-icloud (v87: iCloud yedeği, yalnız uygulamada; Swift tarafı `ios/App/App/AykICloudPlugin.swift`) · 44-etiket-oku (v88: etiket fotoğrafı okuma `parseLabelLines`, yalnız uygulamada; Swift `AykOcrPlugin.swift`) · 45-sayac-yerel (v89: dinlenme bildirimi / titreşim / kilit ekranı sayacı `nativeTimerSync`, yalnız uygulamada; Swift `AykLivePlugin.swift` + uzantı `ios/App/AykSayac/`)
+                      12-besin-veritabani · 13-cizim-baslat (renderAll + başlat) · 14-ornek-icerik · 15-kurulum · 16–25 dil ve İngilizce sözlük · 26–45 sonradan eklenen bölümler (adları içeriğini söyler; ls src/app). YALNIZ iPhone uygulamasında çalışanlar ve Swift karşılıkları: 42-yerel (`isNative`/`capPlugin`/`nativeShareFile`, `applyZoom`, `diagLog`) · 43-icloud (`AykICloudPlugin.swift`) · 44-etiket-oku (`AykOcrPlugin.swift`) · 45-sayac-yerel (`AykLivePlugin.swift` + uzantı `ios/App/AykSayac/`)
                       (NOT: t()/applyStaticI18n üst düzey değerlendirme sırasında ÇALIŞMAZ; açılış async, EN sabiti sonradan tanımlı)
 img/kas-3d-etiket.png, img/kas-3d-isik.webp  ← v68 3D kas haritası (etiket: palet gri indeks×17 = MUSCLES sırası + 2; ışık: gri). Üretim scripts/gorsel/kas_3d.py; boyama src/app/32-kas-harita.js
 img/olcu/           ← v64 ölçü rehberi görselleri <anahtar>.webp (6 adet; üretim scripts/gorsel/olcu.py)
@@ -119,7 +119,7 @@ npm run kontrol      # son commit ile karşılaştırma: 53 ekran × 2 tema piks
 
 **Vücut haritası (v68):** 3D görünümlü harita (Gemini Pro, kullanıcının aboneliğiyle üretildi; kaynak `tasarimlar/_paylasim/3d/kaynak-3d-gemini-tam.jpg`), `src/app/32-kas-harita.js` ile canvas'ta boyanır: koyu temada parlak turkuaz + ışıma, aydınlıkta açık gri figür + kontur ("Aydınlık 3"); parlaklık mutlak set sayısıyla (`muscleLevel`: tek antrenman 1→8+, hafta 1→20+). Paylaşım kartı, Antrenman "KAS YÜKÜ" ve bitiş özetinde. Küçük kaslar (`MINOR_MUSCLES`: Ön Kol, Boyun, İç Bacak, Kaval) listelerde yalnız çalışıldıysa ve yorumsuz.
 
-**Beslenme bölümü teması (v13, "Emerald Obsidian", uygulandı):** zemin `#050706`; kart `#0E1210` (çizgi `#1A211D`); yükseltilmiş `#151B18`; metin beyaz / `#94A3B8` / `#7C8A9E`; **vurgu zümrüt yeşili `#22C55E`**, dolu düğme `#15803D` + beyaz yazı (v28'de `#16A34A`'dan koyulaştırıldı, kontrast 3,3 → 5,0); özet kartı yeşil degrade (`.n-hero`). Makro renkleri: protein `#58B9F7`, karb `#E5B85B`, yağ `#E27C66`, su `#4EA8DE`, aşım `#FB7185`. Sınıflar `n-*` (bkz. `src/markup.html`). Kaynak: kullanıcının gönderdiği tasarım dosyası (`ayk_beslenme_tema_ux_st_dyosu.tsx`, 4 tema içeriyordu; Emerald Obsidian seçildi). İlerleme v29'da "Grafit + kaynak renkleri" ile yeni temada (öneri B + A'dan Genel'deki 4 kutu ve tartı düğmesi; `tasarimlar/ilerleme-ozet.md`); Mobilite v27'de lavanta temaya geçti (`tasarimlar/mobilite-son.html`), v28'de zemini indigo-siyah. Tasarım denetimi: `docs/ANALIZ-tasarim.md`.
+**Beslenme bölümü teması (v13, "Emerald Obsidian", uygulandı):** zemin `#050706`; kart `#0E1210` (çizgi `#1A211D`); yükseltilmiş `#151B18`; metin beyaz / `#94A3B8` / `#7C8A9E`; **vurgu zümrüt yeşili `#22C55E`**, dolu düğme `#15803D` + beyaz yazı; özet kartı yeşil degrade (`.n-hero`). Makro renkleri: protein `#58B9F7`, karb `#E5B85B`, yağ `#E27C66`, su `#4EA8DE`, aşım `#FB7185`. Sınıflar `n-*` (bkz. `src/markup.html`). İlerleme v29'da "Grafit + kaynak renkleri" ile yeni temada (öneri B + A'dan Genel'deki 4 kutu ve tartı düğmesi; `tasarimlar/ilerleme-ozet.md`); Mobilite v27'de lavanta temaya geçti (`tasarimlar/mobilite-son.html`), v28'de zemini indigo-siyah. Tasarım denetimi: `docs/ANALIZ-tasarim.md`.
 
 ## 8. Kullanıcıyla çalışma şekli
 
@@ -135,9 +135,9 @@ npm run kontrol      # son commit ile karşılaştırma: 53 ekran × 2 tema piks
 
 ## 9. Yol haritası
 
-Bütün sürüm geçmişi (v6–v61; her sürümün kararları, kullanıcı tercihleri, gerekçeler): **`docs/SURUM-GECMISI.md`**. Bir özelliğin neden öyle olduğunu ararken önce oraya bak; yeni sürüm notunu oraya ekle.
+Bütün sürüm geçmişi (v6–v94; her sürümün kararları, kullanıcı tercihleri, gerekçeler): **`docs/SURUM-GECMISI.md`**. Bir özelliğin neden öyle olduğunu ararken önce oraya bak; yeni sürüm notunu oraya ekle.
 
-Son durum: **v94 (2 Aralık 2026)** — güvenlik incelemesi düzeltmeleri. Her sürümün (v6–v94) ayrıntısı, kararları ve gerekçeleri: `docs/SURUM-GECMISI.md`. v61–v94'ten kalan, her işte geçerli kurallar:
+Son durum: **v94 (2 Aralık 2026)** — güvenlik incelemesi düzeltmeleri. v61–v94'ten kalan, her işte geçerli kurallar:
 - (v94) Kullanıcı/yedek verisinden gelen bir metni nesne anahtarı yaparken `Object.create(null)` veya `Map` kullan.
 - (v93) Uygulamanın içinden kendi sayfasına (aynı kapsamda bir .html) ASLA doğrudan gidilmez — ana ekran uygulamasında geri dönüş yok; pencerede göster (`openDocPage`, `#docModal`). Uygulama GitHub Pages'e hiç bağlanmaz.
 - (v89) `ios/App/AykSayac` uzantısının `MARKETING_VERSION`'ı uygulamanınkiyle aynı olmalı (CI yalnız derleme numarasını eşitler). Sürüm öncesi `npm run sim` (sanal kullanıcı simülasyonu); v90'dan beri ayrıca `npm run sim:dokunma`, `npm run sim:zaman`.
@@ -148,7 +148,7 @@ Son durum: **v94 (2 Aralık 2026)** — güvenlik incelemesi düzeltmeleri. Her 
 - (v61) Yazı boyutu derlemede `--fs` çarpanıyla; JS'te satır içi font-size yazma. Yeni ağ isteği eklenirse gizlilik sayfasını (`privacy.html`) güncelle.
 - Sıra: `docs/YOL-HARITASI-appstore.md` → "Güncel sıra" (Aşama 6 mağaza → 7 Sağlık, yalnız gösterim). KALDIRILDI: yakılan kaloriye göre günlük değişen kalori hedefi. Telefon dışına OTOMATİK yedek PWA'da mümkün değil (iPhone uygulamasında iCloud).
 
-**App Store (14 Kasım 2026 kararı):** uygulama herkese açık App Store'a çıkacak (TR + EN, önce ücretsiz, abonelik sonra, geliştirici hesabı alındı). Sıra ve kararlar: `docs/YOL-HARITASI-appstore.md` (Aşama 1: depolama temeli). Durum raporu: `docs/ANALIZ-appstore.md`.
+**App Store (14 Kasım 2026 kararı):** uygulama herkese açık App Store'a çıkacak (TR + EN, önce ücretsiz, abonelik sonra, geliştirici hesabı alındı). Sıra ve kararlar: `docs/YOL-HARITASI-appstore.md`. Durum raporu: `docs/ANALIZ-appstore.md`.
 
 Sıradaki adaylar (kullanıcı onayı gerekir):
 - Pişmiş / çiğ dönüştürücü (v14–v18 planında madde 6; kullanıcı "şimdilik olmasın" dedi).
