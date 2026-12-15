@@ -16,6 +16,11 @@ $yerel = @{
     BLENDER_USER_CACHE=(Join-Path $gecici 'cache')
     PYTHONDONTWRITEBYTECODE='1'
     PYTHONUTF8='1'
+    OPENBLAS_NUM_THREADS='2'
+    HAREKET='final'
+    BOY='720'
+    ORNEK='40'
+    PYTHONWARNINGS='ignore::DeprecationWarning'
 }
 function Invoke-AykBlender([string]$Betik) {
     & $Blender --background --factory-startup --gpu-backend opengl build/animasyon/karakter.blend --python-exit-code 1 --python (Join-Path $PSScriptRoot $Betik)
@@ -29,17 +34,19 @@ try {
     }
     if (-not $DokuHazir) {
         Invoke-AykBlender 'yuzey_disa.py'
-        & $python (Join-Path $PSScriptRoot 'anatomi.py') 4096
+        & $python (Join-Path $PSScriptRoot 'anatomi.py') 3072
         if ($LASTEXITCODE -ne 0) {throw 'anatomi.py'}
     }
     Invoke-AykBlender 'sema_malzeme.py'
-    if (-not $env:ACILAR) {
-        & (Join-Path $PSScriptRoot 'karsilastir.ps1') -Blender $Blender
-        if ($env:KAYDET -ne '0') {
-            & $Blender --background --factory-startup --gpu-backend opengl build/animasyon/sema/ayk.blend --python-exit-code 1 --python (Join-Path $PSScriptRoot 'omuz_test.py')
-            if ($LASTEXITCODE -ne 0) {throw 'omuz_test.py'}
-        }
-    }
+    & $Blender --background --factory-startup --python-exit-code 1 --python (Join-Path $PSScriptRoot 'video.py')
+    if ($LASTEXITCODE -ne 0) {throw 'video.py'}
+    & $Blender --background --factory-startup --python-exit-code 1 --python (Join-Path $PSScriptRoot 'dogrula.py')
+    if ($LASTEXITCODE -ne 0) {throw 'dogrula.py'}
+    & (Join-Path $PSScriptRoot 'kontak.ps1')
+    & (Join-Path $PSScriptRoot 'hedef.ps1')
+    & (Join-Path $PSScriptRoot 'karsilastir.ps1') -Blender $Blender
+    & $Blender --background --factory-startup build/animasyon/final/squat.blend --python-exit-code 1 --python (Join-Path $PSScriptRoot 'kontrol.py')
+    if ($LASTEXITCODE -ne 0) {throw 'kontrol.py'}
 } finally {
     foreach ($key in $onceki.Keys) {
         [Environment]::SetEnvironmentVariable($key,$onceki[$key])

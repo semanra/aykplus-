@@ -1,4 +1,4 @@
-﻿"""Dinlenme ağında oranlar, boyun ve manken başı. Ölçüler verilen MPFB gövdesinde mm."""
+"""Dinlenme ağında oranlar, boyun ve manken başı. Ölçüler verilen MPFB gövdesinde mm."""
 import bpy, bmesh, math
 import numpy as np
 from math import sin,cos,pi,exp,sqrt
@@ -170,7 +170,18 @@ def govde(b,rig,kalip=False):
         omuz_kusagi(b,rig)
         import silu_oturt
         silu_oturt.uygula(b,rig)
+        ense(b)
     return b
+
+def ense(b):
+    # Ense, başın altına girerken kafatası tabanının dışa doğru eğimini izler.
+    for v in b.data.vertices:
+        x,y,z=v.co*1000
+        if z<1631 or abs(x)>77:continue
+        agir=gec(1631,1721,z)*gec(-96,-29,y)
+        v.co.y+=.020*agir*gec(-44,9,y)
+        v.co.x+=.000113*x*agir
+    b.data.update()
 
 def egri(rows,t):
     i=int(t); f=t-i
@@ -193,9 +204,9 @@ def bas(rig,mat):
     # z, genişlik yarısı, öndeki ve arkadaki y, çene altından kulağa yükselme, düzlem
     rows=[(1608,5,-116,-109,0,1),(1611,21,-131,-88,6,1),
           (1619,39,-141,-52,18,.94),(1632,55,-144,-17,25,.87),
-          (1651,64,-143,18,21,.84),(1673,69,-144,40,12,.87),
-          (1698,75,-143,52,7,.92),(1721,78,-144,61,5,.95),
-          (1745,78,-145,64,0,.97),(1768,78,-145,62,0,.98),
+          (1651,64,-144.8,18,21,.84),(1673,69,-145.4,40,12,.87),
+          (1698,75,-145.7,52,7,.92),(1721,78,-145.8,61,5,.95),
+          (1745,78,-145.6,64,0,.97),(1768,78,-144.6,62,0,.98),
           (1794,75,-141,54,0,1),(1816,67,-131,41,0,1),
           (1834,52,-112,21,0,1),(1847,31,-87,-6,0,1),(1853,11,-62,-32,0,1),(1854,1,-48,-46,0,1)]
     def yuz(a,t):
@@ -205,22 +216,22 @@ def bas(rig,mat):
         z+=lift*(1-c)*.5
         y=(on+arka)/2-(arka-on)*.5*math.copysign(abs(c)**(p if c>0 else 1),c)
         if c>0:
-            u=abs(x)
-            def g(x0,z0,sx,sz):return exp(-((u-x0)/sx)**2-((z-z0)/sz)**2)
-            # Alın, kaş kemeri, göz çukuru ve elmacık
-            h=4*g(0,1776,54,39)+6.3*g(29,1746-.12*u,26,10)
-            h+=4*g(0,1743,16,15)-5.2*g(30,1725,22,14)
-            h+=7.5*g(47,1707,19,17)+3.2*g(30,1700,29,15)-2.1*g(50,1680,16,14)
-            # Kesintisiz burun sırtı, yumuşak uç, filtresiz alt yüz ve mandibula
-            h+=12*g(0,1714,10,26)+12.6*g(0,1694,10.5,11)+4*g(10,1691,9,7)
-            h+=3*g(0,1669,27,17)+3.2*g(0,1631,23,12)+5*g(47,1651,18,21)
-            y-=.27*h*gec(0,.48,c)
-            # Ana çizimdeki düz yanak yüzeyleri ve mandibula kırığı
-            hat=31+.395*(z-1625)
-            alt=gec(1615,1644,z)*gec(1731,1703,z)
-            yan=gec(hat-5,hat+6,u)
-            y+=alt*gec(0,.46,c)*(5.4*yan-3.8*gec(hat-28,hat-4,u))
-            y-=gec(0,.48,c)*3.5*gec(40,63,u)*gec(1690,1734,z)*gec(1800,1760,z)
+            # Tek parça mat maske. Alın ve çene arasında kesintisiz ön düzlem.
+            angle=abs(math.atan2(s,c))
+            yan=gec(1650,1720,z)
+            edge=.66+.58*yan-.19*gec(1740,1788,z)
+            # Yüzü önde yassılaştır, şakaklarda yuvarlak kraniuma dön.
+            t=gec(1607,1638,z)*gec(1826,1765,z)
+            y-=t*(arka-on)*.5*(c**.45-c**p)*gec(1.56,1.28,angle)
+            k=gec(1617,1647,z)*gec(1807,1765,z)
+            r=k*gec(1.57,1.37,angle)*(3.0*exp(-((angle-edge)/.053)**2)+3.7*gec(edge-.04,edge+.15,angle))
+            y+=r*c
+            x-=r*s
+            x-=math.copysign(4.8*exp(-((angle-1.30)/.22)**2-((z-1740)/32)**2)*gec(1.57,1.37,angle),s)
+        # Kafatası tabanının ense halkasını örtmesi için oksipital yayı uzat.
+        occ=gec(-.05,-.92,c)*exp(-((z-1685)/44)**2)
+        y+=13*occ
+        x*=1+.043*occ
         # Çizimdeki kısa çene, düz yüz ve öne taşınmış kranium
         return .939*x,.975*y-13,1854+(z-1854)*.885
     ag(128,106,yuz)
@@ -241,10 +252,22 @@ def bas(rig,mat):
     bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
     bm.to_mesh(me);bm.free()
     for f in me.polygons:f.use_smooth=True
+    # Alt kraniumun gölgelendirme normallerini ense halkasına uydur.
+    me.update()
+    norm=[]
+    for v in me.vertices:
+        x,y,z=v.co*1000
+        n=v.normal.copy()
+        k=gec(-96,-43,y)*gec(1726,1695,z)*gec(1645,1670,z)
+        if v.index<128*106 and k>0:
+            rad=Vector((x,y+33,-5-.35*(z-1686))).normalized()
+            n=n.lerp(rad,.96*k).normalized()
+        norm.append(tuple(n))
+    me.normals_split_custom_set_from_vertices(norm)
     ob=bpy.data.objects.new('AYK_Bas',me)
     bpy.context.scene.collection.objects.link(ob)
     ob.data.materials.append(mat)
     ob.vertex_groups.new(name='head').add(list(range(len(verts))),1,'REPLACE')
-    sub=ob.modifiers.new('Yuz','SUBSURF');sub.levels=sub.render_levels=1
+    sub=ob.modifiers.new('Yuz','SUBSURF');sub.levels=sub.render_levels=1;sub.use_custom_normals=True
     ob.modifiers.new('Armature','ARMATURE').object=rig
     return ob

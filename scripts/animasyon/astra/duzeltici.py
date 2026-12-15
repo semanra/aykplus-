@@ -1,4 +1,4 @@
-﻿"""Kol fleksiyonu sırasında omuz hacmini koruyan poz düzeltmeleri.
+"""Kol fleksiyonu sırasında omuz hacmini koruyan poz düzeltmeleri.
 İskeletin doğrusal karışımında kaybolan kesiti, komşu kenarların
 uzunluk ve yönlerini koruyarak üç örnek açıda geri kurar."""
 import bpy
@@ -56,6 +56,7 @@ def kur(b,rig):
     def matris():
         M={i:np.array((rig.pose.bones[n].matrix@rig.data.bones[n].matrix_local.inverted()).to_3x3()) for i,n in kem.items()}
         return np.array([sum((M[i]*w for i,w in wg),np.zeros((3,3))) for wg in agirlik])
+    squat.temel()
     squat.poz(0)
     ref=poz()
     x,y,z=ref.T
