@@ -1,0 +1,43 @@
+AYK+ — FİGÜR 5. TUR: HEYKEL HACMİ + GEMİNİ AYRINTISI
+
+Önce GOREV4.txt ve onceki_sonuc/RAPOR.md'yi oku (4. turun sonucu bu klasörde; betikler scripts/, sahneler build/). Hareket (squat.py, temas, ölçümler, kamera, ışık) 4. turdaki gibi KALIR; bu tur yalnız FİGÜRÜN BİÇİMİ ve YÜZEY AYRINTISI.
+
+SORUN
+Kullanıcı "sağlam bir figür" istiyor: Gemini'nin ürettiği 3D heykel görünümü (referans/heykel/apose_on.jpg, apose_arka.jpg, apose_yan.jpg ve HEDEF_gemini_anatomy_squat.mp4). Bizim figür hâlâ çizimden türetilmiş, hacmi zayıf (omuz/göğüs/sırt), ayrıntı yumuşak.
+
+YENİ KAYNAKLAR (referans/heykel/)
+- apose_on.jpg, apose_arka.jpg, apose_yan.jpg: Gemini'nin aynı heykeli A-duruşta önden/arkadan/soldan çizdiği görüntüler (1752×2336, düz gri zemin, düzgün ışık). Kas ayrıntısının HEDEFİ.
+- heykel_v2.glb: bu üç görüntüden TRELLIS ile üretilmiş 3D model (~10.7k üçgen, Z yukarı, yükseklik ~1 birim; ölçek ve konum bizimkinden farklı). HACMİN HEDEFİ. Kusurları: sırtın ortasında dikey bir oluk/yarık (gerçek değil, yok say), ayrıntı yumuşak, eller kaba, ayak bileğinde basamak. Ön/yan/omuz/göğüs/kalça hacmi güvenilir.
+- heykel_v2_4aci.jpg: modelin dört açıdan görüntüsü.
+
+YAPILACAKLAR
+1. Hizalama: heykel_v2.glb'yi bizim dinlenme figürünün boyuna ölçekle, ayak tabanı ve orta çizgiye hizala. A-duruş kol açısı bizimkinden farklıysa yalnız hacim karşılaştırmasında kol bölgesini kemik uzayında karşılaştır (ya da kolu bizim duruşa döndürülmüş kopyayla).
+2. Hacim aktarımı: bizim figürün yüzeyini (rig ve ağırlıklar korunarak) heykelin yüzeyine doğru taşı. Yöntem: dinlenme duruşunda shrinkwrap/en yakın yüzey + yumuşatılmış yer değiştirme alanı (Laplacian ya da çok ölçekli düzeltme), SONRA şekil anahtarı değil, taban ağa uygula. Kural:
+   - Gövde, omuz (deltoid), göğüs, kalça, uyluk, baldır, üst kol, ön kol: heykele oturt.
+   - Sırt orta çizgisi (omurga ± 6 cm): heykeldeki yarığı ALMA; burada apose_arka.jpg'deki erector/trapez biçimini kullan (iki yanın ortalaması + hafif omurga oluğu).
+   - Eller, ayaklar, baş: bizimkini koru (heykelde kaba). Baş 4. turdaki maske kalsın; boyut/oran heykelle uyumlu olsun.
+   - Siluet kontrolü: 3. turdaki anatomy.jpg siluet IoU değerleri en fazla 1,5 puan düşebilir (omuz/göğüs genişlemesi bilinçli). olcum.csv'yi yeniden üret.
+3. Ayrıntı: apose_on/arka/yan.jpg'den ince kas sınırları ve lif yönünü çıkar (görüntü yüksek geçiren filtre + kenar; ışık gradyanını yükseklik değil EĞİM olarak yorumla), üç yönden UV'ye pişir, birleşim yerlerinde yumuşak harmanla. Sonuç: yer değiştirme (orta ölçek: kas kümeleri, oluklar) + normal harita (ince: lifler). Albedo TEK DÜZE kalır (4. turdaki ilke: boyalı ışık yok).
+4. Bükülmede bozulma: kabartma ve normal haritası squat'ın dip karesinde diz arkası, kasık ve koltuk altında ezilmesin/kesişmesin; gerekirse oralarda ayrıntı genliğini azalt.
+5. Videolar: 4. turdaki aynı kamera, ışık ve squat ile yeniden üret.
+
+TESLİM (sonuc/ içine)
+- on.png, capraz.png, yan.png, arka.png (dinlenme, 1080 yükseklik)
+- heykel_karsilastirma.png: aynı açılardan bizim figür | heykel_v2 | Gemini görüntüsü (ön, yan, arka; 3×3)
+- omuz_yan.png, omuz_capraz.png, sirt_yakin.png
+- kontak_capraz.png, kontak_yan.png (12 kare), hareket_olcum.csv
+- squat_capraz.mp4, squat_yan.mp4 (tam)
+- olcum.csv, silu_karsilastirma.png
+- RAPOR.md (kısa: ne yaptın, ölçümler, kalan farklar)
+
+KURALLAR
+- Bellek sınırlı (16 GB, başka programlar açık): Blender'ı aynı anda TEK örnek çalıştır; doku en fazla 4096, mümkünse 2048.
+- Kontak sayfalarına BAKARAK düzelt; teslim etmeden önce her teslim görüntüsünü aç ve kontrol et.
+- Hazır anatomi modeli indirme, ağ erişimi kullanma.
+
+EK — 4. TUR SONUCUNA BAKARAK (Claude'un notları; onceki_sonuc/kontak_capraz.png, hedef_karsilastirma.png)
+- Yan görünümde hareket artık iyi (eğim, kollar, taban sabit) — hareketi bozma.
+- Çapraz görünümde bacaklar ÇOK İNCE ve dipte kemik gibi bükülmüş görünüyor (kare 39–46): uyluk ve baldır hacmi heykelden alınmalı; dizde hacim korunmalı (diz ezilmesin, kalın kalsın).
+- Kollar ve eller dipte pençe gibi: parmaklar hafif kıvrık ve rahat, el ayası aşağı-içe; kollar omuz hizasında ileri uzanmış, iki el simetrik.
+- Alt bacak ve ayak hedefe göre çok düz/yumuşak; Gemini'deki gibi kas ayrımı olmalı.
+- Gemini hedefindeki genel görünüm: belirgin, derin oluklu kas sınırları ve lif çizgileri her yerde (yalnız gövdede değil); bizimki bel altında neredeyse pürüzsüz. Bu turun asıl ölçütü bu.
