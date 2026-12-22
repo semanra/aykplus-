@@ -16,8 +16,8 @@ Son güncelleme: 22 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçm
 
 Her biri başlamadan önce kullanıcı onayı ister.
 
-1. **Sahibin yapacakları (evde):** aşağıdaki iPhone deneme listesi · veriler web sürümündeyse yedek dosyası al ve App Store uygulamasına yükle · destek e-postasını aç (masaüstünde adımlar), adresi Claude'a yaz.
-2. **Yayın sırası (her adım onaylı):** e-posta adresi destek sayfasına eklenir → v95 GitHub'a → Codemagic derlemesi → App Store 1.0.1 → birkaç gün sorunsuz çalışınca kodu gizleme.
+1. **Sahibin yapacakları (evde):** aşağıdaki iPhone deneme listesi · veriler web sürümündeyse yedek dosyası al ve App Store uygulamasına yükle · iPhone'da Mail'e aykplusapp@gmail.com hesabını ekle (gelen mesajları görmek için).
+2. **Yayın sırası (her adım onaylı):** 1.0.1'e girecek diğer geliştirmeler konuşulur ve yapılır → v95 GitHub'a → Codemagic derlemesi → App Store 1.0.1 → birkaç gün sorunsuz çalışınca kodu gizleme.
 3. **Kodu gizleme:** depo gizli olacak; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` duracak, adresler aynı kalacak. Adımlar: `docs/YOL-HARITASI-appstore.md` → "kod deposunu gizleme". Sahibin yedeği alınmadan başlanmaz. Yeni depoya `index.html` KONMAZ: konursa telefondaki eski web uygulaması kendi önbelleği yerine onu açar ve verilere ulaşılamaz.
    **Kullanıcı geri bildirimleri** buraya yazılır (henüz kayıt yok).
 4. **Aşama 7 — Apple Sağlık:** "bugün yaktığın" bilgisi yalnız gösterilir, kalori hedefini değiştirmez.
@@ -50,7 +50,7 @@ Kontrol v94 üzerinde yapıldı; düzeltmeler aynı gün v95'te.
 |---|---|---|
 | 1 | Destek sayfası App Store kullanıcısına yanlış bilgi veriyordu (kilitliyken sayaç, güncelleme) | **Düzeltildi (v95)**, yayına gönderilmeyi bekliyor |
 | 2 | Kod deposu herkese açık | Bekliyor: önce sahibin yedeği, sonra onay |
-| 3 | Hata bildirmek için GitHub hesabı gerekiyor | Bekliyor: destek e-posta adresi |
+| 3 | Hata bildirmek için GitHub hesabı gerekiyor | **Düzeltildi (v95):** aykplusapp@gmail.com destek ve gizlilik sayfasında |
 | 4 | Eski testler Windows'ta ortam ayarı istiyordu; testler yavaştı | **Düzeltildi:** `npm run test:hepsi`, iki motor aynı anda |
 | 5 | Ekran kontrolü ara sıra sahte fark gösteriyordu | **Düzeltildi:** görseller yüklenip çizilmeden çekim yapılmıyor |
 | 6 | Kullanılmayan kod ve stiller | **Silindi** (`foodCatKey`, `libCatL` testler kullandığı için kaldı) |

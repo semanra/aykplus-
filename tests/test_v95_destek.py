@@ -1,6 +1,7 @@
 # v95: destek sayfası App Store uygulamasına göre
 # 1) TR ve EN: yanlış eski cevaplar yok; App Store'dan güncelleme, bildirim ayarları ve iCloud yedeği anlatılıyor
 # 2) Sayfada adı geçen ayarlar uygulamada gerçekten o adla var (iki dilde)
+# 1b) Destek e-postası iki dilde: düğme (mailto, target=_blank → uygulamada posta uygulaması açılır) + kopyalanabilir adres
 # 3) Uygulama penceresinde (Capacitor taklidi) yeni metin açılıyor, yatay taşma yok
 import os, sys, subprocess, time, re, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +26,12 @@ for l, yanlis, dogru in (
     for x in yanlis: check(x not in bolum[l], f"{l}: eski cevap yok ({x})")
     for x in dogru: check(x in bolum[l], f"{l}: yeni cevap var ({x})")
 check(sayfa.count("<details>") == 18, "iki dilde 9'ar soru")
+MAIL = "aykplusapp@gmail.com"
+for l in ("tr", "en"):
+    h = re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0)
+    check(re.search(rf'<a class="cta" target="_blank" href="mailto:{re.escape(MAIL)}\?subject=[^"]+"', h) and MAIL in bolum[l], f"{l}: e-posta düğmesi ve adres")
+gizlilik = open(os.path.join(REPO, "privacy.html"), encoding="utf8").read()
+check("Destek e-postası:" in gizlilik and "Support email:" in gizlilik, "gizlilik sayfası destek e-postasını anlatıyor (TR + EN)")
 
 try:
   with sync_playwright() as p:
@@ -42,6 +49,9 @@ try:
         pg.evaluate("openProfile('about')"); pg.click("#pfSupportLink")
         pg.wait_for_function("(() => { const d = document.getElementById('docFrame').contentDocument; return d && d.readyState === 'complete' && d.querySelectorAll('details').length === 18; })()")
         fr = next(f for f in pg.frames if "support.html" in f.url)
+        fr.evaluate(f"document.querySelector('#{l}').scrollIntoView()"); pg.screenshot(path=os.path.join(SHOTS, f"v95_eposta_{l}.png"))
+        kutu = fr.evaluate(f"(() => {{ const r = document.querySelector('#{l} .cta').getBoundingClientRect(); return [r.height, r.right <= innerWidth]; }})()")
+        check(kutu[0] >= 44 and kutu[1], f"{l}: e-posta düğmesi en az 44 px ve ekrana sığıyor")
         fr.evaluate("document.querySelectorAll('details').forEach(d => { d.open = true; })")
         check(fr.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), f"{l}: pencerede yatay taşma yok")
         fr.evaluate(f"document.querySelector('#{l} details').scrollIntoView()"); pg.screenshot(path=os.path.join(SHOTS, f"v95_destek_{l}.png"))

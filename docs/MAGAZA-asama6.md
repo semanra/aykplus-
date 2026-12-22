@@ -119,7 +119,7 @@ AYK+ is for general information only and is not medical advice. Talk to a doctor
 - Gizlilik politikası: https://semanra.github.io/aykplus-/privacy.html
 - Destek: https://semanra.github.io/aykplus-/support.html
 - Pazarlama sitesi: boş bırakılabilir.
-- **KARAR (30 Kasım 2026):** ayrı destek e-postası şimdilik yok; destek sayfası (GitHub) yeterli. İnceleme iletişim bilgisi Apple'a özel, mağazada görünmez.
+- **22 Aralık 2026:** destek e-postası açıldı: aykplusapp@gmail.com (v95). Eski karar (30 Kasım 2026): ayrı destek e-postası şimdilik yok; destek sayfası (GitHub) yeterli. İnceleme iletişim bilgisi Apple'a özel, mağazada görünmez.
 
 ## 7. Kategori, fiyat, ülkeler
 

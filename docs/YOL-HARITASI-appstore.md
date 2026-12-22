@@ -100,7 +100,7 @@ Her aşama ayrı sürüm(ler)dir. Her aşamanın başında plan sunulur ve onay 
 - GitHub'da kalınır (Google Sites önerisi reddedildi: GitHub sayfası uygulamanın görünüşüne daha yakın, Issues zaten var).
 - Uygulama yayına girip birkaç gün sorunsuz çalıştıktan SONRA: kod deposunun adı değişir (ör. `aykplus-kod`) ve **gizli** olur; yeni, herkese açık `aykplus-` deposunda yalnızca `privacy.html` + `support.html` (+ `icon.png`) durur, Issues açık → mağazadaki adresler (`https://semanra.github.io/aykplus-/privacy.html`, `/support.html`) aynı kalır.
 - Önce kontrol listesi: (1) web uygulamasından yedek dosyası al, (2) iPhone uygulamasına yükle ve verileri gözle doğrula, (3) ancak sonra web sürümü kapanır / güncellenmez olur (sahibi uygulamada sıfırdan da başlayabilir — bkz. kullanıcı notu), (4) depo gizlenince Codemagic'in depoya erişimini dene (bir derleme başlat).
-- Ayrı destek e-postası: şimdilik yok (destek sayfası + GitHub Issues yeterli; kullanıcı isterse eklenir).
+- Destek e-postası: aykplusapp@gmail.com (22 Aralık 2026, v95).
 
 ### Yayından sonra
 - Ana ekran widget'ı (kalan kalori/protein, sıradaki antrenman).
