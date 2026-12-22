@@ -19,10 +19,22 @@ Her biri başlamadan önce kullanıcı onayı ister.
 1. **Sahibin yapacakları (evde):** aşağıdaki iPhone deneme listesi · veriler web sürümündeyse yedek dosyası al ve App Store uygulamasına yükle.
 2. **Yayın sırası (her adım onaylı):** 1.0.1'e girecek diğer geliştirmeler konuşulur ve yapılır → v95 GitHub'a → Codemagic derlemesi → App Store 1.0.1 → birkaç gün sorunsuz çalışınca kodu gizleme.
 3. **Kodu gizleme:** depo gizli olacak; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` duracak, adresler aynı kalacak. Adımlar: `docs/YOL-HARITASI-appstore.md` → "kod deposunu gizleme". Sahibin yedeği alınmadan başlanmaz. Yeni depoya `index.html` KONMAZ: konursa telefondaki eski web uygulaması kendi önbelleği yerine onu açar ve verilere ulaşılamaz.
-   **Kullanıcı geri bildirimleri** buraya yazılır (henüz kayıt yok).
 4. **Aşama 7 — Apple Sağlık:** "bugün yaktığın" bilgisi yalnız gösterilir, kalori hedefini değiştirmez.
 5. **Ana ekran widget'ı:** kalan kalori/protein, sıradaki antrenman.
 6. **Abonelik (Pro):** karar verildiğinde. Web sürümünün geleceği o zaman konuşulur.
+
+## Kullanıcı geri bildirimleri
+
+**22 Aralık 2026, Hevy ve YAZIO kullanan bir kullanıcı (1.0.1 adayları, hiçbiri henüz onaylanmadı):**
+
+| İstek | Bugün AYK+'ta |
+|---|---|
+| Kiloya dokununca eski sayıyı silmek zorunda kalmamak; önceki değer silik dursun, tik onu kaydetsin | Kutu dolu geliyor, imleç sona gidiyor; başka kilo için silmek gerekiyor (tik zaten kutudakini kaydediyor) |
+| Seti sola kaydırıp silme, istenen seti silme | Yalnız ⋯ → "Son seti sil" |
+| Set numarasına dokunup tür seçme (ısınma, tükeniş, drop) | Isınma yalnız öneri penceresinde, tükeniş set bitince zorluk olarak, drop set yok; süperset ⋯ menüsünde |
+| Setten bağımsız, sağ üstte sayaç | Yok; sayaç yalnız set tamamlanınca başlıyor |
+| Hareketin animasyonu ve yapılış adımları | Sabit iki pozlu görsel; yazılı adımlar yalnız mobilitede |
+| YAZIO'yu incele | Somut istek yok, ayrıntı sorulacak |
 
 ## Durdurulan
 
