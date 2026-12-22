@@ -16,7 +16,7 @@ Son güncelleme: 22 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçm
 
 Her biri başlamadan önce kullanıcı onayı ister.
 
-1. **Sahibin yapacakları (evde):** aşağıdaki iPhone deneme listesi · veriler web sürümündeyse yedek dosyası al ve App Store uygulamasına yükle · iPhone'da Mail'e aykplusapp@gmail.com hesabını ekle (gelen mesajları görmek için).
+1. **Sahibin yapacakları (evde):** aşağıdaki iPhone deneme listesi · veriler web sürümündeyse yedek dosyası al ve App Store uygulamasına yükle.
 2. **Yayın sırası (her adım onaylı):** 1.0.1'e girecek diğer geliştirmeler konuşulur ve yapılır → v95 GitHub'a → Codemagic derlemesi → App Store 1.0.1 → birkaç gün sorunsuz çalışınca kodu gizleme.
 3. **Kodu gizleme:** depo gizli olacak; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` duracak, adresler aynı kalacak. Adımlar: `docs/YOL-HARITASI-appstore.md` → "kod deposunu gizleme". Sahibin yedeği alınmadan başlanmaz. Yeni depoya `index.html` KONMAZ: konursa telefondaki eski web uygulaması kendi önbelleği yerine onu açar ve verilere ulaşılamaz.
    **Kullanıcı geri bildirimleri** buraya yazılır (henüz kayıt yok).
