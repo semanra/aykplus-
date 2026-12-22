@@ -131,6 +131,12 @@ SCREENS = [
   ("n-gecmis-ekle", "closeModal('editLogModal'); switchTab('nutrition'); setNutriView('history'); openPastDay(Object.keys(state.dailyLogs).sort().reverse()[0])"),
 ]
 # v59: gerçek Profil düzeni ekranları yalnız görünür alan çekilir (sabit katman; arkadaki sayfa tam sayfa çekimine karışır)
+# v95: ekran çekiminden önce bütün görseller yüklensin ve çizilsin (loading="lazy" / decoding="async" olanlar dahil); yoksa aynı kodda sahte piksel farkı çıkıyordu
+GORSEL_BEKLE = """async () => {
+  const im = [...document.images].filter(i => i.offsetParent !== null); im.forEach(i => { i.loading = 'eager'; i.decoding = 'sync'; });
+  await Promise.all(im.map(i => Promise.race([i.complete ? i.decode().catch(() => {}) : new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); }), new Promise(r => setTimeout(r, 4000))])));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+}"""
 PF_VIEW_ONLY = ("paylas-", "en-paylas-", "en-u-paylas", "profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-veri", "profil-hakkinda2", "en-pf-")
 SCREEN_ROOT = {**{k: "#profilePage" for k in ("profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-veri", "profil-hakkinda2")}, "profil": "#profilePage", "profil-orta": "#profilePage", "profil-alt": "#profilePage", "m-sayac": "#mobTimer",
                "m-seans-tekrar": "#mobTimer", "m-seans-sure": "#mobTimer", "m-bitis": "#mobTimer", "paylas-harita": "#shareModal", "paylas-foto": "#shareModal", "paylas-liste": "#shareModal"}

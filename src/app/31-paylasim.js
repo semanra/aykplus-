@@ -35,7 +35,6 @@ function roundRect(ctx, x, y, w, h, r) {
 
 // v67: paylaşım şablonları (tasarım: tasarimlar/_uret_paylasim.py A3_*; spec docs/superpowers/specs/2026-11-24-paylasim-gorselleri-design.md)
 const SHARE_TPLS = ["map", "pr", "photo", "sticker", "list"];
-const SHARE_STAT_KEYS = ["dur", "vol", "sets", "prs", "cardio"];
 function shareTplsFor(data) {
   return SHARE_TPLS.filter(k => (k !== "pr" || data.prs.length) && (k !== "list" || data.rows.length));
 }

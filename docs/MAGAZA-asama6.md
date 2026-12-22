@@ -109,6 +109,11 @@ AYK+ is for general information only and is not medical advice. Talk to a doctor
 **TR:** Hata düzeltmeleri ve iyileştirmeler.
 **EN:** Bug fixes and improvements.
 
+**1.0.1 (hazır, gönderilmedi):**
+
+**TR:** Destek sayfası yenilendi: bildirimler, iCloud yedeği ve yeni telefona geçiş artık daha açık anlatılıyor. Küçük iyileştirmeler.
+**EN:** Updated support page with clearer help on notifications, iCloud backup and moving to a new phone. Small improvements.
+
 ## 6. Bağlantılar
 
 - Gizlilik politikası: https://semanra.github.io/aykplus-/privacy.html

@@ -1,0 +1,54 @@
+# v95: destek sayfası App Store uygulamasına göre
+# 1) TR ve EN: yanlış eski cevaplar yok; App Store'dan güncelleme, bildirim ayarları ve iCloud yedeği anlatılıyor
+# 2) Sayfada adı geçen ayarlar uygulamada gerçekten o adla var (iki dilde)
+# 3) Uygulama penceresinde (Capacitor taklidi) yeni metin açılıyor, yatay taşma yok
+import os, sys, subprocess, time, re, html
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ortak_tohum import TEST_INIT
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SHOTS = os.path.join(REPO, "tests", "shots"); os.makedirs(SHOTS, exist_ok=True)
+PORT = 8851
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+from playwright.sync_api import sync_playwright
+errs = []; fails = []
+def check(cond, label):
+    print(("ok   " if cond else "FAIL ") + label)
+    if not cond: fails.append(label)
+FAKE_NATIVE = """window.Capacitor = { isNativePlatform: () => true, Plugins: { StatusBar: { setStyle: async () => {} } } };"""
+sayfa = open(os.path.join(REPO, "support.html"), encoding="utf8").read()
+bolum = {l: html.unescape(re.sub(r"<[^>]+>", "", re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0))) for l in ("tr", "en")}
+
+# ===== 1) Metin =====
+for l, yanlis, dogru in (
+    ("tr", ["iOS buna izin vermiyor", "ana ekrandan kaldır", "yalnızca cihazında durur"], ["App Store'u aç", "Ayarlar → AYK+ → Bildirimler", "iCloud'dan geri yükle"]),
+    ("en", ["iOS doesn't allow this", "from your Home Screen", "stays only on your device"], ["Open the App Store", "Settings → AYK+ → Notifications", "Restore from iCloud"])):
+    for x in yanlis: check(x not in bolum[l], f"{l}: eski cevap yok ({x})")
+    for x in dogru: check(x in bolum[l], f"{l}: yeni cevap var ({x})")
+check(sayfa.count("<details>") == 18, "iki dilde 9'ar soru")
+
+try:
+  with sync_playwright() as p:
+    b = p.chromium.launch()
+    for l, loc in (("tr", "tr-TR"), ("en", "en-US")):
+        ctx = b.new_context(locale=loc, color_scheme="dark", viewport={"width": 390, "height": 844})
+        ctx.add_init_script(FAKE_NATIVE); ctx.add_init_script(TEST_INIT)
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"http://localhost:{PORT}/index.html"); pg.wait_for_function("window.aykBooted === true")
+        if l == "en": pg.evaluate("setLang('en')")
+        # ===== 2) Adı geçen ayarlar =====
+        adlar = pg.evaluate("""['Veri ve yedekleme', 'Antrenman ve mobilite', 'Dinlenme bitince bildirim', "iCloud'dan geri yükle", 'Yedek dosyası kaydet', 'Dosyadan geri yükle', 'Fabrika ayarlarına sıfırla'].map(x => t(x))""")
+        for a in adlar: check(a in bolum[l], f"{l}: '{a}' uygulamadaki adıyla geçiyor")
+        # ===== 3) Uygulama penceresi =====
+        pg.evaluate("openProfile('about')"); pg.click("#pfSupportLink")
+        pg.wait_for_function("(() => { const d = document.getElementById('docFrame').contentDocument; return d && d.readyState === 'complete' && d.querySelectorAll('details').length === 18; })()")
+        fr = next(f for f in pg.frames if "support.html" in f.url)
+        fr.evaluate("document.querySelectorAll('details').forEach(d => { d.open = true; })")
+        check(fr.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), f"{l}: pencerede yatay taşma yok")
+        fr.evaluate(f"document.querySelector('#{l} details').scrollIntoView()"); pg.screenshot(path=os.path.join(SHOTS, f"v95_destek_{l}.png"))
+        ctx.close()
+    b.close()
+finally:
+    srv.terminate()
+check(not errs, "sayfa hatası yok" + (": " + "; ".join(errs[:3]) if errs else ""))
+print("\nSONUÇ:", "HEPSİ GEÇTİ" if not fails else f"{len(fails)} HATA")
+sys.exit(1 if fails else 0)

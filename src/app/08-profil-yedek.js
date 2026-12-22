@@ -217,7 +217,6 @@ function openProfile(sec) {
   document.body.classList.add("pf-open", "pf-page");
   $("pfScroll").scrollTop = 0;
 }
-const openSettings = openProfile;
 function hideProfile() {
   const el = $("profilePage");
   el.classList.add("hidden"); el.classList.remove("flex");

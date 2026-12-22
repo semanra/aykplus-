@@ -1,4 +1,4 @@
-AYK+ v12 — Bilgisayarda kurulum ve komutlar
+AYK+ — Bilgisayarda kurulum ve komutlar
 ===========================================
 
 Bu klasör uygulamanın tüm kaynak kodu ve geçmişi (git) ile birlikte gelir.
@@ -14,12 +14,11 @@ Bu klasör uygulamanın tüm kaynak kodu ve geçmişi (git) ile birlikte gelir.
    npm run build
    pip install playwright pillow numpy scipy
    python -m playwright install chromium webkit
-   npm test
-   npm run test:webkit
+   npm run test:hepsi
 
    - "npm run build" src/ klasöründeki dosyalardan index.html'i üretir. index.html'i elle düzenlemeyin.
-   - "npm test" bütün test paketlerini (2 Aralık 2026: 82) Chromium'da, "npm run test:webkit" iPhone'daki
-     Safari motorunda (WebKit) çalıştırır; ikisinde de hepsi geçmeli.
+   - "npm run test:hepsi" bütün test paketlerini Chromium'da ve iPhone'daki Safari motorunda (WebKit)
+     aynı anda çalıştırır; hepsi geçmeli. Tek motor: "npm test" / "npm run test:webkit".
    - pillow: kontrol aracı (npm run kontrol) ve görsel testleri; numpy + scipy: 3D kas haritası testi
      (tests/test_v68_kas3d.py). Bunlar kurulu değilse o testler hata verir.
    - Bir kez: python scripts/gizli_tara.py --kur  (her commit'ten önce yanlışlıkla eklenmiş
@@ -31,9 +30,8 @@ Bu klasör uygulamanın tüm kaynak kodu ve geçmişi (git) ile birlikte gelir.
 
    Sonra tarayıcıda http://localhost:8000 adresini açın.
 
-4) Yayınlamak için gereken dosyalar (sadece bunlar):
-   index.html, sw.js, manifest.json, icon.png, icon-192.png, icon-512.png, anatomy.jpg
-   Bunlar ayrıca "AYK-Plus-v12-site.zip" içinde hazır olarak var.
+4) Yayınlama adımları: .claude/skills/surum/SKILL.md (Claude Code'da /surum).
+   Web sürümü GitHub'a gönderilince, iPhone uygulaması App Store'a yeni sürüm gönderilince güncellenir.
 
 Not: Site adresi değişirse telefondaki veriler yeni adreste otomatik görünmez.
 Profil → Yedekleme → "Dosyadan geri yükle" ile aldığınız yedeği yükleyin.

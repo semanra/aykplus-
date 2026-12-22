@@ -6,7 +6,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SHOTS = os.path.join(os.path.dirname(__file__), "shots")
 os.makedirs(SHOTS, exist_ok=True)
 import subprocess, time, json
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8767'], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8767'], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 from playwright.sync_api import sync_playwright
 errs = []; fails = []
 def check(cond, label):

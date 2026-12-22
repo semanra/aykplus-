@@ -90,7 +90,7 @@
     html.light .bg-black\/80, html.light .bg-black\/70 { background-color: rgba(9, 9, 11, 0.45); }
     html.light #uiDialog.nd { background-color: rgba(9, 9, 11, 0.45); }
     /* Aydınlıkta gölge: kartlar zeminden ayrılsın (koyuda gerekmiyor) */
-    html.light .t-card, html.light .m-card:not(.done), html.light .p-card, html.light .p-tile, html.light .m-reg, html.light .m-st { box-shadow: 0 1px 2px rgba(9, 9, 11, 0.06); }
+    html.light .t-card, html.light .m-card:not(.done), html.light .p-card, html.light .p-tile, html.light .m-st { box-shadow: 0 1px 2px rgba(9, 9, 11, 0.06); }
     html.light .bottom-nav { border-top-color: var(--t-line) !important; }
     /* Rengi açıkça verilmemiş yazılar eski laciverd temanın açık gri taban rengini almasın */
     body.theme-train, body.theme-mob, body.theme-prog { color: var(--t-text); }
@@ -265,15 +265,6 @@
     body.theme-mob #brandPlus { color: var(--t-acc-text); }
     body.theme-mob #profileBtn { background: var(--t-surface); border-color: var(--t-line); color: var(--t-text2); }
     body.theme-mob #toastWrap .toast { border-color: #4B4380; }
-    .m-regs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .m-reg { position: relative; height: 84px; border-radius: 18px; background: var(--t-surface); overflow: hidden; text-align: left; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; color: var(--t-text); }
-    .m-reg .m-lvl { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(var(--t-acc-rgb), 0.15); border-top: 2px solid rgba(var(--t-acc-rgb), 0.55); transition: height .3s; }
-    .m-reg .m-lvl.zero { border-top-width: 0; }
-    .m-reg b { position: relative; font-size: 20px; line-height: 1; }
-    .m-reg span { position: relative; font-size: 12.5px; color: var(--t-muted); }
-    .m-reg.on { outline: 2px solid var(--t-acc-text); outline-offset: -2px; }
-    .m-reg.full .m-lvl { background: rgba(var(--t-acc-rgb), 0.30); border-top-color: var(--t-acc-text); }
-    .m-reg.full span { color: var(--t-acc-text); font-weight: 650; }
     .m-card { display: flex; align-items: center; gap: 8px; padding: 12px 4px 12px 12px; border-radius: 18px; background: var(--t-surface); min-height: 76px; border: 1px solid transparent; }
     .m-card.done { background: transparent; border-color: var(--t-line); }
     .m-card.done .m-name { color: var(--t-dim); }
@@ -654,7 +645,7 @@
     /* Dar ekranda İkame düğmesi yalnızca simge (ad 2 satıra iner) */
     @media (max-width: 359px) { .swap-txt { display: none; } .n-chip.swap { min-width: 44px; padding: 0 10px; } .m-st .v b { font-size: 32px; } }
     /* Ölçü ölçeği: kart köşeleri ve ana düğme yüksekliği tek */
-    .m-card, .m-reg, .m-st { border-radius: 20px; }
+    .m-card, .m-st { border-radius: 20px; }
     .p-btn { min-height: 52px; }
     /* Klavye odağı (iPad + klavye): yalnızca klavyeyle gezinirken görünür */
     button:focus-visible, a:focus-visible, summary:focus-visible, [role="button"]:focus-visible, select:focus-visible { outline: 2px solid var(--t-acc-text); outline-offset: 2px; }
@@ -1885,7 +1876,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v94</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v95</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>

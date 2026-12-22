@@ -13,7 +13,7 @@ description: AYK+ için yeni sürüm (vN) çıkarma adımları. Kullanıcı "sü
 2. Yeni davranışın testi var mı? Yoksa `tests/` altına ekle. Veri biçimi değiştiyse eski formatla test şart.
 3. Sürüm numarasını iki yerde birlikte artır: `src/markup.html` (`AYK+ vN`) ve `sw.js` (`aykplus-vN`). Yeni statik dosya varsa `sw.js` `FILES` listesine ekle.
 4. `npm run build` → çıktıda "✓ index.html oluşturuldu" ve doğru sürüm yazmalı (sözdizimi hatasında eski index.html kalır).
-5. `npm test`, `npm run test:webkit`, `npm run kontrol -- --hizli`. Hepsi geçmeli; kontrol raporunda (`build/kontrol/RAPOR.md`) yalnız bilinçli farklar olmalı.
+5. `npm run test:hepsi` (iki motor birlikte), sonra `npm run kontrol -- --hizli`. Hepsi geçmeli; kontrol raporunda (`build/kontrol/RAPOR.md`) yalnız bilinçli farklar olmalı.
    - Veri yapısı değiştiyse: `scripts/kontrol/bozuk_veri.py` ve `scripts/kontrol/html_enjeksiyon.py`.
    - App Store sürümünden önce: `npm run sim`, `npm run sim:dokunma`, `npm run sim:zaman`.
    - Windows'ta Python ayarı: `.claude/rules/test.md`.

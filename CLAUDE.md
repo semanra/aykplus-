@@ -40,6 +40,7 @@ npm install              # ilk seferde
 npm run build            # src/* → index.html
 npm test                 # bütün testler, Chromium, iPhone boyutu
 npm run test:webkit      # aynı testler, iPhone'daki Safari motoru
+npm run test:hepsi       # iki motor birlikte, aynı anda 5 paket (sürüm öncesi bunu kullan)
 npm run kontrol -- --hizli   # son commit ile ekran karşılaştırması + okunurluk/44 px/taşma (-- --hizli yoksa hız da ölçülür)
 npm run sim              # sanal kullanıcı simülasyonu; ayrıca sim:dokunma, sim:zaman
 python tests/run_all.py v41_ v13_   # yalnız adı eşleşen testler (--webkit eklenebilir)

@@ -6,7 +6,7 @@ import os, sys, json, subprocess, time
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SHOTS = os.path.join(os.path.dirname(__file__), "shots")
 os.makedirs(SHOTS, exist_ok=True)
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8774'], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8774'], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 from playwright.sync_api import sync_playwright
 fails = []
 URL = "http://localhost:8774/index.html"

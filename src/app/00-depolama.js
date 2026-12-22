@@ -28,7 +28,6 @@ var aykDB = null;
 var storeLast = {};              // parça → son gönderilen JSON metni
 var storeMeta = { migratedAt: 0, gen: 0 };
 var storeGen = 0;                // son verilen sıra numarası
-var storeLoadNote = "";
 let saveQueued = false, mirrorTimer = 0, mirrorDirty = false;
 let idbBroken = false, idbReconnectAt = 0, lastWrittenSig = "";
 

@@ -5,7 +5,7 @@
 # Gereksinim: pip install playwright pillow && python -m playwright install chromium
 import os, sys, json, shutil, subprocess, tarfile, io
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from ortak import TEST_INIT, SPLASH_ANIM, server, SEED, SCREENS, ONBOARD_SCREENS, FRESH_SCREENS, FIXED_NAMES, SCREEN_ROOT, AUDIT_JS, NO_ANIM, FIXED_TIME, EN_INIT, EN_SCREENS, EN_ROOT, EN_ONBOARD_SCREENS, TR_WORD_SCAN_JS, PF_VIEW_ONLY
+from ortak import TEST_INIT, SPLASH_ANIM, server, SEED, SCREENS, ONBOARD_SCREENS, FRESH_SCREENS, FIXED_NAMES, SCREEN_ROOT, AUDIT_JS, NO_ANIM, FIXED_TIME, EN_INIT, EN_SCREENS, EN_ROOT, EN_ONBOARD_SCREENS, TR_WORD_SCAN_JS, PF_VIEW_ONLY, GORSEL_BEKLE
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(REPO, "build", "kontrol")
 HIZLI = "--hizli" in sys.argv
@@ -34,7 +34,7 @@ def shoot(root, out_dir, scheme):
         for name, js in SCREENS:
             try: pg.evaluate("() => { " + js + " }")
             except Exception as e: errs.append(f"{name}: {str(e)[:160]}")
-            pg.wait_for_timeout(220); pg.evaluate("window.scrollTo(0,0)")
+            pg.wait_for_timeout(220); pg.evaluate("window.scrollTo(0,0)"); pg.evaluate(GORSEL_BEKLE)
             pg.screenshot(path=os.path.join(out_dir, name + ".png"), full_page=not name.startswith(PF_VIEW_ONLY))   # v59: sabit Profil katmanı
             res[name] = pg.evaluate(AUDIT_JS, SCREEN_ROOT.get(name))
         b.close()
@@ -55,7 +55,7 @@ def shoot_fresh(root, out_dir, scheme):
             try:
                 if js: pg.evaluate("() => { " + js + " }")
             except Exception as e: errs.append(f"{name}: {str(e)[:160]}")
-            pg.wait_for_timeout(250); pg.evaluate("window.scrollTo(0,0)")
+            pg.wait_for_timeout(250); pg.evaluate("window.scrollTo(0,0)"); pg.evaluate(GORSEL_BEKLE)
             # v49 (b2): #onboard sabit konumlu tam ekran katman; tam sayfa çekimi arkadaki uygulamayı da (1480 px) gösteriyordu → kurulum ekranları yalnız görünür alan (390×844)
             pg.screenshot(path=os.path.join(out_dir, name + ".png"), full_page=not name.startswith("ob-"))
             res[name] = pg.evaluate(AUDIT_JS, "#onboard" if name.startswith("ob-") else None)
@@ -78,7 +78,7 @@ def shoot_en(root, out_dir, scheme):
             if name == "en-n-bugun": pg.evaluate("setLang('en')"); pg.evaluate("loadFoodsEn()"); pg.wait_for_function("typeof USDA_EN !== 'undefined'"); pg.wait_for_timeout(300)   # v51: besin adları yüklensin
             try: pg.evaluate("() => { " + js + " }")
             except Exception as e: errs.append(f"{name}: {str(e)[:160]}")
-            pg.wait_for_timeout(220); pg.evaluate("window.scrollTo(0,0)")
+            pg.wait_for_timeout(220); pg.evaluate("window.scrollTo(0,0)"); pg.evaluate(GORSEL_BEKLE)
             pg.screenshot(path=os.path.join(out_dir, name + ".png"), full_page=not name.startswith(PF_VIEW_ONLY))
             res[name] = pg.evaluate(AUDIT_JS, EN_ROOT.get(name)); res[name]["trtext"] = pg.evaluate(TR_WORD_SCAN_JS, EN_ROOT.get(name))   # v52
         b.close()
@@ -99,7 +99,7 @@ def shoot_en_fresh(root, out_dir, scheme):
             try:
                 if js: pg.evaluate("() => { " + js + " }")
             except Exception as e: errs.append(f"{name}: {str(e)[:160]}")
-            pg.wait_for_timeout(250); pg.evaluate("window.scrollTo(0,0)")
+            pg.wait_for_timeout(250); pg.evaluate("window.scrollTo(0,0)"); pg.evaluate(GORSEL_BEKLE)
             pg.screenshot(path=os.path.join(out_dir, name + ".png"), full_page=False)
             res[name] = pg.evaluate(AUDIT_JS, "#onboard"); res[name]["trtext"] = pg.evaluate(TR_WORD_SCAN_JS, "#onboard")   # v52
         b.close()
