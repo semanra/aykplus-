@@ -55,7 +55,7 @@ Yalnız kontrol yapıldı; uygulama kodu, canlı veri ve yayın değiştirilmedi
 | 6 | Düşük | Kullanılmayan kod: `storeLoadNote`, `SHARE_STAT_KEYS`, `openSettings`; yalnız testlerin kullandığı `foodCatKey`, `libCatL`; eski `.m-reg` / `.m-regs` / `.m-lvl` stilleri. | Sonraki sürümle birlikte temizle. |
 | 7 | Düşük | `README.md` ve `KURULUM.txt` hâlâ v12 / PWA anlatıyor. | Kısaca güncelle. |
 
-Gereksiz özellik adayı bulunmadı. Hız için düzeltme gerekmiyor.
+Hız için düzeltme gerekmiyor.
 
 ### Kontrol listesi
 
@@ -67,6 +67,7 @@ Gereksiz özellik adayı bulunmadı. Hız için düzeltme gerekmiyor.
 - [x] Optimizasyon ölçümü (1 yıllık veri): açılış 85 ms, her dokunuş 1–3 ms; 4 kat yavaş işlemcide açılış 461 ms, dokunuş en fazla 25 ms.
 - [x] Bağımlılıklar: `npm audit` 0 açık.
 - [ ] **Gerçek iPhone'da deneme** (kullanıcı yapacak, aşağıda).
+- [ ] Gereksiz özellik listesi: yapılmadı; kullanıcıların neyi kullandığını bilmeden (uygulama veri toplamıyor) sağlıklı olmaz, arkadaşlara sorulacak.
 - [ ] Yedek ve geri dönüş: App Store'da eski sürüme dönülemez; sahibin yedeği alındı mı kullanıcı doğrulayacak.
 
 ### iPhone'da deneme listesi (App Store sürümü)
