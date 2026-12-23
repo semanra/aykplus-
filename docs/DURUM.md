@@ -9,7 +9,7 @@ Son güncelleme: 23 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçm
 | App Store (uygulama no 6840189919) | 1.0 (içinde v94 olmalı; Profil'in en altında yazar, telefonda doğrulanacak) | 16 Aralık 2026 |
 | Web sürümü (GitHub Pages) | v96 | 23 Aralık 2026 |
 
-- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. App Store kullanıcılarına henüz ulaşmadı; Codemagic derleme kontrolü başarılı (23 Aralık, 6cfc508, 1 dk 27 sn); sırada App Store 1.0.1 var. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
+- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. App Store kullanıcılarına henüz ulaşmadı; Codemagic derleme kontrolü başarılı (23 Aralık, 6cfc508, 1 dk 27 sn); 1.0.1 paketi (derleme 8) aynı gün App Store Connect'e hatasız yüklendi; **henüz incelemeye gönderilmedi**, sahibinin App Store Connect'e giriş yapması gerekiyor. Kullanıcı kararı: normal yayın, kademeli değil. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
 - Sahibin arkadaşları App Store sürümünü kullanıyor.
 
 ## Bekleyen işler (öncelik sırasıyla)
@@ -19,8 +19,8 @@ Her biri başlamadan önce kullanıcı onayı ister.
 1. **Yayın sırası (her adım onaylı):** ~~imzasız derleme kontrolü~~ (yapıldı) → App Store 1.0.1 (Codemagic `ios-testflight` yüklemesi + Apple incelemesi) → sahibi App Store sürümünde dener → birkaç gün sorunsuz çalışınca kodu gizleme. TestFlight çalışmıyor (Apple tarafındaki hata), kullanılmıyor.
 2. **Mac:** sahibi eline geçince haber verecek (sorma); en değerlisi v96'yı App Store'dan önce Xcode ile kendi iPhone'una kurup denemek (klavye, kilit ekranı).
 3. **Kodu gizleme:** depo gizli olacak; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` duracak, adresler aynı kalacak. Adımlar: `docs/YOL-HARITASI-appstore.md` → "kod deposunu gizleme". Sahibi web verilerinin yedeğini aldı (23 Aralık), web sürümünü artık kullanmıyor. Yeni depoya `index.html` KONMAZ: konursa telefondaki eski web uygulaması kendi önbelleği yerine onu açar ve verilere ulaşılamaz.
-4. **Aşama 7 — Apple Sağlık:** "bugün yaktığın" bilgisi yalnız gösterilir, kalori hedefini değiştirmez.
-5. **Ana ekran widget'ı:** kalan kalori/protein, sıradaki antrenman.
+4. **v97 → 1.0.2:** hareketlerin yapılış adımları, hatırlatmalar, programı arkadaşına gönderme. Fikirler kabul edildi, plan `docs/PLAN-v97-v98.md`; geliştirme "başla" bekliyor.
+5. **v98 → 1.1:** ana ekran widget'ı + Apple Sağlık (yalnız gösterir, kalori hedefini değiştirmez). Aynı plan dosyası. App Store puan isteği ertelendi.
 6. **Abonelik (Pro):** karar verildiğinde. Web sürümünün geleceği o zaman konuşulur.
 
 ## Kullanıcı geri bildirimleri
