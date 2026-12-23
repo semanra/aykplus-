@@ -2,10 +2,11 @@ import Foundation
 import UIKit
 import Capacitor
 
-// v97: uygulamaya dışarıdan girişler. Simgeye basılı tutunca çıkan kısayollar.
-// JS tarafı: src/app/50-kisayol.js (window.Capacitor.Plugins.AykEntry)
+// v97: uygulamaya dışarıdan girişler: (1) simgeye basılı tutunca çıkan kısayollar, (2) dokunulan .aykprogram dosyası.
+// JS tarafı: src/app/50-kisayol.js, 53-program.js (window.Capacitor.Plugins.AykEntry)
 //   setItems({ items: [{ type, title, subtitle?, icon }] })   kısayol listesi (uygulamanın dilinde)
-//   take() -> { type }   bekleyen isteği verir ve siler; istek yoksa type = ""
+//   take() -> { type, program }   bekleyen istekleri verir ve siler; istek yoksa "".
+//       program = dosyanın metni; dosya okunamadıysa veya çok büyükse "!" (JS nazikçe söyler)
 //   "entry" olayı: yeni istek geldi (veri taşımaz, JS take() çağırır)
 // İstek burada saklandığı için uygulama kapalıyken gelen kısayol, sayfa hazır olunca işlenir ve bir kez işlenir.
 @objc(AykEntryPlugin)
@@ -19,6 +20,7 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
 
     // Yalnız ana iş parçacığında okunur ve yazılır.
     private static var pendingType: String?
+    private static var pendingProgram: String?
     private static weak var live: AykEntryPlugin?
     private static let known: Set<String> = ["workout", "food", "water"]
 
@@ -33,6 +35,38 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
         pendingType = item.type
         live?.notifyListeners("entry", data: [:])
         return true
+    }
+
+    static let programExtension = "aykprogram"
+    static let maxProgramBytes = 1_000_000
+
+    // SceneDelegate çağırır (ana iş parçacığı). Program dosyası değilse false: bağlantı Capacitor'a bırakılır.
+    @discardableResult
+    static func receive(url: URL) -> Bool {
+        guard url.isFileURL, url.pathExtension.lowercased() == programExtension else { return false }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let text = readProgram(url) ?? "!"
+            DispatchQueue.main.async {
+                pendingProgram = text
+                live?.notifyListeners("entry", data: [:])
+            }
+        }
+        return true
+    }
+
+    private static func readProgram(_ url: URL) -> String? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        var text: String?
+        var coordError: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordError) { real in
+            guard let size = try? real.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= maxProgramBytes,
+                  let data = try? Data(contentsOf: real) else { return }
+            text = String(data: data, encoding: .utf8)
+        }
+        // iOS dosyanın bir kopyasını Documents/Inbox içine koyar; okununca o kopya silinir (yalnız Inbox içindeki)
+        if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
+        return text
     }
 
     @objc func setItems(_ call: CAPPluginCall) {
@@ -53,8 +87,10 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func take(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             let type = AykEntryPlugin.pendingType ?? ""
+            let program = AykEntryPlugin.pendingProgram ?? ""
             AykEntryPlugin.pendingType = nil
-            call.resolve(["type": type])
+            AykEntryPlugin.pendingProgram = nil
+            call.resolve(["type": type, "program": program])
         }
     }
 }

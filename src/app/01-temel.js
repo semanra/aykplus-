@@ -170,6 +170,19 @@ function normalizeExercise(ex) {
   return ex;
 }
 
+// v97: hatırlatma ayarı (52-hatirlatma.js). Bozuk alan varsayılana döner; gün listesi hiç boş kalmaz.
+const REM_KEYS = ["workout", "weigh", "supp"];
+const REM_DEF = { workout: { days: [1, 3, 5], at: "18:00" }, weigh: { days: [1], at: "08:00" }, supp: { days: [1, 2, 3, 4, 5, 6, 7], at: "09:00" } };
+function normReminders(r) {
+  const out = {};
+  REM_KEYS.forEach(k => {
+    const x = isObj(r) && isObj(r[k]) ? r[k] : {}, d = REM_DEF[k];
+    const days = Array.isArray(x.days) ? [1, 2, 3, 4, 5, 6, 7].filter(n => x.days.includes(n)) : [];
+    out[k] = { on: x.on === true, days: days.length ? days : d.days.slice(), at: typeof x.at === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.at) ? x.at : d.at };
+  });
+  return out;
+}
+
 // v25: Bozuk/eski veriye karşı öğün ve kalem temizliği. Boş (null) öğün/kalem atılır; metin miktar ("80,5") sayıya
 // çevrilir; okunamayan miktar 0 olur (besin silinmez, değer tahmin edilmez).
 function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
@@ -508,6 +521,7 @@ function normalizeStateInner(raw) {
   s.settings.zoom = s.settings.zoom === true;   // v86: parmakla yakınlaştırma (varsayılan kapalı)
   s.settings.restNotify = s.settings.restNotify !== false;   // v89: iPhone uygulamasında dinlenme bildirimi + kilit ekranı (varsayılan açık)
   s.settings.haptic = s.settings.haptic !== false;   // v89: iPhone uygulamasında titreşim (varsayılan açık)
+  s.settings.reminders = normReminders(s.settings.reminders);   // v97: hatırlatmalar (iPhone uygulaması, varsayılan kapalı)
   if (!["system", "normal", "large", "xlarge"].includes(s.settings.textSize)) s.settings.textSize = "system";   // v61
   {   // v67: paylaşım seçimleri (fotoğraf şablonu ve fotoğraf asla kaydedilmez)
     const sh = isObj(s.settings.share) ? s.settings.share : {}, ss = isObj(sh.stats) ? sh.stats : {};

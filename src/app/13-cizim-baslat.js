@@ -40,6 +40,7 @@ function renderAll() {
   saveState();
   nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki" güncel kalsın
   quickSync();   // v97: simge kısayollarının adları (dil, kurulum)
+  remSyncSoon();   // v97: hatırlatmalar
   restorePendingFocus();
 }
 
@@ -103,6 +104,7 @@ function bootApp() {
   window.aykBootMs = performance.now();   // v86: Tanılama'da açılış süresi (B12)
   window.aykBooted = true;
   quickBoot();   // v97: simge kısayolu ile açıldıysa
+  remBoot();   // v97: hatırlatmalar
 }
 storageInit().then(bootApp, e => { console.error(e); storageUseLegacy(); bootApp(); });
 

@@ -13,6 +13,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         // v97: uygulama kapalıyken seçilen simge kısayolu (açıkken performActionFor gelir, ikisi birden gelmez)
         if let item = connectionOptions.shortcutItem { AykEntryPlugin.receive(item) }
+        for context in connectionOptions.urlContexts { AykEntryPlugin.receive(url: context.url) }   // kapalıyken dokunulan program dosyası
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
@@ -22,7 +23,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+        let rest = URLContexts.filter { !AykEntryPlugin.receive(url: $0.url) }   // v97: arkadaştan gelen program dosyası
+        if !rest.isEmpty { SceneDelegateProxy.shared.scene(scene, openURLContexts: rest) }
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

@@ -295,3 +295,10 @@ Object.assign(EN, {
   "Bildirimler kapalı; dinlenme bitince haber veremem. iPhone Ayarlar → AYK+ → Bildirimler'den açabilirsin.": "Notifications are off, so I can't alert you when rest ends. Turn them on in iPhone Settings → AYK+ → Notifications.",
   "Sıradaki sete geç.": "Time for your next set.",
 });
+
+// v97: hatırlatma bildirimleri
+Object.assign(EN, {
+  "Bugün antrenman günü": "Today is a training day", "Hazır olduğunda başlayabilirsin.": "Start whenever you're ready.",
+  "Tartılma zamanı": "Time to weigh in", "Kilonu İlerleme'den ekleyebilirsin.": "You can log your weight in Progress.",
+  "Takviye zamanı": "Supplement time", "Bugünkü takviyelerini işaretleyebilirsin.": "You can check off today's supplements.",
+});

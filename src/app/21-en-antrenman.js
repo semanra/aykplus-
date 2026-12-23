@@ -302,3 +302,8 @@ Object.assign(EN, {
   "{ad} programa geri geldi": "{ad} is back in your program", "Programda kalsın": "Keep in program", "Sadece bugün": "Just today",
   "Geri alınamadı: hareket değişmiş": "Couldn't undo: the exercise has changed",
 });
+
+// v97: programı arkadaşına gönderme
+Object.assign(EN, {
+  "{n}. gün": "Day {n}",
+});

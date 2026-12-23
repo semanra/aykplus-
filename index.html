@@ -3256,6 +3256,19 @@ function normalizeExercise(ex) {
   return ex;
 }
 
+// v97: hatırlatma ayarı (52-hatirlatma.js). Bozuk alan varsayılana döner; gün listesi hiç boş kalmaz.
+const REM_KEYS = ["workout", "weigh", "supp"];
+const REM_DEF = { workout: { days: [1, 3, 5], at: "18:00" }, weigh: { days: [1], at: "08:00" }, supp: { days: [1, 2, 3, 4, 5, 6, 7], at: "09:00" } };
+function normReminders(r) {
+  const out = {};
+  REM_KEYS.forEach(k => {
+    const x = isObj(r) && isObj(r[k]) ? r[k] : {}, d = REM_DEF[k];
+    const days = Array.isArray(x.days) ? [1, 2, 3, 4, 5, 6, 7].filter(n => x.days.includes(n)) : [];
+    out[k] = { on: x.on === true, days: days.length ? days : d.days.slice(), at: typeof x.at === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.at) ? x.at : d.at };
+  });
+  return out;
+}
+
 // v25: Bozuk/eski veriye karşı öğün ve kalem temizliği. Boş (null) öğün/kalem atılır; metin miktar ("80,5") sayıya
 // çevrilir; okunamayan miktar 0 olur (besin silinmez, değer tahmin edilmez).
 function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
@@ -3594,6 +3607,7 @@ function normalizeStateInner(raw) {
   s.settings.zoom = s.settings.zoom === true;   // v86: parmakla yakınlaştırma (varsayılan kapalı)
   s.settings.restNotify = s.settings.restNotify !== false;   // v89: iPhone uygulamasında dinlenme bildirimi + kilit ekranı (varsayılan açık)
   s.settings.haptic = s.settings.haptic !== false;   // v89: iPhone uygulamasında titreşim (varsayılan açık)
+  s.settings.reminders = normReminders(s.settings.reminders);   // v97: hatırlatmalar (iPhone uygulaması, varsayılan kapalı)
   if (!["system", "normal", "large", "xlarge"].includes(s.settings.textSize)) s.settings.textSize = "system";   // v61
   {   // v67: paylaşım seçimleri (fotoğraf şablonu ve fotoğraf asla kaydedilmez)
     const sh = isObj(s.settings.share) ? s.settings.share : {}, ss = isObj(sh.stats) ? sh.stats : {};
@@ -11632,6 +11646,7 @@ function renderAll() {
   saveState();
   nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki" güncel kalsın
   quickSync();   // v97: simge kısayollarının adları (dil, kurulum)
+  remSyncSoon();   // v97: hatırlatmalar
   restorePendingFocus();
 }
 
@@ -11695,6 +11710,7 @@ function bootApp() {
   window.aykBootMs = performance.now();   // v86: Tanılama'da açılış süresi (B12)
   window.aykBooted = true;
   quickBoot();   // v97: simge kısayolu ile açıldıysa
+  remBoot();   // v97: hatırlatmalar
 }
 storageInit().then(bootApp, e => { console.error(e); storageUseLegacy(); bootApp(); });
 
@@ -13055,6 +13071,13 @@ Object.assign(EN, {
   "Bildirimler kapalı; dinlenme bitince haber veremem. iPhone Ayarlar → AYK+ → Bildirimler'den açabilirsin.": "Notifications are off, so I can't alert you when rest ends. Turn them on in iPhone Settings → AYK+ → Notifications.",
   "Sıradaki sete geç.": "Time for your next set.",
 });
+
+// v97: hatırlatma bildirimleri
+Object.assign(EN, {
+  "Bugün antrenman günü": "Today is a training day", "Hazır olduğunda başlayabilirsin.": "Start whenever you're ready.",
+  "Tartılma zamanı": "Time to weigh in", "Kilonu İlerleme'den ekleyebilirsin.": "You can log your weight in Progress.",
+  "Takviye zamanı": "Supplement time", "Bugünkü takviyelerini işaretleyebilirsin.": "You can check off today's supplements.",
+});
 // v48: İngilizce sözlük, Antrenman (terimler ve kayıtlı değerlerin görünen adları). Anahtar = Türkçe metin.
 // Terimler docs/i18n-terimler.md bölüm 5–6'ya uyar. Kayıtta Türkçe kalanlar docs/i18n-kayitli-metinler.md'ye göre (kas adı, targetInfo).
 Object.assign(EN, {
@@ -13358,6 +13381,11 @@ Object.assign(EN, {
   "Programda da kalsın mı?": "Keep it in your program?", "Bu antrenmanda {a} yerine {b} seçtin.": "You chose {b} instead of {a} in this workout.",
   "{ad} programa geri geldi": "{ad} is back in your program", "Programda kalsın": "Keep in program", "Sadece bugün": "Just today",
   "Geri alınamadı: hareket değişmiş": "Couldn't undo: the exercise has changed",
+});
+
+// v97: programı arkadaşına gönderme
+Object.assign(EN, {
+  "{n}. gün": "Day {n}",
 });
 // v49: İngilizce sözlük, Mobilite (terimler: docs/i18n-terimler.md bölüm 7). Anahtar = Türkçe metin.
 // Kayıtta Türkçe kalanlar (MOB_REGIONS/MOB_TYPES anahtarları, rounds[].side "Sağ"/"Sol", rutin adları) docs/i18n-kayitli-metinler.md'ye göre.
@@ -20044,6 +20072,206 @@ function quickBoot() {
   try { if (p.addListener) p.addListener("entry", quickTake); } catch (e) { /* yoksay */ }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") quickTake(); });
   quickTake();
+}
+// ============================================================================
+// v97 — HATIRLATMALAR (yalnız iPhone uygulaması): antrenman günü, tartılma, takviye. Hepsi kapalı başlar.
+// Haftalık tekrar yerine tek tek bildirim kurulur; böylece o gün iş yapıldıysa bildirim gelmez. iOS en çok 64 bekleyen
+// bildirim tutar: burada en çok REM_MAX (dinlenme sayacı 7001 ayrı). Uygulama her açıldığında ve kayıt değiştiğinde
+// plan yeniden hesaplanır, yalnız değiştiyse kurulur (yaz saati ve saat dilimi de böylece düzelir).
+// Ayarın kaydı ve doğrulaması: normReminders (01-temel.js), settings.reminders = { workout|weigh|supp: { on, days (1 = Pzt … 7), at "SS:DD" } }
+// ============================================================================
+const REM_ID0 = 7100, REM_MAX = 56, REM_DAYS = 60;
+let remSig = null, remWait = 0, remQueue = Promise.resolve(), remPerm = "";   // remPerm: "granted" | "denied" | "prompt" | ""
+
+function remTexts(key) {
+  return key === "workout" ? [t("Bugün antrenman günü"), t("Hazır olduğunda başlayabilirsin.")]
+    : key === "weigh" ? [t("Tartılma zamanı"), t("Kilonu İlerleme'den ekleyebilirsin.")]
+    : [t("Takviye zamanı"), t("Bugünkü takviyelerini işaretleyebilirsin.")];
+}
+function remDayOf(ts) { const d = new Date(ts), h = dayStartHour(); if (h && d.getHours() < h) d.setDate(d.getDate() - 1); return todayStr(d); }
+// Bugünkü (mantıksal gün) iş yapıldı mı
+function remDone(key) {
+  const day = logicalToday(), has = list => (list || []).slice(-20).some(x => isObj(x) && x.ts && remDayOf(x.ts) === day);
+  if (key === "workout") return workoutInProgress() || has(state.workoutLogs);
+  if (key === "weigh") return has(state.weightLogs);
+  return state.today === day && state.supplementList.every(x => state.supplements && state.supplements[x.id]);
+}
+// Kurulacak bildirimler, zaman sırasıyla: [{ key, at }]
+function remPlan(now = Date.now()) {
+  if (state.settings.onboarded === false) return [];
+  const out = [], base = new Date(now), today = logicalToday();
+  REM_KEYS.forEach(key => {
+    const r = state.settings.reminders[key];
+    if (!r.on || (key === "supp" && !state.supplementList.length)) return;
+    const [hh, mm] = r.at.split(":").map(Number), done = remDone(key);
+    for (let i = 0; i <= REM_DAYS; i++) {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i, hh, mm);
+      if (!r.days.includes((d.getDay() + 6) % 7 + 1) || d.getTime() <= now + 5000) continue;
+      if (done && remDayOf(d.getTime()) === today) continue;
+      out.push({ key, at: d.getTime() });
+    }
+  });
+  return out.sort((a, b) => a.at - b.at || REM_KEYS.indexOf(a.key) - REM_KEYS.indexOf(b.key)).slice(0, REM_MAX);
+}
+function remSyncSoon() {   // renderAll'dan; art arda değişiklikler tek kuruluma iner
+  if (!isNative() || !window.aykBooted) return;
+  clearTimeout(remWait);
+  remWait = setTimeout(() => { remSync(); }, 700);
+}
+function remSync() { remQueue = remQueue.then(remSyncNow, remSyncNow); return remQueue; }
+async function remSyncNow() {
+  const P = ntPlugins(), LN = P && P.LN;
+  if (!LN) return;
+  const plan = remPlan(), sig = curLang() + "|" + plan.map(x => x.key[0] + x.at).join(",");
+  if (sig === remSig) return;
+  try {
+    if (plan.length && (await remReadPerm()) !== "granted") return;   // izin gelince (remAskPerm / geri dönüş) yeniden denenir
+    await LN.cancel({ notifications: Array.from({ length: REM_MAX }, (x, i) => ({ id: REM_ID0 + i })) });
+    if (plan.length) await LN.schedule({ notifications: plan.map((x, i) => {
+      const [title, body] = remTexts(x.key);
+      return { id: REM_ID0 + i, title, body, schedule: { at: new Date(x.at), allowWhileIdle: true }, sound: "default", extra: { rem: x.key } };
+    }) });
+    remSig = sig;
+  } catch (e) { remSig = null; diagLog("hatirlatma", e); }
+}
+async function remReadPerm() {
+  const P = ntPlugins();
+  if (!P || !P.LN) return remPerm = "";
+  try { const p = await P.LN.checkPermissions(); remPerm = p && (p.display === "granted" || p.display === "denied") ? p.display : "prompt"; } catch (e) { diagLog("bildirim-izin", e); }
+  return remPerm;
+}
+// Yalnız kullanıcı hatırlatma açarken: iOS penceresi en çok bir kez çıkar
+async function remAskPerm() {
+  const P = ntPlugins();
+  if (!P || !P.LN) return "";
+  if ((await remReadPerm()) === "prompt") {
+    try { const p = await P.LN.requestPermissions(); remPerm = p && p.display === "granted" ? "granted" : "denied"; } catch (e) { diagLog("bildirim-izin", e); }
+  }
+  remSig = null; remSync();
+  return remPerm;
+}
+// Bildirime dokununca ilgili ekran
+function remOpen(key) {
+  if (!REM_KEYS.includes(key) || state.settings.onboarded === false) return;
+  if (checkNewDay()) { autoSelectNextDay(); renderAll(); autoSnapshot(); }
+  quickCloseWindows();
+  if (key === "workout") { state.gymView = "today"; switchTab("gym"); }
+  else if (key === "weigh") { state.progressView = "kilo"; switchTab("progress"); }
+  else { state.nutriView = "today"; switchTab("nutrition"); }
+  window.scrollTo(0, 0);
+}
+// bootApp'in sonunda
+function remBoot() {
+  const P = ntPlugins();
+  if (!P || !P.LN) return;
+  try { if (P.LN.addListener) P.LN.addListener("localNotificationActionPerformed", e => { const x = e && e.notification && e.notification.extra; if (x && x.rem) remOpen(String(x.rem)); }); } catch (e) { /* yoksay */ }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") remSyncSoon(); });
+  remSyncSoon();
+}
+// ============================================================================
+// v97 — PROGRAMI ARKADAŞINA GÖNDERME (Antrenman → Programım → Tüm program)
+// Dosya (.aykprogram, JSON): yalnız gün adları, hareketler, set / tekrar, süperset, dinlenme, kas ve ekipman.
+// GİTMEYENLER: kilolar, notlar, geçmiş, kademeler, profil. Beyaz liste ile kurulur (progPack), kayıt kopyalanıp temizlenmez.
+// Gelen dosya güvenilmez veridir: progRead her alanı tanıdığı türe ve sınıra indirir, tanımadığını atar; ekranda esc().
+// ============================================================================
+const PROG_EXT = "aykprogram", PROG_VER = 1, PROG_MAX_CHARS = 400000, PROG_MAX_DAYS = 14, PROG_MAX_EX = 40, PROG_MAX_SETS = 12;
+
+function progPack(days) {
+  return {
+    app: "AYK+", type: "program", v: PROG_VER,
+    days: days.map(d => {
+      const cp = clone({ exercises: d.exercises, swaps: d.swaps || [] });
+      swapSettle(cp, []);   // bugünlük değiştirilen hareket asıl hâliyle gider
+      const groups = [];
+      return {
+        name: String(d.name || "").slice(0, 60),
+        ex: cp.exercises.map(ex => {
+          const o = { n: String(ex.name).trim().slice(0, 100), k: ex.kind };
+          if (ex.kind === "cardio") {
+            const r = ex.sets[0] || {};
+            o.min = num(r.min, 0);
+            if (num(r.km, 0) > 0) o.km = num(r.km);
+            if (r.lvl) o.lvl = String(r.lvl).slice(0, 20);
+            return o;
+          }
+          const w = workSets(ex);
+          o.s = Math.max(1, w.length);
+          if (ex.kind === "time") o.sec = num((ex.sets[0] || {}).sec, 45);
+          else {
+            o.t = String((w[0] || {}).target || "").replace(/\s*\(?\d+(?:[.,]\d+)?\s*(?:kg|lbs?)\b\)?/gi, "").trim().slice(0, 20);   // hedefe elle yazılmış kilo da gitmez
+            if (w.some(s => s.tp)) o.tp = w.map(s => s.tp || "n").join("");
+            const eq = isEquip(ex.equip) ? ex.equip : "";
+            if (eq) o.eq = eq;
+          }
+          if (ex.rest != null) o.rest = num(ex.rest, 0);
+          const m = MUSCLES.indexOf(ex.muscle);
+          if (m >= 0) o.m = ex.muscle;
+          if (ex.ss) { if (!groups.includes(ex.ss)) groups.push(ex.ss); o.g = groups.indexOf(ex.ss) + 1; }
+          return o;
+        })
+      };
+    })
+  };
+}
+
+function progText(v, max) { return typeof v === "string" || typeof v === "number" ? String(v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : ""; }
+function progInt(v, min, max, def) { const n = typeof v === "number" ? Math.round(v) : NaN; return isFinite(n) ? Math.max(min, Math.min(max, n)) : def; }
+function progReadEx(o, groups) {
+  if (!isObj(o)) return null;
+  const name = progText(o.n, 100);
+  if (!name) return null;
+  const kind = o.k === "cardio" || o.k === "time" ? o.k : "weight";
+  const ex = { name, kind, targetInfo: "", note: "", sets: [] };
+  if (kind === "cardio") {
+    const km = typeof o.km === "number" && isFinite(o.km) && o.km > 0 ? Math.min(1000, Math.round(o.km * 100) / 100) : "";
+    const v = { min: progInt(o.min, 0, 1440, 30), km, lvl: progText(o.lvl, 20) };
+    ex.sets = buildSets(kind, v);
+    ex.targetInfo = targetInfoFor(kind, v, null);
+    return ex;
+  }
+  const count = progInt(o.s, 1, PROG_MAX_SETS, 3);
+  if (kind === "time") ex.sets = makeTimeSets(count, progInt(o.sec, 5, 3600, 45));
+  else {
+    const target = progText(o.t, 20).replace(/-/g, "–") || "8–12";
+    ex.sets = buildSets(kind, { count, target, kg: lastWorkKg(name) });   // kilo alıcının kendi geçmişinden (yoksa boş)
+    if (typeof o.tp === "string") ex.sets.forEach((s, i) => { const c = o.tp[i]; if (c === "f" || c === "d") s.tp = c; });
+    if (isEquip(o.eq)) ex.equip = o.eq;
+  }
+  if (typeof o.rest === "number" && isFinite(o.rest)) ex.rest = progInt(o.rest, 0, 900, 90);
+  if (MUSCLES.includes(o.m)) ex.muscle = o.m;
+  if (Number.isInteger(o.g) && o.g > 0 && o.g <= PROG_MAX_EX) ex.ss = groups[o.g] || (groups[o.g] = ssNewId());
+  ex.targetInfo = targetInfoFor(kind, { target: ex.sets[0].target, sec: ex.sets[0].sec }, ex);
+  return ex;
+}
+// Metin → { days: [{ name, exercises }] } | { err: "size" | "bad" | "newer" }
+function progRead(text) {
+  if (typeof text !== "string" || !text) return { err: "bad" };
+  if (text.length > PROG_MAX_CHARS) return { err: "size" };
+  let j = null;
+  try { j = JSON.parse(text.replace(/^\ufeff/, "")); } catch (e) { return { err: "bad" }; }
+  if (!isObj(j) || j.app !== "AYK+" || j.type !== "program" || !Array.isArray(j.days)) return { err: "bad" };
+  if (typeof j.v === "number" && j.v > PROG_VER) return { err: "newer" };
+  const days = j.days.slice(0, PROG_MAX_DAYS).filter(isObj).map((d, i) => {
+    const groups = [];
+    const day = { name: progText(d.name, 60) || t("{n}. gün", { n: String(i + 1) }), exercises: (Array.isArray(d.ex) ? d.ex : []).slice(0, PROG_MAX_EX).map(o => progReadEx(o, groups)).filter(Boolean) };
+    ssCleanDay(day);
+    return day;
+  }).filter(d => d.exercises.length);
+  return days.length ? { days } : { err: "bad" };
+}
+// Günleri programın SONUNA ekler; kendi günlere dokunmaz. Aynı adlı gün "(2)" alır. Süren antrenmanda açık gün değişmez.
+function progAdd(days) {
+  if (!days.length) return 0;
+  snapshot();
+  const names = new Set(state.workoutDays.map(d => lowerL(d.name).trim())), first = state.workoutDays.length, tag = Date.now().toString(36);
+  days.forEach((d, i) => {
+    let name = d.name;
+    for (let k = 2; names.has(lowerL(name).trim()); k++) name = d.name.slice(0, 54) + " (" + k + ")";
+    names.add(lowerL(name).trim());
+    state.workoutDays.push({ id: "day_p" + tag + "_" + i, name, exercises: clone(d.exercises) });
+  });
+  if (!workoutInProgress()) state.activeWorkoutDayIdx = first;
+  return days.length;
 }
 
 </script>
