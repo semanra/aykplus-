@@ -1,0 +1,52 @@
+# Plan: v97 (App Store 1.0.2) ve v98 (App Store 1.1)
+
+23 Aralık 2026. Kullanıcı fikirleri kabul etti (yapılış adımları, hatırlatmalar, program gönderme, widget, Apple Sağlık). App Store puan isteği ertelendi. Kademeli yayın yok, normal yayın. **Geliştirme, kullanıcı "başla" deyince başlar.**
+
+## v97 → 1.0.2 (yeni Apple yetkisi gerekmez)
+
+### 1. Antrenman hareketlerinin yapılış adımları
+- 187 ağırlık / karın hareketi (kütüphanedeki 199'dan 12 kardiyo hariç): 3–4 kısa adım + bir "Dikkat" notu, TR + EN.
+- Mobilitedeki rehberin biçimi (`MOB_GUIDE`, `mobGuideHtml`) örnek alınır; hareketin adıyla eşleşir. Rehberi olmayan özel harekette bölüm görünmez.
+- Yer: hareketin bilgi penceresi, hareketli görselin altı. Antrenman kartına yeni kalabalık eklenmez.
+- Metinler kas grubu kas grubu yazılır; her grup ayrı bir gözle görselle ve hareket adıyla karşılaştırılır. Tıbbi iddia yok.
+- Bitti: 187/187 TR + EN, eşleşmeyen ad yok, iki temada taşma yok.
+
+### 2. Hatırlatmalar (iPhone uygulaması)
+- Üç ayrı anahtar, hepsi varsayılan KAPALI: antrenman günü, tartılma, takviye. Her birinin günü ve saati seçilir.
+- İzin yalnız ilk anahtar açılınca istenir. O gün iş zaten yapıldıysa bildirim gelmez.
+- Dinlenme sayacının bildirimine (7001) dokunulmaz; ayrı kimlik aralığı. Yeni ayarlar `normalizeState` içinde varsayılanla.
+- Bitti: gün / saat dilimi / yaz saati, izin reddi ve yeniden kurulum testleri geçer.
+
+### 3. Programı arkadaşına gönderme
+- Dosyada: gün adları, hareketler, set / tekrar, süperset, dinlenme. Dosyada YOK: kilolar, notlar, geçmiş, profil.
+- Alan kişi önce önizleme görür, sonra gün olarak EKLER; kendi programı silinmez, Geri al vardır.
+- Dosya dışarıdan gelen veri sayılır: boyut sınırı, biçim denetimi, `esc()`, bilinmeyen alanlar atılır.
+- iPhone'da dosyaya dokununca AYK+ ile açılır (Info.plist dosya türü; Swift tarafı küçük).
+- Bitti: bozuk / zararlı dosya testleri ve gönder → al → aynı program testi geçer.
+
+## v98 → 1.1 (yeni Apple yetkisi gerekir)
+
+### 4. Ana ekran widget'ı
+- Küçük: kalan kalori + protein. Orta: aynı + sıradaki antrenman.
+- App Group gerekir (uygulama ile widget'ın ortak alanı). Oraya yalnız gösterilecek birkaç sayı yazılır; asıl kayıt taşınmaz.
+- Gece gün dönünce widget kendiliğinden yeni günü gösterir.
+
+### 5. Apple Sağlık
+- Yalnız OKUR: bugünkü aktif enerji. Kalori hedefini ve menüyü değiştirmez. Varsayılan kapalı.
+- HealthKit yetkisi, izin metinleri (TR + EN), `privacy.html`, App Store gizlilik formu ve inceleme notu.
+
+4 ve 5 aynı sürümde: ikisi de Apple hesabında yetki ve yeni imza profili ister, bu iş bir kez yapılır. Kilit ekranı / widget / Sağlık denemesi gerçek iPhone ister (Mac veya App Store sürümü).
+
+## Ekip
+
+| Rol | Ne zaman |
+|---|---|
+| Ana oturum | Kodu yazar, bulguları doğrular ve düzeltir |
+| `veri-bekcisi` | 2 ve 3 bitince (yeni ayar, dışarıdan gelen program), 4'te paylaşılan alan |
+| `ekran-denetcisi` | 1, 2, 3'ün ekranları bitince |
+| `profesyonel-kullanici` | Her özellik bitince |
+| `yayin-denetcisi` | GitHub'dan ve App Store'dan önce |
+| Yeni: `spor-egitmeni` | 1'in metinleri: form doğru mu, görselle uyuşuyor mu, güvenli mi |
+| Yeni: `iphone-denetcisi` | Bildirim, dosya açma, widget, Sağlık: Swift, yetkiler, Apple kuralları |
+
+Denetçiler yalnız rapor verir. Her özellik: plan → test → kod → ilgili denetçiler → düzeltme → yerelde commit. Sürüm sonunda bütün testler, simülasyonlar, `yayin-denetcisi`.
