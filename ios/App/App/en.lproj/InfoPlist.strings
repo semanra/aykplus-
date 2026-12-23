@@ -1,3 +1,5 @@
 "NSCameraUsageDescription" = "The camera is used to scan food barcodes and nutrition labels. Photos are not saved or sent.";
 "NSPhotoLibraryAddUsageDescription" = "Used to save your workout share cards to your photo library.";
 "NSPhotoLibraryUsageDescription" = "Used to pick a photo for your profile or a workout share card. Photos stay on your device.";
+"NSHealthShareUsageDescription" = "Used to show today's active energy in Progress. Read only; it is not saved and does not change your calorie target.";
+"NSHealthUpdateUsageDescription" = "AYK+ only reads from Apple Health; it does not write anything.";

@@ -2,7 +2,7 @@
 // AYARLAR
 // ---------------------------------------------------------------------------
 // Profil sayfası (eski Ayarlar penceresinin yerini aldı). Alan kimlikleri (setAge, setBf, ...) aynı kaldı.
-const PF_FIELDS = ["setSex", "setAge", "setHeight", "setHeightFt", "setHeightIn", "pfWeight", "setTarget", "setActivity", "setProtein", "setWater", "setWaterAuto", "setBf", "setTargetBf", "setRest", "setSound", "setAwake", "setWarmup", "setMobSuggest", "setMobVoice", "setSplash", "setAnim", "setZoom", "setRestNotify", "setHaptic", "setDayStart"];
+const PF_FIELDS = ["setSex", "setAge", "setHeight", "setHeightFt", "setHeightIn", "pfWeight", "setTarget", "setActivity", "setProtein", "setWater", "setWaterAuto", "setBf", "setTargetBf", "setRest", "setSound", "setAwake", "setWarmup", "setMobSuggest", "setMobVoice", "setSplash", "setAnim", "setZoom", "setRestNotify", "setHaptic", "setHealth", "setDayStart"];
 function profileIsOpen() { const el = $("profilePage"); return !!el && !el.classList.contains("hidden"); }
 // v58: yazı kutularının kayıttan gösterilen değerleri (fillProfileFields ve yazarken kayıt denetimi ortak kullanır)
 function pfTextVals() {
@@ -40,6 +40,7 @@ function fillProfileFields(skipId) {
   document.querySelectorAll("[data-native-only]").forEach(el => el.classList.toggle("hidden", !isNative()));
   document.querySelectorAll("[data-web-only]").forEach(el => el.classList.toggle("hidden", isNative()));   // v92
   $("setDayStart").value = String(dayStartHour());
+  healthUI();   // v98
   updateBfHint();
 }
 const PRIVACY_NOTE = "Verilerin yalnızca bu telefonda; uygulamanın bir sunucusu yok. Barkod okuttuğunda barkod numarası Open Food Facts'e gönderilir; bu istekle telefonun internet adresi (IP) de onlara ulaşır.";   // v58
@@ -64,9 +65,9 @@ const METHOD_LINKS = {
 function openDocPage(page) {
   const en = curLang() === "en";
   const f = $("docFrame");
-  $("docTitle").textContent = page === "support" ? t("Destek ve iletişim") : t("Gizlilik politikası");
+  $("docTitle").textContent = page === "support" ? t("Destek ve iletişim") : page === "widget" ? t("Widget, Siri ve Denetim Merkezi") : t("Gizlilik politikası");
   f.setAttribute("title", $("docTitle").textContent);
-  f.setAttribute("src", (page === "support" ? "support.html" : "privacy.html") + "?tema=" + (themeIsLight() ? "light" : "dark") + (en ? "#en" : ""));
+  f.setAttribute("src", (page === "privacy" ? "privacy.html" : "support.html") + "?tema=" + (themeIsLight() ? "light" : "dark") + (page === "widget" ? "&konu=widget" : "") + (en ? "#en" : ""));
   openModal("docModal");
   return false;
 }
@@ -428,6 +429,9 @@ function applyProfileFields(changedId, opts = {}) {
   st.splash = $("setSplash").checked;
   st.anim = $("setAnim").checked;   // v55
   st.zoom = $("setZoom").checked;   // v86: parmakla yakınlaştırma
+  const heBefore = st.healthEnergy === true;   // v98
+  st.healthEnergy = $("setHealth").checked;
+  if (!heBefore && st.healthEnergy) healthAsk();
   const rnBefore = st.restNotify !== false;
   st.restNotify = $("setRestNotify").checked; st.haptic = $("setHaptic").checked;   // v89
   if (rnBefore !== st.restNotify && typeof nativeTimerSync === "function") nativeTimerSync(true);

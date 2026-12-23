@@ -228,10 +228,18 @@ function startTimer(sec, label = "Dinlenme") {
   if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
 }
 
+// v98: kilit ekranında başlayan / uzayan dinlenme (ses ve bildirim izni istenmez)
+function timerAdopt(endAt, label) {
+  timer.endAt = endAt; timer.label = String(label || "Dinlenme").slice(0, 80); timer.running = true; timer.finishedAt = 0;
+  clearInterval(timer.iv); timer.iv = setInterval(tickTimer, 250);
+  timerPersist();
+  $("restPillInner").classList.remove("timer-flash");
+  tickTimer();
+}
 function tickTimer() {
   if (!timer.running) return;
   const rem = Math.ceil((timer.endAt - Date.now()) / 1000);
-  if (rem <= 0) { finishTimer(); return; }
+  if (rem <= 0) { if (!liveHeld()) finishTimer(); return; }   // v98: önce kilit ekranındaki istekler (süre uzatılmış / atlanmış olabilir)
   renderTimerUI(rem);
 }
 
@@ -343,7 +351,7 @@ function archiveDay(dateKey) {
     cur.added = old.added;
     cur.added.forEach(e => pdApply(cur, e, 1));
   }
-  const keys = Object.keys(state.dailyLogs).sort();
+  const keys = Object.keys(state.dailyLogs).filter(k => state.dailyLogs[k] && state.dailyLogs[k].meals).sort();   // v98: yalnız sulu günler sayılmaz
   // v25: günlük özetler hiç silinmez (eskiden 180 günden eskiler siliniyordu)
   keys.slice(0, Math.max(0, keys.length - 7)).forEach(k => { if (state.dailyLogs[k]) delete state.dailyLogs[k].meals; });
 }

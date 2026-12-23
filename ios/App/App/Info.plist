@@ -29,6 +29,17 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>AYK Plus</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>AYK</string>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
@@ -77,6 +88,10 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera is used to scan food barcodes and nutrition labels. Photos are not saved or sent.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Used to show today's active energy in Progress. Read only; it is not saved and does not change your calorie target.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>AYK+ only reads from Apple Health; it does not write anything.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Used to save your workout share cards to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

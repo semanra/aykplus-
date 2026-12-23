@@ -23,7 +23,7 @@ FAKE = """(() => {
       checkPermissions: async () => ({ display: N.perm }),
       requestPermissions: async () => { N.asked++; N.perm = N.askAnswer; return { display: N.perm }; },
       schedule: async o => { N.scheduled.push(o.notifications[0]); return {}; },
-      cancel: async () => { N.cancelled++; },
+      cancel: async o => { if (o.notifications.some(x => x.id === 7001)) N.cancelled++; },   // hatırlatmaların temizliği (7100+) sayılmaz
       removeDeliveredNotifications: async () => { N.removed = (N.removed || 0) + 1; }
     },
     Haptics: { impact: async o => { N.hap.push('impact:' + o.style); }, notification: async o => { N.hap.push('notif:' + o.type); } },
@@ -58,7 +58,7 @@ try:
     E0 = n(pg)["liveEnd"]
     pg.evaluate("startTimer(90, 'Dinlenme • Bench Press')"); pg.wait_for_timeout(200)
     N = n(pg)
-    check(N["asked"] == 1, "ilk sayaçta bildirim izni bir kez soruldu")
+    check(N["asked"] == 1, "bildirim izni bir kez soruldu")
     check(len(N["scheduled"]) == 1, "bildirim kuruldu")
     s0 = N["scheduled"][0]
     end = pg.evaluate("timer.endAt")
@@ -66,9 +66,9 @@ try:
     check(s0["id"] == 7001 and abs(at - end) < 5 and "Bench Press" in s0["title"] and "bitti" in s0["title"], "bildirim: bitiş anında, hareket adıyla: " + s0["title"])
     check(len(N["live"]) == 1 and N["live"][0]["endsAt"] == end and "Bench Press" in N["live"][0]["title"] and N["live"][0]["done"] == "BİTTİ!", "kilit ekranı sayacı başladı")
     # süre uzatılınca yeniden kurulur
-    pg.evaluate("adjustTimer(15)"); pg.wait_for_timeout(150)
+    c1 = N["cancelled"]; pg.evaluate("adjustTimer(15)"); pg.wait_for_timeout(150)
     N = n(pg)
-    check(len(N["scheduled"]) == 2 and pg.evaluate("new Date(window.__n.scheduled[1].schedule.at).getTime()") == pg.evaluate("timer.endAt") and N["cancelled"] >= 2, "+15 sn: eski bildirim iptal, yenisi kuruldu")
+    check(len(N["scheduled"]) == 2 and pg.evaluate("new Date(window.__n.scheduled[1].schedule.at).getTime()") == pg.evaluate("timer.endAt") and N["scheduled"][1]["id"] == 7001 and N["cancelled"] == c1, "+15 sn: aynı kimlikle yenisi kuruldu, arada bildirimsiz an yok (v98)")
     check(len(N["live"]) == 2 and N["live"][1]["endsAt"] == pg.evaluate("timer.endAt"), "kilit ekranı güncellendi")
     check(N["asked"] == 1, "izin tekrar sorulmadı")
     # durdurunca iptal
@@ -133,7 +133,9 @@ try:
     pg.evaluate("stopTimer(); startTimer(60, 'Dinlenme')"); pg.wait_for_timeout(200)
     check(pg.inner_text(".toast-wrap").count("Bildirimler kapalı") <= 1, "uyarı tekrarlanmaz")
     check(not any("canli-sayac" in json.dumps(x) for x in pg.evaluate("diagRead()")), "Live Activity kapalıysa hata kaydı yazılmaz")
-    pg.evaluate("stopTimer()")
+    pg.evaluate("stopTimer()"); pg.evaluate("flushSave(true)"); pg.wait_for_timeout(200); pg.add_init_script("window.__n.perm = 'denied'"); pg.reload(); boot(pg)
+    pg.evaluate("startTimer(60, 'Dinlenme')"); pg.wait_for_timeout(250)
+    check("Bildirimler kapalı" not in pg.inner_text(".toast-wrap"), "uygulama yeniden açılınca uyarı yinelenmez (v98)"); pg.evaluate("stopTimer()")
     # izin ilk soruda reddedilirse
     c.close()
     c = b.new_context(color_scheme="dark", viewport={"width": 390, "height": 844}, locale="tr-TR")
@@ -147,6 +149,19 @@ try:
     pg.evaluate("stopTimer()")
     c.close()
 
+    # v98: izin uygulama ilk açılınca bir kez sorulur; antrenman, dinlenme ve hatırlatma yeniden sormaz. Arka planda uyanınca sorulmaz, öne gelince sorulur
+    for ans in ("granted", "denied"):
+        c = b.new_context(color_scheme="dark", viewport={"width": 390, "height": 844}, locale="tr-TR"); c.add_init_script(FAKE + f"window.__n.askAnswer = '{ans}';"); c.add_init_script(TEST_INIT)
+        pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(URL); boot(pg)
+        pg.wait_for_function("window.__n.asked === 1", timeout=4000)
+        pg.evaluate("() => { switchTab('gym'); startWorkout(); startTimer(60, 'Dinlenme'); }"); pg.wait_for_timeout(200); pg.evaluate("remAskPerm()"); pg.wait_for_timeout(200)
+        check(n(pg)["asked"] == 1 and (len(n(pg)["scheduled"]) > 0) == (ans == "granted"), f"ilk açılışta bir kez izin, sonra hiç ({ans})"); c.close()
+    c = b.new_context(color_scheme="dark", viewport={"width": 390, "height": 844}, locale="tr-TR"); c.add_init_script(FAKE + "Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__v || 'hidden' });"); c.add_init_script(TEST_INIT)
+    pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(URL); boot(pg); pg.wait_for_timeout(700)
+    pg.evaluate("startTimer(60, 'Dinlenme')"); pg.wait_for_timeout(250)
+    check(n(pg)["asked"] == 0, "arka planda uyanınca izin sorulmaz, sayaç başlasa da")
+    pg.evaluate("() => { window.__v = 'visible'; document.dispatchEvent(new Event('visibilitychange')); }"); pg.wait_for_function("window.__n.asked === 1", timeout=3000); pg.wait_for_timeout(250); check(n(pg)["asked"] == 1 and len(n(pg)["scheduled"]) > 0, "öne gelince bir kez sorulur, süren dinlenmenin bildirimi kurulur"); c.close()
+
     # ===== 4) İngilizce =====
     c = b.new_context(color_scheme="dark", viewport={"width": 390, "height": 844}, locale="en-US")
     c.add_init_script(FAKE); c.add_init_script(TEST_INIT)
@@ -156,7 +171,7 @@ try:
     s0 = n(pg)["scheduled"][0]
     check(s0["title"].startswith("Rest") and "Bench Press" in s0["title"] and (s0["body"] == "Time for your next set." or s0["body"].startswith("Next: ")) and n(pg)["live"][0]["done"] == "DONE", "İngilizce bildirim: " + s0["title"])
     pg.evaluate("stopTimer(); openProfile('train')"); pg.wait_for_timeout(100)
-    check("Notify when rest ends" in pg.inner_text("#profilePage") and "Haptics" in pg.inner_text("#profilePage"), "İngilizce ayarlar")
+    check("Rest alert and Lock Screen card" in pg.inner_text("#profilePage") and "Haptics" in pg.inner_text("#profilePage"), "İngilizce ayarlar")
     c.close()
     b.close()
 finally:

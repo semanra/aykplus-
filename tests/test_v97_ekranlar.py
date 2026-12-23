@@ -54,10 +54,10 @@ try:
     c, pg = page(b)
     pg.evaluate("openProfile()"); pg.click('[data-pf-open="rem"]')
     check(pg.text_content("#pfTitle") == "Hatırlatmalar" and pg.locator("#remBox .rem-row").count() == 6, "bölüm açılır, altı satır")
-    check(pg.evaluate("window.__n.asked") == 0, "açılınca izin sorulmaz")
+    pg.wait_for_function("window.__n.asked === 1", timeout=4000)   # v98: izin uygulama ilk açılınca bir kez sorulur
     check(not vis(pg, R("workout") + " .rem-day"), "kapalı satırın ayarları görünmez")
     pg.click(R("workout") + " .t-sw"); pg.wait_for_function("window.__n.asked === 1")
-    check(pg.evaluate("state.settings.reminders.workout.on") and vis(pg, R("workout") + " .rem-day"), "anahtar açılınca izin bir kez sorulur, ayarlar açılır")
+    check(pg.evaluate("state.settings.reminders.workout.on") and vis(pg, R("workout") + " .rem-day"), "anahtar açılınca izin yeniden sorulmaz, ayarlar açılır")
     pg.click(R("workout") + ' [data-rem-day="2"]'); pg.click(R("workout") + ' [data-rem-day="1"]')
     check(pg.evaluate("state.settings.reminders.workout.days") == [2, 3, 5], "günler dokununca değişir")
     pg.evaluate("window.__el = document.querySelector('#remBox [data-rem-time=at]')")
@@ -110,7 +110,7 @@ try:
 
     # ===== 3) İzin kapalı =====
     c, pg = page(b)
-    pg.evaluate("window.__n.answer = 'denied'; openProfile('rem')"); pg.click(R("weigh") + " .t-sw"); pg.wait_for_function("!!uiDlg")
+    pg.evaluate("window.__n.perm = 'denied'; openProfile('rem')"); pg.click(R("weigh") + " .t-sw"); pg.wait_for_function("!!uiDlg")
     check(pg.evaluate("remWarned") and "Bildirimler kapalı" in pg.inner_text("#uiDialog") if pg.locator("#uiDialog").count() else pg.evaluate("!!uiDlg"), "izin verilmezse nedeni söylenir")
     pg.evaluate("uiDialogDone(false)"); pg.wait_for_timeout(60)
     check(vis(pg, "#remDenied button") and pg.evaluate("state.settings.reminders.weigh.on"), "üstte uyarı kartı; seçim durur")
@@ -122,8 +122,8 @@ try:
     # yedekten gelen açık ayar, izin hiç sorulmamış
     c, pg = page(b)
     pg.evaluate("state.settings.reminders = normReminders({ weigh: { on: true } }); openProfile()"); pg.wait_for_timeout(60)
-    check(pg.evaluate("window.__n.asked") == 0, "Profil açılınca izin sorulmaz")
-    pg.click('[data-pf-open="rem"]'); pg.wait_for_function("window.__n.asked === 1"); check(True, "yedekten açık gelen hatırlatmanın izni ekran açılınca sorulur")
+    pg.wait_for_function("window.__n.asked === 1", timeout=4000)
+    pg.click('[data-pf-open="rem"]'); pg.wait_for_timeout(250); check(pg.evaluate("window.__n.asked") == 1 and len(pend(pg)) > 0, "yedekten açık gelen hatırlatma ilk açılıştaki izinle kurulur, yeniden sorulmaz")
     c.close()
 
     # ===== 4) Program gönder =====

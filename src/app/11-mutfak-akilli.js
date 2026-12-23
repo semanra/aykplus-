@@ -512,7 +512,7 @@ function addSuggestion(i) {
 // Bir günün alınan kalorisi/proteini: öğün tiki varsa yenen, yoksa plan (kalori koçuyla aynı kural)
 function logIntake(d) {
   if (!d) return null;
-  const eaten = num(d.mealsDone) > 0 && num(d.eatenKcal) > 0;
+  const eaten = dayEaten(d);
   const k = eaten ? num(d.eatenKcal) : num(d.kcal);
   if (!(k > 0)) return null;
   return { k, p: eaten ? num(d.eatenP) : num(d.p, num(d.eatenP)), t: num(d.calTarget, 0), eaten };

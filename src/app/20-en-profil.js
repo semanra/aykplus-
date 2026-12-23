@@ -288,8 +288,9 @@ Object.assign(EN, {
   "Değerlerin 100 g'a mı porsiyona mı ait olduğu anlaşılamadı; kontrol et.": "Couldn't tell whether the values are per 100 g or per serving; please check.",
   "Okunamayan: {l}. Elle yaz.": "Not read: {l}. Type them in.",
   // v89: bildirim / titreşim
-  "Dinlenme bitince bildirim": "Notify when rest ends",
-  "Telefon kilitliyken de haber verir; kalan süre kilit ekranında görünür.": "Alerts you even when the phone is locked; the time left shows on the Lock Screen.",
+  "Dinlenme bildirimi ve kilit ekranı kartı": "Rest alert and Lock Screen card",
+  "Widget, Siri ve Denetim Merkezi": "Widget, Siri and Control Center",
+  "Telefon kilitliyken de haber verir. Antrenman boyunca sıradaki set, kalan süre ve düğmeler kilit ekranında durur.": "Alerts you even when the phone is locked. During a workout, your next set, the time left and the buttons stay on the Lock Screen.",
   "Titreşim": "Haptics",
   "Set tamamlanınca ve sayaç bitince hafifçe titrer.": "A light vibration when you complete a set and when the timer ends.",
   "Bildirimler kapalı; dinlenme bitince haber veremem. iPhone'da Ayarlar → Bildirimler → AYK+ yolundan açabilirsin.": "Notifications are off, so I can't alert you when rest ends. On your iPhone, turn them on in Settings → Notifications → AYK+.",
@@ -348,4 +349,13 @@ Object.assign(EN, {
   "Bildirimler kapalı": "Notifications are off", "Ayarları aç": "Open Settings", "Şimdi değil": "Not now",
   "Hatırlatmaların gelmesi için iPhone'da Ayarlar → Bildirimler → AYK+ yolundan izin ver.": "To get reminders, allow them on your iPhone in Settings → Notifications → AYK+.",
   "En az bir gün seçili kalmalı.": "At least one day must stay selected."
+});
+
+// v98: Apple Sağlık
+Object.assign(EN, {
+  "Apple Sağlık": "Apple Health", "Aktif enerjiyi göster": "Show active energy", "Aktif enerji": "Active energy",
+  "Bugün · Apple Sağlık": "Today · Apple Health", "Henüz veri yok": "No data yet",
+  "Apple Sağlık'taki bugünkü aktif enerjini İlerleme'de gösterir. Kalori hedefin değişmez.": "Shows today's active energy from Apple Health in Progress. Your calorie target doesn't change.",
+  "Yalnız okur, Apple Sağlık'a bir şey yazmaz. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.": "Read-only: never writes to Apple Health. If no number appears, go to iPhone Settings → Privacy & Security → Health → AYK+.",
+  "Apple Sağlık açılamadı. Biraz sonra yeniden dene.": "Couldn't open Apple Health. Try again in a moment."
 });

@@ -230,6 +230,7 @@ try:
 
     # 5) İzin
     c, pg = page(b, at="2026-12-23T07:00:00Z")
+    pg.wait_for_timeout(500)   # v98: açılıştaki tek izin sorusunun anı geçsin
     pg.evaluate("window.__n.perm = 'prompt'; window.__n.answer = 'denied'")
     pg.evaluate(REM, {"weigh": {"on": True}}); sync(pg)
     check(pg.evaluate("window.__n.asked") == 0 and pend(pg) == [], "kendiliğinden izin sorulmaz, izin yokken kurulmaz")

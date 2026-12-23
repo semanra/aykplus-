@@ -206,7 +206,8 @@ function setGymView(v) {
 function startWorkout() {
   state.gymActive = true;
   state.gymView = "today";
-  if (!state.workoutStartedAt) state.workoutStartedAt = Date.now();
+  // v98: başlatılıp hiç set yapılmadan bırakılmış eski antrenmanın saati kalmasın (süre "26:10:00" görünüyordu)
+  if (!state.workoutStartedAt || (!workoutInProgress() && Date.now() - state.workoutStartedAt > MAX_WORKOUT_MIN * 60000)) state.workoutStartedAt = Date.now();
   window.scrollTo(0, 0);
   renderAll();
 }
@@ -397,7 +398,7 @@ function gymActiveHtml() {
     </div>
     <div class="h-1 rounded-full bg-[var(--t-elev)] overflow-hidden"><div id="gymProgBar" class="h-full bg-[var(--t-acc)] transition-all duration-300" style="width:0%"></div></div>
     ${cards || `<div class="t-card rounded-[22px] p-6 text-center text-sm t-muted">${t("Bu günde hareket yok. {prog} sekmesinden ekleyebilirsin.", { prog: `<button onclick="exitActiveWorkout(); setGymView('program')" class="t-accent font-semibold underline" style="color:#1FD1C1">${t("Programım")}</button>` })}</div>`}
-    <button onclick="finishAndLogWorkout()" class="t-btn w-full h-14 rounded-2xl text-[16px]">${t("✓ Antrenmanı Bitir ve Kaydet")}</button>
+    <button onclick="finishAndLogWorkout()" class="t-btn w-full min-h-[56px] py-2 px-3 leading-tight rounded-2xl text-[16px]">${t("✓ Antrenmanı Bitir ve Kaydet")}</button>
     <button onclick="uncheckAllSets()" class="t-btn-ghost w-full h-11 rounded-xl text-sm">${t("Tikleri sıfırla")}</button>`;
 }
 function exRightText(ex) {

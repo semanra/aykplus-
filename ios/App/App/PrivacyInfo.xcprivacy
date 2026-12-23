@@ -2,7 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Aşama 6: Apple gizlilik bildirimi. Takip yok, veri toplanmıyor.
      Dosya zaman damgası: AykICloudPlugin yalnızca uygulamanın kendi iCloud kapsayıcısındaki yedek dosyasının
-     değişiklik tarihini okur (C617.1). Capacitor çekirdeğinin kendi bildirimi ayrıca pakette. -->
+     değişiklik tarihini okur (C617.1). UserDefaults: kilit ekranı kartı uygulamanın kendi alanında (CA92.1), widget yazıları
+     ve kapalıyken eklenen su uygulama ile uzantısının ortak alanında durur (1C8F.1). Capacitor çekirdeğinin kendi bildirimi ayrıca pakette. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -13,6 +14,15 @@
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+				<string>1C8F.1</string>
+			</array>
+		</dict>
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>

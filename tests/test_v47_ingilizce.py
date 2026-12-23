@@ -295,7 +295,7 @@ try:
     pg.evaluate("(() => { window.fetch = () => Promise.reject(new Error('offline-test')); })()")
     mod_free("en: barkod penceresi (geçersiz numara)", modal("openBarcode()", "barcodeModal", "stopScan(); void onBarcode('12345')") + " " + pg.evaluate("$('bcStatus').textContent"), ("Scan barcode", "Type the barcode number", "valid barcode number"))
     pg.evaluate("closeBarcode()")
-    mod_free("en: barkod penceresi (ürün bulunamadı, elle giriş)", modal("openBarcode()", "barcodeModal", "void onBarcode('8690504012345')") + " " + pg.evaluate("$('bcStatus').textContent"), ("Couldn't reach the product database", "Enter label values"))
+    mod_free("en: barkod penceresi (ürün bulunamadı, elle giriş)", modal("openBarcode()", "barcodeModal", "$('bcManual').value = '8690504012345'; void barcodeManual()") + " " + pg.evaluate("$('bcStatus').textContent"), ("Couldn't reach the product database", "Enter label values"))
     pg.evaluate("closeBarcode()")
     pg.evaluate("(() => { window.fetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ status: 1, product: { product_name: 'Test bar', brands: 'Marka', nutriments: { proteins_100g: 50, carbohydrates_100g: 50, fat_100g: 50, 'energy-kcal_100g': 100 } } }) }); })()")
     mod_free("en: barkod penceresi (tutarsız ürün)", modal("openBarcode()", "barcodeModal", "void onBarcode('8690504012346')"), ("Compare with the label", "Edit from label", "Add anyway", "50 g P"))
@@ -470,7 +470,7 @@ try:
         const vs = typeof e === 'string' ? [e] : [e.one, e.other]; const base = k.split('|')[0];
         vs.forEach(v => { if (typeof v !== 'string') { out.missing.push(k); return; }
           if (ph(base) !== ph(v)) out.ph.push(k); if (tg(base) !== tg(v)) out.tag.push(k);
-          if (/[<>&]/.test(v.replace(/<[^>]*>/g, '')) && !/^(Workout & daytime|Evening & bedtime|How we calculate & sources|VITAMINS & PERFORMANCE|No camera access\\..*Privacy & Security.*)$/.test(v)) out.stray.push(k); }); });
+          if (/[<>&]/.test(v.replace(/<[^>]*>/g, '')) && !/^(Workout & daytime|Evening & bedtime|How we calculate & sources|VITAMINS & PERFORMANCE|No camera access\\..*Privacy & Security.*|Read-only: never writes to Apple Health.*Privacy & Security.*)$/.test(v)) out.stray.push(k); }); });
       const dyn = [...SUPP_TIMES.map(x => x[1]), ...SUPP_GROUPS.map(x => x[0]), ...SUPP_PRESETS.flatMap(p => [p.name, p.unit, p.note].filter(Boolean))];
       dyn.push(...MEASURES.map(m => m[1]), ...Object.values(SNAP_KIND_LABEL), 'Yedek', 'Kalori', 'Protein', 'Karb', 'Yağ');
       dyn.forEach(k => { if (EN[k] === undefined && !['g', 'mg'].includes(k)) out.missing.push(k); });

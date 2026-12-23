@@ -67,7 +67,7 @@ Kullanıcı ada / kilit ekranı ve öteki iPhone özelliklerini kabul etti; Liqu
 
 Görseller: masaüstü `AYK+ 1.1 örnekler` (temacı, hepsinde öneri A).
 
-- **Kilit ekranı kartı ve ada:** set sırasında "Set 2/4", hareket, kilo × tekrar, turkuaz "Seti tamamla". Dinlenirken süre, sıradaki set, geri al oku, "+15 sn", beyaz "Atla". Bütün setler bitince düğme yok, dokununca uygulama açılır. iOS 16'da düğmesiz aynı kart. Kart değişince ilk 3 saniyede "Seti tamamla" sayılmaz. İstek hangi set olduğunu taşır; aynı istek iki kez işlenmez. Geri al yalnız kilit ekranından basılan son seti alır.
+- **Kilit ekranı kartı ve ada:** set sırasında "Set 2/4", hareket, kilo × tekrar, turkuaz "Seti tamamla". Dinlenirken süre, sıradaki set, geri al oku, "+15 sn", beyaz "Atla". Bütün setler bitince düğme yok, dokununca uygulama açılır. iOS 16'da düğmesiz aynı kart. Kart değişince ilk 3 saniyede "Seti tamamla" sayılmaz (Atla ve geri al'dan sonra 1 saniye: hemen basılan set kaybolmasın). İstek hangi set olduğunu taşır; aynı istek iki kez işlenmez. Geri al yalnız kilit ekranından basılan son seti alır; ok üç hâlde de görünür (kullanıcı, 23 Aralık akşam). Karta dokununca sıradaki set, bütün setler bittiyse kaydetme sorusu açılır.
 - **Widget:** sayı önde; küçük = kalan kalori + protein, orta = aynısı + sıradaki antrenman. Aşımda "+180" ve "Aşım", hedef dolunca ✓. Gün dönünce boş gün hâli. Solu Beslenme'yi, sağı Antrenman'ı açar.
 - **Cam menü:** renksiz cam, yalnız seçili simge ve ad bölüm renginde. iOS 26+; açılamazsa web menüsü görünür.
 - **Apple Sağlık:** İlerleme → Genel, dört kutunun altında tek satır; anahtar Profil → Veri ve yedekleme'nin en üstünde, kapalı başlar. Sağlık verisi kayda (`state`), yedeğe ve iCloud'a YAZILMAZ.

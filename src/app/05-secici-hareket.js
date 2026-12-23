@@ -423,7 +423,22 @@ function updateSetData(exIdx, sIdx, field, val) {
   if (typeof nativeTimerNext === "function") nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki"
 }
 
-function toggleSetDone(exIdx, sIdx) {
+// ✓'den sonraki dinlenme (set "yapıldı" işaretliyken sorulur): sn · 0 = yok · -1 = drop sete geçiliyor, çalışan dinlenme durur
+function restAfterSet(day, exIdx, sIdx) {
+  const ex = day.exercises[exIdx];
+  if (ex.kind === "cardio") return 0;
+  // v75: süperset/devre içinde tur bitmediyse dinlenme yok; tur sonunda grubun son hareketinin dinlenmesi
+  const g = ssInfo(day)[exIdx], p = g ? nextSetPtr(day) : null;
+  if (p && p.e > exIdx && p.e <= g.last) return 0;
+  const nx = ex.sets[sIdx + 1];
+  if (nx && nx.tp === "d" && !nx.done) return -1;   // v96: drop sete dinlenmeden geçilir; ısınmada en çok 60 sn
+  const left = o => o.sets.some(x => !x.done);
+  if (!left(ex) && !day.exercises.some((o, i) => (i > exIdx || (g && i >= g.first && i !== exIdx)) && left(o))) return 0;
+  const rest = num((g ? day.exercises[g.last] : ex).rest ?? state.settings.restSec, 90);
+  return isWarmSet(ex.sets[sIdx]) ? Math.min(rest, 60) : rest;
+}
+// Setin işaretini çevirir (kayıt + rekor). live: kilit ekranından (57-kilit-ekrani.js); sayacı ve çizimi o yapar.
+function markSetDone(exIdx, sIdx, live) {
   const ex = activeDay().exercises[exIdx];
   const s = ex.sets[sIdx], warm = isWarmSet(s);
   dropUndo("state");   // v96: eski bir "Geri al" bu işareti geri almasın
@@ -433,13 +448,9 @@ function toggleSetDone(exIdx, sIdx) {
   s.pr = false;
   if (!s.done) delete s.e; else if (s.tp === "f") s.e = 4;   // v96: tükeniş seti
   if (s.done && !state.workoutStartedAt) state.workoutStartedAt = Date.now();
-  // v75: süperset — set bitince sıradaki set aynı grupta ve daha aşağıdaysa tur sürüyor (dinlenme yok)
-  const ssG = ex.kind !== "cardio" ? ssInfo(activeDay())[exIdx] : null;
-  let ssGo = -1;
-  if (s.done && ssG) { const p = nextSetPtr(activeDay()); if (p && p.e > exIdx && p.e <= ssG.last) ssGo = p.e; }
-  if (!s.done && !workoutInProgress()) state.workoutStartedAt = 0;
+  if (!s.done && !live && !workoutInProgress()) state.workoutStartedAt = 0;
   if (s.done) {
-    if (typeof nativeHaptic === "function") nativeHaptic("set");   // v89: iPhone uygulamasında hafif titreşim
+    if (!live && typeof nativeHaptic === "function") nativeHaptic("set");   // v89: iPhone uygulamasında hafif titreşim
     if (ex.kind === "weight" && !warm) {
       const cur = e1rm(s.kg, s.reps);
       const hasHist = historyFor(ex.name).length > 0;
@@ -452,16 +463,17 @@ function toggleSetDone(exIdx, sIdx) {
         }
       }
     }
-    if (ex.kind !== "cardio") {
-      if (ssGo < 0) {   // v75: süperset/devre içinde tur bitmediyse dinlenme yok; tur sonunda grubun son hareketinin dinlenmesi
-        const hasNext = ex.sets.some(o => !o.done) || activeDay().exercises.some((o, i) => (i > exIdx || (ssG && i >= ssG.first && i !== exIdx)) && o.sets.some(x => !x.done));
-        const rEx = ssG ? activeDay().exercises[ssG.last] : ex;
-        const nx = ex.sets[sIdx + 1], drop = !!nx && nx.tp === "d" && !nx.done;   // v96: drop sete dinlenmeden geçilir; ısınmada en çok 60 sn
-        const rest = num(rEx.rest ?? state.settings.restSec, 90);
-        if (hasNext && !drop) startTimer(warm ? Math.min(rest, 60) : rest, "Dinlenme • " + ex.name);
-        else if (drop && timer.running && String(timer.label).startsWith("Dinlenme")) stopTimer();
-      }
-    }
+  }
+}
+function toggleSetDone(exIdx, sIdx) {
+  const ex = activeDay().exercises[exIdx], s = ex.sets[sIdx];
+  liveUndo = "";   // v98: kilit ekranındaki geri al oku yalnız oradan basılan SON seti alır
+  markSetDone(exIdx, sIdx);
+  const ssG = ex.kind !== "cardio" ? ssInfo(activeDay())[exIdx] : null;
+  if (s.done) {
+    const rest = restAfterSet(activeDay(), exIdx, sIdx);
+    if (rest > 0) startTimer(rest, "Dinlenme • " + ex.name);
+    else if (rest < 0 && timer.running && String(timer.label).startsWith("Dinlenme")) stopTimer();
   }
   renderAll();
   if (s.done && typeof animSetTick === "function") animSetTick(exIdx, sIdx, !!s.pr);   // v55 ANİM: set tiki (+ rekor parıltısı)
@@ -571,6 +583,7 @@ function uncheckAllSets() {
 async function finishAndLogWorkout() {
   const day = activeDay();
   let doneSets = 0, vol = 0, cMin = 0, cKm = 0, prs = 0;
+  const marks = () => JSON.stringify(day.exercises.map(ex => ex.sets.map(s => !!s.done))), marks0 = marks();
   day.exercises.forEach(ex => ex.sets.forEach(s => {
     if (!s.done || (ex.kind === "weight" && isWarmSet(s))) return;   // v96: ısınma seti sayılmaz
     doneSets++;
@@ -587,6 +600,7 @@ async function finishAndLogWorkout() {
     if (await uiAsk({ title: t("Programda da kalsın mı?"), message: t("Bu antrenmanda {a} yerine {b} seçtin.", { a: exNameL(p.a), b: exNameL(p.b) }), ok: t("Programda kalsın"), cancel: t("Sadece bugün"), dismissable: false })) swapKeepIds.push(p.id);
     if (activeDay() !== day) return;
   }
+  if (marks() !== marks0) { finishAndLogWorkout(); return; }   // v98: soru açıkken kilit ekranından set tamamlandı: sayılar yeniden hesaplanır
   dropUndo(); undoSnap = null;   // v96: eski bir "Geri al" biten antrenmanı silmesin
 
   const ts = Date.now();

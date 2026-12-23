@@ -22,6 +22,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         completionHandler(AykEntryPlugin.receive(shortcutItem))
     }
 
+    // v98: Denetim Merkezi'nden su eklenince uygulama açık olabilir; öne dönünce bekleyenler işlenir
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        AykEntryPlugin.poke()
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         let rest = URLContexts.filter { !AykEntryPlugin.receive(url: $0.url) }   // v97: arkadaştan gelen program dosyası
         if !rest.isEmpty { SceneDelegateProxy.shared.scene(scene, openURLContexts: rest) }

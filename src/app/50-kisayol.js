@@ -3,6 +3,8 @@
 // "Antrenmanı başlat", "Besin ekle", "Su ekle". Swift karşılığı: ios/App/App/AykEntryPlugin.swift.
 // Swift gelen isteği SAKLAR ve yalnız haber verir; JS take() ile bir kez alır (kapalıyken açılış ve arka plandan dönüş
 // aynı yoldan geçer, aynı istek iki kez işlenmez). Kısayol adları uygulamanın dilindedir, kurulum bitmeden kısayol olmaz.
+// v98: Siri / Kısayollar / Denetim Merkezi'nden eklenen su da buradan gelir (uygulama açılmadan eklenir, sonra işlenir);
+// widget'a veya kilit ekranı kartına dokununca açılacak sekme de ("nutrition" / "gym").
 // ============================================================================
 const QUICK_WATER = 0.25;
 let quickSig = "";
@@ -39,12 +41,18 @@ function quickCloseWindows() {
 function quickRun(type) {
   if (state.settings.onboarded === false) return;
   if (type !== "water" && quickBlocked()) return;
+  commitActiveInput();   // v98: yazılmakta olan değer, ekran yeniden çizilmeden kaydedilsin
   if (checkNewDay()) { autoSelectNextDay(); renderAll(); autoSnapshot(); }   // gece yarısından sonra: dünün gününe yazılmasın
   if (type === "water") {
     const day = state.today;
     addWater(QUICK_WATER);
     offerUndo(t("250 ml su eklendi. Bugün {n} L", { n: fmtKg(state.waterLiters) }), () => { if (state.today === day) { addWater(-QUICK_WATER); toast(t("Geri alındı")); } });
     if (typeof nativeHaptic === "function") nativeHaptic("set");
+  } else if (type === "nutrition") {   // v98: widget
+    quickCloseWindows();
+    switchTab("nutrition");
+  } else if (type === "gym" || type === "finish") {
+    quickGym(type === "finish");
   } else if (type === "food") {
     quickCloseWindows();
     switchTab("nutrition");
@@ -58,11 +66,62 @@ function quickRun(type) {
     else setGymView("today");   // program boş: ekran ne yapılacağını kendisi söyler
   }
 }
+// v98: widget veya kilit ekranı kartına dokunuldu. Süren antrenmanda sıradaki set ekranın ortasına gelir (kilo değiştirmek için
+// aramak gerekmesin). finish: kartta "Bütün setler tamam · Bitirmek için dokun" yazıyordu → kaydetme sorusu açılır.
+function quickGym(finish) {
+  const day = workoutDay(), on = !!day && (state.gymActive || workoutInProgress());
+  if (state.activeTab !== "gym" || uiDlg || profileIsOpen()) { quickCloseWindows(); switchTab("gym"); }
+  if (!on) return;
+  const d = state.workoutDays.indexOf(day);
+  if (!state.gymActive || state.gymView !== "today" || state.activeWorkoutDayIdx !== d) {
+    state.activeWorkoutDayIdx = d; state.gymActive = true; state.gymView = "today";
+    renderAll();
+  }
+  const p = nextSetPtr(day);
+  if (p) requestAnimationFrame(() => { const el = setRowEl(p.e, p.s) || $("exCard_" + p.e); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  else if (finish && workoutInProgress()) finishAndLogWorkout();
+}
+// v98: uygulama kapalıyken eklenen sular. Her biri eklendiği GÜNE yazılır (dün eklenen dünün özetine; uygulamanın hiç
+// açılmadığı güne yalnız sulu bir kayıt açılır, dayHasFood onu öğün ekranlarından ayırır). quickSeen aynı kayıtta
+// durur: silme isteği ulaşmadan uygulama kapanırsa aynı su ikinci kez sayılmaz.
+function quickWaterApply(list) {
+  const today = [], seen = new Set(state.quickSeen);
+  list.forEach(w => {
+    const id = String(w.id || "").slice(0, 40), at = num(w.at);
+    if (!id || seen.has(id) || !(at > 0)) return;
+    seen.add(id); state.quickSeen.push(id);
+    const day = remDayOf(at);
+    if (day >= state.today) { today.push(id); return; }
+    const log = state.dailyLogs[day] = isObj(state.dailyLogs[day]) ? state.dailyLogs[day] : {};
+    log.water = round2(num(log.water) + QUICK_WATER);
+    markPartDirty("dailyLogs");
+  });
+  state.quickSeen = state.quickSeen.slice(-200);
+  if (today.length) {
+    const day = state.today, L = round2(today.length * QUICK_WATER);
+    addWater(L);
+    offerUndo(t("{ml} ml su eklendi. Bugün {n} L", { ml: fmtInt(L * 1000), n: fmtKg(state.waterLiters) }), () => { if (state.today === day) { addWater(-L); toast(t("Geri alındı")); } });
+  } else renderAll();
+}
+let quickBusy = false, quickAgain = false;
 async function quickTake() {
+  if (quickBusy) { quickAgain = true; return; }
+  quickBusy = true;
+  try { do { quickAgain = false; await quickTakeNow(); } while (quickAgain); } finally { quickBusy = false; }
+}
+async function quickTakeNow() {
   const p = quickPlugin();
   if (!p || !p.take || !window.aykBooted) return;
   let r = null;
   try { r = await p.take(); } catch (e) { return; }
+  if (r && Array.isArray(r.water) && r.water.length && state.settings.onboarded !== false && !storeReadOnly) {
+    const list = r.water.filter(isObj).slice(0, 200);
+    commitActiveInput();
+    if (checkNewDay()) { autoSelectNextDay(); autoSnapshot(); }   // dünün suyu dünün özetine yazılabilsin
+    quickWaterApply(list);
+    try { if (!(await saveSettled())) throw new Error("kayıt yazılamadı"); await p.ackWater({ ids: list.map(w => String(w.id || "")) }); } catch (e) { diagLog("su", e); }
+  }
+  if (r && (r.type === "gym" || r.type === "finish")) await liveIdle();   // önce kilit ekranında yapılan setler işlensin
   if (r && r.type) quickRun(String(r.type));
   if (r && r.program) progTake(r.program);   // dokunulan .aykprogram dosyası (55-program-ekrani.js)
 }

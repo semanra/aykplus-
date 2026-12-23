@@ -317,7 +317,7 @@ function progGenelHtml() {
     })}
     ${row(t("Mobilite"), PC.lv, (d, i) => { const k = todayStr(d); const fut = k > tKey; const on = !!mob[k]; return cell(on, fut ? "fut" : on ? "lv" : "", pI("check", 14, 3), `${DN[i]}: ${on ? t("mobilite yapıldı") : fut ? t("henüz gelmedi") : t("mobilite yok")}`); })}
     ${pLegend([[`<i class="p-sdx gr">${pI("check", 10, 3.2)}</i>`, t("yapıldı / hedefte")], [`<i class="p-sdx near">${pI("tilde", 10, 3)}</i>`, t("yakın (±%15)")], [`<i class="p-sdx far">!</i>`, t("uzak")]])}</div>`;
-  return `<div class="p-tiles">${tiles}</div>${progWeighBtn("mb")}${progCoachHtml()}${strip}
+  return `<div class="p-tiles">${tiles}</div>${healthRowHtml()}${progWeighBtn("mb")}${progCoachHtml()}${strip}
     <button onclick="openRecap()" data-open-recap class="p-chip w-full min-h-[44px]">${t("Aylık / yıllık özet")}</button>`;
 }
 
@@ -492,18 +492,18 @@ function progBeslenmeHtml() {
   const past = ser.filter(s => !s.empty && !s.live);
   const avgWater = past.length ? past.reduce((a, s) => a + s.water, 0) / past.length : 0;
   const waterHit = past.filter(s => s.water >= waterT).length;
-  const proHit = past.filter(s => s.p >= s.proT * 0.95).length;
+  const foodDays = past.filter(s => !s.noFood), proHit = foodDays.filter(s => s.p >= s.proT * 0.95).length;
   const calHit = past.filter(s => s.eaten && hitClass(s.kcal, s.calT) === "ok").length;
   const eatenDays = past.filter(s => s.eaten);
   const avgKcal = eatenDays.length ? Math.round(eatenDays.reduce((a, s) => a + s.kcal, 0) / eatenDays.length) : null;
   const lbl = s => s.live ? t("Bugün") : histRange <= 7 ? dayShort()[(new Date(s.key + "T12:00:00").getDay() + 6) % 7] : String(new Date(s.key + "T12:00:00").getDate());
-  const kItems = ser.map(s => ({ label: lbl(s), v: s.empty ? null : s.kcal, flag: s.live ? "now" : s.empty ? "" : !s.eaten ? "plan" : s.calT > 0 && s.kcal > s.calT * 1.05 ? "over" : "" }));
+  const kItems = ser.map(s => ({ label: lbl(s), v: s.empty || s.noFood ? null : s.kcal, flag: s.live ? "now" : s.empty ? "" : !s.eaten ? "plan" : s.calT > 0 && s.kcal > s.calT * 1.05 ? "over" : "" }));
   const wItems = ser.map(s => ({ label: lbl(s), v: s.empty ? null : s.water, flag: s.live ? "now" : "" }));
   const tile = (l, v, sub) => `<div class="p-mt"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
-  const rows = past.slice().reverse().map(s => `<div class="p-row p-row4"><span class="p-dim">${esc(s.label)}</span><b>${s.kcal.toLocaleString(locale())} kcal${s.eaten ? "" : " *"}</b><span>${fmtNum(s.water)} L</span><span class="p-dim">${t("{a}/{b} öğün", { a: String(num(s.raw.mealsDone)), b: String(num(s.raw.mealsTotal)) })}</span></div>`).join("");
+  const rows = past.slice().reverse().map(s => `<div class="p-row p-row4"><span class="p-dim">${esc(s.label)}</span><b>${s.noFood ? "–" : `${s.kcal.toLocaleString(locale())} kcal${s.eaten ? "" : " *"}`}</b><span>${fmtNum(s.water)} L</span><span class="p-dim">${s.noFood ? t("öğün yok") : !num(s.raw.mealsTotal) ? "–" : t("{a}/{b} öğün", { a: String(num(s.raw.mealsDone)), b: String(num(s.raw.mealsTotal)) })}</span></div>`).join("");
   return `${head}
     <div class="p-card" id="pNutriHist">${pSec(t("Su ve beslenme geçmişi"), PC.gr)}
-      <div class="p-mt-g">${tile(t("Kalori hedefte"), t("{a}/{b} gün", { a: String(calHit), b: String(eatenDays.length) }), t("±%5 · öğünü işaretli günler"))}${tile(t("Protein hedefte"), t("{a}/{b} gün", { a: String(proHit), b: String(past.length) }), t("hedefin %95'i ve üstü"))}${tile(t("Su hedefte"), t("{a}/{b} gün", { a: String(waterHit), b: String(past.length) }), t("ort. {v} L", { v: fmtNum(avgWater) }))}</div></div>
+      <div class="p-mt-g">${tile(t("Kalori hedefte"), t("{a}/{b} gün", { a: String(calHit), b: String(eatenDays.length) }), t("±%5 · öğünü işaretli günler"))}${tile(t("Protein hedefte"), t("{a}/{b} gün", { a: String(proHit), b: String(foodDays.length) }), t("hedefin %95'i ve üstü"))}${tile(t("Su hedefte"), t("{a}/{b} gün", { a: String(waterHit), b: String(past.length) }), t("ort. {v} L", { v: fmtNum(avgWater) }))}</div></div>
     <div class="p-card" id="pKcal">${pSec(t("Kalori"), PC.gr, avgKcal != null ? `<span class="p-dim p-sm">${t("ort. {v}", { v: avgKcal.toLocaleString(locale()) })}</span>` : "")}
       ${pBars(kItems, { color: PC.gr, target: calT, id: "kc", fmt: v => fmtNum(v / 1000), label: t("Son {n} günün kalorisi", { n: String(histRange) }) })}
       ${pLegend([[`<i class="p-lg-sq" style="background:${PC.gr}"></i>`, t("Yenen")], [`<i class="p-lg-tgt"></i>`, t("Hedef {v}", { v: calT.toLocaleString(locale()) })], [`<i class="p-lg-hatch"></i>`, t("Hedefin %5 üstü (↑)")], [`<i class="p-lg-plan"></i>`, t("İşaretlenmemiş: plan (*)")]])}

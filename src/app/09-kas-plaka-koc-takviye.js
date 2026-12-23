@@ -512,7 +512,7 @@ function coachAnalysis() {
   const fromKey = todayStr(new Date(pts[0].t)), toKey = todayStr(new Date(pts[pts.length - 1].t));
   const intakes = Object.keys(state.dailyLogs).filter(k => k >= fromKey && k < toKey).map(k => {
     const d = state.dailyLogs[k];
-    return num(d.mealsDone) > 0 && num(d.eatenKcal) > 0 ? num(d.eatenKcal) : num(d.kcal);
+    return dayEaten(d) ? num(d.eatenKcal) : num(d.kcal);
   }).filter(v => v > 0);
   const targets = getTargets();
   const intakeAssumed = intakes.length < 5;
@@ -961,11 +961,16 @@ function deleteMeasurement(i) {
 // ============================================================================
 let histRange = 14;
 
+// O günün yeneni biliniyor mu: öğün tiki var ya da gün yalnız sonradan eklenenlerden oluşuyor (v98: uygulamanın açılmadığı gün; planı yok)
+function dayEaten(d) { return num(d.eatenKcal) > 0 && (num(d.mealsDone) > 0 || (d.mealsTotal == null && num(d.kcal) === num(d.eatenKcal))); }
 // Arşivlenmiş bir günün alınan kalori/proteini: öğün tiki varsa "yenen", yoksa "plan"
 function dayIntake(d) {
-  if (num(d.mealsDone) > 0 && d.eatenKcal != null && num(d.eatenKcal) > 0) return { kcal: num(d.eatenKcal), p: num(d.eatenP), eaten: true };
+  if (dayEaten(d)) return { kcal: num(d.eatenKcal), p: num(d.eatenP), eaten: true };
   return { kcal: num(d.kcal), p: num(d.p), eaten: false };
 }
+
+// v98: Siri / Denetim Merkezi'nden su eklenen ama uygulamanın açılmadığı günün kaydında yalnız su vardır
+function dayHasFood(d) { return d.kcal != null || d.eatenKcal != null; }
 
 function historySeries(n) {
   const out = [];
@@ -984,7 +989,7 @@ function historySeries(n) {
     const d = state.dailyLogs[key];
     if (!d) { out.push({ key, label, empty: true }); continue; }
     const it = dayIntake(d);
-    out.push({ key, label, water: num(d.water), kcal: it.kcal, p: it.p, eaten: it.eaten, calT: num(d.calTarget) || tg.calTarget, proT: num(d.proTarget) || tg.proTarget, raw: d });
+    out.push({ key, label, water: num(d.water), kcal: it.kcal, p: it.p, eaten: it.eaten, calT: num(d.calTarget) || tg.calTarget, proT: num(d.proTarget) || tg.proTarget, raw: d, noFood: !dayHasFood(d) });
   }
   return out;
 }

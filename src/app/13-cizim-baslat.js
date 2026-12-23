@@ -41,6 +41,8 @@ function renderAll() {
   nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki" güncel kalsın
   quickSync();   // v97: simge kısayollarının adları (dil, kurulum)
   remSyncSoon();   // v97: hatırlatmalar
+  widgetSoon();   // v98: ana ekran widget'ı
+  glassSoon();   // v98: cam alt menü (iOS 26+)
   restorePendingFocus();
 }
 
@@ -98,13 +100,18 @@ function bootApp() {
   });
   window.addEventListener("pagehide", () => writeMirror());
   icloudInit();   // v87: iPhone uygulamasında iCloud yedeği (web'de hiçbir şey yapmaz)
-  if (typeof nativeTimerBoot === "function") nativeTimerBoot();   // v89: önceki oturumdan kalan kilit ekranı sayacı / bildirim
   if (state.settings.onboarded === false) openOnboarding();   // v44: yeni kurulum → ilk açılış kurulumu
   loadFoodsEn();   // v51: İngilizceyse besin adları dosyası (Türkçede istek yok)
   window.aykBootMs = performance.now();   // v86: Tanılama'da açılış süresi (B12)
   window.aykBooted = true;
+  liveInit();   // v98: kilit ekranı düğmeleri
+  nativeTimerBoot();   // v89: önceki oturumdan kalan kilit ekranı sayacı / bildirim
   quickBoot();   // v97: simge kısayolu ile açıldıysa
   remBoot();   // v97: hatırlatmalar
+  widgetSync();   // v98
+  healthBoot();
+  glassBoot();
+  setTimeout(ntAskOnce, state.settings.splash === false ? 300 : 1700);   // v98: bildirim izni, açılış ekranı bitince (yalnız ilk açılışta soru çıkar)
 }
 storageInit().then(bootApp, e => { console.error(e); storageUseLegacy(); bootApp(); });
 

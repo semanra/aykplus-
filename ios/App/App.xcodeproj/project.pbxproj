@@ -27,6 +27,26 @@
 		AA0000000000000000000021 /* AykOcrPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022 /* AykOcrPlugin.swift */; };
 		AA0000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* InfoPlist.strings */; };
 		AC0000000000000000000031 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000032 /* PrivacyInfo.xcprivacy */; };
+		BD0000000000000000000002 /* AykLiveCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000001 /* AykLiveCore.swift */; };
+		BD0000000000000000000004 /* AykWidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000003 /* AykWidgetPlugin.swift */; };
+		BD0000000000000000000006 /* AykHealthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000005 /* AykHealthPlugin.swift */; };
+		BD0000000000000000000008 /* AykTabsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000007 /* AykTabsPlugin.swift */; };
+		BD0000000000000000000010 /* AykShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000009 /* AykShortcuts.swift */; };
+		BD0000000000000000000012 /* AykLiveIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000011 /* AykLiveIntents.swift */; };
+		BD0000000000000000000013 /* AykLiveIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000011 /* AykLiveIntents.swift */; };
+		BD0000000000000000000015 /* AykAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000014 /* AykAppIntents.swift */; };
+		BD0000000000000000000016 /* AykAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000014 /* AykAppIntents.swift */; };
+		BD0000000000000000000018 /* AykShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000017 /* AykShared.swift */; };
+		BD0000000000000000000019 /* AykShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000017 /* AykShared.swift */; };
+		BD0000000000000000000021 /* AykStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000020 /* AykStyle.swift */; };
+		BD0000000000000000000023 /* AykHomeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000022 /* AykHomeWidget.swift */; };
+		BD0000000000000000000025 /* AykControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000024 /* AykControls.swift */; };
+		BD0000000000000000000027 /* AYKDisplay.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000026 /* AYKDisplay.ttf */; };
+		BD0000000000000000000029 /* AYKDisplayExt.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000028 /* AYKDisplayExt.ttf */; };
+		BD0000000000000000000031 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000030 /* PrivacyInfo.xcprivacy */; };
+		BD0000000000000000000036 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000033 /* Localizable.strings */; };
+		BD0000000000000000000037 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000033 /* Localizable.strings */; };
+		BD0000000000000000000041 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000038 /* AppShortcuts.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +98,25 @@
 		AA0000000000000000000003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AA0000000000000000000004 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AC0000000000000000000032 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		BD0000000000000000000001 /* AykLiveCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykLiveCore.swift; sourceTree = "<group>"; };
+		BD0000000000000000000003 /* AykWidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykWidgetPlugin.swift; sourceTree = "<group>"; };
+		BD0000000000000000000005 /* AykHealthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykHealthPlugin.swift; sourceTree = "<group>"; };
+		BD0000000000000000000007 /* AykTabsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykTabsPlugin.swift; sourceTree = "<group>"; };
+		BD0000000000000000000009 /* AykShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykShortcuts.swift; sourceTree = "<group>"; };
+		BD0000000000000000000011 /* AykLiveIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykLiveIntents.swift; sourceTree = "<group>"; };
+		BD0000000000000000000014 /* AykAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykAppIntents.swift; sourceTree = "<group>"; };
+		BD0000000000000000000017 /* AykShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykShared.swift; sourceTree = "<group>"; };
+		BD0000000000000000000020 /* AykStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykStyle.swift; sourceTree = "<group>"; };
+		BD0000000000000000000022 /* AykHomeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykHomeWidget.swift; sourceTree = "<group>"; };
+		BD0000000000000000000024 /* AykControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykControls.swift; sourceTree = "<group>"; };
+		BD0000000000000000000026 /* AYKDisplay.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = AYKDisplay.ttf; sourceTree = "<group>"; };
+		BD0000000000000000000028 /* AYKDisplayExt.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = AYKDisplayExt.ttf; sourceTree = "<group>"; };
+		BD0000000000000000000030 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		BD0000000000000000000032 /* AykSayac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AykSayac.entitlements; sourceTree = "<group>"; };
+		BD0000000000000000000034 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		BD0000000000000000000035 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		BD0000000000000000000039 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		BD0000000000000000000040 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -105,6 +144,17 @@
 				BB0000000000000000000003 /* AykSayacAttributes.swift */,
 				BB0000000000000000000006 /* AykSayacWidget.swift */,
 				BB0000000000000000000008 /* Info.plist */,
+				BD0000000000000000000033 /* Localizable.strings */,
+				BD0000000000000000000032 /* AykSayac.entitlements */,
+				BD0000000000000000000030 /* PrivacyInfo.xcprivacy */,
+				BD0000000000000000000028 /* AYKDisplayExt.ttf */,
+				BD0000000000000000000026 /* AYKDisplay.ttf */,
+				BD0000000000000000000024 /* AykControls.swift */,
+				BD0000000000000000000022 /* AykHomeWidget.swift */,
+				BD0000000000000000000020 /* AykStyle.swift */,
+				BD0000000000000000000017 /* AykShared.swift */,
+				BD0000000000000000000014 /* AykAppIntents.swift */,
+				BD0000000000000000000011 /* AykLiveIntents.swift */,
 			);
 			path = AykSayac;
 			sourceTree = "<group>";
@@ -138,6 +188,12 @@
 				BB0000000000000000000002 /* AykLivePlugin.swift */,
 				BC0000000000000000000002 /* AykEntryPlugin.swift */,
 				AA0000000000000000000015 /* App.entitlements */,
+				BD0000000000000000000038 /* AppShortcuts.strings */,
+				BD0000000000000000000009 /* AykShortcuts.swift */,
+				BD0000000000000000000007 /* AykTabsPlugin.swift */,
+				BD0000000000000000000005 /* AykHealthPlugin.swift */,
+				BD0000000000000000000003 /* AykWidgetPlugin.swift */,
+				BD0000000000000000000001 /* AykLiveCore.swift */,
 				AC0000000000000000000032 /* PrivacyInfo.xcprivacy */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -238,6 +294,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD0000000000000000000027 /* AYKDisplay.ttf in Resources */,
+				BD0000000000000000000029 /* AYKDisplayExt.ttf in Resources */,
+				BD0000000000000000000031 /* PrivacyInfo.xcprivacy in Resources */,
+				BD0000000000000000000037 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -252,6 +312,8 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				AA0000000000000000000001 /* InfoPlist.strings in Resources */,
 				AC0000000000000000000031 /* PrivacyInfo.xcprivacy in Resources */,
+				BD0000000000000000000036 /* Localizable.strings in Resources */,
+				BD0000000000000000000041 /* AppShortcuts.strings in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -265,6 +327,12 @@
 			files = (
 				BB0000000000000000000005 /* AykSayacAttributes.swift in Sources */,
 				BB0000000000000000000007 /* AykSayacWidget.swift in Sources */,
+				BD0000000000000000000025 /* AykControls.swift in Sources */,
+				BD0000000000000000000023 /* AykHomeWidget.swift in Sources */,
+				BD0000000000000000000021 /* AykStyle.swift in Sources */,
+				BD0000000000000000000019 /* AykShared.swift in Sources */,
+				BD0000000000000000000016 /* AykAppIntents.swift in Sources */,
+				BD0000000000000000000013 /* AykLiveIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -280,6 +348,14 @@
 				BB0000000000000000000001 /* AykLivePlugin.swift in Sources */,
 				BC0000000000000000000001 /* AykEntryPlugin.swift in Sources */,
 				BB0000000000000000000004 /* AykSayacAttributes.swift in Sources */,
+				BD0000000000000000000018 /* AykShared.swift in Sources */,
+				BD0000000000000000000015 /* AykAppIntents.swift in Sources */,
+				BD0000000000000000000012 /* AykLiveIntents.swift in Sources */,
+				BD0000000000000000000010 /* AykShortcuts.swift in Sources */,
+				BD0000000000000000000008 /* AykTabsPlugin.swift in Sources */,
+				BD0000000000000000000006 /* AykHealthPlugin.swift in Sources */,
+				BD0000000000000000000004 /* AykWidgetPlugin.swift in Sources */,
+				BD0000000000000000000002 /* AykLiveCore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,6 +395,24 @@
 			name = LaunchScreen.storyboard;
 			sourceTree = "<group>";
 		};
+		BD0000000000000000000033 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				BD0000000000000000000034 /* en */,
+				BD0000000000000000000035 /* tr */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		BD0000000000000000000038 /* AppShortcuts.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				BD0000000000000000000039 /* en */,
+				BD0000000000000000000040 /* tr */,
+			);
+			name = AppShortcuts.strings;
+			sourceTree = "<group>";
+		};
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
@@ -326,6 +420,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = AykSayac/AykSayac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -340,6 +435,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.aykplus.app.sayac;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) AYK_EXTENSION";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -349,6 +445,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = AykSayac/AykSayac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -363,6 +460,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.aykplus.app.sayac;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) AYK_EXTENSION";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -493,6 +591,13 @@
 				);
 				MARKETING_VERSION = 1.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					AppIntents,
+					"-weak_framework",
+					ActivityKit,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.aykplus.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -515,6 +620,13 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					AppIntents,
+					"-weak_framework",
+					ActivityKit,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.aykplus.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

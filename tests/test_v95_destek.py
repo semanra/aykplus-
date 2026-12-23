@@ -25,7 +25,7 @@ for l, yanlis, dogru in (
     ("en", ["iOS doesn't allow this", "from your Home Screen", "stays only on your device"], ["Open the App Store", "Settings → Notifications → AYK+", "Restore from iCloud"])):
     for x in yanlis: check(x not in bolum[l], f"{l}: eski cevap yok ({x})")
     for x in dogru: check(x in bolum[l], f"{l}: yeni cevap var ({x})")
-check(sayfa.count("<details>") == 18, "iki dilde 9'ar soru")
+check(all(re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0).count("<details") == 12 for l in ("tr", "en")), "iki dilde 12'şer soru")   # v98: kilit ekranı, widget/Siri, Sağlık
 MAIL = "aykplusapp@gmail.com"
 for l in ("tr", "en"):
     h = re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0)
@@ -43,11 +43,11 @@ try:
         pg.goto(f"http://localhost:{PORT}/index.html"); pg.wait_for_function("window.aykBooted === true")
         if l == "en": pg.evaluate("setLang('en')")
         # ===== 2) Adı geçen ayarlar =====
-        adlar = pg.evaluate("""['Veri ve yedekleme', 'Antrenman ve mobilite', 'Dinlenme bitince bildirim', "iCloud'dan geri yükle", 'Yedek dosyası kaydet', 'Dosyadan geri yükle', 'Fabrika ayarlarına sıfırla'].map(x => t(x))""")
+        adlar = pg.evaluate("""['Veri ve yedekleme', 'Antrenman ve mobilite', 'Dinlenme bildirimi ve kilit ekranı kartı', "iCloud'dan geri yükle", 'Yedek dosyası kaydet', 'Dosyadan geri yükle', 'Fabrika ayarlarına sıfırla', 'Aktif enerjiyi göster', 'Genel', 'İlerleme'].map(x => t(x))""")
         for a in adlar: check(a in bolum[l], f"{l}: '{a}' uygulamadaki adıyla geçiyor")
         # ===== 3) Uygulama penceresi =====
         pg.evaluate("openProfile('about')"); pg.click("#pfSupportLink")
-        pg.wait_for_function("(() => { const d = document.getElementById('docFrame').contentDocument; return d && d.readyState === 'complete' && d.querySelectorAll('details').length === 18; })()")
+        pg.wait_for_function("(() => { const d = document.getElementById('docFrame').contentDocument; return d && d.readyState === 'complete' && d.querySelectorAll('details').length === 24; })()")
         fr = next(f for f in pg.frames if "support.html" in f.url)
         fr.evaluate(f"document.querySelector('#{l}').scrollIntoView()"); pg.screenshot(path=os.path.join(SHOTS, f"v95_eposta_{l}.png"))
         kutu = fr.evaluate(f"(() => {{ const r = document.querySelector('#{l} .cta').getBoundingClientRect(); return [r.height, r.right <= innerWidth]; }})()")
@@ -55,6 +55,14 @@ try:
         fr.evaluate("document.querySelectorAll('details').forEach(d => { d.open = true; })")
         check(fr.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), f"{l}: pencerede yatay taşma yok")
         fr.evaluate(f"document.querySelector('#{l} details').scrollIntoView()"); pg.screenshot(path=os.path.join(SHOTS, f"v95_destek_{l}.png"))
+        # v98: Hakkında → "Widget, Siri ve Denetim Merkezi" o soruyu açık ve en üstte getirir; Profil aramasında da bulunur
+        pg.evaluate("closeDocPage()"); pg.click("#pfWidgetHelp")
+        pg.wait_for_function("l => { const d = $('docFrame').contentDocument, e = d && d.getElementById('widget-' + l); return e && e.open && Math.abs(e.getBoundingClientRect().top - 8) < 3; }", arg=l, timeout=6000)
+        check(pg.inner_text("#docTitle") == pg.evaluate("t('Widget, Siri ve Denetim Merkezi')"), f"{l}: widget yardımı doğru yerde açıldı"); pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(SHOTS, f"v98_yardim_{l}.png"))
+        pg.evaluate("() => { closeDocPage(); pfOpen(''); }")
+        for q in ("widget", "siri"):
+            pg.evaluate("q => { const i = $('pfSearch'); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); }", q); pg.wait_for_timeout(80)
+            check("Widget, Siri" in pg.inner_text("#pfSearchRes"), f"{l}: Profil aramasında '{q}' bulunur")
         ctx.close()
     b.close()
 finally:

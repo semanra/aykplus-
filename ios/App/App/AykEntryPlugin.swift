@@ -5,7 +5,8 @@ import Capacitor
 // v97: uygulamaya dışarıdan girişler: (1) simgeye basılı tutunca çıkan kısayollar, (2) dokunulan .aykprogram dosyası.
 // JS tarafı: src/app/50-kisayol.js, 53-program.js (window.Capacitor.Plugins.AykEntry)
 //   setItems({ items: [{ type, title, subtitle?, icon }] })   kısayol listesi (uygulamanın dilinde)
-//   take() -> { type, program }   bekleyen istekleri verir ve siler; istek yoksa "".
+//   take() -> { type, program, water }   bekleyen istekleri verir ve siler (su hariç); istek yoksa "".
+//       water = [{ id, at }]: v98, Siri / Kısayollar / Denetim Merkezi'nden eklenen 250 ml'lik sular; ackWater({ ids }) siler
 //       program = dosyanın metni; dosya okunamadıysa veya çok büyükse "!" (JS nazikçe söyler)
 //   openSettings()   iPhone Ayarlar'da AYK+ bildirim sayfasını açar (bildirim izni kapalıyken, kullanıcı dokununca)
 //   "entry" olayı: yeni istek geldi (veri taşımaz, JS take() çağırır)
@@ -17,6 +18,7 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "setItems", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ackWater", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise)
     ]
 
@@ -25,9 +27,23 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
     private static var pendingProgram: String?
     private static weak var live: AykEntryPlugin?
     private static let known: Set<String> = ["workout", "food", "water"]
+    private static let tabs: Set<String> = ["nutrition", "gym", "finish"]   // v98: widget / kilit ekranı kartı (aykplus://gym)
 
     override public func load() {
         AykEntryPlugin.live = self
+        NotificationCenter.default.addObserver(forName: AykShared.waterAdded, object: nil, queue: .main) { _ in AykEntryPlugin.poke() }
+    }
+
+    // Bekleyen bir şey olabilir: JS take() ile bakar. Uygulama öne gelince de çağrılır (Denetim Merkezi sayfayı gizlemez).
+    static func poke() {
+        live?.notifyListeners("entry", data: [:])
+    }
+
+    // v98: Siri / Kısayollar / Denetim Merkezi "Antrenmanı başlat" (ana iş parçacığı)
+    static func receive(type: String) {
+        guard known.contains(type) || tabs.contains(type) else { return }
+        pendingType = type
+        poke()
     }
 
     // SceneDelegate çağırır (ana iş parçacığı).
@@ -45,6 +61,10 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
     // SceneDelegate çağırır (ana iş parçacığı). Program dosyası değilse false: bağlantı Capacitor'a bırakılır.
     @discardableResult
     static func receive(url: URL) -> Bool {
+        if url.scheme == "aykplus", let tab = url.host, tabs.contains(tab) {
+            receive(type: tab)
+            return true
+        }
         guard url.isFileURL, url.pathExtension.lowercased() == programExtension else { return false }
         DispatchQueue.global(qos: .userInitiated).async {
             let text = readProgram(url) ?? "!"
@@ -112,7 +132,13 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
             let program = AykEntryPlugin.pendingProgram ?? ""
             AykEntryPlugin.pendingType = nil
             AykEntryPlugin.pendingProgram = nil
-            call.resolve(["type": type, "program": program])
+            let water: [[String: Any]] = AykShared.pendingWater().map { ["id": $0.id, "at": $0.at] }
+            call.resolve(["type": type, "program": program, "water": water])
         }
+    }
+
+    @objc func ackWater(_ call: CAPPluginCall) {
+        AykShared.removeWater((call.getArray("ids") ?? []).compactMap { $0 as? String })
+        call.resolve()
     }
 }

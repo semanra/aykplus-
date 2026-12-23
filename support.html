@@ -24,7 +24,7 @@
   .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--acc); color: var(--on-acc); font-weight: 700; text-decoration: none; }
   .mail { -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
   details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 16px; margin: 10px 0; }
-  summary { min-height: 52px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+  summary { min-height: 52px; padding: 12px 0; box-sizing: border-box; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
   details p { margin: 0 0 14px; }
   section + section { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 24px; }
   /* v93: uygulama penceresinde (iframe) uygulamanın teması; ana ekran uygulamasında "Uygulamaya dön" */
@@ -61,7 +61,13 @@
     <details><summary>Güncelleme gelmedi</summary>
       <p>App Store'u aç, sağ üstteki profil resmine dokun ve AYK+'nın yanındaki <b>Güncelle</b>'ye bas. Web sürümünü kullanıyorsan uygulamayı iki kez tamamen kapatıp aç. Sürüm numarası Profil'in en altında yazar.</p></details>
     <details><summary>Telefon kilitliyken dinlenme sayacı ses çıkarmıyor</summary>
-      <p>iPhone uygulaması dinlenme bitince bildirim gönderir. Gelmiyorsa iki yere bak: iPhone'da <b>Ayarlar → Bildirimler → AYK+</b> ve uygulamada <b>Profil → Antrenman ve mobilite → Dinlenme bitince bildirim</b> açık olmalı. Sessiz modda ya da Odak açıkken bildirim ses çıkarmayabilir. Web sürümünde iOS kilitliyken bildirime izin vermiyor; sayaç yine sürer.</p></details>
+      <p>iPhone uygulaması dinlenme bitince bildirim gönderir. Gelmiyorsa iki yere bak: iPhone'da <b>Ayarlar → Bildirimler → AYK+</b> ve uygulamada <b>Profil → Antrenman ve mobilite → Dinlenme bildirimi ve kilit ekranı kartı</b> açık olmalı. Sessiz modda ya da Odak açıkken bildirim ses çıkarmayabilir. Web sürümünde iOS kilitliyken bildirime izin vermiyor; sayaç yine sürer.</p></details>
+    <details><summary>Kilit ekranındaki antrenman kartı görünmüyor ya da düğmeleri çalışmıyor</summary>
+      <p>Bu kart yalnız iPhone uygulamasında var. Antrenman başlayınca çıkar (iOS 16.2 ve üstü); düğmeler için iOS 17 ve üstü gerekir. Kart yoksa iPhone'da <b>Ayarlar → AYK+ → Canlı Etkinlikler</b> ve uygulamada <b>Profil → Antrenman ve mobilite → Dinlenme bildirimi ve kilit ekranı kartı</b> açık olmalı. Telefon kilitliyken düğmeye basınca iPhone önce Face ID ya da parmak izi ister. Kartı elle kaldırdıysan o antrenmanda yeniden çıkmaz.</p></details>
+    <details id="widget-tr"><summary>Widget, Siri ve Denetim Merkezi</summary>
+      <p>Bunlar yalnız iPhone uygulamasında var. <b>Widget:</b> ana ekranda boş bir yere basılı tut, <b>Düzenle → Araç Takımı Ekle</b>'ye dokun ve AYK+'ı ara. <b>Siri:</b> "AYK Plus su ekle" ya da "AYK Plus antrenmanı başlat" de; aynı işler Kısayollar uygulamasında da hazır durur. <b>Denetim Merkezi</b> (iOS 18 ve üstü): denetim ekle deyip AYK+'ı ara. Böyle eklenen su, uygulamayı açınca günün toplamına yazılır.</p></details>
+    <details><summary>Apple Sağlık'taki aktif enerjim görünmüyor</summary>
+      <p>Bu özellik yalnız iPhone uygulamasında var. <b>Profil → Veri ve yedekleme → Aktif enerjiyi göster</b> açık olmalı; sayı <b>İlerleme → Genel</b>'de çıkar. Çizgi görüyorsan iPhone'da <b>Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+</b> iznine bak. Bu sayı yalnızca bilgi içindir, kalori hedefini değiştirmez.</p></details>
     <details><summary>Barkodu okuttum ama ürün bulunamadı</summary>
       <p>Ürün Open Food Facts veritabanında yoksa etiketteki değerlerle <b>özel besin</b> olarak ekleyebilirsin. Bir kez ekledikten sonra listende kalır.</p></details>
     <details><summary>Yazılar küçük</summary>
@@ -90,7 +96,13 @@
     <details><summary>The update hasn't arrived</summary>
       <p>Open the App Store, tap your profile picture at the top right and tap <b>Update</b> next to AYK+. If you use the web version, fully close and reopen it twice. The version number is shown at the bottom of Profile.</p></details>
     <details><summary>The rest timer makes no sound when the phone is locked</summary>
-      <p>The iPhone app sends a notification when your rest ends. If you don't get it, check that both are on: on your iPhone, <b>Settings → Notifications → AYK+</b> and, in the app, <b>Profile → Training and mobility → Notify when rest ends</b>. Notifications may be silent in silent mode or with a Focus on. In the web version, iOS doesn't allow notifications while the phone is locked; the timer still keeps running.</p></details>
+      <p>The iPhone app sends a notification when your rest ends. If you don't get it, check that both are on: on your iPhone, <b>Settings → Notifications → AYK+</b> and, in the app, <b>Profile → Training and mobility → Rest alert and Lock Screen card</b>. Notifications may be silent in silent mode or with a Focus on. In the web version, iOS doesn't allow notifications while the phone is locked; the timer still keeps running.</p></details>
+    <details><summary>The Lock Screen workout card is missing or its buttons don't work</summary>
+      <p>This card is only in the iPhone app. It appears when you start a workout (iOS 16.2 or later); its buttons need iOS 17 or later. If there's no card, check that both are on: on your iPhone, <b>Settings → AYK+ → Live Activities</b> and, in the app, <b>Profile → Training and mobility → Rest alert and Lock Screen card</b>. If your phone is locked, it asks for Face ID or Touch ID first. If you dismiss the card, it won't come back during that workout.</p></details>
+    <details id="widget-en"><summary>Widget, Siri and Control Center</summary>
+      <p>These are only in the iPhone app. <b>Widget:</b> touch and hold an empty area of the Home Screen, tap <b>Edit → Add Widget</b> and search for AYK+. <b>Siri:</b> say "Add water in AYK Plus" or "Start workout in AYK Plus"; both are also ready in the Shortcuts app. <b>Control Center</b> (iOS 18 or later): add a control and search for AYK+. Water added this way is counted for the day once you open the app.</p></details>
+    <details><summary>My active energy from Apple Health isn't showing</summary>
+      <p>This is only in the iPhone app. <b>Profile → Data and backup → Show active energy</b> must be on; the number appears in <b>Progress → Overview</b>. If you see a dash, check <b>Settings → Privacy &amp; Security → Health → AYK+</b> on your iPhone. The number is for information only and doesn't change your calorie target.</p></details>
     <details><summary>I scanned a barcode but the product wasn't found</summary>
       <p>If the product isn't in the Open Food Facts database, add it as a <b>custom food</b> using the values on the label. Once added, it stays in your list.</p></details>
     <details><summary>The text is too small</summary>
@@ -113,6 +125,12 @@
     d.classList.add("in-app");
     var m = /[?&]tema=(dark|light)/.exec(location.search);
     if (m) d.classList.add("t-" + m[1]);
+    // v98: Profil → Hakkında → "Widget, Siri ve Denetim Merkezi" doğrudan o soruyu açar (?konu=widget)
+    if (/[?&]konu=widget/.test(location.search)) window.addEventListener("load", function () {
+      var el = document.getElementById(location.hash === "#en" ? "widget-en" : "widget-tr");
+      el.open = true;
+      setTimeout(function () { window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - 8); }, 0);
+    });
   } else if (window.navigator.standalone === true) {
     var b = document.getElementById("backApp");
     b.hidden = false;

@@ -530,8 +530,10 @@ function normalizeStateInner(raw) {
   s.settings.mobSuggest = s.settings.mobSuggest !== false;   // v71: kaslara göre esneme önerisi (varsayılan açık)
   s.settings.anim = s.settings.anim !== false;   // v55: uygulama içi animasyonlar (varsayılan açık)
   s.settings.zoom = s.settings.zoom === true;   // v86: parmakla yakınlaştırma (varsayılan kapalı)
+  s.settings.healthEnergy = s.settings.healthEnergy === true;   // v98: Apple Sağlık aktif enerjisi (varsayılan kapalı; okunan sayı kaydedilmez)
   s.settings.restNotify = s.settings.restNotify !== false;   // v89: iPhone uygulamasında dinlenme bildirimi + kilit ekranı (varsayılan açık)
   s.settings.haptic = s.settings.haptic !== false;   // v89: iPhone uygulamasında titreşim (varsayılan açık)
+  s.settings.notifWarned = s.settings.notifWarned === true;   // v98: "Bildirimler kapalı" uyarısı bir kez gösterildi
   s.settings.reminders = normReminders(s.settings.reminders);   // v97: hatırlatmalar (iPhone uygulaması, varsayılan kapalı)
   if (!["system", "normal", "large", "xlarge"].includes(s.settings.textSize)) s.settings.textSize = "system";   // v61
   {   // v67: paylaşım seçimleri (fotoğraf şablonu ve fotoğraf asla kaydedilmez)
@@ -550,6 +552,8 @@ function normalizeStateInner(raw) {
   s.weight = num(s.weight, 105);
   s.deficit = num(s.deficit, 700);
   s.waterLiters = num(s.waterLiters, 0);
+  s.quickSeen = Array.isArray(s.quickSeen) ? s.quickSeen.filter(x => typeof x === "string").map(x => x.slice(0, 40)).slice(-200) : [];   // v98: Siri / Denetim Merkezi'nden gelip işlenmiş su eklemeleri (iki kez sayılmasın)
+  s.liveSeen = Array.isArray(s.liveSeen) ? s.liveSeen.filter(x => typeof x === "string").map(x => x.slice(0, 40)).slice(-200) : [];   // v98: işlenen kilit ekranı istekleri (57-kilit-ekrani.js)
   if (!s.createdAt) s.createdAt = Date.now();
   // v94 (güvenlik): profil fotoğrafı yalnız cihazda küçültülmüş görsel (data:image/…); yedek dosyasından gelen dış adres
   // (https://…) her açılışta o sunucuya istek attırırdı → boşaltılır (fotoğraf yeniden seçilebilir)

@@ -126,6 +126,8 @@ function pdRemove(i) {
   const e = d.added.splice(i, 1)[0];
   pdApply(d, e, -1);
   if (!d.added.length) delete d.added;
+  // v98: uygulamanın açılmadığı gün (planı yok) yeniden "öğün kaydı yok" hâline döner
+  if (!d.added && d.mealsTotal == null && !num(d.kcal) && !num(d.eatenKcal)) ["kcal", "p", "c", "f", "eatenKcal", "eatenP"].forEach(k => { delete d[k]; });
   markPartDirty("dailyLogs");
   renderAll();
   renderPastDay();

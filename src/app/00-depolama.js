@@ -272,7 +272,7 @@ function storageSaveFailed(e) {
 // kapanırken writeMirror de önce tam karşılaştırma yapar. İmzanın göremediği değişiklik (eski bir kaydın içi) en geç
 // 2 sn içinde ya da uygulamadan çıkarken yazılır. Bağlantı yenilenince (storeLast = {}) hiçbir parça atlanmaz.
 const FAST_PARTS = ["exerciseHistory", "dailyLogs", "workoutLogs"];
-var storeRef = {}, storeSig = {}, partDirty = new Set(), verifyTimer = 0;
+var storeRef = {}, storeSig = {}, partDirty = new Set(), verifyTimer = 0, lastPut = null;
 function markPartDirty(k) { partDirty.add(k); }
 function partSig(k, v) {
   if (!v || typeof v !== "object") return String(v);
@@ -312,9 +312,16 @@ function flushSave(full) {
   mirrorDirty = true;
   if (!aykDB) { storageSaveFailed(new Error("bağlantı yok")); return; }
   try {
-    idbWrite(puts).then(() => { if (full2) idbBroken = false; saveFailNotified = false; }, storageSaveFailed);
+    lastPut = idbWrite(puts).then(() => { if (full2) idbBroken = false; saveFailNotified = false; }, storageSaveFailed);
   } catch (e) { storageSaveFailed(e); }
   scheduleMirror();
+}
+// v98: o anki kaydın diske yazılması biter. true: kayıt IndexedDB'de ya da (o bozulduysa) localStorage'da duruyor.
+// false ise iPhone tarafında saklanan istek (kilit ekranı, su) SİLİNMEZ; sonra yeniden denenir.
+async function saveSettled() {
+  if (saveQueued || verifyTimer || idbBroken) flushSave(true);   // bozulduysa yeniden dene: düzeldiyse istek beklemeden işlenir
+  await lastPut;
+  return (storeMode === "idb" && !idbBroken) || lsGet(STORAGE_KEY) === JSON.stringify(state);
 }
 function scheduleMirror() {
   clearTimeout(mirrorTimer);

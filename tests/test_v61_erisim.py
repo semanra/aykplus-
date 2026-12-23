@@ -118,6 +118,9 @@ try:
     pg.evaluate(CAPTURE); pg.evaluate("exportCsv('nutrition')"); pg.wait_for_timeout(300)
     nl = pg.evaluate("window.__csv[0].t").lstrip("﻿").strip().split("\r\n")
     check(nl[1] == "2026-11-01;Antrenman günü;2400;180;2500;190;3,5;4;4;2", "beslenme satırı: " + nl[1])
+    # v98: uygulamanın açılmadığı güne sonradan eklenen besin "hedef" sayılmaz; planı olan günün hedefi durur
+    pg.evaluate("() => { state.dailyLogs['2026-10-30'] = { water: 1.5, kcal: 500, p: 30, c: 0, f: 0, eatenKcal: 500, eatenP: 30, added: [{ n: 'x', k: 500, p: 30, c: 0, f: 0 }] }; }")
+    ek = pg.evaluate("csvNutrition().rows[0]"); check(ek[2:7] == [500, 30, "", "", 1.5], "açılmayan güne eklenen besinde hedef boş: " + str(ek)); pg.evaluate("() => { delete state.dailyLogs['2026-10-30']; }")
     # İngilizce + imperial
     pg.evaluate("setLang('en'); setUnits('imperial')"); pg.wait_for_timeout(150)
     pg.evaluate(CAPTURE); pg.evaluate("exportCsv('workouts')"); pg.wait_for_timeout(300)

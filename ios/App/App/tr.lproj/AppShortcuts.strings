@@ -1,0 +1,5 @@
+/* v98: Siri cümleleri (AykShortcuts.swift). Anahtarlar koddaki cümlelerle birebir aynı olmalı. */
+"Add water in ${applicationName}" = "${applicationName} su ekle";
+"Log water in ${applicationName}" = "${applicationName} uygulamasına su ekle";
+"Start workout in ${applicationName}" = "${applicationName} antrenmanı başlat";
+"Start my workout with ${applicationName}" = "${applicationName} ile antrenmana başla";

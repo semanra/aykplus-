@@ -35,10 +35,10 @@
     input::placeholder, textarea::placeholder { color: var(--t-faint); }
     .sticky-bar { position: sticky; top: 0; z-index: 40; background-color: var(--t-bg); border-bottom: 1px solid var(--t-line); padding-top: calc(0.5rem + env(safe-area-inset-top, 0px)) !important; }
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); background-color: var(--t-nav); border-top: 1px solid var(--t-line); padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)) !important; }
-    .rest-pill { position: fixed; left: 0; right: 0; bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); z-index: 46; padding: 0 12px; }
+    .rest-pill { position: fixed; left: 0; right: 0; bottom: var(--over-nav, calc(4.9rem + env(safe-area-inset-bottom, 0px))); z-index: 46; padding: 0 12px; }
     /* v90: bildirimler altta, menünün üstünde (üstte başlığı, Profil düğmesini ve alt sekmeleri 6 sn kapatıyordu); dinlenme sayacı açıkken onun üstünde */
-    .toast-wrap { position: fixed; left: 0; right: 0; bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); z-index: 80; pointer-events: none; flex-direction: column-reverse; }
-    #restPill:not(.hidden) ~ .toast-wrap { bottom: calc(9.6rem + env(safe-area-inset-bottom, 0px)); }
+    .toast-wrap { position: fixed; left: 0; right: 0; bottom: var(--over-nav, calc(4.9rem + env(safe-area-inset-bottom, 0px))); z-index: 80; pointer-events: none; flex-direction: column-reverse; }
+    #restPill:not(.hidden) ~ .toast-wrap { bottom: var(--over-pill, calc(9.6rem + env(safe-area-inset-bottom, 0px))); }
     .toast-wrap .toast span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     /* v42: Profil otomatik kaydediyor; "Kaydedildi" bildirimi üstteki Geri düğmesinin üstüne binmesin → Profil açıkken altta */
     body.pf-page .toast-wrap { top: auto; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); flex-direction: column-reverse; }
@@ -318,7 +318,7 @@
     html.light .m-rt, html.light .m-wk, html.light .m-rg { box-shadow: 0 1px 2px rgba(9, 9, 11, 0.06); }
     /* v39: rutinin içi + Düzenle */
     .m-del { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; color: var(--d-over); background: var(--t-danger-bg); margin-right: 6px; }
-    .m-startbar { position: sticky; bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px)); margin-top: 14px; padding-top: 14px; z-index: 5; background: linear-gradient(to bottom, rgba(var(--t-acc-rgb), 0) 0, var(--t-bg) 12px); }
+    .m-startbar { position: sticky; bottom: var(--over-nav, calc(6.25rem + env(safe-area-inset-bottom, 0px))); margin-top: 14px; padding-top: 14px; z-index: 5; background: linear-gradient(to bottom, rgba(var(--t-acc-rgb), 0) 0, var(--t-bg) 12px); }
     /* v40: antrenmandaki ısınma kartı (mobilite lavantası, veri rengi değişkeni) */
     .m-warm { background: var(--t-surface); border: 1px solid var(--d-lv); border-radius: 22px; padding: 14px 16px; }
     .m-warm-go { min-height: 48px; padding: 0 16px; border-radius: 15px; background: var(--d-lv-btn); color: var(--d-on-lv); font-weight: 800; display: flex; align-items: center; gap: 6px; flex: none; }
@@ -373,6 +373,7 @@
     .p-sec { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; min-height: 28px; }
     .p-sec h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .p-sec > span, .p-sec > button { white-space: nowrap; }
+    @media (max-width: 359px) { .p-sec { flex-wrap: wrap; } #restPillInner { padding-left: 12px; padding-right: 6px; gap: 6px; } #restPillInner .w-14 { width: 46px; } #restPillInner .px-4 { padding-left: 10px; padding-right: 10px; } }   /* v98: en küçük ekran, en büyük yazı */
     .p-sdot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
     .p-dim { color: var(--t-dim); } .p-sm { font-size: 13px; } .p-k { font-size: 13px; color: var(--t-muted); }
     .p-fine { font-size: 12.5px; color: var(--t-dim); line-height: 1.45; margin-top: 10px; }
@@ -410,6 +411,8 @@
     .p-lg-m { width: 14px; height: 3px; border-radius: 2px; background: var(--d-lv); }
     .p-lg-today { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--t-text); }
     .p-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .p-health { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 12px 14px; margin-bottom: 12px; border-radius: 20px; background: var(--t-surface); }   /* v98: Apple Sağlık satırı */
+    html.light .p-health { box-shadow: 0 1px 2px rgba(9, 9, 11, 0.06); }
     .p-tile { background: var(--t-surface); border-radius: 20px; padding: 13px 14px; min-height: 108px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
     .p-tl { font-size: 13px; color: var(--t-muted); display: flex; align-items: center; gap: 7px; }
     .p-tv { display: flex; align-items: baseline; gap: 5px; } .p-tv b { font-size: 34px; line-height: 1; } .p-tv span { color: var(--t-muted); font-size: 13px; }
@@ -447,6 +450,7 @@
     .p-rows > .p-row:first-child { border-top: 0; }
     .p-row-r { display: flex; align-items: center; gap: 10px; min-width: 0; } .p-trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; text-align: right; flex: 1; color: var(--t-text3); }
     .p-row4 { display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; font-size: 13px; }
+    #pDayList .p-rows { display: grid; grid-template-columns: 1fr auto auto auto; column-gap: 10px; } #pDayList .p-row4 { grid-column: 1 / -1; grid-template-columns: subgrid; }   /* v98: sütunlar satırlar arasında hizalı (iOS 15: eski düzen) */
     .p-x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--t-dim); margin: -2px -10px -2px -4px; flex: none; }
     .p-low { font-size: 13px; color: var(--t-muted); background: var(--t-elev); border-radius: 14px; padding: 12px; margin-top: 12px; line-height: 1.45; }
     .p-ms-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -882,6 +886,13 @@
     .po-play, .po-box.po-still .po-pause { display: none; } .po-box.po-still .po-play { display: inline; }
     /* v96 KLAVYE (48-klavye.js) */
     html.kb-soon .bottom-nav, html.kb-open .bottom-nav { visibility: hidden; pointer-events: none; }
+    /* v98: cam alt menü (iPhone, iOS 26+). Menüyü iOS çizer (AykTabsPlugin.swift); HTML menü yerinde durur, görünmez, dokunma almaz.
+       --bar-h: camın üst kenarının ekranın altından yüksekliği. Altta yumuşak geçiş: içerik camın altında kaybolur. */
+    html.glass-nav .bottom-nav { height: var(--bar-h); padding: 0 !important; border-top: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(0deg, var(--t-bg) 22%, transparent) !important; }
+    html.glass-nav body.theme-nutri .bottom-nav { background: linear-gradient(0deg, var(--n-bg) 22%, transparent) !important; }
+    html.glass-nav .bottom-nav > * { visibility: hidden; }
+    html.glass-nav body.theme-mob { padding-bottom: calc(var(--over-nav) + 12px); }   /* "Başlat" çubuğu sayfa sonunda yukarı zıplamasın */
+    html.glass-nav { --over-nav: calc(var(--bar-h) + 10px); --over-pill: calc(var(--bar-h) + 86px); }   /* sayaç, bildirim ve "Başla" çubuğu camın üstünde */
     html.anim-on .bottom-nav { transition: opacity .16s ease; } html.anim-on.kb-soon .bottom-nav, html.anim-on.kb-open .bottom-nav { opacity: 0; transition: none; }
     html.kb-soon .rest-pill, html.kb-open .rest-pill { bottom: calc(var(--kb-bot, 0px) + 8px); }
     html.kb-open .toast-wrap:not(.toast-top) { bottom: calc(var(--kb-bot, 0px) + 10px) !important; }
@@ -1884,7 +1895,7 @@
               <input id="setSound" type="checkbox" role="switch" class="t-sw" />
             </label>
             <label class="hidden flex items-center justify-between gap-3 min-h-[60px] px-4 py-2.5 border-t border-[var(--t-line)] first:border-t-0" data-pf-row data-native-only>
-              <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Dinlenme bitince bildirim">Dinlenme bitince bildirim</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Telefon kilitliyken de haber verir; kalan süre kilit ekranında görünür.">Telefon kilitliyken de haber verir; kalan süre kilit ekranında görünür.</span></span>
+              <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Dinlenme bildirimi ve kilit ekranı kartı">Dinlenme bildirimi ve kilit ekranı kartı</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Telefon kilitliyken de haber verir. Antrenman boyunca sıradaki set, kalan süre ve düğmeler kilit ekranında durur.">Telefon kilitliyken de haber verir. Antrenman boyunca sıradaki set, kalan süre ve düğmeler kilit ekranında durur.</span></span>
               <input id="setRestNotify" type="checkbox" role="switch" class="t-sw" />
             </label>
             <label class="hidden flex items-center justify-between gap-3 min-h-[60px] px-4 py-2.5 border-t border-[var(--t-line)] first:border-t-0" data-pf-row data-native-only>
@@ -1937,6 +1948,17 @@
         <div class="pf-sec" data-pf-sec="rem"><div id="remBox" class="hidden flex flex-col gap-6" data-native-only></div></div>
 
         <div class="pf-sec space-y-6" data-pf-sec="data">
+        <!-- v98: Apple Sağlık (59-saglik.js; yalnız iPhone uygulaması, Sağlık olan cihazda) -->
+        <section id="pfHealth" class="hidden space-y-2.5" aria-labelledby="pfH8">
+          <div id="pfH8" class="t-label !normal-case" data-t="Apple Sağlık">Apple Sağlık</div>
+          <div class="t-card rounded-[22px] overflow-hidden" data-pf-row>
+            <label class="flex items-center justify-between gap-3 min-h-[60px] px-4 py-3">
+              <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Aktif enerjiyi göster">Aktif enerjiyi göster</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Apple Sağlık'taki bugünkü aktif enerjini İlerleme'de gösterir. Kalori hedefin değişmez.">Apple Sağlık'taki bugünkü aktif enerjini İlerleme'de gösterir. Kalori hedefin değişmez.</span></span>
+              <input id="setHealth" type="checkbox" role="switch" class="t-sw" />
+            </label>
+            <p id="pfHealthNote" class="hidden text-[13px] leading-snug text-[var(--t-dim)] px-4 py-3 border-t border-[var(--t-line)]" data-t="Yalnız okur, Apple Sağlık'a bir şey yazmaz. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.">Yalnız okur, Apple Sağlık'a bir şey yazmaz. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.</p>
+          </div>
+        </section>
         <section class="space-y-2.5" aria-labelledby="pfH6">
           <div id="pfH6" class="t-label pf-dup" data-t="YEDEKLEME">YEDEKLEME</div>
           <div class="t-card rounded-[22px] p-4 space-y-3" data-pf-row>
@@ -1997,6 +2019,7 @@
               <a id="pfPrivacyLink" href="privacy.html" onclick="return openDocPage('privacy')" data-pf-title class="t-btn-ghost min-h-[44px] px-2 rounded-xl text-[13px] flex items-center justify-center text-center" data-t="Gizlilik politikası">Gizlilik politikası</a>
               <a id="pfSupportLink" href="support.html" onclick="return openDocPage('support')" class="t-btn-ghost min-h-[44px] px-2 rounded-xl text-[13px] flex items-center justify-center text-center" data-t="Destek ve iletişim">Destek ve iletişim</a>
             </div>
+            <button type="button" id="pfWidgetHelp" onclick="openDocPage('widget')" data-pf-row data-native-only class="hidden w-full min-h-[48px] bg-[var(--t-elev)] rounded-2xl px-3.5 text-left text-[14px] font-semibold text-[var(--t-text)]" data-t="Widget, Siri ve Denetim Merkezi">Widget, Siri ve Denetim Merkezi</button>
             <details id="pfMethod" data-pf-row class="bg-[var(--t-elev)] rounded-2xl px-3.5 py-1">
               <summary class="min-h-[48px] flex items-center cursor-pointer text-[14px] font-semibold text-[var(--t-text)]" data-t="Hesap yöntemi ve kaynaklar">Hesap yöntemi ve kaynaklar</summary>
               <div id="pfMethodBody" class="text-[12.5px] leading-snug text-[var(--t-muted)] space-y-2 pb-3"></div>
@@ -2011,7 +2034,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v97</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v98</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>

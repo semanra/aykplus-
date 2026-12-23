@@ -66,5 +66,13 @@ workflows:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derle.log | grep -E "error:|warning: .*Ayk|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" /tmp/derle.log
+      # v98: iOS 15'te olmayan çerçeveler "weak" bağlanmış olmalı, yoksa uygulama eski iPhone'da hiç açılmaz
+      - name: Eski iPhone'da açılış (zayıf bağlantı)
+        script: |
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Release-iphoneos/App.app/App" -type f | head -1)
+          otool -L "$APP" | grep -E "AppIntents|ActivityKit" | tee /tmp/zayif.txt
+          if [ ! -s /tmp/zayif.txt ]; then echo "HATA: çerçeveler bulunamadı"; exit 1; fi
+          if grep -v "weak" /tmp/zayif.txt; then echo "HATA: zayıf bağlanmamış çerçeve"; exit 1; fi
+          if [ ! -d "${APP%/App}/Metadata.appintents" ]; then echo "HATA: Siri / Kısayollar verisi pakette yok"; exit 1; fi
     artifacts:
       - /tmp/derle.log

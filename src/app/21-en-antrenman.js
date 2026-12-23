@@ -322,3 +322,17 @@ Object.assign(EN, {
   "{n} adım ve dikkat notu": { one: "{n} step and a safety note", other: "{n} steps and a safety note" },
   "Ana kas": "Main muscle", "Yardımcı|kas": "Also works", "Son yapılan": "Last time", "Programa ekle": "Add to program"
 });
+
+// v98: kilit ekranı ve ada
+Object.assign(EN, {
+  "Set {n}": "Set {n}", "Seti tamamla": "Complete set", "+15 sn": "+15 sec", "Dinlenmeyi atla": "Skip rest",
+  "Bütün setler tamam": "All sets done", "{n} set · Bitirmek için dokun": { one: "{n} set · Tap to finish", other: "{n} sets · Tap to finish" },
+  "Kilit ekranından tamamladığın bir set bulunamadı. Setlerini kontrol et.": "A set you completed on the Lock Screen couldn't be found. Check your sets."
+});
+
+// v98: widget, Siri / Denetim Merkezi
+Object.assign(EN, {
+  "Sıradaki": "Up next", "Bugün tamam": "Done today", "{n} hareket · ~{min} dk": { one: "{n} exercise · ~{min} min", other: "{n} exercises · ~{min} min" },
+  "{ml} ml su eklendi. Bugün {n} L": "Added {ml} ml of water. {n} L today",
+  "Öğün kaydı yok": "No meals recorded", "öğün yok": "no meals"
+});

@@ -70,7 +70,8 @@ function csvNutrition() {
     const d = logs[k];
     const dt = d.dayType === "rest" ? t("Dinlenme günü") : d.dayType === "train" ? t("Antrenman günü") : "";
     const v = x => (x == null || x === "" || !isFinite(Number(x))) ? "" : Number(x);
-    return [k, dt, v(d.eatenKcal), v(d.eatenP), v(d.calTarget != null ? d.calTarget : d.kcal), v(d.proTarget != null ? d.proTarget : d.p), v(d.water), v(d.mealsDone), v(d.mealsTotal), v(d.supps)];
+    const noPlan = d.mealsTotal == null && Array.isArray(d.added);   // v98: uygulamanın açılmadığı güne sonradan eklenen besin hedef değildir
+    return [k, dt, v(d.eatenKcal), v(d.eatenP), v(d.calTarget != null ? d.calTarget : noPlan ? null : d.kcal), v(d.proTarget != null ? d.proTarget : noPlan ? null : d.p), v(d.water), v(d.mealsDone), v(d.mealsTotal), v(d.supps)];
   });
   return { head, rows };
 }

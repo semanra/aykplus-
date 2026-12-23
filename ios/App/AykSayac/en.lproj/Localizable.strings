@@ -1,0 +1,20 @@
+/* v98: widget, Siri, Kısayollar ve Denetim Merkezi metinleri. Uygulama ve AykSayac uzantısı birlikte kullanır. */
+"Today" = "Today";
+"Remaining calories, protein and your next workout." = "Remaining calories, protein and your next workout.";
+"Open AYK+ once to see your numbers here." = "Open AYK+ once to see your numbers here.";
+"Remaining" = "Remaining";
+"Up next" = "Up next";
+"UPPER BODY A" = "UPPER BODY A";
+"Add water" = "Add water";
+"Adds 250 ml of water to today." = "Adds 250 ml of water to today.";
+"Added 250 ml of water." = "Added 250 ml of water.";
+"Couldn't add water. Open AYK+ and try again." = "Couldn't add water. Open AYK+ and try again.";
+"Start workout" = "Start workout";
+"Opens AYK+ and starts your next workout." = "Opens AYK+ and starts your next workout.";
+"Workout" = "Workout";
+"Target" = "Target";
+"Complete set" = "Complete set";
+"Undo" = "Undo";
+"Add 15 seconds" = "Add 15 seconds";
+"Skip rest" = "Skip rest";
+"Set" = "Set";

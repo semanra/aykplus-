@@ -37,7 +37,8 @@ BESLENME
 ANTRENMAN
 • Kendi programını kur; set, tekrar, kilo ve zorluk kaydet
 • Bir sonraki seferde ne kaldıracağını söyleyen ilerleme önerileri
-• Dinlenme sayacı: bitince bildirim ve titreşim, kilit ekranında ve Dynamic Island'da geri sayım
+• Dinlenme sayacı: bitince bildirim ve titreşim
+• Kilit ekranında ve Dynamic Island'da sıradaki set ve geri sayım; iOS 17 ve üstünde seti oradan tamamla
 • 190'ı aşkın hareketlik kütüphane, görseller, süperset ve devre
 • Plaka hesaplayıcı, kişisel rekorlar, ayrıntılı takvim
 • Hangi kası ne kadar çalıştırdığını gösteren 3D kas haritası
@@ -51,6 +52,11 @@ MOBİLİTE
 İLERLEME
 • Kilo, ölçü, güç ve beslenme grafikleri
 • Aylık ve yıllık özet
+
+IPHONE İLE
+• Ana ekran widget'ı: kalori, protein, su ve sıradaki antrenman
+• Siri ve Kısayollar ile su ekle, antrenmanı başlat; iOS 18 ve üstünde Denetim Merkezi düğmeleri
+• Apple Sağlık (isteğe bağlı): bugünkü aktif enerjini yalnız okur ve gösterir, hiçbir şey yazmaz
 
 VERİLERİN SENİN
 • Her şey telefonunda saklanır; iCloud Drive'a otomatik yedek
@@ -74,7 +80,8 @@ NUTRITION
 TRAINING
 • Build your own program; log sets, reps, weight and effort
 • Progression tips that tell you what to lift next time
-• Rest timer with notification and haptics, plus a countdown on the Lock Screen and in the Dynamic Island
+• Rest timer with notification and haptics
+• Your next set and countdown on the Lock Screen and in the Dynamic Island; complete sets right there on iOS 17 or later
 • 190+ exercise library with images, supersets and circuits
 • Plate calculator, personal records and a detailed calendar
 • A 3D muscle map that shows how much each muscle worked
@@ -88,6 +95,11 @@ MOBILITY
 PROGRESS
 • Weight, measurement, strength and nutrition charts
 • Monthly and yearly recap
+
+WORKS WITH YOUR IPHONE
+• Home Screen widget: calories, protein, water and your next workout
+• Add water or start a workout with Siri and Shortcuts; Control Center buttons on iOS 18 or later
+• Apple Health (optional): reads and shows today's active energy only, never writes anything
 
 YOUR DATA STAYS YOURS
 • Everything is stored on your phone, with automatic backup to iCloud Drive
@@ -109,10 +121,12 @@ AYK+ is for general information only and is not medical advice. Talk to a doctor
 **TR:** Hata düzeltmeleri ve iyileştirmeler.
 **EN:** Bug fixes and improvements.
 
-**1.1 (taslak; v98 özellikleri eklenecek, kullanıcı görecek):**
+**1.1 (taslak; kullanıcı görecek):**
 
-**TR:** Hatırlatmalar geldi: antrenman, tartı, sabah ve akşam takviyelerin ve su için günü ve saati sen seç (Profil → Hatırlatmalar). 187 harekette artık adım adım yapılışı ve dikkat edeceğin nokta yazıyor. Programını arkadaşına gönder, onunkini kendi programına ekle; kiloların ve notların gitmez. Uygulama simgesine basılı tutunca antrenmanı başlat, besin veya su ekle. Yeni geçişler ve küçük düzeltmeler.
-**EN:** Reminders are here: pick the days and times for training, weigh-ins, morning and evening supplements, and water (Profile → Reminders). 187 exercises now have step-by-step instructions and a key point to watch. Send your program to a friend or add theirs to yours; your weights and notes are never included. Touch and hold the app icon to start a workout, add food or log water. New transitions and small fixes.
+**TR:** Kilit ekranından antrenman (iOS 17 ve üstü): setini tamamla, dinlenmeyi uzat ya da atla, yanlış basarsan geri al. Ana ekrana widget ekle; kalan kalorin, proteinin ve sıradaki antrenmanın hep önünde. Siri'ye "AYK Plus su ekle" de ya da Denetim Merkezi'nden (iOS 18 ve üstü) tek dokunuşla ekle. iOS 26'da alt menü artık gerçek cam. İstersen Apple Sağlık'taki aktif enerjini İlerleme'de gör; kalori hedefin değişmez.
+Hatırlatmalar geldi: antrenman, tartı, takviye ve su için günü ve saati sen seç. 187 harekette adım adım yapılış var. Programını arkadaşına gönder, onunkini kendi programına ekle; kiloların ve notların gitmez. Uygulama simgesine basılı tutunca antrenmanı başlat, besin ya da su ekle.
+**EN:** Train from the Lock Screen (iOS 17 or later): complete a set, extend or skip your rest, and undo a mistake. Add the widget to keep your remaining calories, protein and next workout in view. Tell Siri "Add water in AYK Plus" or do it with one tap from Control Center (iOS 18 or later). On iOS 26 the bottom menu is now real glass. If you like, see your active energy from Apple Health in Progress; your calorie target doesn't change.
+Reminders are here: pick the days and times for training, weigh-ins, supplements and water. 187 exercises now have step-by-step instructions. Send your program to a friend or add theirs to yours; your weights and notes are never included. Touch and hold the app icon to start a workout, add food or log water.
 
 **1.0.1 (23 Aralık 2026'da incelemeye gönderildi):**
 
@@ -139,7 +153,8 @@ AYK+ is for general information only and is not medical advice. Talk to a doctor
   - Barkod numarası yalnızca o an ürün bilgisi almak için Open Food Facts'e gider; kişisel veri değil, bize ya da reklamcıya gelmez.
   - iCloud yedeği kullanıcının kendi Apple hesabındaki iCloud Drive'a gider; geliştirici erişemez (Apple bu durumu "toplama" saymaz).
   - Analiz, reklam, hata bildirimi aracı yok.
-- Gizlilik bildirimi dosyası (`ios/App/App/PrivacyInfo.xcprivacy`, 30 Kasım 2026): takip yok, toplanan veri yok; tek "gerekçeli API" dosya zaman damgası (C617.1, iCloud yedeğinin tarihini okumak için).
+- Gizlilik bildirimi dosyası (`ios/App/App/PrivacyInfo.xcprivacy`, 30 Kasım 2026): takip yok, toplanan veri yok; "gerekçeli API": dosya zaman damgası (C617.1, iCloud yedeğinin tarihi) ve 1.1'den beri UserDefaults (CA92.1 kilit ekranı kartı, 1C8F.1 widget ile ortak alan).
+- **1.1, Apple Sağlık:** aktif enerji yalnız cihazda okunur ve gösterilir, kaydedilmez, gönderilmez → cevap yine "Hayır, veri toplamıyoruz".
 
 ## 9. Yaş derecelendirmesi
 
@@ -169,7 +184,7 @@ Sonuç yaşı Apple hesaplar (beklenen: 4+ ya da 9+/13+). Gizlilik sayfasında "
 - İletişim: kullanıcının adı, telefonu, e-postası (Apple'a özel, mağazada görünmez).
 - Not (EN):
 
-> AYK+ needs no account. On first launch a 7-step setup appears; choose "Add sample content" in step 6 to fill in a sample menu, workout program and mobility routine. Barcode scanning (Nutrition → add food → barcode) and nutrition-label reading (the custom food form → "Take photo" / "From library") use the camera or a photo; text is read on-device with Apple Vision. iCloud backup runs automatically when iCloud Drive is on (Profile → Backup). The rest timer (Training → start a workout → complete a set) shows a notification and a Lock Screen / Dynamic Island countdown. All data stays on the device; the only network request is the barcode lookup to Open Food Facts.
+> AYK+ needs no account. On first launch the app asks once for notification permission (rest timer and optional reminders) and a 7-step setup appears; choose "Add sample content" in step 6 to fill in a sample menu, workout program and mobility routine. Barcode scanning (Nutrition → add food → barcode) and nutrition-label reading (the custom food form → "Take photo" / "From library") use the camera or a photo; text is read on-device with Apple Vision. iCloud backup runs automatically when iCloud Drive is on (Profile → Backup). The rest timer (Training → start a workout → complete a set) shows a notification and a Lock Screen / Dynamic Island card with buttons. The Home Screen widget shows today's calories, protein, water and next workout; Siri / Shortcuts and Control Center (iOS 18+) can add water or start a workout. Apple Health (optional, off by default): Profile → Data and backup → Show active energy; it only reads today's active energy and shows it in Progress → Overview. It is never stored, shared or used to change calorie targets. All data stays on the device; the only network request is the barcode lookup to Open Food Facts.
 
 ## 13. Ekran görüntüleri
 
