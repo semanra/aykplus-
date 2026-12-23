@@ -6,6 +6,9 @@ const NET_TIMEOUT_MS = 3000;
 // v63: hareket görselleri (img/hareket/*.webp, ~16 MB) baştan indirilmez; görüldükçe AYRI önbelleğe girer. Bu önbellek
 // sürüm değişince silinmez (görsel dosyası değişirse adı / IMG_CACHE numarası değişir). Önce önbellek, yoksa internet.
 const IMG_CACHE = 'aykplus-gorsel-1';
+// v98: aynı adla yeniden çizilen görseller; güncellemede yalnız bunlar silinir, ilk görüldüğünde yenisi iner (öbürleri durur).
+// Yeni bir görsel aynı adla değişirse numarasını ekle; bir sonraki sürümde liste boşaltılabilir.
+const IMG_CHANGED = [3, 10, 11, 12, 36, 68, 76, 82, 89, 91, 122, 126, 133, 145, 148, 155, 168, 170];
 const IMG_PATH = '/img/';   // v64: img/olcu/ (ölçü rehberi) de aynı kalıcı görsel önbelleğinde
 // Bir istek zaman aşımına uğrar ya da internet yoksa, sonraki 30 sn boyunca dosyalar beklemeden önbellekten verilir
 // (sayfa + foods.js için ayrı ayrı 3'er sn beklenmesin). İnternet yanıtı yine arka planda önbelleği günceller.
@@ -21,7 +24,9 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG_CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG_CACHE).map(k => caches.delete(k))))
+    .then(() => caches.open(IMG_CACHE)).then(c => Promise.all(IMG_CHANGED.map(n => c.delete('./img/hareket/' + n + '.webp', { ignoreSearch: true }))))
+    .catch(() => {}));
   self.clients.claim();
 });
 

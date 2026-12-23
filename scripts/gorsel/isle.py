@@ -38,15 +38,40 @@ ARROWS={3,21,36,66,67,104,85}
 def src(n): return os.path.join(SRC, PILOT.get(n, f"{n}..jpg"))
 # v98: makine çerçevesinin içindeki beyaz boşluklar (koyu temada beyaz kalmasın). Elle seçilmiş noktalar, kaynak görselin pikseli (x, y); figürün parlak yerleri listeye girmez.
 HOLES={10:[(147,130),(839,130),(173,130),(864,129),(874,145),(186,145),(844,325),(151,333),(857,350),(166,356),(553,428)],
+ 3:[(188,178),(208,270),(194,269),(1121,286),(192,349),(208,332),(235,344),(354,520),(1000,520),(1001,623),(355,623)],
+ 11:[(815,79),(831,81),(790,322),(830,345),(524,369),(1151,370),(606,436),(1232,440)],
+ 36:[(613,112),(1227,111),(111,116),(725,118),(141,123),(754,124),(123,127),(131,126),(735,126),(743,126),(599,286),(588,147),(1204,147),(1214,146),(224,296),(589,325),(141,322),(754,323)],
+ 68:[(516,181),(1206,396),(527,399),(1108,399),(189,452),(782,454),(181,611),(1121,617)],
+ 76:[(413,605),(343,606),(931,601),(1000,606)],
+ 82:[(1022,607)],
+ 89:[(968,290),(797,584),(791,601)],
+ 91:[(450,386),(366,488),(999,488),(245,570),(880,571)],
  126:[(124,585),(757,585)],
- 133:[(290,333),(446,332),(282,455),(455,453),(309,476),(433,482),(501,562),(228,524),(342,535),(386,536),(298,539),(230,565),(338,595),(264,627),(932,434),(912,472),(1015,596),(1047,596),(907,628)]}
-def process(path, erase=(), arrows=False, holes=()):
+ 133:[(290,333),(446,332),(282,455),(455,453),(309,476),(433,482),(501,562),(228,524),(342,535),(386,536),(298,539),(230,565),(338,595),(264,627),(932,434),(912,472),(1015,596),(1047,596),(907,628)],
+ 145:[(607,91),(1226,91),(118,93),(737,92)],
+ 155:[(734,103),(749,292),(1209,172),(322,205),(409,206),(927,308),(1035,309),(779,382),(1178,382),(755,417),(1201,415),(1223,381),(734,381),(119,592),(609,592),(733,589),(1224,591)],
+ 168:[(1104,504),(471,527),(549,536)],
+ 170:[(215,574),(875,574),(142,586),(802,587)]}
+# v98: zemindeki sert kenarlı açık gri gölge (koyu temada leke gibi durur). Değer: bu yükseklik oranının altındaki açık gri alanlar silinir.
+FLOOR={68:.74,82:.80,91:.76,155:.84,170:.84}
+KEEP={.80:[(985,588,1066,640)],.76:[(452,618,508,660),(1098,620,1156,660)]}   # çoğu bu kutuda kalan alan silinmez (arkadaki ayak da düz gri); anahtar FLOOR değeri
+def process(path, erase=(), arrows=False, holes=(), floor=None):
     im=Image.open(path).convert("RGB")
     a=np.asarray(im).astype(np.float32)
     reg=bg_region(a)
+    if floor:   # yalnız düz (desensiz) gri: ayak ve makine çizgili / gölgeli olduğu için seçilmez
+        b=ndi.median_filter(a,size=(5,5,1)); lum=b.mean(2); low=np.arange(a.shape[0])[:,None]>=floor*a.shape[0]
+        sd=np.sqrt(np.maximum(ndi.uniform_filter(lum**2,5)-ndi.uniform_filter(lum,5)**2,0))
+        lab,k=ndi.label(low&(lum>=184)&(lum<=235)&(sd<3)&(b.max(2)-b.min(2)<12)&~reg)
+        z=np.bincount(lab.ravel()); ic=np.zeros_like(z)
+        for x0,y0,x1,y1 in KEEP.get(floor,()): ic+=np.bincount(lab[y0:y1,x0:x1].ravel(),minlength=len(z))
+        big=np.where((z>=120)&(ic<z*.5))[0]; big=big[big>0]
+        reg|=ndi.binary_dilation(np.isin(lab,big),iterations=6,mask=low&(a.mean(2)>=140))
+        reg|=ndi.binary_dilation(reg&low,iterations=10,mask=low&(lum>=186)&(lum<=206)&(b.max(2)-b.min(2)<12)&(sd<9))
     if holes:
         lab,_=ndi.label((a.min(2)>=236)&(a.max(2)-a.min(2)<12)&~reg)
         for x,y in holes:
+            if reg[y,x]: continue
             assert lab[y,x], f"boşluk noktası beyaz değil: {x},{y}"
             reg|=ndi.binary_dilation(lab==lab[y,x],iterations=2)
     for (x0,y0,x1,y1) in erase:  # fractional boxes: make pure white
@@ -96,6 +121,6 @@ def frame(img, W=1024, H=576, pad=0.05):
 if __name__=="__main__":
     out=sys.argv[1]; os.makedirs(out,exist_ok=True)
     for n in sys.argv[2:]:
-        n=int(n); img=frame(process(src(n), arrows=n in ARROWS, holes=HOLES.get(n,())))
+        n=int(n); img=frame(process(src(n), arrows=n in ARROWS, holes=HOLES.get(n,()), floor=FLOOR.get(n)))
         p=os.path.join(out,f"{n}.webp"); img.save(p,"WEBP",quality=78,method=6)
         print(n, os.path.getsize(p)//1024,"KB")

@@ -105,6 +105,8 @@ try:
     pg.wait_for_function(f"""caches.keys().then(k => window.__k = k) && (window.__k || []).includes('{CACHE}')""", timeout=15000, polling=200)
     pg.evaluate("fetch('foods-en.js').then(r => r.text())")   # çalışma anında önbelleğe girer
     pg.wait_for_function(f"caches.open('{CACHE}').then(c => c.match('./foods-en.js', {{ignoreSearch: true}})).then(r => window.__fe = !!r) && window.__fe", timeout=10000, polling=200)
+    # v98: aynı adla yeniden çizilen görselin eski kopyası güncellemede silinir, öbür görseller kalır
+    pg.evaluate("caches.open('aykplus-gorsel-1').then(c => Promise.all([1, 10, 12].map(n => c.put('./img/hareket/' + n + '.webp', new Response('eski')))))")
     sw_src = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()
     NEW = CACHE + "-x"
     SW_MODE = {"src": sw_src.replace("const CACHE = '" + CACHE + "'", "const CACHE = '" + NEW + "'")}
@@ -114,6 +116,11 @@ try:
     MODE.pop("sw")
     has = pg.evaluate(f"caches.open('{NEW}').then(c => c.match('./foods-en.js', {{ignoreSearch: true}})).then(r => !!r)")
     check(has, "yeni önbellekte foods-en.js eskisinden taşındı")
+    IMGS = "caches.open('aykplus-gorsel-1').then(c => Promise.all([1, 10, 12].map(n => c.match('./img/hareket/' + n + '.webp').then(r => !!r))))"
+    pg.wait_for_function(f"{IMGS}.then(r => window.__g = r) && window.__g && !window.__g[1] && !window.__g[2]", timeout=10000, polling=200)
+    check(pg.evaluate(IMGS) == [True, False, False], "güncellemede yalnız değişen görseller silindi")
+    sz = pg.evaluate("fetch('./img/hareket/12.webp').then(r => r.blob()).then(b => b.size)")
+    check(sz == os.path.getsize(os.path.join(REPO, "img", "hareket", "12.webp")), f"değişen görselin yenisi iner ({sz})")
     ctx.close()
 
     # 7) Önbellek yokken (ilk kurulum) 404: sunucunun yanıtı gösterilir (sonsuza dek beklemez)

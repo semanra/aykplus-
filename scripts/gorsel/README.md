@@ -8,6 +8,9 @@ v70: küçük kas grupları için 9 yeni görsel (293–301): kaynak adaylar `ta
 v79: 18 görsel daha (302–319, hepsi ChatGPT; seçimler `302=302-gpt-1.png 304=304-gpt-2.png 305=305-gpt-3.png 314=314-gpt-2.png`, diğerleri `-gpt-1`) aynı betikle (319 ad, 303 görsel).
 
 v98: 10, 126, 133, 148 yeniden çizildi (Gemini Pro; `10-gem-2.png`, `126-gem-3.png`, `133-gem-1.png`, `148-gem-2.png`). Makine çerçevesindeki beyaz boşluklar `isle.HOLES` noktalarıyla saydamlaştırılır.
+v98 ek (24 Aralık): `3-gem-2 11-gem-1 12-gem-1 36-gem-1 68-gem-3 76-gem-1 82-gem-2b 89-gem-2 91-gem-2 122-gem-1 145-gem-1 155-gem-3 168-gem-1 170-gem-3` (hepsi `.png`; 82 ve 170 elle birleştirildi / oku silindi).
+Sert kenarlı düz gri yer gölgesi `isle.FLOOR` ile silinir (değer: silmenin başladığı yükseklik oranı); aynı gri olan arkadaki ayak `isle.KEEP` kutusuyla korunur. Yeni görsel eklenince koyu zeminde ayaklara bak.
+Masaüstü arşivi yoksa `yeni_v70.py` geçici klasörden işler.
 
 ## Kaynak
 Ham görseller (Gemini / ChatGPT, beyaz zemin, büyük boy) depoda DEĞİL: kullanıcının masaüstü
