@@ -19,7 +19,11 @@ Her biri başlamadan önce kullanıcı onayı ister.
 1. **Yayın sırası (her adım onaylı):** ~~imzasız derleme kontrolü~~ (yapıldı) → App Store 1.0.1 (Codemagic `ios-testflight` yüklemesi + Apple incelemesi) → sahibi App Store sürümünde dener → birkaç gün sorunsuz çalışınca kodu gizleme. TestFlight çalışmıyor (Apple tarafındaki hata), kullanılmıyor.
 2. **Mac:** sahibi eline geçince haber verecek (sorma); en değerlisi v96'yı App Store'dan önce Xcode ile kendi iPhone'una kurup denemek (klavye, kilit ekranı).
 3. **Kodu gizleme:** depo gizli olacak; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` duracak, adresler aynı kalacak. Adımlar: `docs/YOL-HARITASI-appstore.md` → "kod deposunu gizleme". Sahibi web verilerinin yedeğini aldı (23 Aralık), web sürümünü artık kullanmıyor. Yeni depoya `index.html` KONMAZ: konursa telefondaki eski web uygulaması kendi önbelleği yerine onu açar ve verilere ulaşılamaz.
-4. **v97 → 1.0.2:** hareketlerin yapılış adımları, hatırlatmalar, programı arkadaşına gönderme. Fikirler kabul edildi, plan `docs/PLAN-v97-v98.md`; geliştirme "başla" bekliyor.
+4. **v97 → 1.0.2 (geliştiriliyor, 23 Aralık 2026):** plan `docs/PLAN-v97-v98.md`. Yerelde kayıtlı, GitHub'a gönderilmedi.
+   - Biten: simge kısayolları; 187 hareketin adımları (TR + EN, spor eğitmeni 54 hareketi düzelttirdi); hatırlatma planı ve program dosyası (yalnız mantık).
+   - Bekleyen: üç ekranın kodu ve üç küçük kusur, kullanıcı örnek resimleri beğenince (masaüstünde `AYK+ v97 örnekler`).
+   - **Hareketi yanlış gösteren 4 görsel** (metinleri doğru; yeniden çizim kullanıcı onayı ister): 10 Seated Leg Curl (ped bacağın önünde), 148 Reverse Curl (tutuş alttan), 126 Nordic (yüksek sehpada), 133 Hip Adduction (bitişte pedler dışta).
+   - Küçük çizim kusurları: 12, 145, 11, 68, 76, 82, 89, 91, 155, 3, 36, 122, 170, 168.
 5. **v98 → 1.1:** ana ekran widget'ı + Apple Sağlık (yalnız gösterir, kalori hedefini değiştirmez). Aynı plan dosyası. App Store puan isteği ertelendi.
 6. **Abonelik (Pro):** karar verildiğinde. Web sürümünün geleceği o zaman konuşulur.
 
