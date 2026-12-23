@@ -25,7 +25,7 @@ for l, yanlis, dogru in (
     ("en", ["iOS doesn't allow this", "from your Home Screen", "stays only on your device"], ["Open the App Store", "Settings → Notifications → AYK+", "Restore from iCloud"])):
     for x in yanlis: check(x not in bolum[l], f"{l}: eski cevap yok ({x})")
     for x in dogru: check(x in bolum[l], f"{l}: yeni cevap var ({x})")
-check(all(re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0).count("<details") == 12 for l in ("tr", "en")), "iki dilde 12'şer soru")   # v98: kilit ekranı, widget/Siri, Sağlık
+check(all(re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0).count("<details") == 14 for l in ("tr", "en")), "iki dilde 14'er soru")   # v98: kilit ekranı, widget/Siri, Sağlık; hatırlatma, program gönderme
 MAIL = "aykplusapp@gmail.com"
 for l in ("tr", "en"):
     h = re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0)
@@ -47,7 +47,7 @@ try:
         for a in adlar: check(a in bolum[l], f"{l}: '{a}' uygulamadaki adıyla geçiyor")
         # ===== 3) Uygulama penceresi =====
         pg.evaluate("openProfile('about')"); pg.click("#pfSupportLink")
-        pg.wait_for_function("(() => { const d = document.getElementById('docFrame').contentDocument; return d && d.readyState === 'complete' && d.querySelectorAll('details').length === 24; })()")
+        pg.wait_for_function("(() => { const d = document.getElementById('docFrame').contentDocument; return d && d.readyState === 'complete' && d.querySelectorAll('details').length === 28; })()")
         fr = next(f for f in pg.frames if "support.html" in f.url)
         fr.evaluate(f"document.querySelector('#{l}').scrollIntoView()"); pg.screenshot(path=os.path.join(SHOTS, f"v95_eposta_{l}.png"))
         kutu = fr.evaluate(f"(() => {{ const r = document.querySelector('#{l} .cta').getBoundingClientRect(); return [r.height, r.right <= innerWidth]; }})()")

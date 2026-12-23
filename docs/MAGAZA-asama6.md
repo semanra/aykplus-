@@ -54,8 +54,8 @@ MOBİLİTE
 • Aylık ve yıllık özet
 
 IPHONE İLE
-• Ana ekran widget'ı: kalori, protein, su ve sıradaki antrenman
-• Siri ve Kısayollar ile su ekle, antrenmanı başlat; iOS 18 ve üstünde Denetim Merkezi düğmeleri
+• Ana ekran widget'ı (iOS 16.2 ve üstü): kalan kalori, protein ve sıradaki antrenman
+• Siri ve Kısayollar ile su ekle, antrenmanı başlat (iOS 16.4 ve üstü); iOS 18 ve üstünde Denetim Merkezi düğmeleri
 • Apple Sağlık (isteğe bağlı): bugünkü aktif enerjini yalnız okur ve gösterir, hiçbir şey yazmaz
 
 VERİLERİN SENİN
@@ -97,8 +97,8 @@ PROGRESS
 • Monthly and yearly recap
 
 WORKS WITH YOUR IPHONE
-• Home Screen widget: calories, protein, water and your next workout
-• Add water or start a workout with Siri and Shortcuts; Control Center buttons on iOS 18 or later
+• Home Screen widget (iOS 16.2 or later): remaining calories, protein and your next workout
+• Add water or start a workout with Siri and Shortcuts (iOS 16.4 or later); Control Center buttons on iOS 18 or later
 • Apple Health (optional): reads and shows today's active energy only, never writes anything
 
 YOUR DATA STAYS YOURS
@@ -184,7 +184,7 @@ Sonuç yaşı Apple hesaplar (beklenen: 4+ ya da 9+/13+). Gizlilik sayfasında "
 - İletişim: kullanıcının adı, telefonu, e-postası (Apple'a özel, mağazada görünmez).
 - Not (EN):
 
-> AYK+ needs no account. On first launch the app asks once for notification permission (rest timer and optional reminders) and a 7-step setup appears; choose "Add sample content" in step 6 to fill in a sample menu, workout program and mobility routine. Barcode scanning (Nutrition → add food → barcode) and nutrition-label reading (the custom food form → "Take photo" / "From library") use the camera or a photo; text is read on-device with Apple Vision. iCloud backup runs automatically when iCloud Drive is on (Profile → Backup). The rest timer (Training → start a workout → complete a set) shows a notification and a Lock Screen / Dynamic Island card with buttons. The Home Screen widget shows today's calories, protein, water and next workout; Siri / Shortcuts and Control Center (iOS 18+) can add water or start a workout. Apple Health (optional, off by default): Profile → Data and backup → Show active energy; it only reads today's active energy and shows it in Progress → Overview. It is never stored, shared or used to change calorie targets. All data stays on the device; the only network request is the barcode lookup to Open Food Facts.
+> AYK+ needs no account. On first launch the app asks once for notification permission (rest timer and optional reminders) and a 7-step setup appears; in step 6, turn on the sample options (meal plan, program, stretching routine) to fill the app with sample content. Barcode scanning (Nutrition → add food → barcode) and nutrition-label reading (the custom food form → "Photograph the label" / "Choose from Photos") use the camera or a photo; text is read on-device with Apple Vision. iCloud backup runs automatically when iCloud Drive is on (Profile → Data and backup). The rest timer (Training → start a workout → complete a set) shows a notification and a Lock Screen / Dynamic Island card with buttons. The Home Screen widget (iOS 16.2+) shows today's remaining calories, protein and the next workout; Siri / Shortcuts (iOS 16.4+) and Control Center (iOS 18+) can add water or start a workout. Apple Health (optional, off by default): Profile → Data and backup → Show active energy; it only reads today's active energy and shows it in Progress → Overview. It is never stored, shared or used to change calorie targets. All data stays on the device; the only network request is the barcode lookup to Open Food Facts.
 
 ## 13. Ekran görüntüleri
 
