@@ -1,15 +1,22 @@
 // ============================================================================
 // v97 — PROGRAMI ARKADAŞINA GÖNDERME (Antrenman → Programım → Tüm program)
 // Dosya (.aykprogram, JSON): yalnız gün adları, hareketler, set / tekrar, süperset, dinlenme, kas ve ekipman.
-// GİTMEYENLER: kilolar, notlar, geçmiş, kademeler, profil. Beyaz liste ile kurulur (progPack), kayıt kopyalanıp temizlenmez.
+// GİTMEYENLER: kilolar, notlar, geçmiş (son yapılan süre / km / seviye de), kademeler, profil. Beyaz liste ile kurulur (progPack), kayıt kopyalanıp temizlenmez.
 // Gelen dosya güvenilmez veridir: progRead her alanı tanıdığı türe ve sınıra indirir, tanımadığını atar; ekranda esc().
 // ============================================================================
-const PROG_EXT = "aykprogram", PROG_VER = 1, PROG_MAX_CHARS = 400000, PROG_MAX_DAYS = 14, PROG_MAX_EX = 40, PROG_MAX_SETS = 12;
+const PROG_EXT = "aykprogram", PROG_VER = 1, PROG_MAX_CHARS = 400000, PROG_MAX_DAYS = 31, PROG_MAX_EX = 40, PROG_MAX_SETS = 20;
 
+// Hedef tekrar, giderken de gelirken de aynı süzgeçten geçer: "8–12", "5", "10+", "12/10/8" (her sayı 1–100) veya sayısız
+// metin ("AMRAP"). Elle yazılmış kilo ("60-80 kg") ve saçma sayı boş döner; alıcıda 8–12 olur.
+function progTarget(v) {
+  const s = progText(v, 60).replace(/\([^)]*\)?/g, "").replace(/\s*(?:tekrar|reps?)\.?$/i, "").replace(/-/g, "–").trim();
+  if (!/\d/.test(s)) return s.slice(0, 20);
+  return s.length <= 20 && /^\d{1,3}(?:\s*[–/,]\s*\d{1,3})*\+?$/.test(s) && s.match(/\d+/g).every(n => +n >= 1 && +n <= 100) ? s : "";
+}
 function progPack(days) {
   return {
     app: "AYK+", type: "program", v: PROG_VER,
-    days: days.map(d => {
+    days: days.slice(0, PROG_MAX_DAYS).map(d => {
       const cp = clone({ exercises: d.exercises, swaps: d.swaps || [] });
       swapSettle(cp, []);   // bugünlük değiştirilen hareket asıl hâliyle gider
       const groups = [];
@@ -18,17 +25,20 @@ function progPack(days) {
         ex: cp.exercises.map(ex => {
           const o = { n: String(ex.name).trim().slice(0, 100), k: ex.kind };
           if (ex.kind === "cardio") {
-            const r = ex.sets[0] || {};
-            o.min = num(r.min, 0);
-            if (num(r.km, 0) > 0) o.km = num(r.km);
-            if (r.lvl) o.lvl = String(r.lvl).slice(0, 20);
+            // satırdaki değerler son antrenmanda yapılandır; programın hedefi targetInfo'da ("22,5 dk • 3,5 km")
+            const g = String(ex.targetInfo || ""), dk = /([\d.,]+)\s*dk/.exec(g), km = /([\d.,]+)\s*km/.exec(g);
+            o.min = dk ? num(dk[1], 30) : 30;
+            if (km && num(km[1], 0) > 0) o.km = num(km[1]);
             return o;
           }
           const w = workSets(ex);
           o.s = Math.max(1, w.length);
-          if (ex.kind === "time") o.sec = num((ex.sets[0] || {}).sec, 45);
+          if (ex.kind === "time") {   // s.sec son yapılan süredir; hedef s.target'ta ("45 sn")
+            const sn = /(\d+)\s*sn/.exec(String((w[0] || {}).target || "")) || /(\d+)\s*sn/.exec(String(ex.targetInfo || ""));
+            o.sec = sn ? num(sn[1], 45) : 45;
+          }
           else {
-            o.t = String((w[0] || {}).target || "").replace(/\s*\(?\d+(?:[.,]\d+)?\s*(?:kg|lbs?)\b\)?/gi, "").trim().slice(0, 20);   // hedefe elle yazılmış kilo da gitmez
+            o.t = progTarget((w[0] || {}).target);
             if (w.some(s => s.tp)) o.tp = w.map(s => s.tp || "n").join("");
             const eq = isEquip(ex.equip) ? ex.equip : "";
             if (eq) o.eq = eq;
@@ -54,7 +64,7 @@ function progReadEx(o, groups) {
   const ex = { name, kind, targetInfo: "", note: "", sets: [] };
   if (kind === "cardio") {
     const km = typeof o.km === "number" && isFinite(o.km) && o.km > 0 ? Math.min(1000, Math.round(o.km * 100) / 100) : "";
-    const v = { min: progInt(o.min, 0, 1440, 30), km, lvl: progText(o.lvl, 20) };
+    const v = { min: typeof o.min === "number" && isFinite(o.min) ? Math.max(0, Math.min(1440, round1(o.min))) : 30, km, lvl: "" };
     ex.sets = buildSets(kind, v);
     ex.targetInfo = targetInfoFor(kind, v, null);
     return ex;
@@ -62,7 +72,7 @@ function progReadEx(o, groups) {
   const count = progInt(o.s, 1, PROG_MAX_SETS, 3);
   if (kind === "time") ex.sets = makeTimeSets(count, progInt(o.sec, 5, 3600, 45));
   else {
-    const target = progText(o.t, 20).replace(/-/g, "–") || "8–12";
+    const target = progTarget(o.t) || "8–12";
     ex.sets = buildSets(kind, { count, target, kg: lastWorkKg(name) });   // kilo alıcının kendi geçmişinden (yoksa boş)
     if (typeof o.tp === "string") ex.sets.forEach((s, i) => { const c = o.tp[i]; if (c === "f" || c === "d") s.tp = c; });
     if (isEquip(o.eq)) ex.equip = o.eq;
@@ -100,6 +110,6 @@ function progAdd(days) {
     names.add(lowerL(name).trim());
     state.workoutDays.push({ id: "day_p" + tag + "_" + i, name, exercises: clone(d.exercises) });
   });
-  if (!workoutInProgress()) state.activeWorkoutDayIdx = first;
+  if (!workoutInProgress() && !state.gymActive) state.activeWorkoutDayIdx = first;
   return days.length;
 }

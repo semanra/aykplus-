@@ -65,9 +65,11 @@ try:
     n1 = pg.evaluate("window.__n.calls"); sync(pg)
     check(pg.evaluate("window.__n.calls") == n1, "değişiklik yoksa yeniden kurulmaz")
     # yapıldıysa bugünkü gelmez
-    pg.evaluate("activeDay().exercises[0].sets[0].done = true"); sync(pg)
+    pg.evaluate("activeDay().exercises[0].sets[0].done = true; state.workoutStartedAt = Date.now()"); sync(pg)
     check(pend(pg)[0]["at"] > P[0]["at"], "antrenman sürerken bugünkü iptal")
-    pg.evaluate("activeDay().exercises[0].sets[0].done = false"); sync(pg)
+    pg.evaluate("state.workoutStartedAt = Date.now() - 2 * 86400000"); sync(pg)
+    check(pend(pg)[0]["at"] == P[0]["at"], "iki gün önce unutulan antrenman bugünkünü susturmaz")
+    pg.evaluate("activeDay().exercises[0].sets[0].done = false; state.workoutStartedAt = 0"); sync(pg)
     check(pend(pg)[0]["at"] == P[0]["at"], "işaret kalkınca bugünkü geri gelir")
     pg.evaluate("state.workoutLogs.push({ id: 'x', ts: Date.now(), day: 'A', exercises: [] })"); sync(pg)
     check(pend(pg)[0]["at"] > P[0]["at"], "antrenman kaydı varsa bugünkü iptal")
@@ -80,6 +82,9 @@ try:
     pg.evaluate("state.supplementList.forEach(x => { state.supplements[x.id] = true; })"); sync(pg)
     q = pend(pg)
     check(pg.evaluate("x => new Date(x).getDate()", q[0]["at"]) == 24, "takviyeler işaretlenince bugünkü iptal")
+    pg.evaluate("() => { switchTab('nutrition'); manualNewDay(); }"); pg.wait_for_function("!!uiDlg"); pg.evaluate("uiDialogDone(true)")
+    pg.wait_for_function("Object.keys(state.supplements).length === 0"); sync(pg)
+    check(pg.evaluate("x => new Date(x).getDate()", pend(pg)[0]["at"]) == 24, "elle yeni güne geçince aynı akşamın takviye hatırlatması geri gelmez")
     pg.evaluate("state.supplementList = []"); sync(pg)
     check(all(x["extra"]["rem"] == "weigh" for x in pend(pg)), "takviye listesi boşsa takviye hatırlatması yok")
     pg.evaluate(REM, {"workout": {"on": True, "days": [1, 2, 3, 4, 5, 6, 7]}, "weigh": {"on": True, "days": [1, 2, 3, 4, 5, 6, 7]}}); sync(pg)
@@ -112,6 +117,10 @@ try:
     # dokununca ilgili ekran
     pg.evaluate("openProfile('train')"); pg.evaluate("window.__n.cb({ notification: { extra: { rem: 'weigh' } } })"); pg.wait_for_timeout(80)
     check(pg.evaluate("state.activeTab === 'progress' && state.progressView === 'kilo' && !profileIsOpen()"), "tartı bildirimine dokununca İlerleme → Kilo")
+    # cevap bekleyen zorunlu soru ("Programda da kalsın mı?") bildirim veya kısayolla kapanmaz
+    pg.evaluate("() => { switchTab('gym'); window.__r = 'bekliyor'; uiAsk({ title: 'x', dismissable: false }).then(r => { window.__r = r; }); remOpen('weigh'); quickRun('food'); quickRun('workout'); }"); pg.wait_for_timeout(60)
+    check(pg.evaluate("[window.__r, !!uiDlg, state.activeTab, !!state.gymActive]") == ["bekliyor", True, "gym", False], "zorunlu soru açıkken ekran değişmez")
+    pg.evaluate("uiDialogDone(true)")
     pg.evaluate("window.__n.cb({ notification: { extra: null } }); window.__n.cb({ notification: { extra: { rem: '<x>' } } })")
     c.close()
 
@@ -120,6 +129,13 @@ try:
     pg.evaluate("state.settings.dayStartHour = 3; state.weightLogs = [{ ts: Date.now(), weight: 80, date: 'x' }]")
     pg.evaluate(REM, {"weigh": {"on": True, "days": [4, 5], "at": "01:30"}}); sync(pg)
     check(pg.evaluate("x => new Date(x).getDate()", pend(pg)[0]["at"]) == 25, "gece 01:30 bugünün devamı sayılır; bugün tartıldıysa gelmez")
+    c.close()
+
+    # 3b) Gece yarısını geçen antrenman başladığı güne sayılır
+    c, pg = page(b, at="2026-12-22T21:25:00Z")   # 23 Aralık 00:25 İstanbul
+    pg.evaluate("state.workoutLogs = [{ id: 'z', ts: Date.now(), day: 'A', durationMin: 55, exercises: [] }]")
+    pg.evaluate(REM, {"workout": {"on": True, "days": [3], "at": "18:00"}}); sync(pg)
+    check(pg.evaluate("x => new Date(x).getDate()", pend(pg)[0]["at"]) == 23, "23:30'da başlayıp 00:25'te biten antrenman yeni günün hatırlatmasını silmez")
     c.close()
 
     # 4) Yaz saati (Berlin, 28 Mart 2027 02:00 → 03:00): duvar saati sabit kalır

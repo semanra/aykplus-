@@ -16,10 +16,12 @@ function remTexts(key) {
 function remDayOf(ts) { const d = new Date(ts), h = dayStartHour(); if (h && d.getHours() < h) d.setDate(d.getDate() - 1); return todayStr(d); }
 // Bugünkü (mantıksal gün) iş yapıldı mı
 function remDone(key) {
-  const day = logicalToday(), has = list => (list || []).slice(-20).some(x => isObj(x) && x.ts && remDayOf(x.ts) === day);
-  if (key === "workout") return workoutInProgress() || has(state.workoutLogs);
+  // Antrenman başladığı güne sayılır (kayıttaki ts bitiştir): gece yarısını geçen antrenman yeni günün hatırlatmasını silmez
+  const day = logicalToday(), has = list => (list || []).slice(-20).some(x => isObj(x) && x.ts && remDayOf(x.ts - num(x.durationMin, 0) * 60000) === day);
+  if (key === "workout") return (workoutInProgress() && remDayOf(num(state.workoutStartedAt, 0)) === day) || has(state.workoutLogs);   // günler önce unutulan işaret sayılmaz
   if (key === "weigh") return has(state.weightLogs);
-  return state.today === day && state.supplementList.every(x => state.supplements && state.supplements[x.id]);
+  const arch = state.dailyLogs[day];   // bugün "Yeni gün" düğmesiyle arşivlendiyse tikler sıfırlanmıştır, sayı özette durur
+  return (state.today === day && state.supplementList.every(x => state.supplements && state.supplements[x.id])) || (isObj(arch) && num(arch.supps, 0) >= state.supplementList.length);
 }
 // Kurulacak bildirimler, zaman sırasıyla: [{ key, at }]
 function remPlan(now = Date.now()) {
@@ -79,7 +81,7 @@ async function remAskPerm() {
 }
 // Bildirime dokununca ilgili ekran
 function remOpen(key) {
-  if (!REM_KEYS.includes(key) || state.settings.onboarded === false) return;
+  if (!REM_KEYS.includes(key) || state.settings.onboarded === false || quickBlocked()) return;
   if (checkNewDay()) { autoSelectNextDay(); renderAll(); autoSnapshot(); }
   quickCloseWindows();
   if (key === "workout") { state.gymView = "today"; switchTab("gym"); }

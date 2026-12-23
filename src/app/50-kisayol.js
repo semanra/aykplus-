@@ -24,6 +24,8 @@ function quickSync() {
   quickSig = sig;
   Promise.resolve(p.setItems({ items })).catch(() => { quickSig = ""; });
 }
+// Cevap bekleyen zorunlu soru ("Programda da kalsın mı?") açıkken ekran değişmez; kapatmak kullanıcı adına cevap vermek olurdu
+function quickBlocked() { return !!uiDlg && uiDlg.dismissable === false; }
 function quickCloseWindows() {
   const a = document.activeElement;
   if (a && a.blur && a !== document.body) a.blur();   // yazılmakta olan değer önce kaydedilsin
@@ -35,6 +37,7 @@ function quickCloseWindows() {
 }
 function quickRun(type) {
   if (state.settings.onboarded === false) return;
+  if (type !== "water" && quickBlocked()) return;
   if (checkNewDay()) { autoSelectNextDay(); renderAll(); autoSnapshot(); }   // gece yarısından sonra: dünün gününe yazılmasın
   if (type === "water") {
     const day = state.today;

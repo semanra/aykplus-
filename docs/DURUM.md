@@ -22,6 +22,7 @@ Her biri başlamadan önce kullanıcı onayı ister.
 4. **v97 → 1.0.2 (geliştiriliyor, 23 Aralık 2026):** plan `docs/PLAN-v97-v98.md`. Yerelde kayıtlı, GitHub'a gönderilmedi.
    - Biten: simge kısayolları; 187 hareketin adımları (TR + EN, spor eğitmeni 54 hareketi düzelttirdi); hatırlatma planı ve program dosyası (yalnız mantık).
    - Bekleyen: üç ekranın kodu ve üç küçük kusur, kullanıcı örnek resimleri beğenince (masaüstünde `AYK+ v97 örnekler`).
+   - Ekran kodu notu: "Ekle"ye çift dokunma günleri iki kez eklemesin (önce pencereyi kapat); kurulum bitmeden gelen dosya bekletilsin (`quickTake`).
    - **Hareketi yanlış gösteren 4 görsel** (metinleri doğru; yeniden çizim kullanıcı onayı ister): 10 Seated Leg Curl (ped bacağın önünde), 148 Reverse Curl (tutuş alttan), 126 Nordic (yüksek sehpada), 133 Hip Adduction (bitişte pedler dışta).
    - Küçük çizim kusurları: 12, 145, 11, 68, 76, 82, 89, 91, 155, 3, 36, 122, 170, 168.
    - **1.0.2 telefonda denenecek** (iPhone denetçisi): üç kısayol uygulama kapalıyken ve arka plandayken (su bir kez eklenmeli), iPad'de kısayol; `.aykprogram` dosyası WhatsApp, Mail, AirDrop ve Dosyalar'dan; uygulama kapalıyken hatırlatmaya dokunmak doğru ekranı açıyor mu; son takviyeyi işaretleyip hemen kilitlemek (o günkü bildirim gelmemeli); hatırlatma ile dinlenme sayacı birlikte.
