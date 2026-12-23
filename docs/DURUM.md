@@ -24,6 +24,8 @@ Her biri başlamadan önce kullanıcı onayı ister.
    - Bekleyen: üç ekranın kodu ve üç küçük kusur, kullanıcı örnek resimleri beğenince (masaüstünde `AYK+ v97 örnekler`).
    - **Hareketi yanlış gösteren 4 görsel** (metinleri doğru; yeniden çizim kullanıcı onayı ister): 10 Seated Leg Curl (ped bacağın önünde), 148 Reverse Curl (tutuş alttan), 126 Nordic (yüksek sehpada), 133 Hip Adduction (bitişte pedler dışta).
    - Küçük çizim kusurları: 12, 145, 11, 68, 76, 82, 89, 91, 155, 3, 36, 122, 170, 168.
+   - **1.0.2 telefonda denenecek** (iPhone denetçisi): üç kısayol uygulama kapalıyken ve arka plandayken (su bir kez eklenmeli), iPad'de kısayol; `.aykprogram` dosyası WhatsApp, Mail, AirDrop ve Dosyalar'dan; uygulama kapalıyken hatırlatmaya dokunmak doğru ekranı açıyor mu; son takviyeyi işaretleyip hemen kilitlemek (o günkü bildirim gelmemeli); hatırlatma ile dinlenme sayacı birlikte.
+   - Bilinen sınır: saat dilimi değişince hatırlatma, uygulama bir kez açılana kadar eski saate göre gelir.
 5. **v98 → 1.1:** ana ekran widget'ı + Apple Sağlık (yalnız gösterir, kalori hedefini değiştirmez). Aynı plan dosyası. App Store puan isteği ertelendi.
 6. **Abonelik (Pro):** karar verildiğinde. Web sürümünün geleceği o zaman konuşulur.
 

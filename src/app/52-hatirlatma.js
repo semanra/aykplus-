@@ -51,11 +51,13 @@ async function remSyncNow() {
   if (sig === remSig) return;
   try {
     if (plan.length && (await remReadPerm()) !== "granted") return;   // izin gelince (remAskPerm / geri dönüş) yeniden denenir
-    await LN.cancel({ notifications: Array.from({ length: REM_MAX }, (x, i) => ({ id: REM_ID0 + i })) });
+    // Önce yenisi kurulur (aynı kimlik eskisinin yerine geçer), sonra fazlası silinir: arada kapanırsa hatırlatmasız kalınmaz
     if (plan.length) await LN.schedule({ notifications: plan.map((x, i) => {
       const [title, body] = remTexts(x.key);
       return { id: REM_ID0 + i, title, body, schedule: { at: new Date(x.at), allowWhileIdle: true }, sound: "default", extra: { rem: x.key } };
     }) });
+    const rest = Array.from({ length: REM_MAX - plan.length }, (x, i) => ({ id: REM_ID0 + plan.length + i }));
+    if (rest.length) await LN.cancel({ notifications: rest });   // eklenti boş listeyi reddeder
     remSig = sig;
   } catch (e) { remSig = null; diagLog("hatirlatma", e); }
 }
@@ -90,6 +92,9 @@ function remBoot() {
   const P = ntPlugins();
   if (!P || !P.LN) return;
   try { if (P.LN.addListener) P.LN.addListener("localNotificationActionPerformed", e => { const x = e && e.notification && e.notification.extra; if (x && x.rem) remOpen(String(x.rem)); }); } catch (e) { /* yoksay */ }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") remSyncSoon(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") remSyncSoon();
+    else { clearTimeout(remWait); remSync(); }   // işi yapıp hemen kilitleyince 700 ms beklenmez
+  });
   remSyncSoon();
 }

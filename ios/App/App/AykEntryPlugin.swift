@@ -64,21 +64,26 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
                   let data = try? Data(contentsOf: real) else { return }
             text = String(data: data, encoding: .utf8)
         }
-        // iOS dosyanın bir kopyasını Documents/Inbox içine koyar; okununca o kopya silinir (yalnız Inbox içindeki)
-        if url.deletingLastPathComponent().lastPathComponent == "Inbox" { try? FileManager.default.removeItem(at: url) }
+        // iOS dosyanın bir kopyasını uygulamanın kendi klasörüne koyar (Documents/Inbox veya tmp/<paket>-Inbox);
+        // okununca yalnız o kopya silinir, kullanıcının asıl dosyasına dokunulmaz
+        let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path + "/"
+        let file = url.resolvingSymlinksInPath()
+        if file.path.hasPrefix(home), file.deletingLastPathComponent().lastPathComponent.hasSuffix("Inbox") {
+            try? FileManager.default.removeItem(at: url)
+        }
         return text
     }
 
     @objc func setItems(_ call: CAPPluginCall) {
         let raw = call.getArray("items") ?? []
-        let items: [UIApplicationShortcutItem] = raw.compactMap { any in
-            guard let o = any as? [String: Any],
-                  let type = o["type"] as? String, AykEntryPlugin.known.contains(type),
-                  let title = o["title"] as? String, !title.isEmpty else { return nil }
-            let icon = (o["icon"] as? String).map { UIApplicationShortcutIcon(systemImageName: $0) }
-            return UIApplicationShortcutItem(type: type, localizedTitle: title, localizedSubtitle: o["subtitle"] as? String, icon: icon, userInfo: nil)
-        }
         DispatchQueue.main.async {
+            let items: [UIApplicationShortcutItem] = raw.compactMap { el in
+                guard let o = el as? [String: Any],
+                      let type = o["type"] as? String, AykEntryPlugin.known.contains(type),
+                      let title = o["title"] as? String, !title.isEmpty else { return nil }
+                let icon = (o["icon"] as? String).map { UIApplicationShortcutIcon(systemImageName: $0) }
+                return UIApplicationShortcutItem(type: type, localizedTitle: title, localizedSubtitle: o["subtitle"] as? String, icon: icon, userInfo: nil)
+            }
             UIApplication.shared.shortcutItems = items
             call.resolve()
         }

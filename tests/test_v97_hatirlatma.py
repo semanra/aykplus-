@@ -14,7 +14,7 @@ def check(cond, label):
 URL = f"http://localhost:{PORT}/index.html"
 def boot(pg): pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(80)
 FAKE = """(() => {
-  window.__n = { perm: 'granted', answer: 'granted', asked: 0, pending: {}, calls: 0, cb: null };
+  window.__n = { perm: 'granted', answer: 'granted', asked: 0, pending: {}, calls: 0, cb: null, low: 99 };
   const N = window.__n;
   window.Capacitor = { isNativePlatform: () => true, Plugins: {
     StatusBar: { setStyle: async () => {} },
@@ -23,7 +23,7 @@ FAKE = """(() => {
       checkPermissions: async () => ({ display: N.perm }),
       requestPermissions: async () => { N.asked++; N.perm = N.answer; return { display: N.perm }; },
       schedule: async o => { N.calls++; o.notifications.forEach(x => { N.pending[x.id] = { ...x, at: x.schedule.at.getTime() }; }); return {}; },
-      cancel: async o => { o.notifications.forEach(x => { delete N.pending[x.id]; }); },
+      cancel: async o => { if (!o.notifications.length) throw new Error('boş liste'); o.notifications.forEach(x => { delete N.pending[x.id]; }); N.low = Math.min(N.low, Object.keys(N.pending).filter(i => i >= 7100).length); },
       removeDeliveredNotifications: async () => {},
       addListener: (n, cb) => { N.cb = cb; return Promise.resolve({ remove() {} }); }
     } } };
@@ -84,6 +84,22 @@ try:
     check(all(x["extra"]["rem"] == "weigh" for x in pend(pg)), "takviye listesi boşsa takviye hatırlatması yok")
     pg.evaluate(REM, {"workout": {"on": True, "days": [1, 2, 3, 4, 5, 6, 7]}, "weigh": {"on": True, "days": [1, 2, 3, 4, 5, 6, 7]}}); sync(pg)
     check(len(pend(pg)) == 56, "en çok 56 bildirim (iOS sınırı 64)")
+    check(pg.evaluate("remSig !== null"), "56 dolu iken boş silme listesi gönderilmez")
+    # yeniden kurarken hiçbir an hatırlatmasız kalınmaz; fazlalar silinir
+    pg.evaluate("window.__n.low = 99"); pg.evaluate(REM, {"workout": {"on": True, "days": [1, 3, 5], "at": "17:00"}}); sync(pg)
+    k = pg.evaluate("remPlan().length"); q = pend(pg)
+    check(0 < k < 56 and len(q) == k and pg.evaluate("window.__n.low") == k and all(x["extra"]["rem"] == "workout" for x in q), "önce yenisi kurulur, sonra fazlası silinir")
+    # değişiklikten hemen sonra telefon kilitlenirse beklemeden kurulur
+    pg.evaluate("remSync().then(() => 0)")
+    r = pg.evaluate("""async () => {
+      state.workoutLogs.push({ id: 'y', ts: Date.now(), day: 'A', exercises: [] }); remSyncSoon();
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await remQueue; const n = Object.values(window.__n.pending).filter(x => x.id >= 7100).length, first = Math.min(...Object.values(window.__n.pending).filter(x => x.id >= 7100).map(x => x.at));
+      delete document.visibilityState; state.workoutLogs = [];
+      return [n, new Date(first).getDate()];
+    }""")
+    check(r[1] == 25, "işi yapıp hemen kilitleyince bugünkü hatırlatma iptal " + str(r))
     # dinlenme sayacı ayrı
     pg.evaluate("startTimer(60, 'Dinlenme')"); pg.wait_for_function("window.__n.pending[7001]")
     pg.evaluate("window.__n.pending[7001].kal = 1"); pg.evaluate(REM, {}); sync(pg)
