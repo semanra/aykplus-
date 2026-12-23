@@ -64,7 +64,7 @@ workflows:
         script: |
           set -o pipefail
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
-            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derle.log | grep -E "error:|warning: .*Ayk|BUILD (SUCCEEDED|FAILED)" || true
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derle.log | grep -E "error:|/ios/App/(App|AykSayac)/.*warning:|BUILD (SUCCEEDED|FAILED)" | awk '!gorulen[$0]++' || true
           grep -q "BUILD SUCCEEDED" /tmp/derle.log
       # v98: iOS 15'te olmayan çerçeveler "weak" bağlanmış olmalı, yoksa uygulama eski iPhone'da hiç açılmaz
       - name: Eski iPhone'da açılış (zayıf bağlantı)
