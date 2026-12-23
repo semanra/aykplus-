@@ -72,6 +72,7 @@ try:
     check("Mercimek" in pg.inner_text("#foodList"), "yazdıktan sonra sonuç listelendi")
     pg.fill("#foodSearch", ""); pg.wait_for_timeout(20)
     check("Mercimek" not in pg.inner_text("#foodList")[:200] or pg.locator("#foodList [data-food]").count() > 20, "kutu boşalınca liste hemen yenilendi")
+    pg.evaluate("document.activeElement.blur()"); pg.wait_for_selector("#fdDay", state="visible")   # v96: arama kutusundayken üst bölüm çekilir
     # Nereye eklensin: yeni adlar + açıklama
     check(pg.inner_text("#fdDay") == "Sadece bugüne" and pg.inner_text("#fdMenu") == "Menüme (her gün)", "anahtar: 'Sadece bugüne' / 'Menüme (her gün)'")
     check("menün değişmez" in pg.inner_text("#fdHint"), "açıklama: yalnızca bugün")

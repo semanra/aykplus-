@@ -154,7 +154,7 @@ try:
     pg.evaluate("setLang('en')"); pg.wait_for_timeout(80)
     pg.evaluate("startTimer(60, 'Dinlenme • Bench Press')"); pg.wait_for_timeout(200)
     s0 = n(pg)["scheduled"][0]
-    check(s0["title"].startswith("Rest") and "Bench Press" in s0["title"] and s0["body"] == "Time for your next set." and n(pg)["live"][0]["done"] == "DONE", "İngilizce bildirim: " + s0["title"])
+    check(s0["title"].startswith("Rest") and "Bench Press" in s0["title"] and (s0["body"] == "Time for your next set." or s0["body"].startswith("Next: ")) and n(pg)["live"][0]["done"] == "DONE", "İngilizce bildirim: " + s0["title"])
     pg.evaluate("stopTimer(); openProfile('train')"); pg.wait_for_timeout(100)
     check("Notify when rest ends" in pg.inner_text("#profilePage") and "Haptics" in pg.inner_text("#profilePage"), "İngilizce ayarlar")
     c.close()

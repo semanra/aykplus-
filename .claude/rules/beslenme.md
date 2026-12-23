@@ -43,3 +43,5 @@ paths:
 - **Dosyalar:** `scripts/usda/` — foods.js üreticisi: extract.py, build_foods.py, tr/*.json (Türkçe adlar, tarifler), README.md
 - **Öğün menüleri:** `state.meals` (antrenman günü) ve `state.restMeals` (dinlenme günü); her zaman `curMeals()` ile eriş. Öğünlerin isteğe bağlı `time` alanı var (`placeByTime`).
 - **Çizim (v34):** `renderNutrition` yalnız açık alt ekranı çizer → bugün: su/takviye/özet/öğünler · menülerim: `renderWeightBlock` + `renderMenus` · besinler · geçmiş. Gizli ekranlar `setNutriView` → `renderAll` ile açıldıkları anda güncellenir.
+- **"Yedim deyince sayılır" (v96):** `eatHint(meal)`; bugüne ekleme bildiriminin sonunda, öğün işaretli değilken yalnız ilk 5 eklemede (`settings.eatHint`).
+- **Arama kipi (v96, `49-besin-arama.js`):** `#nvFoods.fs-on / .fs-focus` (kutu odakta: başlık, tür ve kategoriler gizli); boş aramada `foodUI.quickList` (son + sık). `foodUI.keep` = ekleme sırasında liste sırası donar. `quickAddFood(id)` miktarı `foodQuickAmt` (son miktar veya porsiyon), yalnız seçili hedefe (bugün / menü) yazar.

@@ -243,6 +243,8 @@ try:
     set_in(pg, sel0, "135"); pg.wait_for_timeout(60)
     check(pg.evaluate("activeDay().exercises[0].sets[0].kg") == 61.235, "2: aynı kutuya yeniden '135' → kayıt değişmez")
     sel1 = "#exCard_0 input[data-fk='w-0-1-kg']"
+    check(pg.evaluate("activeDay().exercises[0].sets.map(s => s.kg)") == [61.235] * 3, "2: v96: yeni kilo aynı kilodaki sonraki setlere geçti")
+    pg.evaluate("activeDay().exercises[0].sets[1].kg = 60; renderAll()")
     set_in(pg, sel1, "132,5"); pg.wait_for_timeout(60)
     check(pg.evaluate("activeDay().exercises[0].sets[1].kg") == 60, "2: gösterilen 132,5 yeniden yazılınca 60 kg kalır (kayma yok)")
     set_in(pg, sel1, "225"); pg.wait_for_timeout(60)
@@ -447,7 +449,7 @@ try:
     pg.evaluate("switchTab('progress'); setProgressView('genel')"); pg.wait_for_timeout(80)
     pg.evaluate("void progLogWeight()"); pg.wait_for_timeout(100)
     dlg = pg.evaluate("[uiDlgMsg.textContent, uiDlgInput.value, uiDlgInput.placeholder]")
-    check(dlg == ["Sabah, aç karnına tartıldığın kilo (lb)", "176", "lb"], "3: tartı penceresi lb: %s" % dlg)
+    check(dlg == ["Sabah, aç karnına tartıldığın kilo (lb)", "", "176"], "3: tartı penceresi lb: %s" % dlg)
     pg.click("#uiDlgOk"); pg.wait_for_timeout(100)
     check(st(pg)["weight"] == 79.832 and st(pg)["weightLogs"][-1]["weight"] == 79.832, "3: tartı penceresinde aynı değer → kg aynen (79,832)")
     pg.evaluate("void progLogWeight()"); pg.wait_for_timeout(100); pg.fill("#uiDlgInput", "230"); pg.click("#uiDlgOk"); pg.wait_for_timeout(100)

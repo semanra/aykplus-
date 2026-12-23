@@ -343,5 +343,7 @@ function exThumbHtml(name, cls = "w-[76px] h-[43px]") {
 }
 // Büyük görsel (detay, seçenekler penceresi).
 function exImgBigHtml(name, id = "", cls = "", alt = exNameL(name)) {
+  const pose = id === "mobTImg" ? "" : exPoseHtml(name, id, cls, alt);   // v96: iki poz sırayla (seans ekranında sabit)
+  if (pose) return pose;
   return exImgSrc(name) ? `<div data-ex-img ${id ? `id="${id}"` : ""} class="ex-big ${cls}">${exImgTag(name, "w-full h-auto block", alt)}</div>` : "";
 }

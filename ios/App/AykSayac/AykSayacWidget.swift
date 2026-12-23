@@ -64,14 +64,17 @@ struct AykSayacLockView: View {
             Image(systemName: "timer").font(.system(size: 28, weight: .semibold)).foregroundColor(aykAccent)
             VStack(alignment: .leading, spacing: 2) {
                 Text("AYK+").font(.caption.weight(.bold)).foregroundColor(.gray)
-                Text(state.title).font(.headline).foregroundColor(.white).lineLimit(1)
+                Text(state.title).font(.headline).foregroundColor(.white).lineLimit(state.next == nil ? 2 : 1).minimumScaleFactor(0.8)
+                if let next = state.next {
+                    Text(next).font(.subheadline.weight(.semibold)).foregroundColor(Color(white: 0.8)).lineLimit(1).minimumScaleFactor(0.8)
+                }
             }
             Spacer(minLength: 8)
             AykSayacTime(state: state, doneText: doneText, stale: stale)
-                .font(.system(size: 40, weight: .heavy).monospacedDigit())
+                .font(.system(size: 36, weight: .heavy).monospacedDigit())
                 .foregroundColor(aykAccent)
                 .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 140, alignment: .trailing)
+                .frame(maxWidth: 120, alignment: .trailing)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)

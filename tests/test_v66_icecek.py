@@ -22,7 +22,7 @@ URL = f"http://localhost:{PORT}/index.html"
 def boot(pg): pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(80)
 SMALL = """sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim().slice(0, 20), Math.round(r.height)]; }).filter(x => x[1] < 44)"""
 LIST = "[...document.querySelectorAll('#foodList [data-food]')].map(e => e.dataset.food)"
-def search(pg, q): pg.fill("#foodSearch", q); pg.wait_for_timeout(400)
+def search(pg, q): pg.fill("#foodSearch", q); pg.wait_for_timeout(400); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(90)   # v96: yazarken kategoriler gizli, klavye kapanınca döner
 try:
   with sync_playwright() as p:
     b = p.chromium.launch()

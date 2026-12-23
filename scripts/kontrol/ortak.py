@@ -68,7 +68,8 @@ SCREENS = [
   ("n-bugun", "switchTab('nutrition'); setNutriView('today')"),
   ("n-menu", "setNutriView('menus')"),
   ("n-besin", "setNutriView('foods')"),
-  ("n-gecmis", "setNutriView('history')"),
+  ("n-arama", "foodSearchMode()"),   # v96: arama kipi (son ve sık eklenenler)
+  ("n-gecmis", "foodSearchLeave(); setNutriView('history')"),
   ("n-swap-modal", "setNutriView('today'); openSwap(1, 0, 'day')"),
   ("n-ozel-besin", "closeModal('pickerModal'); openCustomFoodModal()"),
   ("n-ogun-modal", "closeModal('customFoodModal'); openMealModal(0)"),
@@ -82,7 +83,9 @@ SCREENS = [
   ("g-kutuphane", "setGymView('library')"),
   ("g-gecmis", "setGymView('history')"),
   ("g-aktif", "setGymView('today'); startWorkout()"),
-  ("g-sayac", "startTimer(90)"),
+  ("g-set-turu", "activeDay().exercises[0].sets[0].tp = 'w'; renderAll(); openSetSheet(0, 1)"),   # v96
+  ("g-hizli-sayac", "closeModal('exSheet'); openQuickTimer()"),   # v96
+  ("g-sayac", "closeModal('exSheet'); delete activeDay().exercises[0].sets[0].tp; renderAll(); startTimer(90)"),
   ("g-hareket-modal", "openEditExercise(0)"),
   ("g-grafik-modal", "closeModal('exerciseModal'); openExerciseChart(0)"),
   ("g-plaka-modal", "closeModal('chartModal'); openPlateTool(0)"),

@@ -9,10 +9,13 @@ public struct AykSayacAttributes: ActivityAttributes {
         public var startedAt: Date
         public var endsAt: Date
         public var title: String
-        public init(startedAt: Date, endsAt: Date, title: String) {
+        // v96: sıradaki set ("Sıradaki: 3. set · 80 kg × 8"); boş olabilir
+        public var next: String?
+        public init(startedAt: Date, endsAt: Date, title: String, next: String? = nil) {
             self.startedAt = startedAt
             self.endsAt = endsAt
             self.title = title
+            self.next = next
         }
     }
     // Sayaç bitince gösterilecek yazı ("BİTTİ!" / "DONE!") — uygulamanın dilinde

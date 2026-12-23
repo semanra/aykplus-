@@ -165,9 +165,9 @@ function openExerciseModal(opts) {
 
 function openEditExercise(exIdx) {
   const ex = activeDay().exercises[exIdx];
-  const s0 = ex.sets[0] || {};
+  const ws = workSets(ex), s0 = ws[0] || ex.sets[0] || {};   // v96: ısınma setleri sayıya ve başlangıç kilosuna girmez
   const vals = {
-    name: ex.name, count: ex.kind === "weight" ? ex.sets.length : 3, target: ex.kind === "weight" ? (s0.target || "8–12") : "8–12",
+    name: ex.name, count: ex.kind === "weight" ? Math.max(1, ws.length) : 3, target: ex.kind === "weight" ? (s0.target || "8–12") : "8–12",
     kg: ex.kind === "weight" ? num(s0.kg) : 0, tcount: ex.kind === "time" ? ex.sets.length : 3, sec: ex.kind === "time" ? num(s0.sec, 45) : 45,
     min: ex.kind === "cardio" ? num(s0.min, 30) : 30, km: ex.kind === "cardio" ? (s0.km ?? "") : "", lvl: ex.kind === "cardio" ? (s0.lvl ?? "") : "",
     rest: ex.rest ?? state.settings.restSec,
@@ -251,7 +251,7 @@ function applyExExtras(ex, v) {
 }
 
 function targetInfoFor(kind, v, ex) {
-  if (kind === "weight") return `${ex ? ex.sets.length : v.count}x${v.target}`;
+  if (kind === "weight") return `${ex ? Math.max(1, workSets(ex).length) : v.count}x${v.target}`;
   if (kind === "time") return `${ex ? ex.sets.length : v.tcount}x${v.sec} sn`;
   return `${fmtNumTr(v.min)} dk` + (v.km !== "" && v.km > 0 ? ` • ${fmtNumTr(v.km)} km` : "");
 }
@@ -265,6 +265,13 @@ function buildSets(kind, v) {
 function resize(arr, n, makeNew) {
   while (arr.length > n) arr.pop();
   while (arr.length < n) arr.push(makeNew(arr[arr.length - 1]));
+}
+
+// v96: çalışma seti sayısını değiştirir; ısınma setleri yerinde kalır
+function resizeWorkSets(ex, n, makeNew) {
+  let w = workSets(ex);
+  while (w.length > n) { ex.sets.splice(ex.sets.lastIndexOf(w.pop()), 1); }
+  while (w.length < n) { const s = makeNew(w[w.length - 1]); ex.sets.push(s); w.push(s); }
 }
 
 function saveExerciseModal() {
@@ -293,8 +300,8 @@ function saveExerciseModal() {
     ex.kind = kind;
     ex.sets = buildSets(kind, v);
   } else if (kind === "weight") {
-    resize(ex.sets, v.count, last => ({ kg: last ? last.kg : v.kg, reps: last ? last.reps : 10, target: v.target, done: false }));
-    ex.sets.forEach(s => { s.target = v.target; if (v.kg !== o.kg) s.kg = v.kg; });
+    resizeWorkSets(ex, v.count, last => ({ kg: last ? last.kg : v.kg, reps: last ? last.reps : 10, target: v.target, done: false }));
+    ex.sets.forEach(s => { s.target = v.target; if (v.kg !== o.kg && s.tp !== "w" && s.tp !== "d") s.kg = v.kg; });
   } else if (kind === "time") {
     resize(ex.sets, v.tcount, last => ({ sec: last ? last.sec : v.sec, target: v.sec + " sn", done: false }));
     if (v.sec !== o.sec) ex.sets.forEach(s => { s.sec = v.sec; s.target = v.sec + " sn"; });
@@ -349,14 +356,14 @@ function paceText(min, km) {
   const tot = Math.round(pace * 60), pm = Math.floor(tot / 60), ps = tot % 60;   // v82: 5:59,8 → 6:00 (eskiden 5:59)
   return t("{speed} km/s • {pm}:{ps} /km", { speed, pm: String(pm), ps: String(ps).padStart(2, "0") });
 }
-function sessionSummary(sess) {
+function sessionSummary(sess, bw = bwName(sess.name || "")) {
   const sets = sess.sets || [];
   if (sess.kind === "cardio") {
     const ct = cardioTotals(sets, false);
     return t("{n} dk", { n: ct.min }) + (ct.km > 0 ? ` • ${fmtNum(ct.km)} km` : "");
   }
   if (sess.kind === "time") return sets.map(s => t("{n} sn", { n: String(num(s.sec)) })).join(" · ");
-  return sets.map(s => `${fmtWNum(num(s.kg))}×${num(s.reps)}`).join(" · ");
+  return sets.map(s => `${kgTxt(s.kg, bw)}×${num(s.reps)}`).join(" · ");
 }
 
 // ---------------------------------------------------------------------------
@@ -368,24 +375,37 @@ function selectWorkoutDay(idx) { state.activeWorkoutDayIdx = idx; renderAll(); }
 
 function updateSetData(exIdx, sIdx, field, val) {
   const s = activeDay().exercises[exIdx].sets[sIdx];
+  if (!s) return;
+  const oldKg = s.kg;
   if (field === "lvl") s.lvl = String(val).trim();
   else if (field === "km") s.km = String(val).trim() === "" ? "" : Math.max(0, Math.round(num(val) * 100) / 100);
   else if (field === "reps" || field === "sec") s[field] = Math.max(0, Math.round(num(val)));
   else if (field === "kg") s.kg = Math.max(0, exKgIn(val, s.kg, 0));   // v53: lb girişi; gösterilen değer yeniden yazılınca kayıt kaymaz
   else s[field] = Math.max(0, round1(num(val)));
+  if (field === "kg") {   // v96
+    const xs = activeDay().exercises[exIdx].sets;
+    if (num(s.kg) > 0 || !String(val).trim()) delete s.z;
+    else { s.z = 1; xs.forEach((o, j) => { if (j > sIdx && !o.done && !(num(o.kg) > 0) && isWarmSet(o) === isWarmSet(s) && !o.z) { o.z = 1; kgBoxSync(exIdx, j); } }); }   // bilerek 0 yazdı
+    carrySetKg(exIdx, sIdx, oldKg);   // yeni kilo sonraki setlere
+    kgBoxSync(exIdx, sIdx);
+  }
   const ex = activeDay().exercises[exIdx];
   const rEl = $("exRight_" + exIdx);
   if (rEl) rEl.textContent = exRightText(ex);
   updateActiveProgress();
   saveState();
+  if (typeof nativeTimerNext === "function") nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki"
 }
 
 function toggleSetDone(exIdx, sIdx) {
   const ex = activeDay().exercises[exIdx];
-  const s = ex.sets[sIdx];
+  const s = ex.sets[sIdx], warm = isWarmSet(s);
+  dropUndo("state");   // v96: eski bir "Geri al" bu işareti geri almasın
+  const fill = s.done ? 0 : setKgFill(ex, sIdx);
+  if (fill > 0) s.kg = fill;   // v96: silik görünen geçen seferki kilo
   s.done = !s.done;
   s.pr = false;
-  if (!s.done) delete s.e;
+  if (!s.done) delete s.e; else if (s.tp === "f") s.e = 4;   // v96: tükeniş seti
   if (s.done && !state.workoutStartedAt) state.workoutStartedAt = Date.now();
   // v75: süperset — set bitince sıradaki set aynı grupta ve daha aşağıdaysa tur sürüyor (dinlenme yok)
   const ssG = ex.kind !== "cardio" ? ssInfo(activeDay())[exIdx] : null;
@@ -394,12 +414,12 @@ function toggleSetDone(exIdx, sIdx) {
   if (!s.done && !workoutInProgress()) state.workoutStartedAt = 0;
   if (s.done) {
     if (typeof nativeHaptic === "function") nativeHaptic("set");   // v89: iPhone uygulamasında hafif titreşim
-    if (ex.kind === "weight") {
+    if (ex.kind === "weight" && !warm) {
       const cur = e1rm(s.kg, s.reps);
       const hasHist = historyFor(ex.name).length > 0;
       if (hasHist && cur > 0) {
         let best = bestHistE1RM(ex.name);
-        ex.sets.forEach((o, i) => { if (i !== sIdx && o.done) best = Math.max(best, e1rm(o.kg, o.reps)); });
+        ex.sets.forEach((o, i) => { if (i !== sIdx && o.done && !isWarmSet(o)) best = Math.max(best, e1rm(o.kg, o.reps)); });
         if (cur > best + 0.01) {
           s.pr = true;
           toast(trFill(wTxt(t("YENİ REKOR! {name}: {kg} kg × {reps} (1RM ~{rm} kg)", { kg: fmtWNum(num(s.kg)), reps: String(num(s.reps)), rm: String(Math.round(wRaw(cur))) })), { name: exNameL(ex.name) }), "pr");
@@ -410,7 +430,10 @@ function toggleSetDone(exIdx, sIdx) {
       if (ssGo < 0) {   // v75: süperset/devre içinde tur bitmediyse dinlenme yok; tur sonunda grubun son hareketinin dinlenmesi
         const hasNext = ex.sets.some(o => !o.done) || activeDay().exercises.some((o, i) => (i > exIdx || (ssG && i >= ssG.first && i !== exIdx)) && o.sets.some(x => !x.done));
         const rEx = ssG ? activeDay().exercises[ssG.last] : ex;
-        if (hasNext) startTimer(rEx.rest ?? state.settings.restSec, "Dinlenme • " + ex.name);
+        const nx = ex.sets[sIdx + 1], drop = !!nx && nx.tp === "d" && !nx.done;   // v96: drop sete dinlenmeden geçilir; ısınmada en çok 60 sn
+        const rest = num(rEx.rest ?? state.settings.restSec, 90);
+        if (hasNext && !drop) startTimer(warm ? Math.min(rest, 60) : rest, "Dinlenme • " + ex.name);
+        else if (drop && timer.running && String(timer.label).startsWith("Dinlenme")) stopTimer();
       }
     }
   }
@@ -425,7 +448,7 @@ function toggleSetDone(exIdx, sIdx) {
     const day = activeDay();
     const j = day.exercises.findIndex((o, i) => i > exIdx && o.sets.some(x => !x.done));
     if (j >= 0) { scrollToExercise(j); if (typeof animNextCard === "function") animNextCard(j); }   /* v80 ANİM: hareket kartı geçişi */
-  }
+  } else if (s.done) nextSetReveal(exIdx);   // v96
 }
 
 function updateExerciseNote(exIdx, val) {   // v78: not harekete bağlı (bütün günlerde aynı)
@@ -441,17 +464,14 @@ function addSetToExercise(exIdx) {
   if (ex.kind === "cardio") ex.sets.push(makeCardioRow(last ? last.min : 10, "", last ? last.lvl : ""));
   else if (ex.kind === "time") ex.sets.push({ sec: last ? last.sec : 45, target: (last ? last.sec : 45) + " sn", done: false });
   else ex.sets.push({ kg: last ? last.kg : 0, reps: last ? last.reps : 10, target: last ? last.target : "8–12", done: false });
-  if (ex.kind !== "cardio") ex.targetInfo = ex.targetInfo.replace(/^\d+x/, ex.sets.length + "x");
+  syncTargetCount(ex);
   renderAll();
   if (typeof animNewSet === "function") animNewSet(exIdx);   /* v80 ANİM: vurgu (yeni set) */
 }
 
 function removeLastSetFromExercise(exIdx) {
   const ex = activeDay().exercises[exIdx];
-  if (ex.sets.length <= 1) return;
-  ex.sets.pop();
-  if (ex.kind !== "cardio") ex.targetInfo = ex.targetInfo.replace(/^\d+x/, ex.sets.length + "x");
-  renderAll();
+  deleteSet(exIdx, ex.sets.length - 1);   // v96: Geri al ile
 }
 
 function moveExercise(exIdx, dir) {
@@ -465,10 +485,14 @@ function moveExercise(exIdx, dir) {
 function removeExercise(exIdx) {
   const ex = activeDay().exercises[exIdx];
   snapshot();
-  activeDay().exercises.splice(exIdx, 1);
+  const day = activeDay(), sw = ex.sw && (day.swaps || []).find(x => x.id === ex.sw);
+  day.exercises.splice(exIdx, 1);
+  // v96: değiştirilen hareketin son satırı kaldırıldıysa programdaki aslı hemen yerine döner (sessizce kaybolmaz)
+  const back = sw && !day.exercises.some(x => x.sw === sw.id);
+  if (back) { sw.at = exIdx; swapSettle(day, [], sw.id); }
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   renderAll();
-  offerUndo(t("\"{name}\" kaldırıldı", { name: exNameL(ex.name) }));
+  offerUndo(t("\"{name}\" kaldırıldı", { name: exNameL(ex.name) }), null, back ? t("{ad} programa geri geldi", { ad: exNameL(sw.org.name) }) : "");
 }
 
 async function addWorkoutDay() {
@@ -483,7 +507,9 @@ async function copyWorkoutDay() {
   const d = activeDay();
   const name = await uiAsk({ title: t("Günü kopyala"), message: t("Kopyanın adını yaz."), input: { value: t("{name} (kopya)", { name: d.name }) }, ok: t("Kopyala") });
   if (!name || !name.trim()) return;
-  const exs = clone(d.exercises), ssMap = {};
+  const cp = clone({ exercises: d.exercises, swaps: d.swaps || [] });
+  swapSettle(cp, []);   // v96: bugünlük değişiklik kopyaya asıl hareketle geçer
+  const exs = cp.exercises, ssMap = {};
   exs.forEach(ex => {
     (ex.sets || []).forEach(s => { s.done = false; s.pr = false; delete s.e; });
     if (typeof ex.ss === "string" && ex.ss) ex.ss = ssMap[ex.ss] || (ssMap[ex.ss] = ssNewId());
@@ -510,6 +536,7 @@ async function deleteWorkoutDay() {
   offerUndo(t("\"{name}\" silindi", { name: d.name }));
 }
 function uncheckAllSets() {
+  dropUndo();   // v96: silinen ✓'li set, sıfırladıktan sonra geri gelmesin
   activeDay().exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; s.pr = false; }));
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   renderAll();
@@ -519,25 +546,35 @@ async function finishAndLogWorkout() {
   const day = activeDay();
   let doneSets = 0, vol = 0, cMin = 0, cKm = 0, prs = 0;
   day.exercises.forEach(ex => ex.sets.forEach(s => {
-    if (!s.done) return;
+    if (!s.done || (ex.kind === "weight" && isWarmSet(s))) return;   // v96: ısınma seti sayılmaz
     doneSets++;
     if (ex.kind === "weight") { vol += num(s.kg) * num(s.reps); if (s.pr) prs++; }
     if (ex.kind === "cardio") { cMin += num(s.min); cKm += num(s.km); }
   }));
+  if (doneSets === 0 && day.exercises.some(ex => ex.sets.some(s => s.done))) { uiAlert(t("Yalnız ısınma setleri tamamlandı"), t("Isınma setleri kayda sayılmaz. Kaydetmek için en az 1 çalışma setini işaretle.")); return; }
   if (doneSets === 0) { uiAlert(t("Henüz tamamlanan set yok"), t("Kaydetmek için en az 1 setin yanındaki onay kutusunu işaretlemelisin.")); return; }
   if (!(await uiAsk({ title: t("Antrenman kaydedilsin mi?"), message: tn(doneSets, "{name} · {n} set tamamlandı", { name: day.name }), ok: t("Kaydet") }))) return;
   if (activeDay() !== day) return;
+  // v96: bugün değiştirilen hareket programda da kalsın mı? (kayıttan önce sorulur; uygulama kapanırsa antrenman açık kalır)
+  const swapKeepIds = [];
+  for (const p of swapPending(day)) {
+    if (await uiAsk({ title: t("Programda da kalsın mı?"), message: t("Bu antrenmanda {a} yerine {b} seçtin.", { a: exNameL(p.a), b: exNameL(p.b) }), ok: t("Programda kalsın"), cancel: t("Sadece bugün"), dismissable: false })) swapKeepIds.push(p.id);
+    if (activeDay() !== day) return;
+  }
+  dropUndo(); undoSnap = null;   // v96: eski bir "Geri al" biten antrenmanı silmesin
 
   const ts = Date.now();
   const logId = "w" + ts;
   day.exercises.forEach(ex => {
-    const done = ex.sets.filter(s => s.done);
+    const done = workSets(ex).filter(s => s.done);
     if (!done.length) return;
     const key = exKey(ex.name);
     const arr = exHist(key, true);
     const sets = done.map(s => ex.kind === "cardio" ? { min: num(s.min), km: num(s.km), lvl: s.lvl || "" }
-      : ex.kind === "time" ? { sec: num(s.sec) } : (EFFORT_LABELS[s.e] ? { kg: num(s.kg), reps: num(s.reps), e: s.e } : { kg: num(s.kg), reps: num(s.reps) }));
+      : ex.kind === "time" ? { sec: num(s.sec) } : histSet(s));
     const sess = { ts, logId, kind: ex.kind, name: ex.name, sets };
+    const warmDone = ex.kind === "weight" ? ex.sets.filter(s => s.done && isWarmSet(s)) : [];
+    if (warmDone.length) sess.warm = warmDone.map(s => ({ kg: num(s.kg), reps: num(s.reps) }));   // v96
     const mg = muscleOf(ex);
     if (mg) sess.muscle = mg;
     arr.push(sess);   // v36: eskiden hareket başına son 60 seans tutuluyordu (eskiler siliniyordu); artık hiç silinmez
@@ -562,7 +599,8 @@ async function finishAndLogWorkout() {
     prList.push({ name: ex.name, kg: num(b.kg), reps: num(b.reps) });
   });
 
-  day.exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; }));
+  swapSettle(day, swapKeepIds);   // v96: işaretler silinmeden önce (yapılan set sayısına bakar)
+  day.exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; delete s.z; }));
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   state.gymActive = false;
   stopTimer();

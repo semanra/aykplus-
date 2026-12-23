@@ -45,3 +45,4 @@ paths:
 - (v63) Görseli olmayan harekette yer açılmaz; sw.js'te hareket görselleri ayrı kalıcı önbellekte.
 - Tailwind sınıfları `build/pre.html` taranarak derlenir; rastgele değerler (`bg-[#141416]`, `text-[13px]`) kullanılabilir.
 - Antrenman sekmesi seçiliyken `body.theme-train` sınıfı eklenir (siyah tema).
+- **Klavye (v96, `48-klavye.js`):** `html.kb-soon` (sekmeler çekildi) / `kb-open` (ekran klavyesi açık), `--kb-top/--kb-bot/--kb-h`. iPhone'da yalnız `visualViewport` küçülür; `100vh` ve `fixed` değişmez. Yeni alttan açılan pencere `.fixed.inset-0 > .sheet` yapısını kullanırsa kendiliğinden sığar. Arama kutusuna `data-kb-search enterkeyhint="search"`.

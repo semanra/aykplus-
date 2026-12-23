@@ -30,8 +30,8 @@ function openEditLog(li) {
 
 function elSetRow(e, si, st) {
   const del = `<button onclick="elRemoveSet(${e}, ${si})" aria-label="${esc(t("{n}. seti sil", { n: si + 1 }))}" class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-[var(--w-dim)]">${svgI("x", 18, 2.2)}</button>`;
-  const inp = (field, val, label, w) => `<input type="text" inputmode="decimal" value="${esc(val)}" oninput="elSetField(${e}, ${si}, '${field}', this.value)" aria-label="${esc(label)}" data-el-in="${e}-${si}-${field}" class="t-in text-center font-bold h-11 px-1 ${w}" />`;
-  const no = `<span class="w-6 shrink-0 text-center t-display text-[18px] text-[var(--w-dim)]">${si + 1}</span>`;
+  const inp = (field, val, label, w) => `<input type="text" inputmode="decimal" ${val === "" ? "" : "data-ghost "}value="${esc(val)}" oninput="elSetField(${e}, ${si}, '${field}', this.value)" aria-label="${esc(label)}" data-el-in="${e}-${si}-${field}" class="t-in text-center font-bold h-11 px-1 ${w}" />`;
+  const no = `<span class="w-6 shrink-0 text-center t-display text-[18px] text-[var(--w-dim)]">${st.tp === "f" || st.tp === "d" ? `<span class="set-no tp-${st.tp} !min-w-6" title="${esc(setTypeL(st.tp))}">${svgI(SET_TYPE_ICON[st.tp], 14, 2.3)}</span>` : si + 1}</span>`;
   const kind = elDraft.list[e].kind;
   if (kind === "cardio") return `<div class="flex items-center gap-1.5" data-el-set>${no}${inp("min", fmtNum(num(st.min)), t("Süre (dk)"), "w-[72px]")}<span class="text-[12px] text-[var(--w-muted)]">${t("dk")}</span>${inp("km", st.km === "" || st.km == null ? "" : fmtNum(num(st.km)), t("Mesafe (km)"), "w-[72px]")}<span class="text-[12px] text-[var(--w-muted)] flex-1">km</span>${del}</div>`;
   if (kind === "time") return `<div class="flex items-center gap-1.5" data-el-set>${no}${inp("sec", String(num(st.sec)), t("Süre (sn)"), "w-[80px]")}<span class="text-[12px] text-[var(--w-muted)] flex-1">${t("sn")}</span>${del}</div>`;
@@ -111,7 +111,7 @@ function saveEditLog() {
       if (!x.sets.length) { arr.splice(x.idx, 1); return; }
       s.sets = x.sets.map(st => x.kind === "cardio" ? { min: num(st.min), km: st.km === "" ? 0 : num(st.km), lvl: st.lvl || "" }
         : x.kind === "time" ? { sec: num(st.sec) }
-        : (EFFORT_LABELS[st.e] ? { kg: num(st.kg), reps: num(st.reps), e: st.e } : { kg: num(st.kg), reps: num(st.reps) }));
+        : histSet(st));
     });
     if (!arr.length) delete state.exerciseHistory[key];
   });

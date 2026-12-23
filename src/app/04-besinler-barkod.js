@@ -15,6 +15,7 @@ function goAddFood(mIdx, dest) {
   foodUI.meal = mIdx;
   foodUI.sel = null;
   foodUI.auto = true;   // v81: ekran her açılışta kısa listeyle başlar
+  foodUI.keep = null; foodUI.quickList = false;   // v96
   foodUI.dest = dest === "menu" ? "menu" : "day";
   state.nutriView = "foods";
   window.scrollTo(0, 0);
@@ -22,15 +23,16 @@ function goAddFood(mIdx, dest) {
 }
 function setFoodDest(d) { foodUI.dest = d === "menu" ? "menu" : "day"; renderAll(); }
 function setFoodMeal(i) { foodUI.meal = i; renderAll(); }
-function setFoodCat(c) { foodUI.cat = c; foodUI.auto = false; foodUI.sel = null; foodUI.limit = 0; renderFoods(); }
+function setFoodCat(c) { foodUI.keep = null; foodUI.quickList = false; foodUI.cat = c; foodUI.auto = false; foodUI.sel = null; foodUI.limit = 0; renderFoods(); }
 function foodCatKey(cat) { return "c:" + String(cat || "Diğer"); }
 function setFoodKind(k) {   // v66
+  foodUI.keep = null; foodUI.quickList = false;   // v96
   foodUI.kind = k === "drink" ? "drink" : "food"; foodUI.cat = "all"; foodUI.auto = true; foodUI.sel = null; foodUI.limit = 0; foodUI.fHP = false; foodUI.fLF = false;
   renderFoods();
 }
 function foodKindOk(id, f) { return isDrinkFood(id, f) === (foodUI.kind === "drink"); }
 const FOOD_FILTER_KEY = { hp: "fHP", lc: "fLC", lcarb: "fLCarb", lf: "fLF" };   // v81: düşük karbonhidrat, düşük yağ
-function setFoodFilter(k) { const f = FOOD_FILTER_KEY[k]; if (!f) return; foodUI[f] = !foodUI[f]; foodUI.limit = 0; renderFoods(); }
+function setFoodFilter(k) { const f = FOOD_FILTER_KEY[k]; if (!f) return; foodUI[f] = !foodUI[f]; foodUI.quickList = false; foodUI.limit = 0; renderFoods(); }
 // v81: süzgeçlerin hepsinden geçer mi (AND)
 function foodFiltersOk(f) {
   return (!foodUI.fHP || foodHighProtein(f)) && (!foodUI.fLC || foodLowCal(f)) && (!foodUI.fLCarb || foodLowCarb(f)) && (!foodUI.fLF || foodLowFat(f));
@@ -62,11 +64,12 @@ function renderFoods() {
   // v81: kendiliğinden kategori — uzun "Tümü" listesi yerine önce Favoriler, yoksa Son kullanılanlar
   if (foodUI.auto) foodUI.cat = cats.some(c => c[0] === "fav") ? "fav" : cats.some(c => c[0] === "recent") ? "recent" : "all";
   if (!cats.some(c => c[0] === foodUI.cat)) foodUI.cat = "all";
-  $("foodCats").innerHTML = [["all", t("Tümü")], ...cats].map(([k, l]) => `<button onclick='setFoodCat(${esc(JSON.stringify(k))})' class="n-chip ${foodUI.cat === k ? "solid" : ""}" data-food-cat="${esc(k)}" aria-pressed="${foodUI.cat === k}">${esc(l)}</button>`).join("");
+  $("foodCats").innerHTML = [["all", t("Tümü")], ...cats].map(([k, l]) => `<button onclick='setFoodCat(${esc(JSON.stringify(k))})' class="n-chip ${foodUI.cat === k && !foodUI.quickList ? "solid" : ""}" data-food-cat="${esc(k)}" aria-pressed="${foodUI.cat === k && !foodUI.quickList}">${esc(l)}</button>`).join("");
   $("foodFilters").innerHTML = [["hp", t("Yüksek protein"), foodUI.fHP], ["lc", t("Düşük kalori"), foodUI.fLC], ["lcarb", t("Düşük karbonhidrat"), foodUI.fLCarb], ["lf", t("Düşük yağ"), foodUI.fLF]].filter(x => !(drink && (x[0] === "hp" || x[0] === "lf"))).map(([k, l, on]) =>
     `<button onclick="setFoodFilter('${k}')" class="n-chip ${on ? "solid" : ""}" data-food-filter="${k}" aria-pressed="${on}">${on ? svgI("check", 14, 2.6) : ""}${esc(l)}</button>`).join("");
   renderFoodHead();
   renderFoodSuggest();
+  foodSearchSync();   // v96
   renderFoodList();
 }
 
@@ -148,6 +151,11 @@ function renderFoodList() {
   const cat = words.length && (foodUI.cat === "fav" || foodUI.cat === "recent") ? "all" : foodUI.cat;   // v81: aramada favori/son listesiyle sınırlama yok
   // v16: öneri kartı yalnızca arama boşken ve besin seçili değilken görünür
   if ($("foodSuggest")) $("foodSuggest").classList.toggle("hidden", !!q || !!foodUI.sel || !foodSuggestCache.length);
+  // v96: kutuya dokunulmuş ama henüz yazılmamış → son / sık eklenenler hemen altında
+  if (!q && foodUI.quickList && !foodUI.sel) {
+    const qk = foodQuickIds();
+    if (qk.length) { $("foodList").innerHTML = `<div class="n-label pt-1" data-food-quick>${t("SON VE SIK EKLEDİKLERİN")}</div>` + qk.map(id => foodRowHtml(id, db[id], foodTargetIdx())).join(""); updateFoodSelUI(); return; }
+  }
   let ids;
   // v15: komboalar ("Komboların" kategorisinde ve aramada adıyla eşleşenler)
   let comboHtml = "";
@@ -160,7 +168,7 @@ function renderFoodList() {
     return;
   }
   if (cat === "fav") ids = (state.favFoods || []).filter(id => db[id] && !isHiddenFood(db[id]));   // v65
-  else if (cat === "recent") ids = state.recentFoods.filter(id => db[id] && !isHiddenFood(db[id]));
+  else if (cat === "recent") ids = (foodUI.keep || state.recentFoods).filter(id => db[id] && !isHiddenFood(db[id]));   // v96: hızlı eklemede sıra parmağın altında değişmez
   else if (cat === "recipes") ids = Object.keys(state.customFoods).filter(id => id.startsWith("custom_recipe_") && db[id]);
   else if (cat === "custom") ids = Object.keys(state.customFoods).filter(id => db[id]);
   else if (cat === "brand") ids = Object.keys(DRINK_DB).filter(id => db[id] && !isHiddenFood(db[id]));   // v66
@@ -219,13 +227,13 @@ function renderFoodList() {
   updateFoodSelUI();
 }
 function foodRowHtml(id, f, tIdx) {   // v65: renderFoodList'ten ayrıldı (gruplu arama başlıkları için)
-    const def = num(f.def, 1);
     if (id !== foodUI.sel) {
-      return `<button onclick='selectFood(${esc(JSON.stringify(id))})' class="w-full min-h-[64px] flex items-center justify-between gap-3 py-2.5 text-left n-bb" data-food="${esc(id)}">
+      const def = foodQuickAmt(id, f);   // v96: "+" bu miktarı tek dokunuşla ekler (son kullandığın, yoksa porsiyon)
+      return `<div class="flex items-center gap-1 n-bb" data-food="${esc(id)}"><button onclick='selectFood(${esc(JSON.stringify(id))})' class="flex-1 min-w-0 min-h-[64px] flex items-center py-2.5 text-left">
           <span class="min-w-0"><span class="block text-[15px] font-bold leading-snug">${esc(foodNameL(f))}</span>
             <span class="block text-[12px] n-muted mt-0.5 tabular-nums">${esc(t("{n} {u} · {k} kcal · {p} g protein", { n: fmtNum(def), u: unitL(def, f.unit), k: String(Math.round(kcalPerUnit(f) * def)), p: String(Math.round(f.p * def)) }))}</span></span>
-          <span class="w-10 h-10 rounded-full n-btn flex items-center justify-center shrink-0" aria-hidden="true">${svgI("plus", 20, 2.4)}</span>
-        </button>`;
+          </button><button onclick='quickAddFood(${esc(JSON.stringify(id))})' data-food-plus ${tIdx < 0 ? "disabled" : ""} aria-label="${esc(t("{f} ekle, {n} {u}", { f: foodNameL(f), n: fmtNum(def), u: unitL(def, f.unit) }))}" class="w-11 h-11 rounded-full n-btn flex items-center justify-center shrink-0">${svgI("plus", 20, 2.4)}</button>
+        </div>`;
     }
     const pr = foodPresets(f);
     const custom = id.startsWith("custom_");
@@ -245,7 +253,7 @@ function foodRowHtml(id, f, tIdx) {   // v65: renderFoodList'ten ayrıldı (grup
         <div class="flex items-center justify-between px-1">
           <button onclick="foodStep(-1)" class="w-12 h-12 rounded-full n-card flex items-center justify-center" aria-label="${esc(t("Azalt"))}">${svgI("minus", 20, 2.4)}</button>
           <div class="flex items-baseline justify-center gap-1 min-w-0">
-            <input id="foodAmt" type="text" inputmode="decimal" data-fk="food-amt" value="${esc(fmtNum(foodUI.amt))}" oninput="foodAmtInput(this.value)" class="n-amt big t-display" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(f) }))}" />
+            <input id="foodAmt" data-ghost data-kb-with="foodAddBtn" type="text" inputmode="decimal" data-fk="food-amt" value="${esc(fmtNum(foodUI.amt))}" oninput="foodAmtInput(this.value)" class="n-amt big t-display" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(f) }))}" />
             <span class="text-[14px] font-semibold n-muted">${esc(unitL(2, f.unit))}</span>
           </div>
           <button onclick="foodStep(1)" class="w-12 h-12 rounded-full n-card flex items-center justify-center" aria-label="${esc(t("Artır"))}">${svgI("plus", 20, 2.4)}</button>
@@ -301,6 +309,7 @@ function selectFood(id) {
   if (!f) return;
   if (!String(id).startsWith("combo:") && !foodKindOk(id, f)) { foodUI.kind = isDrinkFood(id, f) ? "drink" : "food"; foodUI.cat = "all"; foodUI.auto = false; renderFoods(); }   // v66
   foodUI.sel = id;
+  if (document.activeElement === $("foodSearch")) $("foodSearch").blur();   // v96: seçince klavye iner
   const last = state.foodAmts && Object.prototype.hasOwnProperty.call(state.foodAmts, id) ? num(state.foodAmts[id], 0) : 0;   // v84: en son seçilen miktar
   foodUI.amt = last > 0 ? round1(last) : round1(num(f.def, 1));
   renderFoodHead();
@@ -390,7 +399,7 @@ function addSelectedFood() {
     const meal = list[tIdx];
     quickAdd(tIdx, fid, amt, list);
     const mid = meal.id;
-    toast(t("{a} {u} {f} → {m} (yalnızca bugün)", { a: fmtNum(amt), u: unitL(amt, s.f.unit), f: foodNameL(s.f), m: meal.title }), "ok", { label: t("Menüye de kaydet"), fn: () => addToMenuById(mid, fid, amt) });
+    toast(t("{a} {u} {f} → {m} (yalnızca bugün)", { a: fmtNum(amt), u: unitL(amt, s.f.unit), f: foodNameL(s.f), m: meal.title }), "ok", { note: eatHint(meal), label: t("Menüye de kaydet"), fn: () => addToMenuById(mid, fid, amt) });
   }
   foodUI.sel = null;
   renderFoods();

@@ -27,7 +27,8 @@ class H(SimpleHTTPRequestHandler):
             self.send_response(int(m)); self.send_header("Content-Type", "text/html"); self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body); return
         if m == "slow": time.sleep(10)
-        return super().do_GET()
+        try: return super().do_GET()
+        except ConnectionError: self.close_connection = True   # tarayıcı beklediği isteği iptal etti (service worker önbelleğe geçti); Windows'ta hata yazar
 
 srv = ThreadingHTTPServer(("localhost", PORT), functools.partial(H, directory=REPO))
 srv.daemon_threads = True

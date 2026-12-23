@@ -25,7 +25,7 @@ TILES = "[...document.querySelectorAll('#foodTiles [data-food-tile]')].map(e => 
 def foods(pg):
     pg.evaluate("switchTab('nutrition'); goAddFood(0, 'day')"); pg.wait_for_timeout(200)
 def search(pg, q):
-    pg.fill("#foodSearch", q); pg.wait_for_timeout(400)
+    pg.fill("#foodSearch", q); pg.wait_for_timeout(400); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(90)   # v96: yazarken kategoriler gizli, klavye kapanınca döner
 def drag(pg, frac):
     """Kaydırıcıyı parmakla sürüklüyormuş gibi: input olayları, sonra isteğe bağlı change."""
     return pg.evaluate("""f => { const s = $('weightSlider'); const lo = +s.min, hi = +s.max;

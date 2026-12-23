@@ -55,7 +55,8 @@ function ssPick(day, e) {
   for (let k = g.first; k <= g.last; k++) {
     const sets = day.exercises[k].sets, s = sets.findIndex(x => !x.done);
     if (s < 0) continue;
-    const done = sets.filter(x => x.done).length;
+    if (day.exercises[k].kind === "weight" && isWarmSet(sets[s])) return { e: k, s };   // v96: önce gruptaki ısınma setleri
+    const done = workSets(day.exercises[k]).filter(x => x.done).length;
     if (done < bestDone) { best = { e: k, s }; bestDone = done; }
   }
   return best;
@@ -69,6 +70,7 @@ function ssLinkNext(i) {
   const old = b.ss && b.ss !== id ? b.ss : null;
   if (old) exs.forEach(x => { if (x.ss === old) x.ss = id; });
   a.ss = id; b.ss = id;
+  exs.forEach(x => { if (x.ss === id) delete x.ssW; });   // v96: elle kurulan bağ, bugünlük değiştirmenin hatırladığı bağın yerine geçer
   ssCleanDay(activeDay());
   renderAll();
   if (typeof animFlashEx === "function") animFlashEx([i, i + 1]);   /* v80 ANİM: vurgu */
@@ -78,7 +80,7 @@ function ssUnlink(i) {
   const ex = activeDay().exercises[i];
   if (!ex || !ex.ss) return;
   snapshot();
-  delete ex.ss;
+  delete ex.ss; delete ex.ssW;
   ssCleanDay(activeDay());
   renderAll();
   offerUndo(t("Süpersetten çıkarıldı"));

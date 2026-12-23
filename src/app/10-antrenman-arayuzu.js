@@ -173,6 +173,7 @@ const ICON = {
   edit: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4", up: "M12 19V5M5 12l7-7 7 7", down: "M12 5v14M19 12l-7 7-7-7",
   minus: "M5 12h14", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", play: "M7 4.5v15l12.5-7.5z", share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
   search: "M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4",
+  flame: "M12 3c.8 3.4 5 5.4 5 10.2A5 5 0 0 1 12 18.5a5 5 0 0 1-5-5.2c0-1.9.9-3.1 1.9-4.2.2 1.3.8 2 1.6 2.4C10.2 8.3 10.7 5.3 12 3z", bolt: "M13 3L5.5 13.5H11L10 21l8-11h-5.6z", timer: "M12 9v4.5l2.8 1.7M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM9.5 2.5h5",
   grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5",
   x: "M6 6l12 12M18 6L6 18", copy: "M9 9h11v11H9zM15 9V4H4v11h5", chevD: "M6 9l6 6 6-6",
   // v15
@@ -216,7 +217,7 @@ function estimateMinutes(day) {
   let sec = 0;
   day.exercises.forEach(ex => {
     if (ex.kind === "cardio") ex.sets.forEach(r => { sec += num(r.min) * 60; });
-    else ex.sets.forEach(() => { sec += 40 + num(ex.rest ?? state.settings.restSec, 90); });
+    else ex.sets.forEach(s => { const r = num(ex.rest ?? state.settings.restSec, 90); sec += isWarmSet(s) ? 30 + Math.min(r, 60) : 40 + r; });
   });
   return Math.max(5, Math.round(sec / 60 / 5) * 5);
 }
@@ -239,7 +240,7 @@ function gymTodayHtml() {
     </div>`;
   }).join("");
 
-  const sets = day.exercises.reduce((a, e) => a + e.sets.length, 0);
+  const sets = day.exercises.reduce((a, e) => a + workSets(e).length, 0);
   const muscles = [...new Set(day.exercises.map(muscleOf).filter(Boolean))].slice(0, 4);
   const inProg = workoutInProgress();
   const weekLogs = state.workoutLogs.filter(l => l.ts && l.ts >= ws);
@@ -286,47 +287,49 @@ function setEffort(exIdx, sIdx, v) {
   if (s.e === v) delete s.e; else s.e = v;
   renderAll();
 }
-function effortRowHtml(exIdx, s, i) {
+function effortRowHtml(exIdx, s, i, no) {
   return `<div class="px-1 pt-1 pb-1.5 space-y-1.5" data-effort-row="${exIdx}-${i}">
-      <div class="text-[12px] t-muted">${t("{n}. set nasıl geçti? <span class=\"t-dim\">(isteğe bağlı)</span>", { n: i + 1 })}</div>
-      <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="${t("{n}. set zorluğu", { n: i + 1 })}">
-        ${[1, 2, 3, 4].map(v => `<button onclick="setEffort(${exIdx}, ${i}, ${v})" aria-pressed="${s.e === v}" class="h-11 rounded-xl text-[13px] ${s.e === v ? "font-extrabold text-black" : "font-semibold bg-[var(--t-elev)] text-[var(--t-text2)]"}" ${s.e === v ? `style="background:${EFFORT_COLORS[v]}"` : ""}>${effortL(v)}</button>`).join("")}
+      <div class="text-[12px] t-muted">${t("{n}. set nasıl geçti? <span class=\"t-dim\">(isteğe bağlı)</span>", { n: no })}</div>
+      <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="${t("{n}. set zorluğu", { n: no })}">
+        ${[1, 2, 3, 4].map(v => `<button onclick="setEffort(${exIdx}, ${i}, ${v})" aria-pressed="${s.e === v}" class="eff-btn h-11 rounded-xl text-[13px] ${s.e === v ? "font-extrabold text-black" : "font-semibold bg-[var(--t-elev)] text-[var(--t-text2)]"}" ${s.e === v ? `style="background:${EFFORT_COLORS[v]}"` : ""}>${effortL(v)}</button>`).join("")}
       </div>
     </div>`;
 }
 // Set satırları
 function setRowHtml(ex, exIdx, s, i, ptr, prev) {
   const isNext = ptr && ptr.e === exIdx && ptr.s === i;
+  const swipe = html => swipeRowHtml(ex, exIdx, i, html);   // v96: sola kaydırınca Sil
   const rowCls = s.done ? "bg-[var(--t-panel)]" : isNext ? "bg-[var(--t-elev0)] ring-[1.5px] ring-[var(--t-acc-text)] ring-inset" : "";
   const check = `<button onclick="toggleSetDone(${exIdx}, ${i})" aria-label="${t("Seti tamamla")}" class="w-11 h-11 rounded-xl flex items-center justify-center ${s.done ? "bg-[var(--t-acc)] text-[var(--t-on-acc)]" : "border-[1.5px] border-[var(--t-faint)] t-muted"}">${svgI("check", 22, 2.6)}</button>`;
   if (ex.kind === "cardio") {
-    return `<div class="rounded-2xl p-2.5 space-y-2 ${rowCls}">
+    return swipe(`<div class="sw-row rounded-2xl p-2.5 space-y-2 ${rowCls}">
       <div class="flex items-center justify-between"><span class="text-xs font-bold t-muted">${ex.sets.length > 1 ? t("{n}. BÖLÜM", { n: i + 1 }) : t("KARDİYO")}</span>${check}</div>
       <div class="grid grid-cols-3 gap-2">
-        <label class="block"><span class="block text-[12px] t-muted mb-1">${t("Süre (dk)")}</span><input type="text" inputmode="decimal" data-fk="c-${exIdx}-${i}-min" value="${esc(s.min === "" ? "" : fmtNum(num(s.min)))}" onchange="updateSetData(${exIdx}, ${i}, 'min', this.value)" class="t-input w-full" /></label>
+        <label class="block"><span class="block text-[12px] t-muted mb-1">${t("Süre (dk)")}</span><input type="text" inputmode="decimal" data-ghost data-fk="c-${exIdx}-${i}-min" value="${esc(s.min === "" ? "" : fmtNum(num(s.min)))}" onchange="updateSetData(${exIdx}, ${i}, 'min', this.value)" class="t-input w-full" /></label>
         <label class="block"><span class="block text-[12px] t-muted mb-1">${t("Mesafe (km)")}</span><input type="text" inputmode="decimal" placeholder="—" data-fk="c-${exIdx}-${i}-km" value="${esc(s.km === "" || s.km == null ? "" : fmtNum(num(s.km)))}" onchange="updateSetData(${exIdx}, ${i}, 'km', this.value)" class="t-input w-full" /></label>
         <label class="block"><span class="block text-[12px] t-muted mb-1">${t("Eğim/Seviye")}</span><input type="text" placeholder="—" data-fk="c-${exIdx}-${i}-lvl" value="${esc(s.lvl || "")}" onchange="updateSetData(${exIdx}, ${i}, 'lvl', this.value)" class="t-input w-full" /></label>
       </div>
-    </div>`;
+    </div>`);
   }
   if (ex.kind === "time") {
-    return `<div class="grid items-center gap-2 h-14 px-1 rounded-2xl ${rowCls}" style="grid-template-columns: 40px minmax(0,1fr) 84px 44px">
+    return swipe(`<div class="sw-row grid items-center gap-2 h-14 px-1 rounded-2xl ${rowCls}" style="grid-template-columns: 40px minmax(0,1fr) 84px 44px">
       <span class="t-display text-[22px] text-center ${s.done || isNext ? "text-[var(--t-text)]" : "t-dim"}">${i + 1}</span>
-      <span class="flex items-center gap-1.5"><input type="text" inputmode="numeric" data-fk="t-${exIdx}-${i}" value="${num(s.sec)}" onchange="updateSetData(${exIdx}, ${i}, 'sec', this.value)" class="t-input w-20" /><span class="text-xs t-muted">${t("sn")}</span></span>
-      <button onclick="startTimer(${num(s.sec)}, ${esc(JSON.stringify(ex.name.slice(0, 40)))})" class="t-btn-ghost h-11 rounded-xl text-[13px] flex items-center justify-center gap-1">${svgI("play", 14)}${t("Başlat")}</button>
+      <span class="flex items-center gap-1.5"><input type="text" inputmode="numeric" data-ghost data-fk="t-${exIdx}-${i}" value="${num(s.sec)}" onchange="updateSetData(${exIdx}, ${i}, 'sec', this.value)" class="t-input w-20" /><span class="text-xs t-muted">${t("sn")}</span></span>
+      <button onclick="startSetTimer(${exIdx}, ${i})" class="t-btn-ghost h-11 rounded-xl text-[13px] flex items-center justify-center gap-1">${svgI("play", 14)}${t("Başlat")}</button>
       ${check}
-    </div>`;
+    </div>`);
   }
   let lastDone = -1;
-  ex.sets.forEach((x, j) => { if (x.done) lastDone = j; });
-  const effLbl = s.done && EFFORT_LABELS[s.e] ? `<span class="block font-sans text-[11px] font-bold leading-none mt-0.5" style="color:${EFFORT_COLORS[s.e]}">${effortL(s.e)}</span>` : "";
-  return `<div class="rounded-2xl ${rowCls}"><div class="grid items-center gap-2 h-14 px-1" style="grid-template-columns: 36px minmax(0,1fr) 78px 60px 44px">
-    <span class="t-display text-[22px] text-center leading-none ${s.done || isNext ? "text-[var(--t-text)]" : "t-dim"}">${s.pr ? `<span class="inline-flex items-center justify-center gap-[3px]">${i + 1}<span class="text-[var(--t-warn-icon)] text-[12px] leading-none" aria-hidden="true">★</span></span>` : i + 1}${effLbl}</span>
-    <span class="text-[13px] t-dim truncate">${prev}</span>
-    <input type="text" inputmode="decimal" aria-label="${t("{n}. set kilo", { n: i + 1 })}" data-fk="w-${exIdx}-${i}-kg" value="${esc(fmtWNum(num(s.kg)))}" onchange="updateSetData(${exIdx}, ${i}, 'kg', this.value)" class="t-input w-full" />
-    <input type="text" inputmode="numeric" aria-label="${t("{n}. set tekrar", { n: i + 1 })}" data-fk="w-${exIdx}-${i}-reps" value="${num(s.reps)}" onchange="updateSetData(${exIdx}, ${i}, 'reps', this.value)" class="t-input w-full" />
+  ex.sets.forEach((x, j) => { if (x.done && !isWarmSet(x)) lastDone = j; });
+  const effLbl = s.done && EFFORT_LABELS[s.e] ? `<span class="block font-sans text-[11px] font-bold leading-none mt-0.5" style="color:var(--eff-${s.e})">${effortL(s.e)}</span>` : "";
+  const nm = setNameL(ex, i), kb0 = kgBox(ex, i);
+  return swipe(`<div class="sw-row rounded-2xl ${rowCls}"><div class="grid items-center gap-1.5 h-14 px-1" style="grid-template-columns: ${SET_COLS}">
+    ${setBadgeHtml(ex, exIdx, s, i, s.done || isNext, effLbl)}
+    ${prevCellHtml(exIdx, s, i, prev, nm, canBodyweight(ex))}
+    <input type="text" inputmode="decimal" aria-label="${esc(t("{set}: kilo", { set: nm }))}" data-ghost data-fk="w-${exIdx}-${i}-kg" value="${esc(kb0.v)}" placeholder="${esc(kb0.ph)}" onchange="updateSetData(${exIdx}, ${i}, 'kg', this.value)" class="t-input w-full ${kb0.cls}" />
+    <input type="text" inputmode="numeric" aria-label="${esc(t("{set}: tekrar", { set: nm }))}" data-ghost data-fk="w-${exIdx}-${i}-reps" value="${num(s.reps)}" onchange="updateSetData(${exIdx}, ${i}, 'reps', this.value)" class="t-input w-full" />
     ${check}
-  </div>${s.done && i === lastDone ? effortRowHtml(exIdx, s, i) : ""}</div>`;
+  </div>${s.done && i === lastDone ? effortRowHtml(exIdx, s, i, setNo(ex, i)) : ""}</div>`);
 }
 
 function gymActiveHtml() {
@@ -340,12 +343,9 @@ function gymActiveHtml() {
     const last = hist[hist.length - 1];
     const eq = equipOf(ex);
     const allDone = ex.sets.length && ex.sets.every(s => s.done);
-    const prevOf = i => {
-      const ps = last && last.kind === "weight" && last.sets[i];
-      return ps ? `${fmtWNum(num(ps.kg))}×${num(ps.reps)}` : "—";
-    };
+    const prevOf = i => prevSetOf(ex, last, i);   // v96: ısınma ısınmayla, çalışma seti çalışma setiyle
     const head = ex.kind === "weight"
-      ? `<div class="grid gap-2 px-1 text-[12px] font-bold tracking-wider t-dim" style="grid-template-columns: 36px minmax(0,1fr) 78px 60px 44px"><span class="text-center">${t("SET")}</span><span class="truncate">${t("ÖNCEKİ")}</span><span class="text-center">${isImperial() ? "LB" : t("KG")}</span><span class="text-center">${t("TEKRAR")}</span><span></span></div>`
+      ? `<div class="grid gap-1.5 px-1 text-[12px] font-bold tracking-wider t-dim" style="grid-template-columns: ${SET_COLS}"><span class="text-center">${t("SET")}</span><span class="set-prev-h truncate">${t("ÖNCEKİ")}</span><span class="text-center">${isImperial() ? "LB" : t("KG")}</span><span class="text-center">${t("TEKRAR")}</span><span></span></div>`
       : ex.kind === "time" ? `<div class="grid gap-2 px-1 text-[12px] font-bold tracking-wider t-dim" style="grid-template-columns: 40px minmax(0,1fr) 84px 44px"><span class="text-center">${t("SET")}</span><span>${t("SÜRE")}</span><span></span><span></span></div>` : "";
     return `
       <div id="exCard_${exIdx}" class="t-card rounded-[22px] p-4 space-y-3" style="scroll-margin-top: 9rem;${ssg ? " box-shadow: inset 4px 0 0 var(--t-acc);" : ""}"${ssg ? ` data-ss="${ssg.letter}"` : ""}>
@@ -366,14 +366,17 @@ function gymActiveHtml() {
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
           </button>
         </div>
-        ${last ? `<div class="text-[13px] t-muted">${t("Geçen sefer ({date}):", { date: fmtDate(last.ts) })} <span class="text-[var(--t-text2)] font-semibold">${esc(sessionSummary(last))}</span></div>` : ""}
+        ${last ? `<div class="text-[13px] t-muted">${t("Geçen sefer ({date}):", { date: fmtDate(last.ts) })} <span class="text-[var(--t-text2)] font-semibold">${esc(sessionSummary(last, canBodyweight(ex)))}</span></div>` : ""}
         <div id="exRight_${exIdx}" class="text-[12px] t-dim">${esc(exRightText(ex))}</div>
         ${(ptr && ptr.e === exIdx) || ex.sets.some(s => s.done) ? levelsAskHtml(ex, exIdx) : ""}
         ${suggestionHtml(ex, exIdx)}
         <input type="text" value="${esc(exNote(ex.name))}" maxlength="300" aria-label="${t("Hareket notu")}" placeholder="${t("Not ekle (koltuk ayarı, tutuş...)")}" onchange="updateExerciseNote(${exIdx}, this.value)" class="t-note w-full text-[13px]" />
         ${head}
         <div class="space-y-1.5">${ex.sets.map((s, i) => setRowHtml(ex, exIdx, s, i, ptr, prevOf(i))).join("")}</div>
-        <button onclick="addSetToExercise(${exIdx})" class="w-full h-11 rounded-[14px] border-[1.5px] border-dashed border-[var(--t-line)] t-muted text-sm font-semibold">${ex.kind === "cardio" ? t("+ Bölüm ekle") : t("+ Set ekle")}</button>
+        <div class="flex gap-2">
+          <button onclick="addSetToExercise(${exIdx})" class="flex-1 min-w-0 h-11 rounded-[14px] border-[1.5px] border-dashed border-[var(--t-line)] t-muted text-sm font-semibold">${ex.kind === "cardio" ? t("+ Bölüm ekle") : t("+ Set ekle")}</button>
+          ${ex.kind === "weight" && !workSets(ex).some(s => s.done) ? `<button onclick="quickWarmup(${exIdx})" data-warm-add="${exIdx}" class="flex-1 min-w-0 h-11 rounded-[14px] border-[1.5px] border-dashed border-[var(--t-line)] t-muted text-sm font-semibold flex items-center justify-center gap-1.5"><span class="text-[var(--t-warn-icon)]">${svgI("flame", 16, 2.2)}</span>${t("+ Isınma")}</button>` : ""}
+        </div>
       </div>`;
   }).join("");
 
@@ -399,7 +402,7 @@ function exRightText(ex) {
   }
   if (ex.kind === "time") return `${t("Toplam {n} sn", { n: String(ex.sets.reduce((a, s) => a + num(s.sec), 0)) })}${ex.rest ? " · " + t("dinlenme {n} sn", { n: String(ex.rest) }) : ""}`;
   let vol = 0, best = 0;
-  ex.sets.forEach(s => { vol += num(s.kg) * num(s.reps); best = Math.max(best, e1rm(s.kg, s.reps)); });
+  workSets(ex).forEach(s => { vol += num(s.kg) * num(s.reps); best = Math.max(best, e1rm(s.kg, s.reps)); });
   const lv = usesLevels(ex) ? levelsSummary(ex) : "";
   if (best <= 0 && vol <= 0) return lv ? t("Kademe: {lv}", { lv }) : "";   // v32: kilo girilmeden "~0 kg" gösterme
   return `${wTxt(t("Tahmini 1RM ~{best} kg · Tonaj {vol} kg", { best: String(Math.round(wRaw(best))), vol: Math.round(wRaw(vol)).toLocaleString(locale()) }))}${lv ? " · " + t("Kademe: {lv}", { lv }) : ""}`;
@@ -486,7 +489,7 @@ function todayMuscleSets() {
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
   const fromHist = weeklyMuscleSets(t0.getTime());
   MUSCLES.forEach(m => { counts[m] += fromHist[m] || 0; });
-  activeDay().exercises.forEach(ex => addMuscleSets(counts, muscleOf(ex), ex.name, ex.sets.filter(s => s.done).length));   // v72: yardımcı kaslar yarım
+  activeDay().exercises.forEach(ex => addMuscleSets(counts, muscleOf(ex), ex.name, workSets(ex).filter(s => s.done).length));   // v72: yardımcı kaslar yarım
   return counts;
 }
 // Programın haftalık etkisi: tüm antrenman günlerindeki planlanan setler (her gün haftada bir kez yapılır varsayımıyla).
@@ -495,7 +498,7 @@ function programMuscleSets() {
   MUSCLES.forEach(m => { counts[m] = 0; });
   state.workoutDays.forEach(d => d.exercises.forEach(ex => {
     if (ex.kind === "cardio") return;
-    addMuscleSets(counts, muscleOf(ex), ex.name, ex.sets.length);   // v72: yardımcı kaslar yarım
+    addMuscleSets(counts, muscleOf(ex), ex.name, workSets(ex).length);   // v72: yardımcı kaslar yarım
   }));
   return counts;
 }
@@ -576,7 +579,7 @@ function gymLibraryHtml() {
     <label class="flex items-center gap-2.5 h-12 rounded-[14px] bg-[var(--t-surface)] border border-[var(--t-line)] px-3.5 t-muted">
       ${svgI("search", 18)}
       <span class="sr-only">${t("Hareket ara")}</span>
-      <input type="text" value="${esc(libSearchQ)}" oninput="onLibSearch(this.value)" placeholder="${t("{n} hareket içinde ara", { n: libAllNames().length })}" class="t-search flex-1 min-w-0" />
+      <input type="text" data-kb-search enterkeyhint="search" autocorrect="off" autocapitalize="none" spellcheck="false" value="${esc(libSearchQ)}" oninput="onLibSearch(this.value)" placeholder="${t("{n} hareket içinde ara", { n: libAllNames().length })}" class="t-search flex-1 min-w-0" />
     </label>
     <div id="libBrowse" class="space-y-2.5">${libBrowseHtml()}</div>`;
 }
@@ -621,13 +624,14 @@ function renderGym() {
     drawBodyMap(r === "today" ? todayMuscleSets() : r === "program" ? programMuscleSets() : weeklyMuscleSets(weekStart()));
   }
   updateActiveProgress();
+  if (active) swipeHintOnce();   // v96
   if (active && typeof animSuggIn === "function") animSuggIn();   // v57 ANİM: kilo önerisi (ilk göründüğünde)
 }
 function updateActiveProgress() {
   const progEl = $("gymProgText");
   if (!progEl) return;
   let d = 0, n = 0;
-  activeDay().exercises.forEach(ex => ex.sets.forEach(s => { n++; if (s.done) d++; }));
+  activeDay().exercises.forEach(ex => workSets(ex).forEach(s => { n++; if (s.done) d++; }));
   progEl.textContent = tn(n, "{d}/{n} set", { d });
   $("gymProgBar").style.width = (n ? Math.round(d / n * 100) : 0) + "%";
   const el = $("gymElapsed");
@@ -703,13 +707,13 @@ function openExSheet(exIdx) {
   sheetIdx = exIdx;
   const eq = equipOf(ex);
   const last = exIdx === activeDay().exercises.length - 1;
-  const W = Math.max(0, ...ex.sets.map(s => num(s.kg)));
+  const W = Math.max(0, ...workSets(ex).map(s => num(s.kg)));
   let plateSub = "";
   if (ex.kind === "weight" && eq === "plates" && W > 0) {
     const Wd = num(kgToDisp(W)), r = platesFor(Wd, barDisp());   // v53: gösterim biriminde (imperial'de lb plakalar)
     plateSub = r.ok && r.list.length ? wTxt(t("{w} kg: her tarafa {list}", { w: fmtKg(Wd), list: r.list.map(fmtKg).join(" + ") })) : t("Isınma setleri ve plaka dağılımı");
   } else if (ex.kind === "weight" && usesLevels(ex)) plateSub = levelListOf(ex) ? t("Isınma setleri ve makine kademeleri") : t("Önce kademeleri tanımla");
-  const item = (fn, icon, label, sub, extra = "") => `<button onclick="closeModal('exSheet'); ${fn}" class="w-full min-h-[60px] rounded-2xl px-2.5 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left ${extra}">
+  const item = (fn, icon, label, sub, extra = "") => `<button onclick="closeModal('exSheet'); ${fn}" class="w-full min-h-[60px] rounded-2xl px-2.5 py-2 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left ${extra}">
       <span class="w-10 h-10 shrink-0 rounded-xl bg-[var(--t-elev2)] flex items-center justify-center" style="color:#1FD1C1">${svgI(icon, 20, 1.9)}</span>
       <span class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-[15px] font-semibold">${label}</span>${sub ? `<span class="text-xs t-muted truncate">${esc(sub)}</span>` : ""}</span>
       <span class="t-dim">${svgI("chevR", 18)}</span></button>`;
@@ -728,7 +732,7 @@ function openExSheet(exIdx) {
       <button onclick="closeModal('exSheet'); moveExercise(${exIdx}, 1)" ${last ? "disabled" : ""} class="min-h-[52px] rounded-2xl bg-[var(--t-elev0)] flex items-center justify-center gap-2 text-[14px] font-semibold ${last ? "opacity-30" : ""}">${svgI("down", 18)} ${t("Aşağı taşı")}</button>
     </div>
     ${ex.sets.length > 1 ? item(`removeLastSetFromExercise(${exIdx})`, "minus", ex.kind === "cardio" ? t("Son bölümü sil") : t("Son seti sil"), `${ex.sets.length} → ${ex.sets.length - 1}`) : ""}
-    <button onclick="closeModal('exSheet'); removeExercise(${exIdx})" class="w-full min-h-[60px] rounded-2xl px-2.5 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left mt-1" style="color:#FF8A8A">
+    <button onclick="closeModal('exSheet'); removeExercise(${exIdx})" class="w-full min-h-[60px] rounded-2xl px-2.5 py-2 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left mt-1" style="color:#FF8A8A">
       <span class="w-10 h-10 shrink-0 rounded-xl bg-[var(--t-danger-bg)] flex items-center justify-center">${svgI("trash", 20, 1.9)}</span>
       <span class="flex-1 flex flex-col gap-0.5"><span class="text-[15px] font-semibold">${t("Hareketi kaldır")}</span><span class="text-xs t-muted">${t("6 saniye içinde geri alınabilir")}</span></span></button>
     <button onclick="closeModal('exSheet')" class="w-full h-[52px] rounded-2xl bg-[var(--t-elev2)] font-bold text-[15px] mt-2">${t("Kapat")}</button>`;

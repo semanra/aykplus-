@@ -18,6 +18,7 @@ description: AYK+ için yeni sürüm (vN) çıkarma adımları. Kullanıcı "sü
    - App Store sürümünden önce: `npm run sim`, `npm run sim:dokunma`, `npm run sim:zaman`.
    - Windows'ta Python ayarı: `.claude/rules/test.md`.
 6. Sürüm notunu `docs/SURUM-GECMISI.md`'ye, güncel durumu `docs/DURUM.md`'ye yaz.
+   - Denetçiler (`CLAUDE.md` §8): değişikliğe göre `veri-bekcisi`, `ekran-denetcisi`, `profesyonel-kullanici`; göndermeden önce `yayin-denetcisi`.
 7. Açıklayıcı Türkçe mesajla commit et. Kanca durdurursa anahtarı çıkar, kancayı atlama.
 
 ## B. Web sürümü

@@ -149,7 +149,8 @@ function noteMissSearch(raw) {
 function cancelMissSearch() { clearTimeout(missTimer); }
 function clearMissSearches() {   // v26: Geri al
   snapshot(); state.missSearches = []; saveState(); renderMissList();
-  toast(t("Bulunamayan aramalar temizlendi"), "ok", { label: t("Geri al"), fn: () => { doUndo(); renderMissList(); } });
+  dropUndo(); undoArm();
+  toast(t("Bulunamayan aramalar temizlendi"), "ok", { undo: "state", label: t("Geri al"), fn: () => { doUndo(); renderMissList(); } });
 }
 function renderMissList() {
   const el = $("missList");

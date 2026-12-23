@@ -264,16 +264,23 @@ function openSwapExercise(exIdx) {
     fav: { has: isFavExercise, toggle: toggleFavExercise },
   });
 }
-// Değiştir: yapılmış set varsa (antrenman sürüyorsa) eski hareket yapılan setleriyle kalır, yenisi hemen altına kalan set sayısıyla eklenir.
+// Değiştir: yapılmış set varsa (antrenman sürerken) eski hareket yapılan setleriyle kalır, yenisi hemen altına gelir.
+// v96: antrenman sürerken yapılan değişiklik bugünlük olabilir, bitirirken sorulur. Programdaki aslı day.swaps'ta durur:
+// { id, at: sırası, org: hareketin tamamı, add: eski satırlarda kalan (yenisinde eksik) set sayısı }. İlgili satırlar
+// ex.sw = id taşır; ex.swR = "org" (aslın yapılan setleri) | "old" (arada denenen hareketin yapılan setleri), yoksa şu anki
+// hareket. ex.ssW = değişiklik anındaki süperset kimliği (araya kardiyo girip bağ koparsa bitirince yeniden kurulur).
 function swapExercise(exIdx, newName) {
   const day = activeDay(), ex = day.exercises[exIdx];
   newName = String(newName || "").trim();
   if (!ex || !newName) return;
   snapshot();
   const kind = detectKind(newName);
-  const done = ex.sets.filter(s => s.done), todo = ex.sets.filter(s => !s.done);
-  const keepOld = done.length > 0 && todo.length > 0;
-  const base = keepOld ? todo : ex.sets;
+  const done = workSets(ex).filter(s => s.done), todo = workSets(ex).filter(s => !s.done);   // v96: ısınma setleri yeni harekete taşınmaz
+  const keepOld = done.length > 0;   // v96: bütün setleri yapılmışsa da silinmez (kayda girsin)
+  const base = (keepOld && todo.length ? todo : workSets(ex)).slice();
+  const sw0 = ex.sw && (day.swaps || []).find(x => x.id === ex.sw), cur = !!sw0 && !(ex.swR && day.exercises.some(x => x.sw === ex.sw && !x.swR));
+  // kardiyodan geri dönerken ve kaldırılan hareketin yerine eski satırdan seçerken: aslının kalan set sayısı kadar
+  if (cur && (ex.kind === "cardio" || ex.swR) && kind !== "cardio" && sw0.org.kind !== "cardio") for (let want = workSets(sw0.org).length - sw0.add; base.length < want;) base.push(base[base.length - 1] || {});
   const n = Math.max(1, base.length);
   const kg = kind === "weight" ? lastWorkKg(newName) : 0;
   let sets;
@@ -281,11 +288,100 @@ function swapExercise(exIdx, newName) {
   else if (kind === ex.kind && kind === "time") sets = base.map(s => ({ sec: num(s.sec, 30) || 30, target: s.target, done: false }));
   else if (kind === ex.kind && kind === "cardio") sets = base.map(s => ({ min: s.min, km: s.km, lvl: "", done: false }));
   else sets = kind === "weight" ? makeWeightSets(n, "", kg, 10) : kind === "time" ? makeTimeSets(n, 30) : [makeCardioRow()];
+  if (!sets.length) sets = kind === "weight" ? makeWeightSets(1, "", kg, 10) : kind === "time" ? makeTimeSets(1, 30) : [makeCardioRow()];
+  let keepAdd = keepOld && todo.length ? done.length : 0;
   const nx = { name: newName, kind, targetInfo: kind === ex.kind ? ex.targetInfo || "" : "", note: "", sets };
-  if (kind !== "cardio") nx.rest = ex.rest != null && ex.kind !== "cardio" ? ex.rest : state.settings.restSec;
-  if (keepOld) { ex.sets = done; day.exercises.splice(exIdx + 1, 0, nx); }
+  if (kind !== "cardio") {
+    nx.rest = ex.rest != null && ex.kind !== "cardio" ? ex.rest : state.settings.restSec;
+    if (ex.ss) nx.ss = ex.ss;   // v96: süperset bağı kalır
+  }
+  if (ex.swR) {   // bitmiş eski satırdan değiştirme: şu anki hareket duruyorsa bugünlük ek hareket, kaldırıldıysa onun yerine geçer
+    nx.sw = ex.sw;
+    if (!cur) nx.swR = "old"; else keepAdd = 0;
+  }
+  else if (ex.sw) nx.sw = ex.sw;
+  else if (state.gymActive || day.exercises.some(e => e.sets.some(s => s.done))) {
+    const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    if (ex.ss) day.exercises.forEach(x => { if (x.ss === ex.ss && !x.ssW) x.ssW = x.ss; });
+    (day.swaps || (day.swaps = [])).push({ id, at: exIdx, org: clone(ex), add: 0 });
+    nx.sw = id;
+    if (keepOld) { ex.sw = id; ex.swR = "org"; }
+  }
+  if (ex.ssW) nx.ssW = ex.ssW;
+  const sw = nx.sw && day.swaps.find(x => x.id === nx.sw);
+  if (sw && !nx.swR && ex.kind !== "cardio") sw.add += keepAdd;
+  if (keepOld && ex.sw && !ex.swR) ex.swR = "old";
+  if (keepOld) { ex.sets = ex.sets.filter(s => s.done); day.exercises.splice(exIdx + 1, 0, nx); }
   else day.exercises.splice(exIdx, 1, nx);
+  // vazgeçip asıl harekete döndü ve arada set yapmadı: hareket setleri ve ayarıyla aynen geri gelir
+  if (sw && exKey(sw.org.name) === exKey(newName) && day.exercises.filter(x => x.sw === sw.id).length === 1) swapSettle(day, [], sw.id);
   renderAll();
   if (typeof animFlashEx === "function") animFlashEx(keepOld ? exIdx + 1 : exIdx);   /* v80 ANİM: vurgu */
   offerUndo(t("{a} yerine {b}", { a: exNameL(ex.name), b: exNameL(newName) }));
+}
+// Bitirirken sorulacak değişiklikler: [{ id, a: asıl ad, b: yeni ad }] (yeni hareket kaldırıldıysa sorulmaz, asıl geri gelir)
+function swapPending(day) {
+  return (day.swaps || []).map(sw => {
+    const nw = day.exercises.find(x => x.sw === sw.id && !x.swR);
+    return nw && exKey(nw.name) !== exKey(sw.org.name) ? { id: sw.id, a: sw.org.name, b: nw.name } : null;
+  }).filter(Boolean);
+}
+// Değişiklikleri programa işler: keep'teki kimliklerde yeni hareket kalır, ötekilerde asıl hareket döner; her değişiklik
+// yeniden TEK satır olur. only verilirse yalnız o değişiklik. Geçmişe yazılan kayıtlara dokunmaz.
+function swapSettle(day, keep, only) {
+  (day.swaps || []).forEach(sw => {
+    if (only && sw.id !== only) return;
+    const exs = day.exercises, rows = exs.filter(x => x.sw === sw.id);
+    const at = rows.length ? exs.indexOf(rows[0]) : Math.min(sw.at, exs.length);
+    const nw = rows.find(x => !x.swR), left = rows.find(x => x.swR === "org");
+    let out;
+    if (nw && keep.includes(sw.id)) {
+      out = nw;
+      if (nw.kind !== "cardio" && sw.org.kind !== "cardio") {   // yarıda değiştiyse yeni hareket eksik setleriyle duruyor
+        const b = { ...clone(workSets(nw).slice(-1)[0] || nw.sets[nw.sets.length - 1]), done: false, pr: false };
+        delete b.tp; delete b.e;
+        for (let k = 0; k < sw.add; k++) nw.sets.push(clone(b));
+        if (sw.add > 0) syncTargetCount(nw);
+      }
+    } else {
+      out = sw.org;
+      out.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; });
+      if (left && exKey(left.name) === exKey(out.name) && left.kind === out.kind) {   // antrenmanda değiştirilen ayarlar (dinlenme, kademe) kalır
+        const { name, kind, sets, targetInfo, ss, ssW, sw: id, swR, ...ayar } = left;
+        Object.assign(out, ayar);
+      }
+    }
+    day.exercises = exs.filter(x => x.sw !== sw.id);
+    day.exercises.splice(at, 0, out);
+    delete out.sw; delete out.swR;
+  });
+  // değişiklik anındaki süperset bağları geri kurulur (yan yana duranlar bağlı kalır, tek kalanı ssCleanDay çözer)
+  day.exercises.forEach(x => { if (x.ssW && x.kind !== "cardio") x.ss = x.ssW; });
+  if (only) day.swaps = day.swaps.filter(sw => sw.id !== only);
+  if (!only || !day.swaps.length) { delete day.swaps; day.exercises.forEach(x => { delete x.ssW; }); }
+  ssCleanDay(day);
+}
+// normalizeState: bozuk değişiklik kaydı atılır, sahipsiz işaretler silinir (hareketlere dokunmaz)
+function swapCleanDay(day) {
+  const ids = new Set();
+  if (day.swaps !== undefined) {
+    day.swaps = (Array.isArray(day.swaps) ? day.swaps : []).filter(sw => {
+      if (!isObj(sw) || typeof sw.id !== "string" || !/^\w{1,24}$/.test(sw.id) || ids.has(sw.id) || !isObj(sw.org) || typeof sw.org.name !== "string" || !sw.org.name.trim()) return false;
+      ids.add(sw.id);
+      normalizeExercise(sw.org);
+      delete sw.org.sw; delete sw.org.swR;
+      if (sw.org.ss !== undefined && (typeof sw.org.ss !== "string" || !sw.org.ss)) delete sw.org.ss;
+      else if (sw.org.ss) sw.org.ss = sw.org.ss.slice(0, 24);
+      sw.at = Math.max(0, Math.round(num(sw.at, 0)) || 0);
+      sw.add = Math.max(0, Math.min(50, Math.round(num(sw.add, 0)) || 0));
+      if (sw.org.ssW !== undefined && (typeof sw.org.ssW !== "string" || !sw.org.ssW || sw.org.ssW.length > 24)) delete sw.org.ssW;
+      return true;
+    });
+    if (!day.swaps.length) delete day.swaps;
+  }
+  day.exercises.forEach(ex => {
+    if (ex.sw !== undefined && !ids.has(ex.sw)) delete ex.sw;
+    if (ex.ssW !== undefined && (!ids.size || typeof ex.ssW !== "string" || !ex.ssW || ex.ssW.length > 24)) delete ex.ssW;
+    if (ex.swR !== undefined && !(ex.sw && (ex.swR === "org" || ex.swR === "old"))) delete ex.swR;
+  });
 }

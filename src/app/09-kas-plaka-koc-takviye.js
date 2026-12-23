@@ -96,7 +96,7 @@ function incOf(ex) { const v = num(ex.inc, 0); return v > 0 ? v : autoInc(ex.nam
 function roundTo(x, step) { return step > 0 ? Math.round(x / step) * step : x; }
 
 function parseRepRange(ex) {
-  const src = String((ex.sets[0] && ex.sets[0].target) || ex.targetInfo || "").replace(/^\d+\s*x\s*/i, "");
+  const src = String(((workSets(ex)[0] || ex.sets[0] || {}).target) || ex.targetInfo || "").replace(/^\d+\s*x\s*/i, "");
   const m = src.match(/(\d+)\s*[–\-]\s*(\d+)/);
   if (m) { const lo = parseInt(m[1], 10), hi = parseInt(m[2], 10); return lo <= hi ? { lo, hi } : { lo: hi, hi: lo }; }
   const one = src.match(/(\d+)/);
@@ -119,11 +119,13 @@ function overloadSuggestion(ex) {
   if (!last || !last.sets || !last.sets.length) return null;
   if (ex.sugDismiss === last.ts) return null;
 
-  const sets = last.sets;
+  const sets = last.sets.filter(s => s.tp !== "d");   // v96: drop set (bilerek düşürülen kilo) öneriyi etkilemez
+  const plan = workSets(ex).filter(s => s.tp !== "d");
+  if (!sets.length || !plan.length) return null;
   const maxKg = Math.max(...sets.map(s => num(s.kg)));
-  const curMax = Math.max(...ex.sets.map(s => num(s.kg)));
+  const curMax = Math.max(...plan.map(s => num(s.kg)));
   const inc = incOf(ex);
-  const allHit = sets.length >= ex.sets.length && sets.every(s => num(s.reps) >= range.hi);
+  const allHit = sets.length >= plan.length && sets.every(s => num(s.reps) >= range.hi);
   const misses = sets.filter(s => num(s.reps) < range.lo).length;
 
   // v23: set zorluğu. Tüm setler hedefe ulaştı ama son set "Tükeniş" (ya da puanlananların çoğu Zor/Tükeniş) → artırma, aynı kiloda kal.
@@ -237,7 +239,7 @@ function applySuggestion(exIdx) {
   const ex = activeDay().exercises[exIdx];
   const s = overloadSuggestion(ex);
   if (!s) return;
-  ex.sets.forEach(x => { x.kg = s.kg; x.reps = s.reps; x.pr = false; });
+  ex.sets.forEach(x => { if (x.tp === "w" || x.tp === "d") return; x.kg = s.kg; x.reps = s.reps; x.pr = false; });   // v96: ısınma ve drop setlerine dokunmaz
   ex.sugDismiss = s.ts;
   toast(`${exNameL(ex.name)}: ${fmtW(s.kg)} × ${s.reps}`);
   renderAll();
@@ -356,7 +358,7 @@ function warmupSets(W, bar) {
 
 function openPlateTool(exIdx) {
   const ex = activeDay().exercises[exIdx];
-  const next = ex.sets.find(s => !s.done) || ex.sets[0];
+  const wk = workSets(ex), next = wk.find(s => !s.done) || wk[0] || ex.sets[0];   // v96: çalışma kilosu (ısınma seti değil)
   // v60: setlerde kilo yoksa geçmişteki son çalışma kilosu (eskiden 0 → "bardan hafif")
   const W = num(next && next.kg) || Math.max(...ex.sets.map(s => num(s.kg)), 0) || lastWorkKg(ex.name);
   const lv = usesLevels(ex);
@@ -373,7 +375,7 @@ function openPlateTool(exIdx) {
   $("chartBody").innerHTML = `
     <div class="grid ${lv ? "grid-cols-1" : "grid-cols-2"} gap-2 text-xs">
       <div><label for="ptKg" class="block text-[var(--w-muted)] mb-1">${wTxt(t("Çalışma kilosu (kg)"))}</label>
-        <input id="ptKg" type="text" inputmode="decimal" value="${esc(fmtWNum(W))}" oninput="renderPlateTool()" class="w-full p-2 rounded-lg text-base text-center font-bold" /></div>
+        <input id="ptKg" data-ghost type="text" inputmode="decimal" value="${esc(fmtWNum(W))}" oninput="renderPlateTool()" class="w-full p-2 rounded-lg text-base text-center font-bold" /></div>
       ${lv ? "" : `<div><label for="ptBar" class="block text-[var(--w-muted)] mb-1">${t("Bar ağırlığı")}</label>
         <select id="ptBar" onchange="setPlateBar(this.value)" class="w-full p-2 rounded-lg text-sm">
           ${(isImperial() ? [[45, t("45 lb Olimpik bar")], [35, t("35 lb Bar")], [15, t("15 lb EZ / kısa bar")], [0, t("Bar yok / plakalı makine")]] : [[20, t("20 kg Olimpik bar")], [15, t("15 kg Bar")], [10, t("10 kg EZ / kısa bar")], [0, t("Bar yok / plakalı makine")]]).map(([v, l]) => `<option value="${v}" ${v === bar ? "selected" : ""}>${l}</option>`).join("")}
@@ -384,6 +386,14 @@ function openPlateTool(exIdx) {
   openModal("chartModal");
 }
 
+function warmupLevels(list, W) {   // makine / dambıl: var olan kademelerden ısınma setleri (gösterim biriminde)
+  const wu = [];
+  [[0.5, 10], [0.7, 6], [0.85, 3]].forEach(([p, r]) => {
+    const kg = nearestLevelBelow(list, W * p);
+    if (kg < W - 0.01 && (!wu.length || kg > wu[wu.length - 1].kg)) wu.push({ kg, reps: r, label: "%" + Math.round(p * 100) });
+  });
+  return wu;
+}
 function renderLevelTool() {
   const out = $("ptOut");
   const list = plateCtx.levels.map(v => num(kgToDisp(v)));   // v53: kademeler kg saklı, araç gösterim biriminde
@@ -400,12 +410,7 @@ function renderLevelTool() {
   const around = list.slice(Math.max(0, idx - 3), idx + 4);
   const chips = around.map(v => `<span class="inline-flex items-center justify-center min-w-[3rem] px-2 py-1.5 rounded-lg text-[12px] font-bold ${Math.abs(v - W) < 0.01 ? "w-btn" : "bg-[var(--w-elev)] text-[var(--w-text2)]"}">${fmtKg(v)}</span>`).join("");
   const exact = list.some(v => Math.abs(v - W) < 0.01);
-  const steps = [[0.5, 10], [0.7, 6], [0.85, 3]];
-  const wu = [];
-  steps.forEach(([p, r]) => {
-    const kg = nearestLevelBelow(list, W * p);
-    if (kg < W - 0.01 && (!wu.length || kg > wu[wu.length - 1].kg)) wu.push({ kg, reps: r, label: "%" + Math.round(p * 100) });
-  });
+  const wu = warmupLevels(list, W);
   out.innerHTML = `
     <div class="bg-[var(--w-elev0)] border border-[var(--w-line)] rounded-xl p-3">
       <div class="text-[12px] text-[var(--w-muted)] mb-1.5">${t("Bu kiloya yakın kademeler:")}</div>
@@ -416,7 +421,7 @@ function renderLevelTool() {
       <div class="text-[12px] font-bold text-[var(--w-dim)] tracking-wide mb-1.5">${t("ISINMA SETLERİ")}</div>
       ${wu.length ? `<div class="space-y-1">${wu.map(w => `<div class="flex items-center justify-between gap-2 text-xs bg-[var(--w-elev0)] border border-[var(--w-line)] rounded-lg px-2.5 py-1.5"><span class="text-[var(--w-muted)] w-14">${w.label}</span><span class="font-bold text-[var(--w-text1)]">${fmtKg(w.kg)} ${wUnit()} × ${w.reps}</span><span></span></div>`).join("")}
         <div class="flex items-center justify-between gap-2 text-xs bg-[var(--w-panel)] border border-[var(--w-panel-line)] rounded-lg px-2.5 py-1.5"><span class="text-[var(--w-acc)] w-14">${t("Çalışma")}</span><span class="font-bold text-[var(--w-acc)]">${fmtKg(W)} ${wUnit()}</span><span></span></div></div>
-        <p class="text-[12px] text-[var(--w-dim)] mt-1.5">${t("Isınma kiloları makinede var olan kademelere yuvarlandı. Tonaja ve set sayısına dahil edilmez.")}</p>`
+        <p class="text-[12px] text-[var(--w-dim)] mt-1.5">${t("Isınma kiloları makinede var olan kademelere yuvarlandı. Tonaja ve set sayısına dahil edilmez.")}</p>${warmAddBtnHtml(wu)}`
       : `<div class="text-xs text-[var(--w-dim)]">${t("Bu kiloda ayrı ısınma setine gerek yok.")}</div>`}
     </div>`;
 }
@@ -456,7 +461,7 @@ function renderPlateTool() {
     <div class="flex items-center justify-between gap-2 text-xs bg-[var(--w-panel)] border border-[var(--w-panel-line)] rounded-lg px-2.5 py-1.5">
       <span class="text-[var(--w-acc)] w-14 shrink-0">${t("Çalışma")}</span><span class="font-bold text-[var(--w-acc)]">${fmtKg(W)} ${wUnit()}</span><span></span>
     </div></div>
-    <p class="text-[12px] text-[var(--w-dim)] mt-1.5">${t("Isınma setleri yorulmadan yapılır, aralarında 1–2 dk dinlen. Tonaja ve set sayısına dahil edilmez.")}</p>`
+    <p class="text-[12px] text-[var(--w-dim)] mt-1.5">${t("Isınma setleri yorulmadan yapılır, aralarında 1–2 dk dinlen. Tonaja ve set sayısına dahil edilmez.")}</p>${warmAddBtnHtml(wu)}`
     : `<div class="text-xs text-[var(--w-dim)]">${t("Isınma önerisi için çalışma kilosu gir (hafif kilolarda ayrı ısınma gerekmez).")}</div>`}
   </div>`;
   out.innerHTML = html;
@@ -579,7 +584,25 @@ function coachHintText() {
 // ---------------------------------------------------------------------------
 let undoSnap = null;
 function snapshot() { undoSnap = JSON.stringify(state); }
-function offerUndo(msg) { toast(msg, "ok", { label: t("Geri al"), fn: doUndo }); }
+// v96: ekranda yalnız SON işlemin "Geri al"ı durur (eskisi yanlış işlemi geri alıyordu). fn verilirse bütün kayıt değil
+// yalnız o iş geri alınır (set silme): arada yazılan kilo ve ✓ kaybolmaz.
+// Bütün kaydı geri alan düğme, araya başka bir değişiklik girince kalkar (yoksa o değişikliği de silerdi); ekran / sekme
+// değiştirmek değişiklik sayılmaz. saveState her kayıtta undoStale() çağırır.
+const UNDO_VIEW_KEYS = ["activeTab", "gymView", "gymActive", "nutriView", "progressView", "libRange", "nutriHistRange", "activeWorkoutDayIdx", "foodSnap"];
+let undoBase = "";
+function undoSig() { return JSON.stringify(state, (k, v) => (UNDO_VIEW_KEYS.includes(k) ? undefined : v)); }
+function undoArm() {
+  const my = undoSnap;
+  undoBase = "";
+  setTimeout(() => { if (my && undoSnap === my && document.querySelector('#toastWrap [data-undo="state"]')) undoBase = undoSig(); }, 0);
+}
+function undoStale() {
+  if (!undoBase) return;
+  if (!document.querySelector('#toastWrap [data-undo="state"]')) { undoBase = ""; return; }
+  if (undoSig() !== undoBase) { undoBase = ""; dropUndo("state"); }
+}
+function offerUndo(msg, fn, note) { dropUndo(); if (!fn) undoArm(); toast(msg, "ok", { undo: fn ? "own" : "state", note, label: t("Geri al"), fn: fn || doUndo }); }
+function dropUndo(kind) { document.querySelectorAll("#toastWrap [data-undo]").forEach(x => { if (!kind || x.dataset.undo === kind) x.remove(); }); }
 function doUndo() {
   if (!undoSnap) return;
   const snapUsed = undoSnap;

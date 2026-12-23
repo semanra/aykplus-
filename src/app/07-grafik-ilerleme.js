@@ -230,7 +230,7 @@ function progWeekly() {
 
 // --- Ortak kartlar
 async function progLogWeight() {
-  const v = await askText(t("Bugünkü tartı"), fmtWNum(state.weight, { body: true }), wUnit(), wTxt(t("Sabah, aç karnına tartıldığın kilo (kg)")), t("Kaydet"));
+  const v = await askText(t("Bugünkü tartı"), fmtWNum(state.weight, { body: true }), wUnit(), wTxt(t("Sabah, aç karnına tartıldığın kilo (kg)")), t("Kaydet"), true);
   if (v == null || String(v).trim() === "") return;
   if (isImperial()) {   // v53: lb girilir, kayıt kg (gösterilen değer yeniden yazılırsa kg aynen)
     const kg = num(keepBodyKg(v, state.weight), NaN);

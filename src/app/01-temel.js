@@ -124,6 +124,11 @@ function makeCardioRow(min = 30, km = "", lvl = "") { return { min, km, lvl, don
 // DURUM (STATE) YÜKLEME, NORMALLEŞTİRME, KAYDETME
 // ---------------------------------------------------------------------------
 // v23: set zorluğu etiketleri (durum yüklenirken de kullanıldığı için en üstte)
+// v96: set türü (isteğe bağlı s.tp, yalnız ağırlık): "w" ısınma · "f" tükeniş · "d" drop set; alan yoksa normal set.
+// Isınma setleri tonaj, rekor, öneri ve set sayılarına GİRMEZ (workSets); geçmişte sess.sets yerine sess.warm'da durur.
+const SET_TYPES = ["w", "f", "d"];
+function isWarmSet(s) { return !!s && s.tp === "w"; }
+function workSets(ex) { return ex.kind === "weight" ? ex.sets.filter(s => !isWarmSet(s)) : ex.sets; }
 const EFFORT_LABELS = { 1: "Kolay", 2: "Orta", 3: "Zor", 4: "Tükeniş" };
 // v48: gösterim yardımcıları (kayıtta Türkçe kalır; çağrı anında t() çalışır, tanım anında değil)
 function kindL(kind) { return t(KIND_LABEL[kind] || kind); }
@@ -157,6 +162,8 @@ function normalizeExercise(ex) {
     ex.sets = ex.kind === "cardio" ? [makeCardioRow(30)] : ex.kind === "time" ? makeTimeSets(3, 45) : makeWeightSets(3, "8–12");
   }
   ex.sets.forEach(s => { s.done = !!s.done; if (s.e != null && !(EFFORT_LABELS[s.e] && s.done)) delete s.e; });   // v23: set zorluğu (1–4)
+  ex.sets.forEach(s => { if (s.tp !== undefined && !(ex.kind === "weight" && SET_TYPES.includes(s.tp))) delete s.tp; });   // v96: set türü
+  ex.sets.forEach(s => { if (s.z !== undefined && !(ex.kind === "weight" && s.z === 1 && !(num(s.kg) > 0))) delete s.z; });   // v96: elle yazılan 0 kg
   if (ex.note == null) ex.note = "";
   // v82: dinlenme süresi her zaman 0–3600 tam sayı (içe aktarılan yedekte metin olarak gelip ekrana yazılmasın)
   if (ex.rest != null) { const r = Math.round(num(ex.rest, NaN)); if (isFinite(r)) ex.rest = Math.max(0, Math.min(3600, r)); else delete ex.rest; }
@@ -324,6 +331,7 @@ function normalizeStateInner(raw) {
     day.exercises = day.exercises.filter(isObj);   // v35: boş/bozuk hareket kaydı bütün veriyi okunamaz yapmasın
     if (typeof day.name !== "string" || !day.name.trim()) day.name = (day.name != null && typeof day.name !== "object" ? String(day.name) : "").trim() || repairName("Antrenman günü|onarım");
     day.exercises.forEach(normalizeExercise);
+    swapCleanDay(day);   // v96: bugünlük değiştirilen hareketler
     ssCleanDay(day);   // v75: süperset grupları
   });
   if (!isObj(s.mobilityRoutine)) s.mobilityRoutine = clone(DEFAULT_STATE.mobilityRoutine);
@@ -365,7 +373,10 @@ function normalizeStateInner(raw) {
     const arr = s.exerciseHistory[k];
     if (!Array.isArray(arr)) { delete s.exerciseHistory[k]; return; }
     const ok = arr.filter(h => isObj(h) && num(h.ts, 0) > 0);
-    ok.forEach(h => { h.sets = Array.isArray(h.sets) ? h.sets.filter(isObj) : []; });
+    ok.forEach(h => {
+      h.sets = Array.isArray(h.sets) ? h.sets.filter(isObj) : [];
+      if (h.warm !== undefined) { h.warm = Array.isArray(h.warm) ? h.warm.filter(isObj) : []; if (!h.warm.length) delete h.warm; }   // v96: ısınma setleri
+    });
     if (ok.length) s.exerciseHistory[k] = ok; else delete s.exerciseHistory[k];
   });
   if (!isObj(s.dailyLogs)) s.dailyLogs = {};

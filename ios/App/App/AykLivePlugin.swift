@@ -4,7 +4,7 @@ import Capacitor
 
 // v89 (Aşama 5): kilit ekranı / Dynamic Island dinlenme sayacı (Live Activity). iOS 16.2+; daha eskide "unsupported".
 // JS tarafı: src/app/45-sayac-yerel.js (window.Capacitor.Plugins.AykLive)
-//   start({ endsAt (ms), title, done }) — varsa eskisini günceller, yoksa yenisini başlatır
+//   start({ endsAt (ms), title, done, next (isteğe bağlı: sıradaki set) }) — varsa eskisini günceller, yoksa yenisini başlatır
 //   end() — hepsini hemen kaldırır
 // Hata kodları: "unsupported", "disabled" (kullanıcı Live Activity'yi kapatmış), "error"
 @objc(AykLivePlugin)
@@ -31,7 +31,8 @@ public class AykLivePlugin: CAPPlugin, CAPBridgedPlugin {
         guard endsAt > Date() else { call.reject("past", "error"); return }
         let title = String((call.getString("title") ?? "AYK+").prefix(60))
         let done = String((call.getString("done") ?? "").prefix(20))
-        let state = AykSayacAttributes.ContentState(startedAt: Date(), endsAt: endsAt, title: title)
+        let next = String((call.getString("next") ?? "").prefix(60))
+        let state = AykSayacAttributes.ContentState(startedAt: Date(), endsAt: endsAt, title: title, next: next.isEmpty ? nil : next)
         // Bitiş anında "eski" olur → görünüm "BİTTİ!" yazar
         let content = ActivityContent(state: state, staleDate: endsAt)
         enqueue {

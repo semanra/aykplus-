@@ -359,7 +359,7 @@ function mobAddHtml() {
       <button id="mobAddClose" onclick="mobBack()" class="m-round" aria-label="${t("Kapat")}">${svgI("x", 20, 2.2)}</button>
     </div>
     <label class="flex items-center gap-2.5 h-[50px] rounded-2xl bg-[var(--t-surface)] px-3.5 mt-3 text-[var(--t-dim)]">${svgI("search", 20)}
-      <input id="mobSearch" type="search" value="${esc(mobUI.q)}" placeholder="${t("Hareket ara|mobilite")}" autocomplete="off" oninput="mobAddSearch(this.value)" class="t-search flex-1 min-w-0 h-full !text-[16px]" /></label>
+      <input id="mobSearch" data-kb-search enterkeyhint="search" autocorrect="off" autocapitalize="none" spellcheck="false" type="search" value="${esc(mobUI.q)}" placeholder="${t("Hareket ara|mobilite")}" autocomplete="off" oninput="mobAddSearch(this.value)" class="t-search flex-1 min-w-0 h-full !text-[16px]" /></label>
     <div class="flex gap-2 mt-3 overflow-x-auto no-scrollbar -mx-4 px-4">${[["all", t("Tümü")], ...MOB_TYPES.map(([k]) => [k, mobTypeL(k)])].map(([k, l]) =>
       `<button data-mob-filter="${k}" onclick="mobAddFilter('${k}')" class="m-chip ${f === k ? "on" : ""}" aria-pressed="${f === k}">${l}</button>`).join("")}</div>
     <div id="mobAddList"></div>

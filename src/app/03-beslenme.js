@@ -101,6 +101,7 @@ function calcItemMacros(item) {
 const NUTRI_VIEWS = [["today", "Bugün"], ["menus", "Menülerim"], ["foods", "Besinler"], ["history", "Geçmiş"]];
 function setNutriView(v) {
   const prev = state.nutriView;
+  foodUI.keep = null; foodUI.quickList = false;   // v96
   state.nutriView = NUTRI_VIEWS.some(x => x[0] === v) ? v : "today";
   window.scrollTo(0, 0);
   renderAll();
@@ -514,7 +515,7 @@ function renderTodayMeals() {
             </div>
             <div class="flex items-center justify-end gap-1 mt-1.5">
               <button onclick="dayChangeAmount(${mIdx}, ${iIdx}, -1)" class="n-btn-ghost w-11 h-11 shrink-0 rounded-xl flex items-center justify-center" aria-label="${esc(t("{ad} azalt", { ad: foodNameL(f) }))}">${svgI("minus", 18, 2.4)}</button>
-              <input type="text" inputmode="decimal" data-fk="damt-${mIdx}-${iIdx}" value="${esc(fmtNum(effAmount(item)))}" onchange="daySetAmount(${mIdx}, ${iIdx}, this.value)" class="n-amt shrink-0" aria-label="${esc(t("{ad} bugünkü miktarı", { ad: foodNameL(f) }))}" />
+              <input type="text" inputmode="decimal" data-ghost data-fk="damt-${mIdx}-${iIdx}" value="${esc(fmtNum(effAmount(item)))}" onchange="daySetAmount(${mIdx}, ${iIdx}, this.value)" class="n-amt shrink-0" aria-label="${esc(t("{ad} bugünkü miktarı", { ad: foodNameL(f) }))}" />
               <span class="text-[12px] n-muted min-w-[40px] max-w-[76px] shrink-0 truncate">${esc(unitL(effAmount(item), f.unit))}</span>
               <button onclick="dayChangeAmount(${mIdx}, ${iIdx}, 1)" class="n-btn-ghost w-11 h-11 shrink-0 rounded-xl flex items-center justify-center" aria-label="${esc(t("{ad} artır", { ad: foodNameL(f) }))}">${svgI("plus", 18, 2.4)}</button>
             </div>
@@ -931,7 +932,7 @@ function renderMenus() {
             <div class="text-[12px] font-semibold tabular-nums leading-tight min-w-0">${macroLine(mac.p, mac.c, mac.f, true)}</div>
             <div class="flex items-center gap-1 shrink-0">
               <button onclick="changeAmount(${mIdx}, ${iIdx}, -1)" class="n-btn-ghost w-11 h-11 rounded-xl flex items-center justify-center" aria-label="${esc(t("{ad} azalt", { ad: foodNameL(f) }))}">${svgI("minus", 18, 2.4)}</button>
-              <input type="text" inputmode="decimal" data-fk="amt-${mIdx}-${iIdx}" value="${esc(fmtNum(effAmount(item)))}" onchange="setAmount(${mIdx}, ${iIdx}, this.value)" class="n-amt" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(f) }))}" />
+              <input type="text" inputmode="decimal" data-ghost data-fk="amt-${mIdx}-${iIdx}" value="${esc(fmtNum(effAmount(item)))}" onchange="setAmount(${mIdx}, ${iIdx}, this.value)" class="n-amt" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(f) }))}" />
               <span class="text-[12px] n-muted min-w-[40px] max-w-[76px] shrink-0 truncate">${esc(unitL(effAmount(item), f.unit))}</span>
               <button onclick="changeAmount(${mIdx}, ${iIdx}, 1)" class="n-btn-ghost w-11 h-11 rounded-xl flex items-center justify-center" aria-label="${esc(t("{ad} artır", { ad: foodNameL(f) }))}">${svgI("plus", 18, 2.4)}</button>
             </div>

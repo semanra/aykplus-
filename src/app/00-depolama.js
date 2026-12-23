@@ -233,6 +233,7 @@ async function storageRecoverParts(raw, bad, parts, lsStr) {
 // --- Kayıt ---
 function saveState() {
   if (!storeReady || storeReadOnly) return;
+  undoStale();   // v96
   if (storeMode !== "idb") return saveStateLegacy();
   if (saveQueued) return;
   saveQueued = true;

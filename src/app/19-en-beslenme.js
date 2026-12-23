@@ -452,3 +452,10 @@ Object.assign(EN, {
   "YA DA TAHMİNİ GİR": "OR ENTER AN ESTIMATE",
   "Tahmini ekle": "Add estimate",
 });
+
+// v96: besin arama kipi
+Object.assign(EN, {
+  "SON VE SIK EKLEDİKLERİN": "RECENT AND FREQUENT", "Aramayı temizle": "Clear search",
+  "{f} ekle, {n} {u}": "Add {f}, {n} {u}",
+  "Öğünde \"Yedim\" deyince sayılır": "Counts once you mark the meal eaten",
+});

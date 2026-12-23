@@ -24,6 +24,7 @@ src/app/NN-*.js      ← uygulama mantığı; AD SIRASIYLA birleştirilir (üst 
                        00 depolama · 01 temel/durum · 02 arayüz · 03–04 beslenme · 05 hareket seçici · 06 mobilite
                        07 ilerleme · 08 profil/yedek · 09 kas/plaka/koç · 10 antrenman · 11–12 mutfak/besin veritabanı
                        13 renderAll + başlat · 14–15 örnek içerik/kurulum · 16–25 dil · 26 birim · 27+ adı içeriğini söyler
+                       46 set girişi · 47 iki poz · 48 klavye · 49 besin arama kipi
                        42 yerel · 43 iCloud · 44 etiket okuma · 45 sayaç: yalnız iPhone (Swift karşılıkları ios/App/)
 img/                 ← hareket görselleri, 3D kas haritası, ölçü rehberi (üretim: scripts/gorsel/)
 scripts/             ← build, native (www/), kontrol, usda, simge, gorsel, magaza, video, gizli_tara
@@ -125,6 +126,17 @@ Antrenman saf siyah + turkuaz `#1FD1C1`; Beslenme "Emerald Obsidian" zümrüt `#
 - Yayından sonra canlı ortamda kontrol et. Aşama sonunda kod temizliği yap.
 - Güncel durumu ve bekleyen işleri `docs/DURUM.md` dosyasında tut. Bu dosyayı kısa tut: ayrıntı konu dosyasına yazılır.
 - İş bitince neyi denediğini, sonucunu ve neyi kontrol edemediğini söyle.
+
+### Denetçi agentlar (`.claude/agents/`, 22 Aralık 2026)
+
+Kodu ana oturum yazar; denetçiler yalnız rapor verir, kod değiştirmez, göndermez. Küçük işte kullanma.
+
+- `veri-bekcisi`: kayıt, geçmiş, yedek, silme / Geri al veya hesap değişince.
+- `ekran-denetcisi`: kullanıcının gördüğü bir şey değişince (tema, düzen, klavye, iki dil).
+- `profesyonel-kullanici`: yeni özellik bitince; pratik mi, kaç dokunuş. Önerileri kullanıcıya sunulur, onaysız uygulanmaz.
+- `yayin-denetcisi`: GitHub'a göndermeden ve App Store sürümünden önce.
+
+Bulguyu düzeltmeden önce doğrula. Farklı konulara bakan denetçiler birlikte çalışabilir.
 
 ## 9. Durum ve geçmiş
 

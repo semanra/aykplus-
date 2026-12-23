@@ -53,7 +53,7 @@ function renderPastDay() {
         <div class="flex items-start justify-between gap-2"><div class="text-[15px] font-bold leading-snug min-w-0 break-words">${esc(foodNameL(sel))}</div>
           <button onclick="pdPickFood()" class="n-btn-ghost h-11 px-3 rounded-full text-[13px] shrink-0">${t("Değiştir")}</button></div>
         <div class="flex items-center gap-2">
-          <input id="pdAmt" type="text" inputmode="decimal" value="${esc(fmtNum(pdUI.amt))}" oninput="pdAmtInput(this.value)" class="n-amt shrink-0" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(sel) }))}" />
+          <input id="pdAmt" data-ghost type="text" inputmode="decimal" value="${esc(fmtNum(pdUI.amt))}" oninput="pdAmtInput(this.value)" class="n-amt shrink-0" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(sel) }))}" />
           <span class="text-[13px] n-muted">${esc(unitL(2, sel.unit))}</span>
           <span id="pdSelK" class="ml-auto text-[14px] font-bold tabular-nums">${fmtInt(m.cal)} kcal · ${Math.round(m.p)} g P</span>
         </div>

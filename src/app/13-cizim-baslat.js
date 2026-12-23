@@ -26,6 +26,7 @@ function renderAll() {
   applyCustomIcon();
   applyStaticI18n();   // v46
   applyTabVisibility();
+  syncGymTimerBtn();   // v96
   // v34: yalnızca açık sekme çizilir (sekme değişimi switchTab → renderAll ile yeni sekmeyi çizer)
   const tab = state.activeTab;
   if (tab === "nutrition") renderNutrition();
@@ -37,6 +38,7 @@ function renderAll() {
   syncOnboarding();   // v44: kurulum ekranı kayda göre açılır/kapanır
   if (typeof animEmptyIn === "function") animEmptyIn();   /* v80 ANİM: boş ekran */
   saveState();
+  nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki" güncel kalsın
   restorePendingFocus();
 }
 

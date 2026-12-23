@@ -13,20 +13,31 @@ function toast(msg, type = "ok", action = null) {
   el.textContent = msg;
   if (action) {
     el.textContent = "";
+    el.classList.remove("text-center");
     el.classList.add("flex", "items-center", "justify-between", "gap-3", "text-left");
     el.style.pointerEvents = "auto";
     const sp = document.createElement("span");
     sp.textContent = msg;
+    let body = sp;
+    if (action.note) {   // v96: kesilmeyen ikinci satır
+      body = document.createElement("div");
+      body.className = "min-w-0";
+      const nt = document.createElement("div");
+      nt.className = "toast-note text-[12px] font-medium mt-0.5";
+      nt.textContent = action.note;
+      body.append(sp, nt);
+    }
     const b = document.createElement("button");
     b.textContent = action.label;
     b.className = nm ? "n-btn shrink-0 h-11 px-4 rounded-full text-[13px]" : "t-btn shrink-0 h-11 px-4 rounded-xl text-[13px]";
     b.onclick = () => { el.remove(); action.fn(); };
-    el.append(sp, b);
+    el.append(body, b);
   }
   // v21: bildirimler üst üste yığılıp başlığı kapatmasın: aynı mesaj tekrarlanmaz, en fazla 2 tane görünür
   [...wrap.children].forEach(c => { if (c.textContent === el.textContent) c.remove(); });
   while (wrap.children.length >= 2) ([...wrap.children].find(c => !c.querySelector("button")) || wrap.firstElementChild).remove();   // "Geri al" düğmeli olan en son silinir
   wrap.appendChild(el);
+  if (action && action.undo) el.dataset.undo = action.undo;   // v96
   toastPlace();
   const life = action ? 6000 : type === "pr" ? 3500 : 2400;
   setTimeout(() => { el.style.transition = "opacity .3s"; el.style.opacity = "0"; }, life);
@@ -78,6 +89,8 @@ function uiAsk({ title, message = "", input = null, ok = t("Tamam"), cancel = t(
     inp.classList.toggle("hidden", !input);
     inp.value = input ? (input.value || "") : "";
     inp.placeholder = input ? (input.placeholder || "") : "";
+    inp.inputMode = input && input.number ? "decimal" : "text";   // v96: tartı gibi sayılarda sayı klavyesi + silik eski değer
+    if (input && input.number) inp.setAttribute("data-ghost", "uyar"); else inp.removeAttribute("data-ghost");   // "uyar": yanlış yazı silinmez, soran yer uyarır
     $("uiDlgOk").textContent = ok;
     // v21: beslenme ekranında beslenme temasında (koyu/gündüz), diğer yerlerde antrenman temasında
     const nd = !trainCtx() && nutriCtx();
@@ -106,15 +119,15 @@ function uiDialogDone(okPressed) {
   m.classList.add("hidden"); m.classList.remove("flex");
   toastPlace();
   const inp = $("uiDlgInput");
-  inp.blur();
+  inp.blur();   // v96: yazılmadıysa silik eski değer geri gelir
   d.resolve(okPressed ? (d.input ? inp.value : true) : null);
 }
 function uiAlert(title, message) { return uiAsk({ title, message, ok: t("Tamam"), cancel: null }); }
 // Bağlama göre uyarı: antrenman/profil ekranında temalı pencere, diğer yerlerde sistem kutusu.
 function sayAlert(title, message) { if (trainCtx() || nutriCtx()) return uiAlert(title, message); alert(message); return Promise.resolve(true); }
 // v21: metin sorma (temalı; mobilite gibi eski temalı yerlerde sistem kutusu). Sonuç: yazılan metin veya null.
-async function askText(title, value = "", placeholder = "", message = "", ok = t("Kaydet")) {
-  if (trainCtx() || nutriCtx()) return uiAsk({ title, message, input: { value, placeholder }, ok });
+async function askText(title, value = "", placeholder = "", message = "", ok = t("Kaydet"), number = false) {
+  if (trainCtx() || nutriCtx()) return uiAsk({ title, message, input: { value, placeholder, number }, ok });
   return prompt(message ? title + "\n" + message : title, value);
 }
 
@@ -195,6 +208,7 @@ function resumeTimer() {
 function timerLabelText(label) {
   const L = String(label == null ? "" : label);
   if (L === "Dinlenme") return t("Dinlenme");
+  if (L === "Sayac") return t("Sayaç");   // v96: bağımsız sayaç
   if (L.startsWith("Dinlenme • ")) return t("Dinlenme • {ad}", { ad: exNameL(L.slice(11)) });
   return exNameL(L);   // v51: süreli hareket sayacı ham adı saklar, gösterimde çevrilir
 }

@@ -278,3 +278,27 @@ Object.assign(EN, {
   "\"{name}\" oluşturuldu": "\"{name}\" created",
   "Daha fazla göster ({n} kayıt daha)": { one: "Show more ({n} more entry)", other: "Show more ({n} more entries)" },
 });
+
+// v96: set girişi, set türleri, sayaç, hareketli görsel
+Object.assign(EN, {
+  "Drop set": "Drop set", "Normal": "Normal",
+  "Isınma {n}": "Warm-up {n}", "{n}. set": "Set {n}",
+  "{set}: kilo": "{set}: weight", "{set}: tekrar": "{set}: reps",
+  "{set}, türü {tur}. Değiştir": "{set}, type {tur}. Change",
+  "{set}: önceki değeri yaz, {v}": "{set}: use previous value, {v}",
+  "Çalışma seti": "Working set", "Tonaja, rekora ve set sayısına girmez": "Not counted in volume, records or sets",
+  "Son tekrara kadar gittin": "You went until you couldn't do another rep", "Kiloyu düşürüp dinlenmeden devam": "Lower the weight and continue without rest",
+  "Seti sil": "Delete set", "{set} silindi": "{set} deleted", "Bölüm silindi": "Section deleted",
+  "Son set silinemez. Hareketi ⋯ menüsünden kaldırabilirsin.": "You can't delete the last set. Remove the exercise from the ⋯ menu.",
+  "Yalnız ısınma setleri tamamlandı": "Only warm-up sets are done",
+  "Isınma setleri kayda sayılmaz. Kaydetmek için en az 1 çalışma setini işaretle.": "Warm-up sets don't count towards the workout. Check off at least 1 working set to save.",
+  "{n} ısınma setini antrenmana ekle": { one: "Add {n} warm-up set to the workout", other: "Add {n} warm-up sets to the workout" },
+  "Isınma setleri eklendi": "Warm-up sets added", "Isınma setleri yenilendi": "Warm-up sets updated",
+  "Sayaç": "Timer", "Setlerden bağımsız; süreyi seç, hemen başlar.": "Separate from your sets. Pick a time and it starts right away.",
+  "{ad}: hareketi durdur / oynat": "{ad}: pause or play the movement",
+  "Sıradaki: {x}": "Next: {x}",
+  "+ Isınma": "+ Warm-up", "Vücut": "BW",
+  "Programda da kalsın mı?": "Keep it in your program?", "Bu antrenmanda {a} yerine {b} seçtin.": "You chose {b} instead of {a} in this workout.",
+  "{ad} programa geri geldi": "{ad} is back in your program", "Programda kalsın": "Keep in program", "Sadece bugün": "Just today",
+  "Geri alınamadı: hareket değişmiş": "Couldn't undo: the exercise has changed",
+});

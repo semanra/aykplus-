@@ -1,6 +1,6 @@
 # AYK+ — Güncel durum
 
-Son güncelleme: 22 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçmiş `docs/SURUM-GECMISI.md`'dedir.
+Son güncelleme: 23 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçmiş `docs/SURUM-GECMISI.md`'dedir.
 
 ## Yayında
 
@@ -9,32 +9,37 @@ Son güncelleme: 22 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçm
 | App Store (uygulama no 6840189919) | 1.0 (içinde v94 olmalı; Profil'in en altında yazar, telefonda doğrulanacak) | 16 Aralık 2026 |
 | Web sürümü (GitHub Pages) | v94 | 2 Aralık 2026 |
 
-- **v95 (App Store 1.0.1 adayı) hazır, gönderilmedi:** destek sayfası düzeltmesi, küçük temizlik, test araçları. Yalnız bu bilgisayarda.
+- **v96 (App Store 1.0.1 adayı) hazır, gönderilmedi:** v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç). Yalnız bu bilgisayarda.
 - Sahibin arkadaşları App Store sürümünü kullanıyor.
 
 ## Bekleyen işler (öncelik sırasıyla)
 
 Her biri başlamadan önce kullanıcı onayı ister.
 
-1. **Sahibin yapacakları (evde):** aşağıdaki iPhone deneme listesi · veriler web sürümündeyse yedek dosyası al ve App Store uygulamasına yükle.
-2. **Yayın sırası (her adım onaylı):** 1.0.1'e girecek diğer geliştirmeler konuşulur ve yapılır → v95 GitHub'a → Codemagic derlemesi → App Store 1.0.1 → birkaç gün sorunsuz çalışınca kodu gizleme.
-3. **Kodu gizleme:** depo gizli olacak; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` duracak, adresler aynı kalacak. Adımlar: `docs/YOL-HARITASI-appstore.md` → "kod deposunu gizleme". Sahibin yedeği alınmadan başlanmaz. Yeni depoya `index.html` KONMAZ: konursa telefondaki eski web uygulaması kendi önbelleği yerine onu açar ve verilere ulaşılamaz.
+1. **Yayın sırası (her adım onaylı):** Codemagic'te imzasız derleme kontrolü (Swift değişti) → App Store 1.0.1 → sahibi App Store sürümünde dener → birkaç gün sorunsuz çalışınca kodu gizleme. TestFlight çalışmıyor (Apple tarafındaki hata), kullanılmıyor.
+2. **Mac:** sahibinin elinde bir süre Mac olacak (23 Aralık). Ne için kullanılacağı konuşulacak; en değerlisi v96'yı App Store'dan önce Xcode ile kendi iPhone'una kurup denemek (klavye, kilit ekranı).
+3. **Kodu gizleme:** depo gizli olacak; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` duracak, adresler aynı kalacak. Adımlar: `docs/YOL-HARITASI-appstore.md` → "kod deposunu gizleme". Sahibi web verilerinin yedeğini aldı (23 Aralık), web sürümünü artık kullanmıyor. Yeni depoya `index.html` KONMAZ: konursa telefondaki eski web uygulaması kendi önbelleği yerine onu açar ve verilere ulaşılamaz.
 4. **Aşama 7 — Apple Sağlık:** "bugün yaktığın" bilgisi yalnız gösterilir, kalori hedefini değiştirmez.
 5. **Ana ekran widget'ı:** kalan kalori/protein, sıradaki antrenman.
 6. **Abonelik (Pro):** karar verildiğinde. Web sürümünün geleceği o zaman konuşulur.
 
 ## Kullanıcı geri bildirimleri
 
-**22 Aralık 2026, Hevy ve YAZIO kullanan bir kullanıcı (1.0.1 adayları, hiçbiri henüz onaylanmadı):**
+**22 Aralık 2026, Hevy ve YAZIO kullanan bir kullanıcı:**
 
-| İstek | Bugün AYK+'ta |
+| İstek | v96'da |
 |---|---|
-| Kiloya dokununca eski sayıyı silmek zorunda kalmamak; önceki değer silik dursun, tik onu kaydetsin | Kutu dolu geliyor, imleç sona gidiyor; başka kilo için silmek gerekiyor (tik zaten kutudakini kaydediyor) |
-| Seti sola kaydırıp silme, istenen seti silme | Yalnız ⋯ → "Son seti sil" |
-| Set numarasına dokunup tür seçme (ısınma, tükeniş, drop) | Isınma yalnız öneri penceresinde, tükeniş set bitince zorluk olarak, drop set yok; süperset ⋯ menüsünde |
-| Setten bağımsız, sağ üstte sayaç | Yok; sayaç yalnız set tamamlanınca başlıyor |
-| Hareketin animasyonu ve yapılış adımları | Sabit iki pozlu görsel; yazılı adımlar yalnız mobilitede |
-| YAZIO'yu incele | Somut istek yok, ayrıntı sorulacak |
+| Kiloyu silmeden yazma, önceki değer silik | **Yapıldı** |
+| Seti sola kaydırıp silme | **Yapıldı**, Geri al ile |
+| Set numarasından tür seçme | **Yapıldı:** ısınma, normal, tükeniş, drop |
+| Sağ üstte bağımsız sayaç | **Yapıldı** |
+| Hareketin animasyonu ve yapılış adımları | Animasyon **yapıldı** (iki poz sırayla); yazılı adımlar antrenmanda hâlâ yok |
+| YAZIO'yu incele | Arama ve tek dokunuşla ekleme **yapıldı**; sahibi arkadaşına sordu |
+
+**Onaylanan dört öneri (23 Aralık, v96'ya eklendi):** setlerin altında "+ Isınma" · besin ekleyince "Yedim deyince sayılır" · antrenmanda değiştirilen hareket için bitirirken "Programda da kalsın mı?" · 0 kg: ağırlıksız harekette "Vücut", ötekilerde geçen seferki kilo silik ve ✓ ile kaydedilir.
+**Bilinen küçük eksik:** 320 px ekranda yazı boyutu "En büyük" iken kilo kutusunda "102,5" kırpılır, alt menü yazıları birbirine değer.
+
+**v96'yı telefonda deneme (burada denenemeyenler):** gerçek iPhone klavyesinde set yazma, besin arama, Profil kutuları · kilit ekranında "Sıradaki" yazısı · parmakla set kaydırma.
 
 ## Durdurulan
 
@@ -61,7 +66,7 @@ Kontrol v94 üzerinde yapıldı; düzeltmeler aynı gün v95'te.
 | # | Bulgu | Durum |
 |---|---|---|
 | 1 | Destek sayfası App Store kullanıcısına yanlış bilgi veriyordu (kilitliyken sayaç, güncelleme) | **Düzeltildi (v95)**, yayına gönderilmeyi bekliyor |
-| 2 | Kod deposu herkese açık | Bekliyor: önce sahibin yedeği, sonra onay |
+| 2 | Kod deposu herkese açık | Bekliyor: yedek alındı; 1.0.1 sorunsuz çalışınca, onayla |
 | 3 | Hata bildirmek için GitHub hesabı gerekiyor | **Düzeltildi (v95):** aykplusapp@gmail.com destek ve gizlilik sayfasında |
 | 4 | Eski testler Windows'ta ortam ayarı istiyordu; testler yavaştı | **Düzeltildi:** `npm run test:hepsi`, iki motor aynı anda |
 | 5 | Ekran kontrolü ara sıra sahte fark gösteriyordu | **Düzeltildi:** görseller yüklenip çizilmeden çekim yapılmıyor |

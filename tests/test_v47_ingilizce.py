@@ -357,7 +357,8 @@ try:
     pg.evaluate("$('setBf').value = '99'; $('setBf').dispatchEvent(new Event('change'))"); pg.wait_for_timeout(120)
     check("Yağ oranı %3 ile %60 arasında olmalı; eski değer geri geldi." in pg.evaluate("$('toastWrap').textContent"), "tr: yağ oranı hata bildirimi aynı")
     # --- İngilizce
-    pg.evaluate("setLang('en')"); pg.wait_for_timeout(200)
+    pg.evaluate("$('toastWrap').innerHTML = ''; setLang('en')")   # önceki dilde çıkmış bildirim kalmasın
+    pg.wait_for_timeout(200)
     check(pg.evaluate("$('pfWeight').value") == '80.5', "en: kilo kutusu yeni dile göre yenilendi (80.5)")
     pg.evaluate("$('pfScroll').scrollTop = 0"); pg.screenshot(path=os.path.join(SHOTS, "v47_profil_en_ust.png"))
     pf_free("en: Profil (boş ölçü, kurtarma kartı görünür)")

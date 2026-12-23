@@ -426,11 +426,13 @@ function animFromPath(path) {
   return el || null;
 }
 document.addEventListener("click", e => {
-  const btn = e.target instanceof Element ? e.target.closest("button[onclick]") : null;
+  let btn = e.target instanceof Element ? e.target.closest("button[onclick]") : null;
   if (!btn) return;
-  const m = /^\s*(\w+)\(/.exec(btn.getAttribute("onclick") || "");
+  const code = btn.getAttribute("onclick") || "", m = /^\s*(\w+)\(/.exec(code);
   const sel = m && ANIM_DEL_ROWS[m[1]];
   if (!sel || !animOK()) return;
+  if (!commitBeforeClick(e, btn)) return;   // v96: açık kutudaki sayı önce kaydedilir
+  if (!btn.isConnected) btn = [...document.querySelectorAll("button[onclick]")].find(b => b.offsetParent && b.getAttribute("onclick") === code) || btn;
   const row = btn.closest(sel);
   if (!row) return;
   e.preventDefault(); e.stopImmediatePropagation();

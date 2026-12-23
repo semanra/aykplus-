@@ -111,8 +111,8 @@ AYK+ is for general information only and is not medical advice. Talk to a doctor
 
 **1.0.1 (hazır, gönderilmedi):**
 
-**TR:** Destek sayfası yenilendi: bildirimler, iCloud yedeği ve yeni telefona geçiş artık daha açık anlatılıyor. Küçük iyileştirmeler.
-**EN:** Updated support page with clearer help on notifications, iCloud backup and moving to a new phone. Small improvements.
+**TR:** Set girişi çok daha hızlı: eski kiloyu silmeden yaz, kilo sonraki setlere geçsin, istediğin seti sola kaydırıp sil. Isınma, tükeniş ve drop setleri işaretle. Isınma setlerini tek dokunuşla ekle. Makine doluysa hareketi yalnız bugün için değiştir. Ağırlıksız setlerde "Vücut" yazıyor. Hareket görselleri artık hareketli, kilit ekranında sıradaki set yazıyor. Besin ararken sonuçlar hemen kutunun altında; son eklediklerini tek dokunuşla ekle. Klavye açılınca ekran düzenli kalıyor. Destek sayfası yenilendi.
+**EN:** Logging sets is much faster: type over the old weight, it carries to your next sets, and swipe left to delete any set. Mark warm-up, failure and drop sets. Add warm-up sets with one tap. If a machine is busy, swap the exercise just for today. Bodyweight sets show as BW. Exercise pictures now move, and the lock screen shows your next set. Food results appear right under the search box, and recent foods are one tap away. The screen stays tidy when the keyboard opens. Updated support page.
 
 ## 6. Bağlantılar
 
