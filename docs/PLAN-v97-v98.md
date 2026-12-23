@@ -50,3 +50,14 @@
 | Yeni: `iphone-denetcisi` | Bildirim, dosya açma, widget, Sağlık: Swift, yetkiler, Apple kuralları |
 
 Denetçiler yalnız rapor verir. Her özellik: plan → test → kod → ilgili denetçiler → düzeltme → yerelde commit. Sürüm sonunda bütün testler, simülasyonlar, `yayin-denetcisi`.
+
+## Ek (23 Aralık 2026): Liquid Glass menü, ada, iPhone özellikleri
+
+Kullanıcı ada / kilit ekranı ve öteki iPhone özelliklerini kabul etti; Liquid Glass menüyü istiyor (yöntem konuşuluyor). **Hâlâ "başla" bekleniyor.** Örnek görsel: Masaüstü, "AYK+ alt menü ve ada önerisi.png".
+
+- **Alt menü, 1.0.2:** havada duran cam görünüm, kendi CSS'imiz (bütün iPhone'lar ve web). Kaydırınca küçülme yok (sekme değiştirmek bir dokunuş uzar).
+- **Alt menü, 1.1:** iOS 26+ için Apple'ın gerçek camı, KENDİ Swift eklentimizle (`UIGlassEffect`); hazır eklenti kullanılmaz. Eski iOS ve web'de CSS sürümü kalır. Dikkat: yerel menü web görünümünün üstünde durur; pencere, klavye, Profil açılınca gizlenmeli. Gerçek iPhone'da denenmeden yayınlanmaz.
+- **Simgeye basılı tutma, 1.0.2:** Antrenmanı başlat, Besin ekle, Su ekle.
+- **Ada ve kilit ekranı, 1.1:** +15 sn / Dinlenmeyi atla; antrenman boyunca açık (sıradaki set, set sayısı, geçen süre; Apple sınırı 8 saat); Seti tamamla; Apple Watch / CarPlay küçük görünümü; iOS 27 yatay ada. Düğmeler iOS 17+.
+- **Seti tamamla kuralı:** kilit ekranından gelen işlem sıraya yazılır, uygulama bir kez işler; çift kayıt ve kayıp olmaz. `veri-bekcisi` + `iphone-denetcisi` birlikte bakar.
+- **Siri, Kısayollar, Denetim Merkezi, 1.1:** su ekle, antrenmanı başlat.
