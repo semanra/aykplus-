@@ -170,15 +170,25 @@ function normalizeExercise(ex) {
   return ex;
 }
 
-// v97: hatırlatma ayarı (52-hatirlatma.js). Bozuk alan varsayılana döner; gün listesi hiç boş kalmaz.
-const REM_KEYS = ["workout", "weigh", "supp"];
-const REM_DEF = { workout: { days: [1, 3, 5], at: "18:00" }, weigh: { days: [1], at: "08:00" }, supp: { days: [1, 2, 3, 4, 5, 6, 7], at: "09:00" } };
+// v97: hatırlatma ayarı (52-hatirlatma.js, ekranı 54). Bozuk alan varsayılana döner; gün listesi hiç boş kalmaz.
+// workout | weigh | am | mid | pm: { on, days (1 = Pzt … 7), at "SS:DD" }; am / mid / pm (sabah / gün içi / akşam takviyesi)
+// ayrıca add / skip: takviyenin kendi zamanına uymayan elle seçimler (takviye kimlikleri). water: { on, days, from, to, every (saat) }
+const REM_KEYS = ["workout", "weigh", "am", "mid", "pm", "water"], REM_SUPP_KEYS = ["am", "mid", "pm"], REM_EVERY = [2, 3, 4], REM_ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
+const REM_DEF = { workout: { days: [1, 3, 5], at: "18:00" }, weigh: { days: [1], at: "08:00" }, am: { days: REM_ALL_DAYS, at: "09:00" }, mid: { days: REM_ALL_DAYS, at: "17:00" }, pm: { days: REM_ALL_DAYS, at: "22:00" },
+  water: { days: REM_ALL_DAYS, from: "10:00", to: "20:00", every: 3 } };
+function remTimeOk(v) { return typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v); }
 function normReminders(r) {
-  const out = {};
+  const out = {}, ids = v => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === "string" && x))].slice(0, 60) : [];
   REM_KEYS.forEach(k => {
     const x = isObj(r) && isObj(r[k]) ? r[k] : {}, d = REM_DEF[k];
-    const days = Array.isArray(x.days) ? [1, 2, 3, 4, 5, 6, 7].filter(n => x.days.includes(n)) : [];
-    out[k] = { on: x.on === true, days: days.length ? days : d.days.slice(), at: typeof x.at === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.at) ? x.at : d.at };
+    const days = Array.isArray(x.days) ? REM_ALL_DAYS.filter(n => x.days.includes(n)) : [];
+    const o = out[k] = { on: x.on === true, days: days.length ? days : d.days.slice() };
+    if (k === "water") {
+      o.from = remTimeOk(x.from) ? x.from : d.from; o.to = remTimeOk(x.to) ? x.to : d.to;
+      if (o.to < o.from) [o.from, o.to] = [o.to, o.from];
+      o.every = REM_EVERY.includes(x.every) ? x.every : d.every;
+    } else o.at = remTimeOk(x.at) ? x.at : d.at;
+    if (REM_SUPP_KEYS.includes(k)) { o.add = ids(x.add); o.skip = ids(x.skip).filter(id => !o.add.includes(id)); }
   });
   return out;
 }
@@ -398,6 +408,7 @@ function normalizeStateInner(raw) {
     const d = s.dailyLogs[k];
     if (!isObj(d)) { delete s.dailyLogs[k]; return; }
     if (d.meals != null) { if (Array.isArray(d.meals)) d.meals = normMealList(d.meals); else delete d.meals; }
+    if (d.suppIds != null) { if (Array.isArray(d.suppIds)) d.suppIds = d.suppIds.filter(x => typeof x === "string" && x).slice(0, 60); else delete d.suppIds; }   // v97: "Yeni gün"den önce alınan takviyeler
     if (d.added != null) {   // v85: geçmiş güne sonradan eklenenler (bozuk girdi atılır, değer uydurulmaz)
       const a = Array.isArray(d.added) ? d.added.filter(isObj).map(e => {
         const o = { n: String(e.n == null ? "" : e.n).slice(0, 80), k: Math.max(0, num(e.k, 0)), p: Math.max(0, num(e.p, 0)), c: Math.max(0, num(e.c, 0)), f: Math.max(0, num(e.f, 0)) };

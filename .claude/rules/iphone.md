@@ -5,6 +5,7 @@ paths:
   - "src/app/43-*.js"
   - "src/app/44-*.js"
   - "src/app/45-*.js"
+  - "src/app/5[02-4]-*.js"
   - "scripts/native.mjs"
   - "codemagic.yaml"
   - "capacitor.config.json"
@@ -25,3 +26,6 @@ paths:
 - **Dosyalar:** `42-yerel` (`isNative`/`capPlugin`/`nativeShareFile`, `applyZoom`, `diagLog`) · `43-icloud` (`AykICloudPlugin.swift`) · `44-etiket-oku` (`AykOcrPlugin.swift`) · `45-sayac-yerel` (`AykLivePlugin.swift` + uzantı `ios/App/AykSayac/`).
 - Telefon dışına OTOMATİK yedek web sürümünde mümkün değil; iPhone uygulamasında iCloud.
 - (v96) `AykSayacAttributes.ContentState.next` (isteğe bağlı): kilit ekranında "Sıradaki: …" (`ntNextText()`); metin değişince `nativeTimerNext()` bildirimi ve sayacı yeniden kurar.
+- **Hatırlatmalar (v97, `52-hatirlatma.js` + ekranı `54-hatirlatma-ekrani.js`):** `state.settings.reminders` = workout / weigh / am / mid / pm / water (`normReminders`, 01-temel.js). Tek tek bildirim kurulur (kimlik 7100–7155, en çok 56; su, öteki hatırlatmalar yer isterse 20'ye iner), haftalık tekrar yok: o gün iş yapıldıysa (`remDone`) kurulmaz ve yazı güncel kalır. `remPlan()` listeyi, `remTexts()` yazıları üretir (birkaç çeşit, güne göre döner). Yalnız değişen kurulur (`remSent`), önce yenisi kurulur sonra fazlası silinir. Uygulama uzun süre açılmazsa kurulu olanlar bitince hatırlatma durur. İzin yalnız kullanıcı anahtar açınca (veya açık ayarla ekran açılınca) sorulur.
+- **Takviye vakti (v97):** `remSuppSlot` takviyenin kendi zamanından bulur; ekrandaki elle seçim `add` / `skip` kimlikleriyle saklanır, bir takviye tek vakitte durur, Beslenme'de zamanı değişince elle seçim silinir (`remSuppFree`).
+- **Dışarıdan giriş (v97, `AykEntryPlugin.swift`):** simge kısayolları, `.aykprogram` dosyası ve `openSettings`. İstek Swift'te saklanır, JS `take()` ile bir kez alır; dosya kurulum veya zorunlu soru bitene kadar `progPending`'de bekler.

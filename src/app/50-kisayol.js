@@ -17,6 +17,7 @@ function quickItems() {
 }
 // renderAll'dan çağrılır; yalnız liste değişince (dil, kurulum) Swift'e gider
 function quickSync() {
+  if (progPending) progRetry();   // kurulum veya soru bitti: bekleyen program dosyası
   const p = quickPlugin();
   if (!p || !p.setItems) return;
   const items = quickItems(), sig = JSON.stringify(items);
@@ -63,6 +64,7 @@ async function quickTake() {
   let r = null;
   try { r = await p.take(); } catch (e) { return; }
   if (r && r.type) quickRun(String(r.type));
+  if (r && r.program) progTake(r.program);   // dokunulan .aykprogram dosyası (55-program-ekrani.js)
 }
 // bootApp'in sonunda
 function quickBoot() {

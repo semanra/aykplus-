@@ -184,7 +184,12 @@ const ICON = {
   sun: "M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z",
   zap: "M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z",
   moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
-  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2"
+  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2",
+  // v97
+  bell: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4", bellOff: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4M4 3.5l16.5 17",
+  dumbbell: "M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11", drop: "M12 3.5c3 3.8 5.8 6.9 5.8 10.4a5.8 5.8 0 0 1-11.6 0c0-3.5 2.8-6.6 5.8-10.4z",
+  scale: "M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4zM7.5 9.5a6.4 6.4 0 0 1 9 0M12 11.5l1.6-2.4",
+  list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", import: "M12 3v12M7 10l5 5 5-5M5 14v6h14v-6"
 };
 function svgI(name, size = 20, sw = 2) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[name]}"></path></svg>`;
@@ -205,6 +210,7 @@ function startWorkout() {
   window.scrollTo(0, 0);
   renderAll();
 }
+function dayChipName(name) { const a = name.split(":")[0], m = name.match(/ \(\d+\)$/); return m && !a.endsWith(m[0]) ? a + m[0] : a; }   // v97: "1. GÜN: Üst (2)" → "1. GÜN (2)", iki aynı düğme olmasın
 function exitActiveWorkout() { state.gymActive = false; window.scrollTo(0, 0); renderAll(); }
 
 function gymSubNav() {
@@ -247,7 +253,7 @@ function gymTodayHtml() {
   const wVol = weekLogs.reduce((a, l) => a + num(l.volume), 0);
   const wMin = weekLogs.reduce((a, l) => a + num(l.durationMin), 0);
   const last = state.workoutLogs[state.workoutLogs.length - 1];
-  const dayChips = state.workoutDays.map((d, i) => `<button onclick="selectWorkoutDay(${i})" class="shrink-0 h-11 px-3.5 rounded-full text-[13px] ${i === state.activeWorkoutDayIdx ? "bg-[var(--t-text)] text-[var(--t-bg)] font-bold" : "bg-[var(--t-elev)] text-[var(--t-text2)] font-semibold"}">${esc(d.name.split(":")[0])}${i === nIdx ? ' <span class="t-accent">•</span>' : ""}</button>`).join("");
+  const dayChips = state.workoutDays.map((d, i) => `<button onclick="selectWorkoutDay(${i})" class="shrink-0 h-11 px-3.5 rounded-full text-[13px] ${i === state.activeWorkoutDayIdx ? "bg-[var(--t-text)] text-[var(--t-bg)] font-bold" : "bg-[var(--t-elev)] text-[var(--t-text2)] font-semibold"}">${esc(dayChipName(d.name))}${i === nIdx ? ' <span class="t-accent">•</span>' : ""}</button>`).join("");
 
   return `
     <div class="grid grid-cols-7 gap-1.5">${strip}</div>
@@ -411,7 +417,7 @@ function exRightText(ex) {
 function gymProgramHtml() {
   const day = activeDay();
   const nIdx = nextDayIdx();
-  const chips = state.workoutDays.map((d, i) => `<button onclick="selectWorkoutDay(${i})" class="shrink-0 h-11 px-4 rounded-full text-[13px] ${i === state.activeWorkoutDayIdx ? "bg-[var(--t-text)] text-[var(--t-bg)] font-bold" : "bg-[var(--t-surface)] border border-[var(--t-line)] text-[var(--t-text2)] font-semibold"}">${esc(d.name)}${i === nIdx ? ` <span class="text-[11px] font-bold" style="color:#1FD1C1">${t("SIRADA")}</span>` : ""}</button>`).join("");
+  const chips = state.workoutDays.map((d, i) => `<button onclick="selectWorkoutDay(${i})" data-day-chip="${i}" class="shrink-0 h-11 px-4 rounded-full text-[13px] ${i === state.activeWorkoutDayIdx ? "bg-[var(--t-text)] text-[var(--t-bg)] font-bold" : "bg-[var(--t-surface)] border border-[var(--t-line)] text-[var(--t-text2)] font-semibold"}">${esc(d.name)}${i === nIdx ? ` <span class="text-[11px] font-bold" style="color:#1FD1C1">${t("SIRADA")}</span>` : ""}</button>`).join("");
   const ssI = ssInfo(day);   // v75
   const rows = day.exercises.map((ex, i) => {
     const eq = equipOf(ex);
@@ -441,10 +447,11 @@ function gymProgramHtml() {
       <div id="progExList" class="space-y-2">${rows || `<div class="t-card-flat rounded-2xl p-6 text-center text-sm t-muted">${t("Bu günde henüz hareket yok.")}</div>`}</div>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <button onclick="openExercisePicker()" class="t-btn h-12 rounded-xl text-[14px]">${t("+ Kütüphaneden ekle")}</button>
-      <button onclick="openExerciseModal({ name: '', kind: 'weight' })" class="t-btn-outline h-12 rounded-xl text-[14px]">${t("Özel hareket")}</button>
+      <button onclick="openExercisePicker()" class="t-btn min-h-[48px] px-2 py-1.5 leading-tight rounded-xl text-[14px]">${t("+ Kütüphaneden ekle")}</button>
+      <button onclick="openExerciseModal({ name: '', kind: 'weight' })" class="t-btn-outline min-h-[48px] px-2 py-1.5 leading-tight rounded-xl text-[14px]">${t("Özel hareket")}</button>
     </div>
-    ${day.exercises.length ? `<button onclick="startWorkout()" class="t-btn-ghost w-full h-12 rounded-xl text-[14px] flex items-center justify-center gap-2">${svgI("play", 16)} ${t("Bu antrenmanı başlat")}</button>` : ""}`;
+    ${day.exercises.length ? `<button onclick="startWorkout()" class="t-btn-ghost w-full h-12 rounded-xl text-[14px] flex items-center justify-center gap-2">${svgI("play", 16)} ${t("Bu antrenmanı başlat")}</button>` : ""}
+    ${progEndHtml()}`;
 }
 
 // --- Vücut haritası ---
@@ -714,13 +721,14 @@ function openExSheet(exIdx) {
     plateSub = r.ok && r.list.length ? wTxt(t("{w} kg: her tarafa {list}", { w: fmtKg(Wd), list: r.list.map(fmtKg).join(" + ") })) : t("Isınma setleri ve plaka dağılımı");
   } else if (ex.kind === "weight" && usesLevels(ex)) plateSub = levelListOf(ex) ? t("Isınma setleri ve makine kademeleri") : t("Önce kademeleri tanımla");
   const item = (fn, icon, label, sub, extra = "") => `<button onclick="closeModal('exSheet'); ${fn}" class="w-full min-h-[60px] rounded-2xl px-2.5 py-2 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left ${extra}">
-      <span class="w-10 h-10 shrink-0 rounded-xl bg-[var(--t-elev2)] flex items-center justify-center" style="color:#1FD1C1">${svgI(icon, 20, 1.9)}</span>
+      <span class="w-10 h-10 shrink-0 rounded-xl bg-[var(--t-elev2)] flex items-center justify-center" style="color:var(--t-acc-text)">${svgI(icon, 20, 1.9)}</span>
       <span class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="text-[15px] font-semibold">${label}</span>${sub ? `<span class="text-xs t-muted truncate">${esc(sub)}</span>` : ""}</span>
       <span class="t-dim">${svgI("chevR", 18)}</span></button>`;
   $("exSheetBody").innerHTML = `
     <div class="px-1 pb-2"><div class="text-xl font-bold">${esc(exNameL(ex.name))}</div>
       <div class="text-[13px] t-muted">${esc([muscleL(muscleOf(ex)), targetL(ex.targetInfo), ex.kind !== "cardio" ? t("Dinlenme {n} sn", { n: String(ex.rest ?? state.settings.restSec) }) : ""].filter(Boolean).join(" · "))}</div></div>
     ${exImgBigHtml(ex.name, "exSheetImg", "mb-1")}
+    ${exGuideRowHtml(ex.name)}
     ${item(`openExNote(${exIdx})`, "talk", exNote(ex.name) ? t("Notu düzenle") : t("Not ekle"), exNote(ex.name) || t("Koltuk ayarı, tutuş, kademe…"))}
     ${item(`openExerciseChart(${exIdx})`, "chart", t("İlerleme grafiği"), t("Tahmini 1RM ve son kayıtlar"))}
     ${ex.kind === "weight" && eq !== "bodyweight" ? item(`openPlateTool(${exIdx})`, "calc", eq === "plates" ? t("Plaka ve ısınma") : t("Kademe ve ısınma"), plateSub) : ""}
@@ -732,7 +740,7 @@ function openExSheet(exIdx) {
       <button onclick="closeModal('exSheet'); moveExercise(${exIdx}, 1)" ${last ? "disabled" : ""} class="min-h-[52px] rounded-2xl bg-[var(--t-elev0)] flex items-center justify-center gap-2 text-[14px] font-semibold ${last ? "opacity-30" : ""}">${svgI("down", 18)} ${t("Aşağı taşı")}</button>
     </div>
     ${ex.sets.length > 1 ? item(`removeLastSetFromExercise(${exIdx})`, "minus", ex.kind === "cardio" ? t("Son bölümü sil") : t("Son seti sil"), `${ex.sets.length} → ${ex.sets.length - 1}`) : ""}
-    <button onclick="closeModal('exSheet'); removeExercise(${exIdx})" class="w-full min-h-[60px] rounded-2xl px-2.5 py-2 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left mt-1" style="color:#FF8A8A">
+    <button onclick="closeModal('exSheet'); removeExercise(${exIdx})" class="w-full min-h-[60px] rounded-2xl px-2.5 py-2 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left mt-1" style="color:var(--t-danger-text)">
       <span class="w-10 h-10 shrink-0 rounded-xl bg-[var(--t-danger-bg)] flex items-center justify-center">${svgI("trash", 20, 1.9)}</span>
       <span class="flex-1 flex flex-col gap-0.5"><span class="text-[15px] font-semibold">${t("Hareketi kaldır")}</span><span class="text-xs t-muted">${t("6 saniye içinde geri alınabilir")}</span></span></button>
     <button onclick="closeModal('exSheet')" class="w-full h-[52px] rounded-2xl bg-[var(--t-elev2)] font-bold text-[15px] mt-2">${t("Kapat")}</button>`;

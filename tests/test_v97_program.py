@@ -57,7 +57,8 @@ try:
     pg.evaluate("t => { uncheckAllSets(); progAdd(progRead(t).days); renderAll(); offerUndo('x'); }", txt)
     names = pg.evaluate("state.workoutDays.map(d => d.name)")
     check(len(names) == 2 * n and names[n] == names[0] + " (2)" and len(set(names)) == 2 * n, "günler sona eklendi, aynı ad (2) aldı")
-    check(pg.evaluate("state.activeWorkoutDayIdx") == n and pg.evaluate("new Set(state.workoutDays.map(d => d.id)).size") == 2 * n, "ilk yeni gün seçildi, kimlikler benzersiz")
+    check(pg.evaluate("state.activeWorkoutDayIdx") == 0 and pg.evaluate("new Set(state.workoutDays.map(d => d.id)).size") == 2 * n, "kendi günün seçili kaldı, kimlikler benzersiz")
+    check(pg.evaluate("state.workoutDays.map(d => dayChipName(d.name))")[n] == "1. GÜN (2)", "Bugün'deki gün düğmesi de (2) gösterir")
     same = pg.evaluate("JSON.stringify(normalizeState(JSON.parse(JSON.stringify(state))).workoutDays) === JSON.stringify(state.workoutDays)")
     check(same, "eklenen günler kayıt denetiminden değişmeden geçer")
     pg.click("#toastWrap [data-undo] button"); pg.wait_for_timeout(80)
@@ -86,6 +87,7 @@ try:
     big = R(H([{"name": "a", "ex": [{"n": "Squat", "s": 3, "t": x} for x in ("99999999999999999999", "2026", 1e20, "500–900", 8)]}]))["days"][0]["exercises"]
     check([(e["sets"][0]["target"], e["sets"][0]["reps"]) for e in big] == [("8–12", 8)] * 4 + [("8", 8)], "saçma tekrar sayısı alınmaz")
     check(ex[0]["note"] == "" and ex[0]["sets"][0]["kg"] == 0 and ex[3]["sets"][0]["sec"] == 3600 and ex[2]["sets"][0]["min"] == 30, "dosyadaki kilo ve not yok sayılır")
+    check(pg.evaluate("t => { const k = clone(state.workoutDays), i = state.activeWorkoutDayIdx; state.workoutDays = [{ id: 'bos', name: 'Boş', exercises: [] }]; state.activeWorkoutDayIdx = 0; progAdd(progRead(t).days); const r = state.activeWorkoutDayIdx; state.workoutDays = k; state.activeWorkoutDayIdx = i; return r; }", txt) == 1, "programı boş olan kullanıcıda gelen ilk gün seçilir")
     pg.evaluate("ds => { progAdd(ds); state.activeWorkoutDayIdx = state.workoutDays.length - 1; switchTab('gym'); setGymView('program'); setGymView('today'); setGymView('program'); }", evil["days"]); pg.wait_for_timeout(120)
     check(pg.evaluate("window.__x") is None and pg.evaluate("document.querySelectorAll('#tabGym img[src=x]').length") == 0, "kötü niyetli ad ekranda çalışmaz")
     pg.evaluate("startWorkout()"); pg.wait_for_timeout(100)

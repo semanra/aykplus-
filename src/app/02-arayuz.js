@@ -69,10 +69,10 @@ function openModal(id) {
   if (wasHidden && typeof animSheetIn === "function") animSheetIn(m);   // v57 ANİM: pencereler
   toastPlace();
 }
-function closeModal(id) { const m = $(id); m.classList.add("hidden"); m.classList.remove("flex"); toastPlace(); }
+function closeModal(id) { const m = $(id); m.classList.add("hidden"); m.classList.remove("flex"); toastPlace(); if (progPending) progRetry(); }
 document.addEventListener("click", e => {
   const el = e.target;
-  if (el && el.id && ["customFoodModal", "pickerModal", "exerciseModal", "chartModal", "calModal", "recapModal", "exSheet", "mealModal", "shopModal", "finishModal"].includes(el.id)) closeModal(el.id);
+  if (el && el.id && ["customFoodModal", "pickerModal", "exerciseModal", "chartModal", "calModal", "recapModal", "exSheet", "mealModal", "shopModal", "finishModal", "programModal", "exInfoModal"].includes(el.id)) closeModal(el.id);
   if (el && el.id === "docModal") closeDocPage();   // v93
 });
 
@@ -382,9 +382,10 @@ function checkNewDay() {
 
 async function manualNewDay() {
   if (!(await askConfirm(t("Yeni güne geçilsin mi?"), t("Su, takviye, öğün ve mobilite tikleri sıfırlanır. Bugünün özeti Beslenme → Geçmiş'e kaydedilir."), t("Yeni güne geç")))) return;
-  const key = state.today || logicalToday();
+  const key = state.today || logicalToday(), prev = state.dailyLogs[key];
+  const took = [...new Set([...(prev && Array.isArray(prev.suppIds) ? prev.suppIds : []), ...state.supplementList.filter(x => state.supplements[x.id]).map(x => x.id)])];   // v97: alınan takviye aynı gün yeniden hatırlatılmaz
   archiveDay(key);
-  if (state.dailyLogs[key]) { state.dailyLogs[key].manual = true; state.dailyLogs[key].split = true; markPartDirty("dailyLogs"); }   // v36: gece yarısı bu özet ezilmesin; v90: sonradan yenenler üstüne eklenir (archiveDay)
+  if (state.dailyLogs[key]) { state.dailyLogs[key].manual = true; state.dailyLogs[key].split = true; state.dailyLogs[key].suppIds = took; markPartDirty("dailyLogs"); }   // v36: gece yarısı bu özet ezilmesin; v90: sonradan yenenler üstüne eklenir (archiveDay)
   resetDaily();
   state.today = logicalToday();
   renderAll();

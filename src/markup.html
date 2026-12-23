@@ -809,6 +809,49 @@
       .pv { display: block; font-size: 11px; letter-spacing: -.03em; line-height: 1.3; } .pv-btn { padding: 0; margin: 0; }
       .eff-btn { font-size: 12px; } input.n-amt.big { width: 84px; } }
     :root { --eff-1: #4ADE80; --eff-2: #1FD1C1; --eff-3: #FBBF24; --eff-4: #FF7A7F; }
+    /* v97 PROGRAM GÖNDER / EKLE: aydınlıkta parlak turkuaz ve bembeyaz zemin göz yoruyordu → gri zemin, beyaz satır, koyu turkuaz */
+    .pg-sheet { --pg-row: var(--t-elev0); } html.light .pg-sheet { --w-sheet: var(--t-bg); --pg-row: var(--t-surface); }   /* zemini genel pencere kuralı --w-sheet ile boyar */
+    html.light .pg-sheet .t-btn-ghost { background: var(--t-elev2); }
+    .pg-row { width: 100%; min-height: 60px; border-radius: 16px; padding: 11px 14px; display: flex; align-items: flex-start; gap: 13px; text-align: left; background: var(--pg-row); }
+    .pg-ck { width: 26px; height: 26px; flex: none; margin-top: 1px; border-radius: 9px; box-shadow: inset 0 0 0 2px var(--t-faint); display: grid; place-items: center; color: transparent; }
+    .pg-row[aria-checked="true"] .pg-ck { background: var(--d-tq); color: var(--d-on-tq); box-shadow: none; } .pg-row[aria-checked="false"] > span + span { opacity: .86; }
+    .pg-names { font-size: 13px; line-height: 1.5; color: var(--t-muted); overflow-wrap: anywhere; }
+    .pg-btn { background: var(--d-tq); color: var(--d-on-tq); font-weight: 800; } .pg-btn:disabled { background: var(--t-elev2); color: var(--t-dim); }
+    html.anim-on .pg-ck, html.anim-on .pg-btn { transition: background-color .18s, color .18s; } html.anim-on .pg-row > span + span { transition: opacity .18s; }
+    /* v97 YAPILIŞ ADIMLARI (56-hareket-bilgi.js) */
+    .ex-guide { background: var(--t-elev0); border-radius: 16px; } .m-guide.ex-guide-b { background: none; margin: 0; padding: 0 14px 14px; }
+    .m-guide.ex-guide-in { background: var(--t-elev0); margin-top: 0; border-radius: 16px; padding: 12px 14px 14px; }
+    :is(.ex-guide-b, .ex-guide-in) ol { margin-left: 22px; } :is(.ex-guide-b, .ex-guide-in) li { padding-left: 4px; } :is(.ex-guide-b, .ex-guide-in) li + li { margin-top: 6px; }
+    :is(.ex-guide-b, .ex-guide-in) li::marker { color: var(--t-acc-text); font-weight: 800; } :is(.ex-guide-b, .ex-guide-in) .m-guide-w { margin-top: 10px; }
+    .ex-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; font-size: 14px; } .ex-info dt { color: var(--t-muted); } .ex-info dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+    .ex-info-img { max-width: 320px; }
+    /* v97 HATIRLATMALAR (54-hatirlatma-ekrani.js) */
+    .pf-row.hidden { display: none; }
+    .rem-row + .rem-row { border-top: 1px solid var(--t-line); }
+    .rem-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #remDenied:empty { display: none; } .rem-warn { color: var(--t-warn-mid) !important; }
+    .rem-chev { flex: none; color: var(--t-dim); opacity: 0; }
+    .rem-row.on .rem-chev { opacity: 1; } .rem-row.open .rem-chev { transform: rotate(180deg); }
+    .rem-row.on .rem-ic { background: var(--t-text); color: var(--t-bg); }
+    .rem-fold, .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; } .rem-fold > div, .fold > div { overflow: hidden; min-height: 0; }
+    .rem-row.open > .rem-fold, .fold.open { grid-template-rows: 1fr; visibility: visible; }
+    .rem-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 -2px; }
+    .rem-day { min-height: 46px; padding: 2px; }
+    .rem-day > span { display: flex; align-items: center; justify-content: center; height: 42px; border-radius: 12px; background: var(--t-elev2); color: var(--t-muted); font-size: 14px; font-weight: 600; }
+    .rem-day[aria-pressed="true"] > span { background: var(--t-text); color: var(--t-bg); font-weight: 800; }
+    @media (max-width: 374px) { .rem-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    #profilePage input.rem-time { width: calc(120px * var(--fs, 1)); flex: none; height: 48px; font-weight: 700; text-align: center; -webkit-appearance: none; appearance: none; }
+    .rem-time::-webkit-calendar-picker-indicator { display: none; } .rem-time::-webkit-datetime-edit, .rem-time::-webkit-date-and-time-value { text-align: center; }
+    .rem-chip { min-height: 44px; max-width: 100%; padding: 6px 14px 6px 10px; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; background: var(--t-elev2); color: var(--t-muted); font-size: 14px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+    .rem-chip > i { width: 20px; height: 20px; flex: none; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--t-faint); display: grid; place-items: center; color: transparent; }
+    .rem-chip[aria-pressed="true"] { color: var(--t-text); } .rem-chip[aria-pressed="true"] > i { background: var(--t-text); color: var(--t-bg); box-shadow: none; }
+    .rem-prev { display: flex; align-items: flex-start; gap: 11px; padding: 11px 13px; border-radius: 20px; background: var(--t-well); border: 1px solid var(--t-line); }
+    .rem-prev img { flex: none; border-radius: 9px; } .rem-prev b { display: block; font-size: 14.5px; font-weight: 700; color: var(--t-text); }
+    .rem-prev span span { display: block; font-size: 14px; line-height: 1.35; color: var(--t-text2); overflow-wrap: anywhere; }
+    html.anim-on .rem-fold, html.anim-on .fold { transition: grid-template-rows .32s cubic-bezier(.22, 1, .36, 1), visibility .32s; }
+    html.anim-on .rem-chev, html.anim-on .fold-chev { transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .2s; }
+    html.anim-on .rem-ic, html.anim-on .rem-day > span, html.anim-on .rem-chip, html.anim-on .rem-chip > i { transition: background-color .2s, color .2s; }
+    .fold-chev.open { transform: rotate(180deg); }
     html.light { --eff-1: #15803D; --eff-2: #0E7C72; --eff-3: #92500A; --eff-4: #BE123C; }
     #exSheetBody { padding-bottom: max(0px, calc(1rem - env(safe-area-inset-bottom, 0px))); }   /* ana ekran çizgisi olmayan iPhone'da son düğme kenara yapışmasın */
     #brandTag.hidden { display: none; }
@@ -1345,6 +1388,24 @@
     </div>
   </div>
 
+  <!-- v97: programı gönder / program ekle (55-program-ekrani.js) -->
+  <input id="progFile" type="file" accept=".aykprogram,application/json,application/octet-stream" class="hidden" onchange="progFile(event)" />
+  <div id="programModal" class="fixed inset-0 bg-black/70 hidden items-end justify-center z-50">
+    <div role="dialog" aria-labelledby="progTitle" class="sheet pg-sheet w-full max-w-lg border-t border-[var(--t-line)] rounded-t-[28px] text-[var(--t-text)] flex flex-col" style="max-height: 88vh;">
+      <div class="w-10 h-1.5 rounded-full bg-[var(--t-line2)] mx-auto mt-2.5 mb-3 shrink-0"></div>
+      <div id="progBody" class="flex-1 min-h-0 overflow-y-auto px-4 pb-3"></div>
+      <div id="progFoot" class="shrink-0 px-4 pt-3 pb-4 border-t border-[var(--t-line)]"></div>
+    </div>
+  </div>
+  <!-- v97: hareket bilgisi (56-hareket-bilgi.js) -->
+  <div id="exInfoModal" class="fixed inset-0 bg-black/70 hidden items-end justify-center z-50">
+    <div role="dialog" aria-labelledby="exInfoTitle" class="sheet w-full max-w-lg bg-[var(--t-surface)] border-t border-[var(--t-line)] rounded-t-[28px] text-[var(--t-text)] flex flex-col" style="max-height: 88vh;">
+      <div class="w-10 h-1.5 rounded-full bg-[var(--t-line2)] mx-auto mt-2.5 mb-3 shrink-0"></div>
+      <div id="exInfoBody" class="flex-1 min-h-0 overflow-y-auto px-4 pb-3"></div>
+      <div id="exInfoFoot" class="shrink-0 px-4 pt-3 pb-4 border-t border-[var(--t-line)]"></div>
+    </div>
+  </div>
+
   <!-- BARKOD OKUMA (beslenme temasında) -->
   <div id="barcodeModal" class="fixed inset-0 bg-black/80 hidden items-end md:items-center justify-center z-50">
     <div role="dialog" aria-labelledby="bcTitle" class="sheet n-sheet w-full md:max-w-md rounded-t-[28px] md:rounded-[28px] flex flex-col" style="max-height: 94vh;">
@@ -1623,6 +1684,10 @@
             <span class="pf-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5c-1.6-1.9-4.6-2.3-6.1-.8C3.6 9 4.1 14.3 6.6 17.6c1.4 1.9 3.4 2.4 5.4 1.4 2 1 4 .5 5.4-1.4 2.5-3.3 3-8.6.7-10.9-1.5-1.5-4.5-1.1-6.1.8z"></path><path d="M12 7.5c0-2 1-3.6 3-4.3"></path></svg></span>
             <span class="min-w-0 flex-1"><b data-t="Beslenme">Beslenme</b><small data-t="Gün geçişi, bulunamayan aramalar">Gün geçişi, bulunamayan aramalar</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[var(--t-dim)]" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
           </button>
+          <button type="button" class="hidden pf-row" data-pf-open="rem" data-native-only onclick="pfOpen('rem')">
+            <span class="pf-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"></path></svg></span>
+            <span class="min-w-0 flex-1"><b data-t="Hatırlatmalar">Hatırlatmalar</b><small data-t="Antrenman, tartı, takviye, su">Antrenman, tartı, takviye, su</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[var(--t-dim)]" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
           <button type="button" class="pf-row" data-pf-open="data" onclick="pfOpen('data')">
             <span class="pf-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.8"></ellipse><path d="M5 6v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6M5 12v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6"></path></svg></span>
             <span class="min-w-0 flex-1"><b data-t="Veri ve yedekleme">Veri ve yedekleme</b><small data-t="Yedek dosyası, iç yedekler, kayıt alanı">Yedek dosyası, iç yedekler, kayıt alanı</small></span><i id="pfNavBkDot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--t-line2)]" aria-hidden="true"></i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[var(--t-dim)]" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
@@ -1862,6 +1927,9 @@
           </div>
         </section>
         </div>
+
+        <!-- v97: içerik 54-hatirlatma-ekrani.js'te çizilir (yalnız iPhone uygulaması) -->
+        <div class="pf-sec" data-pf-sec="rem"><div id="remBox" class="hidden flex flex-col gap-6" data-native-only></div></div>
 
         <div class="pf-sec space-y-6" data-pf-sec="data">
         <section class="space-y-2.5" aria-labelledby="pfH6">

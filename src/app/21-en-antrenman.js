@@ -303,7 +303,21 @@ Object.assign(EN, {
   "Geri alınamadı: hareket değişmiş": "Couldn't undo: the exercise has changed",
 });
 
-// v97: programı arkadaşına gönderme
+// v97: programı arkadaşına gönderme, yapılış adımları
 Object.assign(EN, {
-  "{n}. gün": "Day {n}",
+  "{n}. gün": "Day {n}", "Tüm program": "Whole program",
+  "Programı gönder": "Send program", "Program ekle": "Add program", "Göndereceğin günleri seç.": "Choose the days to send.",
+  "Kiloların, notların ve geçmişin gitmez.": "Your weights, notes and history are not sent.",
+  "Kendi programın silinmez, bu günler sona eklenir.": "Your own program stays. These days are added at the end.",
+  "Gün seç": "Choose a day", "{n} günü gönder": { one: "Send {n} day", other: "Send {n} days" }, "{n} günü ekle": { one: "Add {n} day", other: "Add {n} days" },
+  "{n} gün eklendi": { one: "{n} day added", other: "{n} days added" },
+  "Programın boş": "Your program is empty", "Göndermek için önce en az bir güne hareket ekle.": "To send it, add an exercise to at least one day first.",
+  "AYK-program-{d}": "AYK-program-{d}", "AYK+ antrenman programı": "AYK+ training program",
+  "Dosya oluşturulamadı. Yeniden dene.": "Couldn't create the file. Try again.",
+  "Program hazır. Arkadaşın dosyaya dokunup AYK+ ile açsın.": "Program ready. Your friend can tap the file and open it with AYK+.",
+  "Program açılamadı": "Couldn't open the program", "Bu dosya bir AYK+ programı değil.": "This file is not an AYK+ program.",
+  "Bu dosya bir program olamayacak kadar büyük.": "This file is too large to be a program.",
+  "Bu program AYK+'ın daha yeni bir sürümüyle hazırlanmış. Uygulamayı güncelleyip yeniden dene.": "This program was made with a newer version of AYK+. Update the app and try again.",
+  "{n} adım ve dikkat notu": { one: "{n} step and a safety note", other: "{n} steps and a safety note" },
+  "Ana kas": "Main muscle", "Yardımcı|kas": "Also works", "Son yapılan": "Last time", "Programa ekle": "Add to program"
 });

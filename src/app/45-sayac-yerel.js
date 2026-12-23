@@ -24,7 +24,7 @@ async function ntEnsurePermission(LN) {
     let p = await LN.checkPermissions();
     if (p && p.display === "granted") return true;
     if (p && p.display === "denied") {
-      if (!ntPermAsked) { ntPermAsked = true; toast(t("Bildirimler kapalı; dinlenme bitince haber veremem. iPhone Ayarlar → AYK+ → Bildirimler'den açabilirsin."), "error"); }
+      if (!ntPermAsked) { ntPermAsked = true; toast(t("Bildirimler kapalı; dinlenme bitince haber veremem. iPhone'da Ayarlar → Bildirimler → AYK+ yolundan açabilirsin."), "error"); }
       return false;
     }
     if (ntPermAsked) return false;

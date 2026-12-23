@@ -110,6 +110,7 @@ function progAdd(days) {
     names.add(lowerL(name).trim());
     state.workoutDays.push({ id: "day_p" + tag + "_" + i, name, exercises: clone(d.exercises) });
   });
-  if (!workoutInProgress() && !state.gymActive) state.activeWorkoutDayIdx = first;
+  const cur = activeDay();
+  if (!workoutInProgress() && !state.gymActive && !(cur && cur.exercises.length)) state.activeWorkoutDayIdx = first;   // kendi günün seçili kalır; yalnız programın boşsa gelen gün seçilir
   return days.length;
 }

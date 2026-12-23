@@ -3,7 +3,7 @@
 # Kullanım: python scripts/kontrol/html_enjeksiyon.py
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from ortak import server, TEST_INIT
+from ortak import server, TEST_INIT, REM_ON, REM_OFF
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 
 def P(tag):   # her alan için ayrı izlenebilir parça (tırnak türleri dahil)
@@ -36,6 +36,8 @@ STEPS = [
   "openSwap(1, 0, 'day')", "closeModal('pickerModal'); openShopList()", "closeModal('shopModal'); openRecipeModal('custom_recipe_y')",
   "closeModal('recipeModal'); openFreeMeal(0)", "closeModal('freeMealModal'); openMealModal(0)", "closeModal('mealModal'); editCustomFood('custom_x')",
   "closeModal('customFoodModal'); switchTab('gym'); setGymView('today')", "setGymView('program')", "setGymView('library')", "setGymView('history')",
+  "setGymView('program'); openProgSend()", "progOpen(JSON.stringify(progPack(state.workoutDays)))", "closeModal('programModal'); openExInfo(activeDay().exercises[0].name)",   # v97
+  "closeModal('exInfoModal'); openExSheet(0)", "closeModal('exSheet')",
   "startWorkout()", "openEditExercise(0)", "closeModal('exerciseModal'); openExerciseChart(0)", "closeModal('chartModal'); openExercisePicker()",
   "closeModal('pickerModal'); state.gymActive = false; setGymView('history'); openShareCard(state.workoutLogs.length - 1)",
   "closeModal('chartModal'); switchTab('mobility')", "mobOpenRoutine(mobRoutines()[0].id)", "mobEdit(true)",
@@ -43,6 +45,7 @@ STEPS = [
   "mobBack(); mobTimerStart(state.mobilityRoutine.routines[0].items[0].id)", "mobTimerClose(); mobSesStart(mobRoutines()[0].id)", "mobSesFinish()",
   "mobTimerClose(); switchTab('progress'); setProgressView('genel')",
   "setProgressView('kilo')", "setProgressView('guc')", "setProgressView('beslenme')", "openProfile()",
+  REM_ON + "pfOpen('rem'); ['am', 'mid', 'pm'].forEach(k => { state.settings.reminders[k].on = true; }); remPick('pm', state.supplementList.length - 1); remTap('pm')", REM_OFF,   # v97
   "hideProfile(); offerUndo(state.meals[0].title + ' silindi')", "void uiAsk({ title: state.meals[0].title, message: state.workoutDays[0].name, ok: 'Tamam' })",
 ]
 FIELDS = ["food", "cat", "recipe", "meal", "note", "est", "combo", "day", "ex", "exnote", "logday", "supp", "suppTime", "suppUnit", "suppNote", "mob", "mobnote", "mobroutine", "miss", "wdate", "snap"]

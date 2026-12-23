@@ -149,13 +149,13 @@ function libRowHtml(n, inDay) {
   const meta = last ? t("Son: {s} · {d}", { s: sessionSummary(last), d: fmtDate(last.ts) }) : t("Henüz yapılmadı");
   const fav = isFavExercise(n), js = esc(JSON.stringify(n));
   return `<div data-lib-row class="t-card-flat rounded-2xl min-h-[72px] pl-3.5 pr-1.5 py-2 flex items-center gap-2">
-      ${exThumbHtml(n, "w-[76px] h-[43px] -ml-1.5")}
+      <button type="button" onclick="openExInfo(${js})" data-lib-open aria-haspopup="dialog" class="flex-1 min-w-0 min-h-[56px] flex items-center gap-2 text-left">${exThumbHtml(n, "w-[76px] h-[43px] -ml-1.5")}
       <span class="flex-1 min-w-0 flex flex-col gap-1">
         <span class="text-[15px] font-bold">${esc(exNameL(n))}</span>
         <span class="text-xs t-muted truncate">${esc(meta)}</span>
         ${exNoteLine(n)}
         ${inDay.has(exKey(n)) ? `<span class="self-start text-[11px] font-bold px-2 py-0.5 rounded-full border border-[var(--t-panel-line)] bg-[var(--t-panel)]" style="color:var(--t-acc-text)">${t("PROGRAMDA")}</span>` : ""}
-      </span>
+      </span></button>
       <button onclick="libToggleFav(${js})" data-fav data-fav-key="${esc(exKey(n))}" aria-pressed="${fav}" aria-label="${esc(fav ? t("Favorilerden çıkar") : t("Favorilere ekle"))}" class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${fav ? "text-[var(--t-warn-mid)]" : "t-dim"}"><svg width="20" height="20" viewBox="0 0 24 24" fill="${fav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${ICON.star}"/></svg></button>
       <button onclick="openExerciseModal({ name: ${js}, kind: detectKind(${js}) })" aria-label="${t("{name} hareketini {day} gününe ekle", { name: esc(exNameL(n)), day: esc(activeDay().name) })}" class="t-btn-outline w-11 h-11 shrink-0 rounded-xl flex items-center justify-center">${svgI("plus", 20, 2.4)}</button>
     </div>`;

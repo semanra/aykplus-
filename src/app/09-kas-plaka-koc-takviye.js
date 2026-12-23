@@ -829,10 +829,9 @@ async function setSuppTime(i, v) {
   if (v === "custom") {
     const l = await askText(t("Özel zaman etiketi"), s.time === "custom" ? s.timeLabel || "" : "", t("örn: Öğle yemeğiyle"));
     if (l === null) { renderAll(); return; }
-    s.time = "custom";
-    s.timeLabel = l.trim().slice(0, 24) || t("Özel");
-  } else if (SUPP_TIMES.some(x => x[0] === v)) { s.time = v; delete s.timeLabel; }
-  else { delete s.time; delete s.timeLabel; }
+    remSuppRetime(s, () => { s.time = "custom"; s.timeLabel = l.trim().slice(0, 24) || t("Özel"); });   // v97: hatırlatması da yeni vaktine geçer
+  } else if (SUPP_TIMES.some(x => x[0] === v)) remSuppRetime(s, () => { s.time = v; delete s.timeLabel; });
+  else remSuppRetime(s, () => { delete s.time; delete s.timeLabel; });
   renderAll();
 }
 async function addSupp() {

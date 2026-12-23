@@ -103,10 +103,10 @@ function renderAbout() {
 // başlık bölüm adını yazar, Geri ana ekrana döner. Alan kimlikleri ve otomatik kayıt değişmedi. window.AYK_PF_FLAT (yalnız
 // testler): bütün bölümler eskisi gibi alt alta (eski testler alanları doğrudan doldurur).
 let pfSec = "";
-const PF_SEC_KEYS = ["me", "body", "app", "train", "nutri", "data", "about"];
+const PF_SEC_KEYS = ["me", "body", "app", "train", "nutri", "rem", "data", "about"];   // rem: v97, yalnız iPhone uygulaması
 function pfSecTitle(k) {
   return ({ me: t("Kişisel bilgiler"), body: t("Kilo ve hedefler"), app: t("Görünüm ve dil"), train: t("Antrenman ve mobilite"),
-    nutri: t("Beslenme"), data: t("Veri ve yedekleme"), about: t("Hakkında") })[k] || "";
+    nutri: t("Beslenme"), rem: t("Hatırlatmalar"), data: t("Veri ve yedekleme"), about: t("Hakkında") })[k] || "";
 }
 function pfFlat() { return window.AYK_PF_FLAT === true; }
 function pfApplyView() {
@@ -119,7 +119,9 @@ function pfApplyView() {
 }
 function pfOpen(k) {
   if (!PF_SEC_KEYS.includes(k)) return;
+  if (k === "rem" && !isNative()) return;
   pfSec = k; pfApplyView();
+  if (k === "rem") { remFold = ""; remRender(); remScreenBack(); }   // v97
   if (pfFlat()) { const x = document.querySelector('#profilePage [data-pf-sec="' + k + '"]'); if (x) x.scrollIntoView({ block: "start" }); return; }
   $("pfScroll").scrollTop = 0;
 }
@@ -206,7 +208,7 @@ function pfDeficit(d) {
   renderAll();
 }
 function openProfile(sec) {
-  pfSec = PF_SEC_KEYS.includes(sec) ? sec : "";
+  pfSec = PF_SEC_KEYS.includes(sec) && (sec !== "rem" || isNative()) ? sec : "";
   if ($("pfSearch")) { $("pfSearch").value = ""; pfSearchInput(); }
   fillProfileFields();
   renderAbout();
@@ -249,6 +251,7 @@ function profileUnitUI() {
 }
 function renderProfile() {
   pfApplyView();   // v59
+  remRender();   // v97
   renderProfileSummary();
   renderPfGoal();
   profileUnitUI();
@@ -540,10 +543,11 @@ function renderSnapList() {
       </div>`).join("") : `<p class="text-[13px] text-[var(--t-dim)]">${t("İlk iç yedek yarın oluşacak.")}</p>`;
   });
 }
+function remOldBackup(raw) { return !(isObj(raw) && isObj(raw.settings) && isObj(raw.settings.reminders)); }   // v97'den eski yedek hatırlatma ayarı bilmez: şu anki ayar durur, sessizce kapanmaz
 async function aykSnapRestore(key) {
   const json = await aykSnapJson(key); if (!json) return;
   let next;
-  try { next = normalizeState(JSON.parse(json)); } catch (e) { sayAlert(t("Yedek okunamadı"), t("Bu iç yedek okunamadı; mevcut verilerin değişmedi.")); return; }
+  try { const raw = JSON.parse(json), old = remOldBackup(raw); next = normalizeState(raw); if (old) next.settings.reminders = clone(state.settings.reminders); } catch (e) { sayAlert(t("Yedek okunamadı"), t("Bu iç yedek okunamadı; mevcut verilerin değişmedi.")); return; }
   if (!(await askConfirm(t("Bu hâle dönülsün mü?"), t("Bütün verilerin bu yedekteki hâline döner. İstersen hemen ardından Geri al ile vazgeçebilirsin."), t("Bu hâle dön"), true))) return;
   await storageSnapshotNow();   // dönmeden önceki hâl de iç yedekte kalsın
   snapshot();
@@ -588,7 +592,7 @@ async function restoreFromText(text, opts = {}) {
   if (!looksLikeBackup(parsed)) { sayAlert(t("Yedek tanınmadı"), t("Bu bir AYK+ yedeği değil.")); return false; }
   if (!opts.onboarding && !(await askConfirm(t("Yedek geri yüklensin mi?"), t("Mevcut tüm verilerin bu yedekle DEĞİŞTİRİLECEK. Devam edilsin mi?"), t("Geri yükle"), true))) return false;
   let next;
-  try { next = normalizeState(parsed); } catch (e) { console.error(e); sayAlert(t("Yedek okunamadı"), t("Yedek dosyası bozuk görünüyor; mevcut verilerin değiştirilmedi.")); return false; }
+  try { const old = remOldBackup(parsed); next = normalizeState(parsed); if (old && !opts.onboarding) next.settings.reminders = clone(state.settings.reminders); } catch (e) { console.error(e); sayAlert(t("Yedek okunamadı"), t("Yedek dosyası bozuk görünüyor; mevcut verilerin değiştirilmedi.")); return false; }
   // v41: geri yüklemeden önceki hâl iç yedekte. v82: yazılamazsa sessizce sürmez; kullanıcı açıkça onaylarsa devam
   if (!(await storageSnapshotNow()) && !opts.onboarding
     && !(await askConfirm(t("Önceki hâl yedeklenemedi"), t("Şu anki verilerin iç yedeğe kaydedilemedi. Geri yüklersen önceki hâle dönemezsin. Önce Yedekle ile dosya alman önerilir. Yine de devam edilsin mi?"), t("Yine de geri yükle"), true))) return false;

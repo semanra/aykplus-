@@ -7,6 +7,7 @@ import Capacitor
 //   setItems({ items: [{ type, title, subtitle?, icon }] })   kısayol listesi (uygulamanın dilinde)
 //   take() -> { type, program }   bekleyen istekleri verir ve siler; istek yoksa "".
 //       program = dosyanın metni; dosya okunamadıysa veya çok büyükse "!" (JS nazikçe söyler)
+//   openSettings()   iPhone Ayarlar'da AYK+ bildirim sayfasını açar (bildirim izni kapalıyken, kullanıcı dokununca)
 //   "entry" olayı: yeni istek geldi (veri taşımaz, JS take() çağırır)
 // İstek burada saklandığı için uygulama kapalıyken gelen kısayol, sayfa hazır olunca işlenir ve bir kez işlenir.
 @objc(AykEntryPlugin)
@@ -15,7 +16,8 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "AykEntry"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "setItems", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise)
     ]
 
     // Yalnız ana iş parçacığında okunur ve yazılır.
@@ -86,6 +88,21 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             UIApplication.shared.shortcutItems = items
             call.resolve()
+        }
+    }
+
+    @objc func openSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let address: String
+            if #available(iOS 16.0, *) {
+                address = UIApplication.openNotificationSettingsURLString
+            } else {
+                address = UIApplication.openSettingsURLString   // iOS 15: uygulamanın ayar sayfası (Bildirimler orada)
+            }
+            guard let url = URL(string: address) else { call.reject("url"); return }
+            UIApplication.shared.open(url, options: [:]) { ok in
+                if ok { call.resolve() } else { call.reject("open") }
+            }
         }
     }
 

@@ -64,6 +64,9 @@ SEED = r"""() => {
 # (ad, js) — sırayla çalışır; her adım bir öncekinin üstüne. Pencereler dahil 36 ekran.
 # Profil tam ekran bir pencere; kendi içinde kayar (sayfa görüntüsüne alt kısmı girmez) — orta ve alt bölümler ayrıca çekilir
 PF_SCROLL = "const sc = [...document.querySelectorAll('#profilePage *')].find(e => e.scrollHeight > e.clientHeight + 10 && getComputedStyle(e).overflowY !== 'visible'); if (sc) sc.scrollTop = (sc.scrollHeight - sc.clientHeight) * %s"
+# v97: hatırlatma ekranı yalnız iPhone uygulamasında var; çekim için bir anlığına uygulamadaymış gibi açılır, sonraki adım geri alır
+REM_ON = "window.Capacitor = { isNativePlatform: () => true, Plugins: {} }; document.querySelectorAll('[data-native-only]').forEach(e => e.classList.remove('hidden')); state.settings.reminders = normReminders({ workout: { on: true }, am: { on: true }, water: { on: true } }); "
+REM_OFF = "delete window.Capacitor; state.settings.reminders = normReminders({}); document.querySelectorAll('[data-native-only]').forEach(e => e.classList.add('hidden')); "
 SCREENS = [
   ("n-bugun", "switchTab('nutrition'); setNutriView('today')"),
   ("n-menu", "setNutriView('menus')"),
@@ -80,11 +83,15 @@ SCREENS = [
   ("n-toast", "uiDialogDone(false); toast('Deneme bildirimi', 'ok', { label: 'Geri al', fn: () => {} })"),
   ("g-bugun", "document.getElementById('toastWrap').innerHTML=''; switchTab('gym'); setGymView('today')"),
   ("g-program", "setGymView('program')"),
-  ("g-kutuphane", "setGymView('library')"),
-  ("g-gecmis", "setGymView('history')"),
+  ("g-program-gonder", "openProgSend(); progToggle(1)"),   # v97
+  ("g-program-ekle", "closeModal('programModal'); progOpen(JSON.stringify(progPack(state.workoutDays.slice(0, 2))))"),   # v97
+  ("g-kutuphane", "if ($('programModal')) closeModal('programModal'); setGymView('library')"),
+  ("g-hareket-bilgi", "openExInfo('Barbell Bench Press')"),   # v97
+  ("g-gecmis", "if ($('exInfoModal')) closeModal('exInfoModal'); setGymView('history')"),
   ("g-aktif", "setGymView('today'); startWorkout()"),
   ("g-set-turu", "activeDay().exercises[0].sets[0].tp = 'w'; renderAll(); openSetSheet(0, 1)"),   # v96
   ("g-hizli-sayac", "closeModal('exSheet'); openQuickTimer()"),   # v96
+  ("g-hareket-adim", "closeModal('exSheet'); openExSheet(0); exGuideToggle(document.querySelector('#exSheet [data-ex-guide] button'))"),   # v97
   ("g-sayac", "closeModal('exSheet'); delete activeDay().exercises[0].sets[0].tp; renderAll(); startTimer(90)"),
   ("g-hareket-modal", "openEditExercise(0)"),
   ("g-grafik-modal", "closeModal('exerciseModal'); openExerciseChart(0)"),
@@ -123,7 +130,9 @@ SCREENS = [
   ("profil-gorunum", "pfOpen('app')"),
   ("profil-antrenman", "pfOpen('train')"),
   ("profil-beslenme", "pfOpen('nutri')"),
-  ("profil-veri", "pfOpen('data')"),
+  ("profil-hatirlatma", REM_ON + "pfOpen('rem'); remTap('am')"),   # v97
+  ("profil-hatirlatma-su", "remTap('water'); $('pfScroll').scrollTop = 9999"),
+  ("profil-veri", REM_OFF + "pfOpen('data')"),
   ("profil-hakkinda2", "pfOpen('about')"),
   # v67: paylaşım penceresi (Antrenman'dan, son antrenman). Listenin sonunda; görünür alan çekilir (sabit katman).
   ("paylas-harita", "closeProfile(); switchTab('gym'); window.scrollTo(0, 0); void openShareCard(state.workoutLogs.length - 1); return new Promise(r => { const w = () => document.querySelector('#shareTrack [data-share-tpl] img[src]') ? setTimeout(r, 350) : setTimeout(w, 50); w(); })"),
@@ -140,8 +149,8 @@ GORSEL_BEKLE = """async () => {
   await Promise.all(im.map(i => Promise.race([i.complete ? i.decode().catch(() => {}) : new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); }), new Promise(r => setTimeout(r, 4000))])));
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 }"""
-PF_VIEW_ONLY = ("paylas-", "en-paylas-", "en-u-paylas", "profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-veri", "profil-hakkinda2", "en-pf-")
-SCREEN_ROOT = {**{k: "#profilePage" for k in ("profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-veri", "profil-hakkinda2")}, "profil": "#profilePage", "profil-orta": "#profilePage", "profil-alt": "#profilePage", "m-sayac": "#mobTimer",
+PF_VIEW_ONLY = ("paylas-", "en-paylas-", "en-u-paylas", "profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-hatirlatma", "profil-veri", "profil-hakkinda2", "en-pf-")
+SCREEN_ROOT = {**{k: "#profilePage" for k in ("profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-hatirlatma", "profil-hatirlatma-su", "profil-veri", "profil-hakkinda2")}, "profil": "#profilePage", "profil-orta": "#profilePage", "profil-alt": "#profilePage", "m-sayac": "#mobTimer",
                "m-seans-tekrar": "#mobTimer", "m-seans-sure": "#mobTimer", "m-bitis": "#mobTimer", "paylas-harita": "#shareModal", "paylas-foto": "#shareModal", "paylas-liste": "#shareModal"}
 
 # v47: İngilizce ölçüm ekranları (piksel karşılaştırması YOK, yalnız taşma / 44 px / okunurluk). setLang('en') ile açılır.
@@ -166,7 +175,9 @@ EN_SCREENS = [
   ("en-g-bugun", "void closeProfile(); document.getElementById('toastWrap').innerHTML=''; switchTab('gym'); setGymView('today')"),
   ("en-g-aktif", "startWorkout(); toggleSetDone(0, 0)"),
   ("en-g-program", "state.gymActive = false; stopTimer(); setGymView('program')"),
-  ("en-g-hareketler", "setGymView('library'); selectMuscle('Arka Bacak & Kalça')"),
+  ("en-g-program-gonder", "openProgSend()"),   # v97
+  ("en-g-hareket-bilgi", "closeModal('programModal'); openExInfo('Barbell Bench Press')"),
+  ("en-g-hareketler", "closeModal('exInfoModal'); setGymView('library'); selectMuscle('Arka Bacak & Kalça')"),
   ("en-g-gecmis", "selectMuscle(null); setGymView('history')"),
   ("en-g-hareket", "setGymView('today'); openEditExercise(0); const q = document.getElementById('exEquip'); q.value = 'stack'; q.dispatchEvent(new Event('change', { bubbles: true }))"),
   ("en-g-plaka", "closeModal('exerciseModal'); openPlateTool(0)"),
@@ -202,12 +213,13 @@ EN_SCREENS = [
   ("en-pf-ana", "closeProfile(); window.AYK_PF_FLAT = false; openProfile()"),
   ("en-pf-hedef", "pfOpen('body')"),
   ("en-pf-antrenman", "pfOpen('train')"),
-  ("en-pf-veri", "pfOpen('data')"),
+  ("en-pf-hatirlatma", REM_ON + "pfOpen('rem'); remTap('am')"),   # v97
+  ("en-pf-veri", REM_OFF + "pfOpen('data')"),
   # v67: paylaşım penceresi İngilizce (metrik, sonra imperial)
   ("en-paylas-harita", "closeProfile(); switchTab('gym'); window.scrollTo(0, 0); void openShareCard(state.workoutLogs.length - 1); return new Promise(r => { const w = () => document.querySelector('#shareTrack [data-share-tpl] img[src]') ? setTimeout(r, 350) : setTimeout(w, 50); w(); })"),
   ("en-u-paylas", "closeShare(); setUnits('imperial'); void openShareCard(state.workoutLogs.length - 1); return new Promise(r => { const w = () => document.querySelector('#shareTrack [data-share-tpl] img[src]') ? setTimeout(r, 350) : setTimeout(w, 50); w(); })"),
 ]
-EN_ROOT = {"en-pf-ana": "#profilePage", "en-pf-hedef": "#profilePage", "en-pf-antrenman": "#profilePage", "en-pf-veri": "#profilePage", "en-profil": "#profilePage", "en-profil-orta": "#profilePage", "en-profil-alt": "#profilePage", "en-m-seans": "#mobTimer", "en-m-bitis": "#mobTimer",
+EN_ROOT = {"en-pf-ana": "#profilePage", "en-pf-hedef": "#profilePage", "en-pf-antrenman": "#profilePage", "en-pf-hatirlatma": "#profilePage", "en-pf-veri": "#profilePage", "en-profil": "#profilePage", "en-profil-orta": "#profilePage", "en-profil-alt": "#profilePage", "en-m-seans": "#mobTimer", "en-m-bitis": "#mobTimer",
            "en-u-profil": "#profilePage", "en-u-profil-orta": "#profilePage", "en-paylas-harita": "#shareModal", "en-u-paylas": "#shareModal"}
 # v44: kurulum ekranları. TEST_INIT OLMADAN, temiz depoda açılır (gerçek yeni kurulum yolu). Sırayla; her adım öncekinin üstüne.
 ONBOARD_SCREENS = [

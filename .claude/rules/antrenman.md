@@ -5,6 +5,7 @@ paths:
   - "src/app/10-*.js"
   - "src/app/21-*.js"
   - "src/app/3[0-9]-*.js"
+  - "src/app/5[1356]-*.js"
   - "src/app/45-*.js"
   - "tests/test_v10*.py"
   - "tests/test_v23*.py"
@@ -28,3 +29,5 @@ paths:
 - **0 kg (v96):** kayıt hep `kg: 0`; `canBodyweight(ex)` (ad kalıbı `BW_YES` / `BW_NO` veya ekipman vücut ağırlığı) ise kutuda ve özetlerde "Vücut" (`kgBox`, `kgTxt`). Değilse geçen seferki kilo silik görünür, ✓ onu yazar (`setKgFill`); elle yazılan 0 `s.z = 1` ile korunur, bitince silinir. Yeni bir 0 kg gösterimi `kgTxt` kullanır.
 - **+ Isınma (v96):** `quickWarmup(exIdx)`; öneri `warmupSets` (bar) / `warmupLevels` (kademe), öneri yoksa tek boş ısınma seti. İlk çalışma seti yapılınca düğme kalkar.
 - **İki poz (v96, `47-poz.js`):** `exPoseHtml(ad)`; yeni hareket görseli eklenince `python scripts/gorsel/poz.py` ile tabloyu yenile.
+- **Programı gönder / ekle (v97, `53-program.js` kurallar, `55-program-ekrani.js` pencere `#programModal`):** dosyaya yalnız gün, hareket, set sayısı, hedef, dinlenme, kas ve süperset gider; kilo, not, kademe ve geçmiş ASLA. Gelen dosya `progRead` ile doğrulanır, günler sona eklenir, Geri al vardır. Pencere rengi `--d-tq` / `--d-on-tq` (aydınlıkta parlak turkuaz göz yoruyordu).
+- **Yapılış adımları (v97, metin `51-hareket-rehberi.js`, ekran `56-hareket-bilgi.js`):** `exGuide(ad)` yalnız kütüphane adlarında dolu; özel ad ve kardiyoda bölüm çizilmez. Yeni hareket eklenince TR + EN adım yaz, `spor-egitmeni`'ne denetlet. Hareketler listesinde satıra dokunmak bilgi penceresini açar (`#exInfoModal`).

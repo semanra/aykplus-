@@ -128,7 +128,7 @@ async function ocrScan(source) {
     const c = String((e && (e.code || e.message)) || e);
     if (/cancel/i.test(c)) return;
     diagLog("etiket-oku", e);
-    sayAlert(t("Etiket okunamadı"), /denied|izin|permission/i.test(c) ? t("Kamera izni yok. iPhone Ayarlar → AYK+ → Kamera'yı aç.") : t("Fotoğraf işlenemedi. Değerleri elle yazabilirsin."));
+    sayAlert(t("Etiket okunamadı"), /denied|izin|permission/i.test(c) ? t("Kamera izni yok. iPhone'da Ayarlar → Gizlilik ve Güvenlik → Kamera yolundan AYK+'ı aç.") : t("Fotoğraf işlenemedi. Değerleri elle yazabilirsin."));
     return;
   }
   ocrApply(parseLabelLines(res && res.lines));

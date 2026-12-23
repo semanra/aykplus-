@@ -64,7 +64,9 @@ VISIT = r"""async () => {
     "switchTab('gym'); setGymView('today')", "setGymView('program')", "setGymView('library')", "setGymView('history')", "startWorkout()",
     "state.gymActive = false; switchTab('mobility')", "(r => r && r.items[0] && mobOpen(r.items[0].id))(mobRoutines()[0])", "mobAddOpen()",
     "switchTab('progress'); setProgressView('genel')", "setProgressView('kilo')", "setProgressView('guc')", "setProgressView('beslenme')",
-    "openProfile()", "hideProfile(); switchTab('nutrition'); openShopList()", "closeModal('shopModal'); checkNewDay()"
+    "switchTab('gym'); openExSheet(0)", "closeModal('exSheet'); openExInfo((activeDay().exercises[0] || { name: 'x' }).name)", "closeModal('exInfoModal'); if (state.workoutDays.some(d => d.exercises.length)) { openProgSend(); progRead(JSON.stringify(progPack(state.workoutDays))); closeModal('programModal'); }",   // v97
+    "openProfile()", "window.Capacitor = { isNativePlatform: () => true, Plugins: {} }; try { pfOpen('rem'); REM_KEYS.forEach(k => { remR(k).on = true; }); remRender(); if (remPlan().some(x => !x.title || !x.body || !(x.at > Date.now()))) throw new Error('bozuk hatırlatma'); } finally { delete window.Capacitor; }",   // v97
+    "hideProfile(); switchTab('nutrition'); openShopList()", "closeModal('shopModal'); checkNewDay()"
   ];
   for (const s of steps) { try { new Function(s)(); } catch (e) { errs.push(s.slice(0, 40) + " → " + String(e && e.message || e).slice(0, 120)); } }
   return errs;
