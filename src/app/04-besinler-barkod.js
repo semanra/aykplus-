@@ -531,7 +531,7 @@ async function startScan() {
     wrap.classList.add("hidden");
     const name = e && e.name;
     bcStatus(name === "NotAllowedError" || name === "SecurityError"
-      ? isNative() ? t("Kamera izni yok. iPhone'da Ayarlar → Gizlilik ve Güvenlik → Kamera yolundan AYK+'ı aç.")   // v97
+      ? isNative() ? t("Kamera izni yok. iPhone'da Ayarlar → Gizlilik ve Güvenlik → Kamera yolundan AYK+'ı aç.") + " " + t("Numarayı aşağıya elle de yazabilirsin.")   // v97
         : t("Kamera izni verilmedi. iPhone'da Ayarlar → Safari → Kamera'dan izin verebilirsin. Numarayı aşağıya elle de yazabilirsin.")
       : name === "NotFoundError" || name === "OverconstrainedError"
         ? t("Kamera bulunamadı. Barkod numarasını aşağıya elle yazabilirsin.")

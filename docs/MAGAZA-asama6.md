@@ -109,7 +109,12 @@ AYK+ is for general information only and is not medical advice. Talk to a doctor
 **TR:** Hata düzeltmeleri ve iyileştirmeler.
 **EN:** Bug fixes and improvements.
 
-**1.0.1 (hazır, gönderilmedi):**
+**1.1 (taslak; v98 özellikleri eklenecek, kullanıcı görecek):**
+
+**TR:** Hatırlatmalar geldi: antrenman, tartı, sabah ve akşam takviyelerin ve su için günü ve saati sen seç (Profil → Hatırlatmalar). 187 harekette artık adım adım yapılışı ve dikkat edeceğin nokta yazıyor. Programını arkadaşına gönder, onunkini kendi programına ekle; kiloların ve notların gitmez. Uygulama simgesine basılı tutunca antrenmanı başlat, besin veya su ekle. Yeni geçişler ve küçük düzeltmeler.
+**EN:** Reminders are here: pick the days and times for training, weigh-ins, morning and evening supplements, and water (Profile → Reminders). 187 exercises now have step-by-step instructions and a key point to watch. Send your program to a friend or add theirs to yours; your weights and notes are never included. Touch and hold the app icon to start a workout, add food or log water. New transitions and small fixes.
+
+**1.0.1 (23 Aralık 2026'da incelemeye gönderildi):**
 
 **TR:** Set girişi çok daha hızlı: eski kiloyu silmeden yaz, kilo sonraki setlere geçsin, istediğin seti sola kaydırıp sil. Isınma, tükeniş ve drop setleri işaretle. Isınma setlerini tek dokunuşla ekle. Makine doluysa hareketi yalnız bugün için değiştir. Ağırlıksız setlerde "Vücut" yazıyor. Hareket görselleri artık hareketli, kilit ekranında sıradaki set yazıyor. Besin ararken sonuçlar hemen kutunun altında; son eklediklerini tek dokunuşla ekle. Klavye açılınca ekran düzenli kalıyor. Destek sayfası yenilendi.
 **EN:** Logging sets is much faster: type over the old weight, it carries to your next sets, and swipe left to delete any set. Mark warm-up, failure and drop sets. Add warm-up sets with one tap. If a machine is busy, swap the exercise just for today. Bodyweight sets show as BW. Exercise pictures now move, and the lock screen shows your next set. Food results appear right under the search box, and recent foods are one tap away. The screen stays tidy when the keyboard opens. Updated support page.

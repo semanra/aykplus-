@@ -1,6 +1,6 @@
 # Plan: v97 (App Store 1.0.2) ve v98 (App Store 1.1)
 
-23 Aralık 2026. Kullanıcı fikirleri kabul etti (yapılış adımları, hatırlatmalar, program gönderme, widget, Apple Sağlık). App Store puan isteği ertelendi. Kademeli yayın yok, normal yayın. **Geliştirme, kullanıcı "başla" deyince başlar.**
+23 Aralık 2026. Kullanıcı fikirleri kabul etti (yapılış adımları, hatırlatmalar, program gönderme, widget, Apple Sağlık). App Store puan isteği ertelendi. Kademeli yayın yok, normal yayın. **Kullanıcı kararı (23 Aralık 2026): ayrı 1.0.2 yok; v97, v98 ve küçük işler tek güncellemede, App Store 1.1 olarak çıkar. v97 kodu bitti. Yayından sonra kod deposu gizlenir (ayrı onay), sonra yeni fikirler konuşulur.**
 
 ## v97 → 1.0.2 (yeni Apple yetkisi gerekmez)
 
@@ -62,3 +62,12 @@ Kullanıcı ada / kilit ekranı ve öteki iPhone özelliklerini kabul etti; Liqu
 - **Ada ve kilit ekranı, 1.1:** +15 sn / Dinlenmeyi atla; antrenman boyunca açık (sıradaki set, set sayısı, geçen süre; Apple sınırı 8 saat); Seti tamamla; Apple Watch / CarPlay küçük görünümü; iOS 27 yatay ada. Düğmeler iOS 17+.
 - **Seti tamamla kuralı:** kilit ekranından gelen işlem sıraya yazılır, uygulama bir kez işler; çift kayıt ve kayıp olmaz. `veri-bekcisi` + `iphone-denetcisi` birlikte bakar.
 - **Siri, Kısayollar, Denetim Merkezi, 1.1:** su ekle, antrenmanı başlat.
+
+## 1.1 onaylanan tasarım (23 Aralık 2026)
+
+Görseller: masaüstü `AYK+ 1.1 örnekler` (temacı, hepsinde öneri A).
+
+- **Kilit ekranı kartı ve ada:** set sırasında "Set 2/4", hareket, kilo × tekrar, turkuaz "Seti tamamla". Dinlenirken süre, sıradaki set, geri al oku, "+15 sn", beyaz "Atla". Bütün setler bitince düğme yok, dokununca uygulama açılır. iOS 16'da düğmesiz aynı kart. Kart değişince ilk 3 saniyede "Seti tamamla" sayılmaz. İstek hangi set olduğunu taşır; aynı istek iki kez işlenmez. Geri al yalnız kilit ekranından basılan son seti alır.
+- **Widget:** sayı önde; küçük = kalan kalori + protein, orta = aynısı + sıradaki antrenman. Aşımda "+180" ve "Aşım", hedef dolunca ✓. Gün dönünce boş gün hâli. Solu Beslenme'yi, sağı Antrenman'ı açar.
+- **Cam menü:** renksiz cam, yalnız seçili simge ve ad bölüm renginde. iOS 26+; açılamazsa web menüsü görünür.
+- **Apple Sağlık:** İlerleme → Genel, dört kutunun altında tek satır; anahtar Profil → Veri ve yedekleme'nin en üstünde, kapalı başlar. Sağlık verisi kayda (`state`), yedeğe ve iCloud'a YAZILMAZ.

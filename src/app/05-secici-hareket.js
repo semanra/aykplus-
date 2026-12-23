@@ -156,11 +156,28 @@ function updateExMuscleAuto() {
 function openExerciseModal(opts) {
   // v60: bu hareket daha önce yapıldıysa başlangıç kilosu geçmişteki son çalışma kilosuyla dolar (kutuda görünür, değiştirilebilir)
   const prefKg = opts.name ? lastWorkKg(opts.name) : 0;
-  exModal = { mode: "add", idx: -1, kind: opts.kind || "weight", orig: null, prefKg };
+  exModal = { mode: "add", idx: -1, kind: opts.kind || "weight", orig: null, prefKg, day: state.activeWorkoutDayIdx };
   $("exModalTitle").textContent = t("Hareket Ekle");
   fillExModalFields({ name: opts.name || "", kg: prefKg });
   setExModalKind(exModal.kind);
   openModal("exerciseModal");
+  exDayPaint();
+}
+// v98: hareketin ekleneceği gün pencerede seçilir (başta açık olan gün; tek gün varsa sorulmaz). Seçim yalnız bu eklemeye aittir.
+function exDayPaint() {
+  const show = exModal.mode === "add" && state.workoutDays.length > 1, box = $("exDays");
+  $("exDayBox").classList.toggle("hidden", !show);
+  box.innerHTML = !show ? "" : state.workoutDays.map((d, i) => `<button type="button" onclick="exDayPick(${i})" aria-pressed="${i === exModal.day}" class="ex-day ${exDayCls(i)}">${esc(d.name)}</button>`).join("");
+  const on = box.querySelector('[aria-pressed="true"]');
+  if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+}
+function exDayCls(i) {
+  return "shrink-0 h-11 px-4 rounded-full border text-[13px] font-semibold " + (i === exModal.day ? "bg-[var(--t-text)] text-[var(--t-bg)] border-transparent" : "bg-[var(--t-surface)] border-[var(--t-line)] text-[var(--t-text2)]");
+}
+function exDayPick(i) {
+  exModal.day = i;
+  [...$("exDays").children].forEach((b, k) => { b.className = "ex-day " + exDayCls(k); b.setAttribute("aria-pressed", k === i); });
+  $("exDays").children[i].scrollIntoView({ inline: "center", block: "nearest", behavior: animOK() ? "smooth" : "auto" });
 }
 
 function openEditExercise(exIdx) {
@@ -178,6 +195,7 @@ function openEditExercise(exIdx) {
   $("exModalTitle").textContent = t("Hareketi Düzenle");
   fillExModalFields(vals);
   setExModalKind(ex.kind);
+  exDayPaint();
   openModal("exerciseModal");
 }
 
@@ -284,6 +302,14 @@ function saveExerciseModal() {
     if (kind !== "cardio") ex.rest = v.rest;
     applyExExtras(ex, v);
     ex.targetInfo = targetInfoFor(kind, v, null);
+    const day = state.workoutDays[exModal.day];
+    if (day && day !== activeDay()) {   // başka güne eklendi: açık gün ve süren antrenman değişmez
+      day.exercises.push(ex);
+      closeModal("exerciseModal");
+      toast(t("{name} eklendi: {gun}", { name: v.name, gun: day.name }));
+      renderAll();
+      return;
+    }
     activeDay().exercises.push(ex);
     closeModal("exerciseModal");
     toast(t("{name} eklendi", { name: v.name }));

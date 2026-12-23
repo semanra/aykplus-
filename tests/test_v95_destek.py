@@ -21,8 +21,8 @@ bolum = {l: html.unescape(re.sub(r"<[^>]+>", "", re.search(rf'<section id="{l}".
 
 # ===== 1) Metin =====
 for l, yanlis, dogru in (
-    ("tr", ["iOS buna izin vermiyor", "ana ekrandan kaldır", "yalnızca cihazında durur"], ["App Store'u aç", "Ayarlar → AYK+ → Bildirimler", "iCloud'dan geri yükle"]),
-    ("en", ["iOS doesn't allow this", "from your Home Screen", "stays only on your device"], ["Open the App Store", "Settings → AYK+ → Notifications", "Restore from iCloud"])):
+    ("tr", ["iOS buna izin vermiyor", "ana ekrandan kaldır", "yalnızca cihazında durur"], ["App Store'u aç", "Ayarlar → Bildirimler → AYK+", "iCloud'dan geri yükle"]),
+    ("en", ["iOS doesn't allow this", "from your Home Screen", "stays only on your device"], ["Open the App Store", "Settings → Notifications → AYK+", "Restore from iCloud"])):
     for x in yanlis: check(x not in bolum[l], f"{l}: eski cevap yok ({x})")
     for x in dogru: check(x in bolum[l], f"{l}: yeni cevap var ({x})")
 check(sayfa.count("<details>") == 18, "iki dilde 9'ar soru")

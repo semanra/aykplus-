@@ -825,6 +825,7 @@
     :is(.ex-guide-b, .ex-guide-in) li::marker { color: var(--t-acc-text); font-weight: 800; } :is(.ex-guide-b, .ex-guide-in) .m-guide-w { margin-top: 10px; }
     .ex-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; font-size: 14px; } .ex-info dt { color: var(--t-muted); } .ex-info dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
     .ex-info-img { max-width: 320px; }
+    html.anim-on .ex-day { transition: background-color .18s, color .18s, border-color .18s; }
     /* v97 HATIRLATMALAR (54-hatirlatma-ekrani.js) */
     .pf-row.hidden { display: none; }
     .rem-row + .rem-row { border-top: 1px solid var(--t-line); }
@@ -1304,6 +1305,10 @@
         <button onclick="closeModal('exerciseModal')" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-[14px] bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <div class="flex-1 overflow-y-auto px-5 pb-3 space-y-4">
+        <div id="exDayBox" class="hidden">
+          <span id="exDayLbl" class="t-field" data-t="Hangi güne?">Hangi güne?</span>
+          <div id="exDays" role="group" aria-labelledby="exDayLbl" class="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5"></div>
+        </div>
         <div>
           <label for="exName" class="t-field" data-t="Hareket adı">Hareket adı</label>
           <input id="exName" type="text" placeholder="Örn: Incline Bench Press" data-t-ph="Örn: Incline Bench Press" oninput="updateExMuscleAuto(); updateExEquipUI();" class="t-in" />
@@ -2006,7 +2011,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v96</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v97</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>

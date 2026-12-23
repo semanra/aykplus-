@@ -164,6 +164,7 @@ Object.assign(EN, {
   "\"{name}\" ve içindeki tüm hareketler silinecek. 6 saniye içinde geri alabilirsin.": "\"{name}\" and all its exercises will be deleted. You can undo this within 6 seconds.",
   "\"{name}\" silindi": "\"{name}\" deleted",
   "Henüz tamamlanan set yok": "No completed sets yet",
+  "Hangi güne?": "Which day?", "{name} eklendi: {gun}": "{name} added to {gun}",
   "Kaydetmek için en az 1 setin yanındaki onay kutusunu işaretlemelisin.": "To save, tick the checkbox next to at least one set.",
   "Antrenman kaydedilsin mi?": "Save this workout?",
   "{name} · {n} set tamamlandı": {"one": "{name} · {n} set completed", "other": "{name} · {n} sets completed"},

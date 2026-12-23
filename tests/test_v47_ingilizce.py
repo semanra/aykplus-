@@ -470,7 +470,7 @@ try:
         const vs = typeof e === 'string' ? [e] : [e.one, e.other]; const base = k.split('|')[0];
         vs.forEach(v => { if (typeof v !== 'string') { out.missing.push(k); return; }
           if (ph(base) !== ph(v)) out.ph.push(k); if (tg(base) !== tg(v)) out.tag.push(k);
-          if (/[<>&]/.test(v.replace(/<[^>]*>/g, '')) && !/^(Workout & daytime|Evening & bedtime|How we calculate & sources|VITAMINS & PERFORMANCE)$/.test(v)) out.stray.push(k); }); });
+          if (/[<>&]/.test(v.replace(/<[^>]*>/g, '')) && !/^(Workout & daytime|Evening & bedtime|How we calculate & sources|VITAMINS & PERFORMANCE|No camera access\\..*Privacy & Security.*)$/.test(v)) out.stray.push(k); }); });
       const dyn = [...SUPP_TIMES.map(x => x[1]), ...SUPP_GROUPS.map(x => x[0]), ...SUPP_PRESETS.flatMap(p => [p.name, p.unit, p.note].filter(Boolean))];
       dyn.push(...MEASURES.map(m => m[1]), ...Object.values(SNAP_KIND_LABEL), 'Yedek', 'Kalori', 'Protein', 'Karb', 'Yağ');
       dyn.forEach(k => { if (EN[k] === undefined && !['g', 'mg'].includes(k)) out.missing.push(k); });

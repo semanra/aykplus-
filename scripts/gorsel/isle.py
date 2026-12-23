@@ -36,10 +36,19 @@ SHADOW_LUM=130
 SHADOW_SPLIT=18.0
 ARROWS={3,21,36,66,67,104,85}
 def src(n): return os.path.join(SRC, PILOT.get(n, f"{n}..jpg"))
-def process(path, erase=(), arrows=False):
+# v98: makine çerçevesinin içindeki beyaz boşluklar (koyu temada beyaz kalmasın). Elle seçilmiş noktalar, kaynak görselin pikseli (x, y); figürün parlak yerleri listeye girmez.
+HOLES={10:[(147,130),(839,130),(173,130),(864,129),(874,145),(186,145),(844,325),(151,333),(857,350),(166,356),(553,428)],
+ 126:[(124,585),(757,585)],
+ 133:[(290,333),(446,332),(282,455),(455,453),(309,476),(433,482),(501,562),(228,524),(342,535),(386,536),(298,539),(230,565),(338,595),(264,627),(932,434),(912,472),(1015,596),(1047,596),(907,628)]}
+def process(path, erase=(), arrows=False, holes=()):
     im=Image.open(path).convert("RGB")
     a=np.asarray(im).astype(np.float32)
     reg=bg_region(a)
+    if holes:
+        lab,_=ndi.label((a.min(2)>=236)&(a.max(2)-a.min(2)<12)&~reg)
+        for x,y in holes:
+            assert lab[y,x], f"boşluk noktası beyaz değil: {x},{y}"
+            reg|=ndi.binary_dilation(lab==lab[y,x],iterations=2)
     for (x0,y0,x1,y1) in erase:  # fractional boxes: make pure white
         H,W=a.shape[:2]; a[int(y0*H):int(y1*H),int(x0*W):int(x1*W)]=255; reg[int(y0*H):int(y1*H),int(x0*W):int(x1*W)]=True
     mn=a.min(2); ch=ndi.gaussian_filter(a.max(2)-mn,1.2)
@@ -87,6 +96,6 @@ def frame(img, W=1024, H=576, pad=0.05):
 if __name__=="__main__":
     out=sys.argv[1]; os.makedirs(out,exist_ok=True)
     for n in sys.argv[2:]:
-        n=int(n); img=frame(process(src(n), arrows=n in ARROWS))
+        n=int(n); img=frame(process(src(n), arrows=n in ARROWS, holes=HOLES.get(n,())))
         p=os.path.join(out,f"{n}.webp"); img.save(p,"WEBP",quality=78,method=6)
         print(n, os.path.getsize(p)//1024,"KB")

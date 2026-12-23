@@ -18,6 +18,7 @@ ap.add_argument("--days", type=int, default=4)
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--webkit", action="store_true")
 ap.add_argument("--port", type=int, default=8891)
+ap.add_argument("--only", type=int, action="append", help="yalnız bu numaralı kullanıcı (bulguyu yeniden denemek için; rapor yazılmaz)")
 A = ap.parse_args()
 ENG = "webkit" if A.webkit else "chromium"
 URL = f"http://localhost:{A.port}/index.html"
@@ -113,7 +114,7 @@ def run_user(browser, u):
                 except Exception:
                     note("ÖRTÜLÜ-KALICI", f"{label}: 7 sn sonra da basılamıyor")
             else:
-                note("BASILAMADI", f"{label}: {m.splitlines()[0][:200]}")
+                note("BASILAMADI", f"{label}: " + " | ".join(x.strip() for x in m.splitlines() if x.strip())[:900 if A.only else 200])
             return False
         u.stats["taps"] += 1
         pg.wait_for_timeout(120)
@@ -368,6 +369,7 @@ def main():
     time.sleep(1)
     master = random.Random(A.seed)
     users = [U(i, random.Random(master.random())) for i in range(A.users)]
+    if A.only: users = [u for u in users if u.uid in A.only]
     t0 = time.time()
     try:
         with sync_playwright() as p:
@@ -378,7 +380,10 @@ def main():
             b.close()
     finally:
         srv.terminate()
-    write_report(users, time.time() - t0)
+    if A.only:
+        for u in users:
+            for i in u.issues: print(i["kind"], i["msg"])
+    else: write_report(users, time.time() - t0)
     bad = [u for u in users if u.issues]
     print(f"\n{len(users) - len(bad)}/{len(users)} kullanıcı sorunsuz · rapor build/sim/DOKUNMA{'_webkit' if A.webkit else ''}.md")
     sys.exit(1 if bad else 0)

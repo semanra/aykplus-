@@ -7,6 +7,8 @@ v70: küçük kas grupları için 9 yeni görsel (293–301): kaynak adaylar `ta
 `python scripts/gorsel/yeni_v70.py 293=293-gem-3.jpg ...` ile masaüstü kaynağa kopyalanır ve aynı işlemle webp'ye çevrilir (301 ad, 285 görsel).
 v79: 18 görsel daha (302–319, hepsi ChatGPT; seçimler `302=302-gpt-1.png 304=304-gpt-2.png 305=305-gpt-3.png 314=314-gpt-2.png`, diğerleri `-gpt-1`) aynı betikle (319 ad, 303 görsel).
 
+v98: 10, 126, 133, 148 yeniden çizildi (Gemini Pro; `10-gem-2.png`, `126-gem-3.png`, `133-gem-1.png`, `148-gem-2.png`). Makine çerçevesindeki beyaz boşluklar `isle.HOLES` noktalarıyla saydamlaştırılır.
+
 ## Kaynak
 Ham görseller (Gemini / ChatGPT, beyaz zemin, büyük boy) depoda DEĞİL: kullanıcının masaüstü
 `AYK+ Egzersizler/<no>..jpg` (+ 5 ilk deneme `Gemini_Generated_Image_*.jpg`: 1, 19, 20, 23, 32). Takip tablosu:

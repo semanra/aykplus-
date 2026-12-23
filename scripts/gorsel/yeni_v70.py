@@ -12,6 +12,6 @@ for a in sys.argv[1:]:
 for n, f in sorted(SECIM.items()):
     im = Image.open(os.path.join(ADAY, f)).convert("RGB")
     dst = os.path.join(isle.SRC, f"{n}..jpg"); im.save(dst, quality=95)
-    out = isle.frame(isle.process(dst))
+    out = isle.frame(isle.process(dst, holes=isle.HOLES.get(n, ())))
     p = os.path.join(REPO, "img", "hareket", f"{n}.webp"); out.save(p, "WEBP", quality=78, method=6)
     print(n, f, os.path.getsize(p))

@@ -256,6 +256,7 @@ Object.assign(EN, {
   "Bu cihazda kamera açılamadı. Barkod numarasını aşağıya elle yazabilirsin.": "The camera isn't available on this device. You can type the barcode number below.",
   "Kamera açılıyor…": "Opening camera…",
   "Barkodu çerçevenin içine getir.": "Hold the barcode inside the frame.",
+  "Numarayı aşağıya elle de yazabilirsin.": "You can also type the number below.",
   "Kamera izni verilmedi. iPhone'da Ayarlar → Safari → Kamera'dan izin verebilirsin. Numarayı aşağıya elle de yazabilirsin.": "Camera access was denied. On iPhone, you can allow it in Settings → Safari → Camera. You can also type the number below.",
   "Kamera bulunamadı. Barkod numarasını aşağıya elle yazabilirsin.": "No camera found. You can type the barcode number below.",
   "Kamera açılamadı. Barkod numarasını aşağıya elle yazabilirsin.": "Couldn't open the camera. You can type the barcode number below.",

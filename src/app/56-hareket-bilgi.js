@@ -37,7 +37,7 @@ function openExInfo(name) {
     ${exNote(name) ? `<div class="px-1 pb-3">${exNoteLine(name, "text-[13px]")}</div>` : ""}
     ${g ? `<div class="m-guide ex-guide-in" data-ex-guide><div class="m-guide-h">${t("Nasıl yapılır")}</div>${guideStepsHtml(g)}</div>` : ""}`;
   $("exInfoFoot").innerHTML = `<div class="grid grid-cols-[1fr_1.6fr] gap-2"><button type="button" onclick="closeModal('exInfoModal')" class="t-btn-ghost min-h-[52px] rounded-2xl text-[15px]">${t("Kapat")}</button>
-      <button type="button" onclick="exInfoAdd()" class="t-btn min-h-[52px] py-1.5 px-2 rounded-2xl flex flex-col items-center justify-center leading-tight min-w-0"><span class="text-[15px]">${t("Programa ekle")}</span><span class="text-[12px] font-semibold truncate max-w-full">${esc(activeDay().name)}</span></button></div>`;
+      <button type="button" onclick="exInfoAdd()" class="pg-btn min-h-[52px] py-1.5 px-2 rounded-2xl flex flex-col items-center justify-center leading-tight min-w-0"><span class="text-[15px]">${t("Programa ekle")}</span><span class="text-[12px] font-semibold truncate max-w-full">${esc(activeDay().name)}</span></button></div>`;
   exInfoFavPaint();
   $("exInfoBody").scrollTop = 0;
   openModal("exInfoModal");
