@@ -9,7 +9,7 @@ Son güncelleme: 23 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçm
 | App Store (uygulama no 6840189919) | 1.0 (içinde v94 olmalı; Profil'in en altında yazar, telefonda doğrulanacak) | 16 Aralık 2026 |
 | Web sürümü (GitHub Pages) | v96 | 23 Aralık 2026 |
 
-- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. App Store kullanıcılarına henüz ulaşmadı; Codemagic derleme kontrolü başarılı (23 Aralık, 6cfc508, 1 dk 27 sn); 1.0.1 paketi (derleme 8) aynı gün App Store Connect'e hatasız yüklendi; **henüz incelemeye gönderilmedi**, sahibinin App Store Connect'e giriş yapması gerekiyor. Kullanıcı kararı: normal yayın, kademeli değil. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
+- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. App Store kullanıcılarına henüz ulaşmadı; Codemagic derleme kontrolü başarılı (23 Aralık, 6cfc508, 1 dk 27 sn); 1.0.1 paketi (derleme 8) aynı gün App Store Connect'e hatasız yüklendi; **incelemeye gönderildi (23 Aralık 13.51, "Waiting for Review")**; onaylanınca kendiliğinden yayınlanır. Kullanıcı kararı: normal yayın, kademeli değil. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
 - Sahibin arkadaşları App Store sürümünü kullanıyor.
 
 ## Bekleyen işler (öncelik sırasıyla)

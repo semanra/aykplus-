@@ -135,6 +135,9 @@ Kodu ana oturum yazar; denetçiler yalnız rapor verir, kod değiştirmez, gönd
 - `ekran-denetcisi`: kullanıcının gördüğü bir şey değişince (tema, düzen, klavye, iki dil).
 - `profesyonel-kullanici`: yeni özellik bitince; pratik mi, kaç dokunuş. Önerileri kullanıcıya sunulur, onaysız uygulanmaz.
 - `yayin-denetcisi`: GitHub'a göndermeden ve App Store sürümünden önce.
+- `temaci` (23 Aralık): yeni ekran, widget, ada veya menü kodlanmadan ÖNCE iki temada görsel örnek; kullanıcı beğenmeden kodlanmaz.
+- `spor-egitmeni` (23 Aralık): hareket anlatımı, kas grubu veya antrenman önerisi değişince.
+- `iphone-denetcisi` (23 Aralık): `ios/` veya yerel köprü kodu değişince, Codemagic'ten önce.
 
 Bulguyu düzeltmeden önce doğrula. Farklı konulara bakan denetçiler birlikte çalışabilir.
 
