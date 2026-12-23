@@ -809,7 +809,7 @@
     input.kg-bw::placeholder { color: var(--t-text); opacity: 1; font-size: calc(15px * var(--fs, 1)); }
     input.kg-son::placeholder { color: var(--t-faint2); opacity: .75; }
     :root { --set-cols: 44px minmax(0,1fr) 76px 56px 44px; }
-    @media (max-width: 359px) { :root { --set-cols: 44px minmax(0,1fr) 62px 46px 44px; } .set-prev-h { visibility: hidden; }
+    @media (max-width: 359px) { :root { --set-cols: 44px minmax(0,1fr) calc(62px + (var(--fs, 1) - 1) * 24px) 46px 44px; } .set-prev-h { visibility: hidden; }
       .pv { display: block; font-size: calc(11px * var(--fs, 1)); letter-spacing: -.03em; line-height: 1.3; } .pv-btn { padding: 0; margin: 0; }
       .eff-btn { font-size: calc(12px * var(--fs, 1)); } input.n-amt.big { width: 84px; } }
     :root { --eff-1: #4ADE80; --eff-2: #1FD1C1; --eff-3: #FBBF24; --eff-4: #FF7A7F; }
@@ -1949,8 +1949,8 @@
 
         <div class="pf-sec space-y-6" data-pf-sec="data">
         <!-- v98: Apple Sağlık (59-saglik.js; yalnız iPhone uygulaması, Sağlık olan cihazda) -->
-        <section id="pfHealth" class="hidden space-y-2.5" aria-labelledby="pfH8">
-          <div id="pfH8" class="t-label !normal-case" data-t="Apple Sağlık">Apple Sağlık</div>
+        <section id="pfHealth" class="hidden space-y-2.5" aria-labelledby="pfHHealth">
+          <div id="pfHHealth" class="t-label !normal-case" data-t="Apple Sağlık">Apple Sağlık</div>
           <div class="t-card rounded-[22px] overflow-hidden" data-pf-row>
             <label class="flex items-center justify-between gap-3 min-h-[60px] px-4 py-3">
               <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Aktif enerjiyi göster">Aktif enerjiyi göster</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Apple Sağlık'taki bugünkü aktif enerjini İlerleme'de gösterir. Kalori hedefin değişmez.">Apple Sağlık'taki bugünkü aktif enerjini İlerleme'de gösterir. Kalori hedefin değişmez.</span></span>
@@ -3543,6 +3543,7 @@ function normalizeStateInner(raw) {
     day.exercises = day.exercises.filter(isObj);   // v35: boş/bozuk hareket kaydı bütün veriyi okunamaz yapmasın
     if (typeof day.name !== "string" || !day.name.trim()) day.name = (day.name != null && typeof day.name !== "object" ? String(day.name) : "").trim() || repairName("Antrenman günü|onarım");
     day.exercises.forEach(normalizeExercise);
+    if ("lastAt" in day && !(typeof day.lastAt === "number" && isFinite(day.lastAt) && day.lastAt > 1.5e12)) delete day.lastAt;   // v98: son setin saati
     swapCleanDay(day);   // v96: bugünlük değiştirilen hareketler
     ssCleanDay(day);   // v75: süperset grupları
   });
@@ -6736,9 +6737,10 @@ function restAfterSet(day, exIdx, sIdx) {
   const rest = num((g ? day.exercises[g.last] : ex).rest ?? state.settings.restSec, 90);
   return isWarmSet(ex.sets[sIdx]) ? Math.min(rest, 60) : rest;
 }
-// Setin işaretini çevirir (kayıt + rekor). live: kilit ekranından (57-kilit-ekrani.js); sayacı ve çizimi o yapar.
-function markSetDone(exIdx, sIdx, live) {
-  const ex = activeDay().exercises[exIdx];
+// Setin işaretini çevirir (kayıt + rekor). live: kilit ekranından (57-kilit-ekrani.js); sayacı ve çizimi o yapar, at = basıldığı an.
+let lastAtPrev = null;   // v98: ✓ yanlışlıkla konup kaldırılırsa önceki son set saati geri gelir
+function markSetDone(exIdx, sIdx, live, at) {
+  const day = activeDay(), ex = day.exercises[exIdx];
   const s = ex.sets[sIdx], warm = isWarmSet(s);
   dropUndo("state");   // v96: eski bir "Geri al" bu işareti geri almasın
   const fill = s.done ? 0 : setKgFill(ex, sIdx);
@@ -6746,6 +6748,9 @@ function markSetDone(exIdx, sIdx, live) {
   s.done = !s.done;
   s.pr = false;
   if (!s.done) delete s.e; else if (s.tp === "f") s.e = 4;   // v96: tükeniş seti
+  // v98: günün son seti ne zaman yapıldı (workoutEndTs). Geciken kilit ekranı isteği saati geriye almaz.
+  if (s.done) { lastAtPrev = { s, at: num(day.lastAt, 0) }; day.lastAt = Math.round(Math.min(Math.max(lastAtPrev.at, num(at, 0) || Date.now()), Date.now())); }
+  else if (lastAtPrev && lastAtPrev.s === s) { if (lastAtPrev.at) day.lastAt = lastAtPrev.at; else delete day.lastAt; lastAtPrev = null; }
   if (s.done && !state.workoutStartedAt) state.workoutStartedAt = Date.now();
   if (!s.done && !live && !workoutInProgress()) state.workoutStartedAt = 0;
   if (s.done) {
@@ -6879,7 +6884,24 @@ function uncheckAllSets() {
   renderAll();
 }
 
+// v98: unutulup sonraki bir gün kaydedilen antrenman, son setin yapıldığı güne yazılır (kaydın günü ts'nin takvim günüdür).
+// Aynı günse kayıt anı. lastAt yoksa (güncellemeden önce başlamış) ve 5 saati geçtiyse başlangıç anı.
+const MIN_TS = 1.5e12;   // 2017: daha eskisi bozuk saattir
+function workoutEndTs(day) {
+  const now = Date.now(), st = num(state.workoutStartedAt, 0), at = num(day.lastAt, 0) || (now - st > MAX_WORKOUT_MIN * 60000 ? st : 0);
+  return at > MIN_TS && at < now && todayStr(new Date(at)) !== todayStr(new Date(now)) ? at : now;
+}
+// Tarih sırasını bozmadan ekler (araya daha yeni bir kayıt girmiş olabilir). Sona eklenmediyse parça baştan yazılır.
+// İleri tarihli kaydın (saati ileri alınmış telefon) önüne geçmez: yoksa o kayıt hep "son antrenman" kalırdı.
+function pushByTs(arr, x, part) {
+  let i = arr.length;
+  while (i > 0 && num(arr[i - 1].ts, 0) > x.ts && arr[i - 1].ts <= Date.now()) i--;
+  if (i < arr.length) markPartDirty(part);
+  arr.splice(i, 0, x);
+  return i;
+}
 async function finishAndLogWorkout() {
+  quickCloseWindows();   // v98: kilit ekranından bitirilirken açık kalan "Hareketi düzenle" gibi pencere, bitince sıradaki günün hareketini değiştirmesin
   const day = activeDay();
   let doneSets = 0, vol = 0, cMin = 0, cKm = 0, prs = 0;
   const marks = () => JSON.stringify(day.exercises.map(ex => ex.sets.map(s => !!s.done))), marks0 = marks();
@@ -6891,7 +6913,8 @@ async function finishAndLogWorkout() {
   }));
   if (doneSets === 0 && day.exercises.some(ex => ex.sets.some(s => s.done))) { uiAlert(t("Yalnız ısınma setleri tamamlandı"), t("Isınma setleri kayda sayılmaz. Kaydetmek için en az 1 çalışma setini işaretle.")); return; }
   if (doneSets === 0) { uiAlert(t("Henüz tamamlanan set yok"), t("Kaydetmek için en az 1 setin yanındaki onay kutusunu işaretlemelisin.")); return; }
-  if (!(await uiAsk({ title: t("Antrenman kaydedilsin mi?"), message: tn(doneSets, "{name} · {n} set tamamlandı", { name: day.name }), ok: t("Kaydet") }))) return;
+  const end0 = workoutEndTs(day), past = todayStr(new Date(end0)) === todayStr() ? "" : ". " + t("Bu antrenmanı {date} günü yaptın; kayıt o güne yazılır.", { date: new Date(end0).toLocaleDateString(locale(), { day: "numeric", month: "long", weekday: "long" }) });
+  if (!(await uiAsk({ title: t("Antrenman kaydedilsin mi?"), message: tn(doneSets, "{name} · {n} set tamamlandı", { name: day.name }) + past, ok: t("Kaydet") }))) return;
   if (activeDay() !== day) return;
   // v96: bugün değiştirilen hareket programda da kalsın mı? (kayıttan önce sorulur; uygulama kapanırsa antrenman açık kalır)
   const swapKeepIds = [];
@@ -6902,8 +6925,8 @@ async function finishAndLogWorkout() {
   if (marks() !== marks0) { finishAndLogWorkout(); return; }   // v98: soru açıkken kilit ekranından set tamamlandı: sayılar yeniden hesaplanır
   dropUndo(); undoSnap = null;   // v96: eski bir "Geri al" biten antrenmanı silmesin
 
-  const ts = Date.now();
-  const logId = "w" + ts;
+  const ts = workoutEndTs(day);
+  const logId = "w" + Date.now();
   day.exercises.forEach(ex => {
     const done = workSets(ex).filter(s => s.done);
     if (!done.length) return;
@@ -6916,17 +6939,17 @@ async function finishAndLogWorkout() {
     if (warmDone.length) sess.warm = warmDone.map(s => ({ kg: num(s.kg), reps: num(s.reps) }));   // v96
     const mg = muscleOf(ex);
     if (mg) sess.muscle = mg;
-    arr.push(sess);   // v36: eskiden hareket başına son 60 seans tutuluyordu (eskiler siliniyordu); artık hiç silinmez
+    pushByTs(arr, sess, "exerciseHistory");   // v36: eskiden hareket başına son 60 seans tutuluyordu (eskiler siliniyordu); artık hiç silinmez
   });
 
   const startedAt = num(state.workoutStartedAt, 0);
   const durMin = startedAt ? Math.round((ts - startedAt) / 60000) : 0;
-  state.workoutLogs.push({
+  const li = pushByTs(state.workoutLogs, {
     id: logId, ts, date: fmtDateStore(ts, true), dayId: day.id, dayName: day.name, sets: doneSets,
     durationMin: durMin >= 1 && durMin <= MAX_WORKOUT_MIN ? durMin : 0,
     volume: Math.round(vol), cardioMin: round1(cMin), cardioKm: Math.round(cKm * 100) / 100, prs,
     summary: `${day.exercises.length} Hareket`
-  });
+  }, "workoutLogs");
   // v36: eskiden son 400 antrenman tutuluyordu; artık hiç silinmez (Profil → Yedekleme'de kayıt alanı göstergesi)
   // v57: özet penceresi için rekor hareketleri (her hareketin en iyi rekor seti; kayda yazılmaz)
   const prList = [];
@@ -6940,12 +6963,13 @@ async function finishAndLogWorkout() {
 
   swapSettle(day, swapKeepIds);   // v96: işaretler silinmeden önce (yapılan set sayısına bakar)
   day.exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; delete s.z; }));
+  delete day.lastAt;
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   state.gymActive = false;
+  autoSelectNextDay();   // v98: "Antrenmanı başlat" (ekran, kısayol, Siri) biten günü yeniden açmasın; widget da sıradakini gösterir
   stopTimer();
   window.scrollTo(0, 0);
   renderAll();
-  const li = state.workoutLogs.length - 1;
   // v57: kısa bildirim yerine "Antrenman tamamlandı" özet penceresi (Paylaş → paylaşım kartı). finishToastText kalıpları duruyor.
   openFinishSummary(li, prList);
 }
@@ -12532,7 +12556,7 @@ Object.assign(EN, {
   "Lif ve tuz": "Fibre and salt",
   "Gösterilen değerler": "Values shown",
   "Menü ·": "Plan ·", "Yenen ·": "Eaten ·",
-  "Aşım": "Over", "Kalan": "Remaining",
+  "Aşım": "Over", "Kalan": "Remaining", "{n} g kaldı": "{n} g left",
   "+{n} {unit} aşım": "+{n} {unit} over",
   "{n} {unit} kaldı": "{n} {unit} left",
   "%{p}": "{p}%",
@@ -13502,6 +13526,7 @@ Object.assign(EN, {
   "Hangi güne?": "Which day?", "{name} eklendi: {gun}": "{name} added to {gun}",
   "Kaydetmek için en az 1 setin yanındaki onay kutusunu işaretlemelisin.": "To save, tick the checkbox next to at least one set.",
   "Antrenman kaydedilsin mi?": "Save this workout?",
+  "Bu antrenmanı {date} günü yaptın; kayıt o güne yazılır.": "You did this workout on {date}; it will be saved to that day.",
   "{name} · {n} set tamamlandı": {"one": "{name} · {n} set completed", "other": "{name} · {n} sets completed"},
   "Antrenman kaydı silindi": "Workout entry deleted",
   "Tebrikler! {dur}, {vol} kg tonaj, {cmin} dk kardiyo, {n} rekor kaydedildi": {"one": "Well done! Workout saved: {dur}, {vol} kg volume, {cmin} min cardio, {n} PR", "other": "Well done! Workout saved: {dur}, {vol} kg volume, {cmin} min cardio, {n} PRs"},
@@ -21904,7 +21929,7 @@ function liveApply(all) {
       state.activeWorkoutDayIdx = p.d;
       state.gymActive = true; state.gymView = "today";
       if (!state.workoutStartedAt) state.workoutStartedAt = Math.min(at, Date.now());
-      markSetDone(p.e, p.s, true);
+      markSetDone(p.e, p.s, true, at);
       hit = true;
     });
     const last = evs[evs.length - 1], ends = num(last.ends);
@@ -21952,7 +21977,7 @@ function widgetFood(kcal, p, tg) {
   return {
     label: t(left < 0 ? "Aşım" : "Kalan"), over: left < 0, kcal: (left < 0 ? "+" : "") + fmtInt(Math.abs(left)), kcalBar: ratio(kcal, tg.calTarget),
     // hedef dolunca: ✓ ve yenen protein
-    pro: fmtInt(pl > 0 ? pl : p) + " g", proDone: pl <= 0 && tg.proTarget > 0, proBar: ratio(p, tg.proTarget)
+    pro: pl > 0 ? t("{n} g kaldı", { n: fmtInt(pl) }) : fmtInt(p) + " g", proDone: pl <= 0 && tg.proTarget > 0, proBar: ratio(p, tg.proTarget)
   };
 }
 function widgetGym(done) {

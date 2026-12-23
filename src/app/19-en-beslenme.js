@@ -20,7 +20,7 @@ Object.assign(EN, {
   "Lif ve tuz": "Fibre and salt",
   "Gösterilen değerler": "Values shown",
   "Menü ·": "Plan ·", "Yenen ·": "Eaten ·",
-  "Aşım": "Over", "Kalan": "Remaining",
+  "Aşım": "Over", "Kalan": "Remaining", "{n} g kaldı": "{n} g left",
   "+{n} {unit} aşım": "+{n} {unit} over",
   "{n} {unit} kaldı": "{n} {unit} left",
   "%{p}": "{p}%",

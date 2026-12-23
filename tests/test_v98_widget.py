@@ -36,7 +36,7 @@ try:
     pg.evaluate("() => { state.settings.macroView = 'eaten'; dayMeals().forEach((m, i) => { m.done = i === 0; }); switchTab('nutrition'); }")
     d = data(pg); left = pg.evaluate("$('calLeft').textContent.trim()")
     check(d["today"]["food"]["kcal"] == left and d["today"]["food"]["label"] == "Kalan" and not d["today"]["food"]["over"], f"kalan kalori ekrandaki sayı: {left}")
-    check(0 < d["today"]["food"]["kcalBar"] < 1 and d["today"]["food"]["pro"].endswith(" g") and not d["today"]["food"]["proDone"], "çubuk ve kalan protein")
+    check(0 < d["today"]["food"]["kcalBar"] < 1 and d["today"]["food"]["pro"].endswith(" g kaldı") and not d["today"]["food"]["proDone"], "çubuk ve kalan protein")
     check(d["fresh"]["food"]["kcalBar"] == 0 and d["fresh"]["food"]["kcal"] == pg.evaluate("fmtInt(getTargets().calTarget)"), "yeni gün: hedefin tamamı kalır")
     pg.evaluate("() => { state.settings.macroView = 'plan'; renderAll(); }"); check(data(pg)["today"] == d["today"], "Plan görünümü seçiliyken de widget yeneni gösterir")
     pg.evaluate("() => { dayMeals().forEach(m => { m.done = true; }); ensureDayCopy(); dayMeals()[0].items.push({ foodId: '_est', amount: 1, est: { name: 'x', cal: 3000, p: 200, c: 60, f: 20 } }); renderAll(); }")

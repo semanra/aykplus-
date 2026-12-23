@@ -119,6 +119,7 @@ try:
     check(sets(pg) == [40, 82.5, 82.5, 60], f"öneriyi uygula yalnız çalışma setlerine: {sets(pg)}")
     check(pg.inner_text("#gymProgText").startswith("0/" + str(pg.evaluate("3 + workSets(activeDay().exercises[1]).length"))), "ilerleme sayısında ısınma yok")
     pg.evaluate("activeDay().exercises[0].rest = 120")
+    day0 = pg.evaluate("state.activeWorkoutDayIdx")
     pg.evaluate("toggleSetDone(0, 0)")
     r = pg.evaluate("({ left: Math.round((timer.endAt - Date.now()) / 1000), eff: document.querySelectorAll('[data-effort-row]').length, pr: activeDay().exercises[0].sets[0].pr, prog: $('gymProgText').textContent })")
     check(55 <= r["left"] <= 60 and r["eff"] == 0 and not r["pr"] and r["prog"].startswith("0/"), f"ısınma ✓: en çok 60 sn dinlenme, zorluk satırı ve rekor yok {r}")
@@ -132,6 +133,7 @@ try:
     check(pg.evaluate("activeDay().exercises[0].sets[2].e") == 4, "tükeniş türü zorluğu Tükeniş yapar")
     pg.evaluate("toggleSetDone(0, 3)")
     pg.evaluate("void finishAndLogWorkout()"); pg.wait_for_selector("#uiDlgOk"); pg.click("#uiDlgOk"); pg.wait_for_selector("#finBody #finSets")
+    pg.evaluate("day => { state.activeWorkoutDayIdx = day; }", day0)   # v98: bitince sıradaki güne geçilir; aşağıdakiler biten güne bakar
     r = pg.evaluate("(() => { const h = historyFor(activeDay().exercises[0].name); return { s: h[h.length - 1], log: state.workoutLogs[0], left: activeDay().exercises[0].sets } })()")
     check(r["s"]["sets"] == [{"kg": 82.5, "reps": 9}, {"kg": 82.5, "reps": 5, "e": 4, "tp": "f"}, {"kg": 60, "reps": 12, "tp": "d"}] and r["s"]["warm"] == [{"kg": 40, "reps": 10}], f"geçmişte ısınma ayrı: {r['s']}")
     check(r["log"]["sets"] == 3 and r["log"]["volume"] == round(82.5 * 14 + 720) and r["log"]["prs"] == 1, f"kayıt özeti ısınmasız: {r['log']['sets']} set, {r['log']['volume']} kg")
@@ -238,12 +240,13 @@ try:
     names = lambda: pg.evaluate("activeDay().exercises.map(x => [x.name, x.sets.length])")
     flags = lambda: pg.evaluate("activeDay().exercises.some(x => x.sw || x.swR) || !!activeDay().swaps")
     def bitir(cevap):
+        pg.evaluate("() => { window.__gun = state.activeWorkoutDayIdx; }")
         pg.evaluate("void finishAndLogWorkout()"); pg.wait_for_function("uiDlg && $('uiDlgOk').textContent === 'Kaydet'"); pg.click("#uiDlgOk")
         soru = ""
         for cevap in ([cevap] if isinstance(cevap, str) and cevap else cevap or []):
             pg.wait_for_function("uiDlg && $('uiDlgOk').textContent === 'Programda kalsın'"); soru = pg.inner_text("#uiDlgMsg")
             pg.evaluate("window.__d = uiDlg"); pg.click("#uiDlgCancel" if cevap == "bugun" else "#uiDlgOk"); pg.wait_for_function("uiDlg !== window.__d")
-        pg.wait_for_selector("#finBody #finSets"); pg.evaluate("closeModal('finishModal'); state.gymActive = true; renderAll()")
+        pg.wait_for_selector("#finBody #finSets"); pg.evaluate("closeModal('finishModal'); state.activeWorkoutDayIdx = window.__gun; state.gymActive = true; renderAll()")   # v98: biten güne dön
         return soru
     CR = "Cable Seated Row"; CR = pg.evaluate("Object.keys(EX_IMG).find(n => /Cable/.test(n) && /Row/.test(n))")
     ss0 = {"sets": [W(60, 8), W(60, 8), W(60, 8)]}

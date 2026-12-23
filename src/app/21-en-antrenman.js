@@ -167,6 +167,7 @@ Object.assign(EN, {
   "Hangi güne?": "Which day?", "{name} eklendi: {gun}": "{name} added to {gun}",
   "Kaydetmek için en az 1 setin yanındaki onay kutusunu işaretlemelisin.": "To save, tick the checkbox next to at least one set.",
   "Antrenman kaydedilsin mi?": "Save this workout?",
+  "Bu antrenmanı {date} günü yaptın; kayıt o güne yazılır.": "You did this workout on {date}; it will be saved to that day.",
   "{name} · {n} set tamamlandı": {"one": "{name} · {n} set completed", "other": "{name} · {n} sets completed"},
   "Antrenman kaydı silindi": "Workout entry deleted",
   "Tebrikler! {dur}, {vol} kg tonaj, {cmin} dk kardiyo, {n} rekor kaydedildi": {"one": "Well done! Workout saved: {dur}, {vol} kg volume, {cmin} min cardio, {n} PR", "other": "Well done! Workout saved: {dur}, {vol} kg volume, {cmin} min cardio, {n} PRs"},

@@ -16,7 +16,7 @@ function widgetFood(kcal, p, tg) {
   return {
     label: t(left < 0 ? "Aşım" : "Kalan"), over: left < 0, kcal: (left < 0 ? "+" : "") + fmtInt(Math.abs(left)), kcalBar: ratio(kcal, tg.calTarget),
     // hedef dolunca: ✓ ve yenen protein
-    pro: fmtInt(pl > 0 ? pl : p) + " g", proDone: pl <= 0 && tg.proTarget > 0, proBar: ratio(p, tg.proTarget)
+    pro: pl > 0 ? t("{n} g kaldı", { n: fmtInt(pl) }) : fmtInt(p) + " g", proDone: pl <= 0 && tg.proTarget > 0, proBar: ratio(p, tg.proTarget)
   };
 }
 function widgetGym(done) {

@@ -7,7 +7,7 @@ struct AykShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: AykWaterIntent(),
-            phrases: ["Add water in \(.applicationName)", "Log water in \(.applicationName)"],
+            phrases: ["Add water in \(.applicationName)", "Log water in \(.applicationName)", "Add water to \(.applicationName)"],
             shortTitle: "Add water",
             systemImageName: "drop.fill"
         )

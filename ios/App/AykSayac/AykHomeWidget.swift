@@ -37,7 +37,7 @@ struct AykWidgetData: Decodable {
     }
     // Widget eklerken görünen örnek
     static let sample: AykWidgetData = {
-        let day = Day(food: Food(label: String(localized: "Remaining"), over: false, kcal: "1.240", kcalBar: 0.5, pro: "84 g", proDone: false, proBar: 0.52),
+        let day = Day(food: Food(label: String(localized: "Remaining"), over: false, kcal: 1240.formatted(), kcalBar: 0.5, pro: String(localized: "84 g left"), proDone: false, proBar: 0.52),
                       gym: Gym(kind: "next", label: String(localized: "Up next"), next: "", name: String(localized: "UPPER BODY A"), sub: ""))
         return AykWidgetData(flip: 0, unit: "kcal", protein: "Protein", today: day, fresh: day)
     }()
@@ -175,10 +175,10 @@ struct AykFoodPane: View {
             AykBar(value: food.kcalBar, color: food.over ? colors.over : colors.accent, track: colors.track)
             Spacer(minLength: 8)
             HStack(spacing: 4) {
-                Text(protein).font(.system(size: 13, weight: .semibold)).foregroundColor(colors.muted).lineLimit(1)
+                Text(protein).font(.system(size: 13, weight: .semibold)).foregroundColor(colors.muted).lineLimit(1).fixedSize()
                 Spacer(minLength: 4)
                 if food.proDone { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundColor(colors.text) }
-                Text(food.pro).font(.system(size: 15, weight: .bold)).foregroundColor(colors.text).lineLimit(1).minimumScaleFactor(0.8)
+                Text(food.pro).font(.system(size: 15, weight: .bold)).foregroundColor(colors.text).lineLimit(1).minimumScaleFactor(0.6)
             }
             .padding(.bottom, 4)
             AykBar(value: food.proBar, color: colors.protein, track: colors.track)

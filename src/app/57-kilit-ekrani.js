@@ -150,7 +150,7 @@ function liveApply(all) {
       state.activeWorkoutDayIdx = p.d;
       state.gymActive = true; state.gymView = "today";
       if (!state.workoutStartedAt) state.workoutStartedAt = Math.min(at, Date.now());
-      markSetDone(p.e, p.s, true);
+      markSetDone(p.e, p.s, true, at);
       hit = true;
     });
     const last = evs[evs.length - 1], ends = num(last.ends);

@@ -354,6 +354,7 @@ function normalizeStateInner(raw) {
     day.exercises = day.exercises.filter(isObj);   // v35: boş/bozuk hareket kaydı bütün veriyi okunamaz yapmasın
     if (typeof day.name !== "string" || !day.name.trim()) day.name = (day.name != null && typeof day.name !== "object" ? String(day.name) : "").trim() || repairName("Antrenman günü|onarım");
     day.exercises.forEach(normalizeExercise);
+    if ("lastAt" in day && !(typeof day.lastAt === "number" && isFinite(day.lastAt) && day.lastAt > 1.5e12)) delete day.lastAt;   // v98: son setin saati
     swapCleanDay(day);   // v96: bugünlük değiştirilen hareketler
     ssCleanDay(day);   // v75: süperset grupları
   });

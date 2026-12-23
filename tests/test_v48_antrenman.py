@@ -416,6 +416,8 @@ try:
       if (r.height < 43.5 && e.tagName === 'BUTTON' && r.width > 24) bad.push('h' + Math.round(r.height) + ':' + (e.textContent || '').trim().slice(0, 20));
       if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible' && e.tagName === 'BUTTON') bad.push('w:' + (e.textContent || '').trim().slice(0, 20)); });
       return bad.concat(document.documentElement.scrollWidth > innerWidth + 1 ? ['page-x'] : []); }"""
+    # v98: antrenman bitince sıradaki güne geçilir; bu ekranlar dolu bir günle denenir
+    pg.evaluate("() => { state.activeWorkoutDayIdx = state.workoutDays.findIndex(d => (d.exercises || []).length); renderAll(); }")
     scr = [("bugun", "state.activeTab = 'gym'; state.gymActive = false; setGymView('today')", "#gymRoot"),
            ("aktif", "startWorkout(); toggleSetDone(0, 0)", "#gymRoot"),
            ("program", "state.gymActive = false; setGymView('program')", "#gymRoot"),
