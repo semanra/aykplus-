@@ -9,15 +9,15 @@ Son güncelleme: 23 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçm
 | App Store (uygulama no 6840189919) | 1.0 (içinde v94 olmalı; Profil'in en altında yazar, telefonda doğrulanacak) | 16 Aralık 2026 |
 | Web sürümü (GitHub Pages) | v96 | 23 Aralık 2026 |
 
-- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. App Store kullanıcılarına henüz ulaşmadı; sırada Codemagic derleme kontrolü var. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
+- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. App Store kullanıcılarına henüz ulaşmadı; Codemagic derleme kontrolü başarılı (23 Aralık, 6cfc508, 1 dk 27 sn); sırada App Store 1.0.1 var. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
 - Sahibin arkadaşları App Store sürümünü kullanıyor.
 
 ## Bekleyen işler (öncelik sırasıyla)
 
 Her biri başlamadan önce kullanıcı onayı ister.
 
-1. **Yayın sırası (her adım onaylı):** Codemagic'te imzasız derleme kontrolü (Swift değişti) → App Store 1.0.1 → sahibi App Store sürümünde dener → birkaç gün sorunsuz çalışınca kodu gizleme. TestFlight çalışmıyor (Apple tarafındaki hata), kullanılmıyor.
-2. **Mac:** sahibinin elinde bir süre Mac olacak (23 Aralık). Ne için kullanılacağı konuşulacak; en değerlisi v96'yı App Store'dan önce Xcode ile kendi iPhone'una kurup denemek (klavye, kilit ekranı).
+1. **Yayın sırası (her adım onaylı):** ~~imzasız derleme kontrolü~~ (yapıldı) → App Store 1.0.1 (Codemagic `ios-testflight` yüklemesi + Apple incelemesi) → sahibi App Store sürümünde dener → birkaç gün sorunsuz çalışınca kodu gizleme. TestFlight çalışmıyor (Apple tarafındaki hata), kullanılmıyor.
+2. **Mac:** sahibi eline geçince haber verecek (sorma); en değerlisi v96'yı App Store'dan önce Xcode ile kendi iPhone'una kurup denemek (klavye, kilit ekranı).
 3. **Kodu gizleme:** depo gizli olacak; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` duracak, adresler aynı kalacak. Adımlar: `docs/YOL-HARITASI-appstore.md` → "kod deposunu gizleme". Sahibi web verilerinin yedeğini aldı (23 Aralık), web sürümünü artık kullanmıyor. Yeni depoya `index.html` KONMAZ: konursa telefondaki eski web uygulaması kendi önbelleği yerine onu açar ve verilere ulaşılamaz.
 4. **Aşama 7 — Apple Sağlık:** "bugün yaktığın" bilgisi yalnız gösterilir, kalori hedefini değiştirmez.
 5. **Ana ekran widget'ı:** kalan kalori/protein, sıradaki antrenman.
