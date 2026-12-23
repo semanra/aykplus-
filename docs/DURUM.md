@@ -7,9 +7,9 @@ Son güncelleme: 23 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçm
 | Ne | Sürüm | Tarih |
 |---|---|---|
 | App Store (uygulama no 6840189919) | 1.0 (içinde v94 olmalı; Profil'in en altında yazar, telefonda doğrulanacak) | 16 Aralık 2026 |
-| Web sürümü (GitHub Pages) | v94 | 2 Aralık 2026 |
+| Web sürümü (GitHub Pages) | v96 | 23 Aralık 2026 |
 
-- **v96 (App Store 1.0.1 adayı) hazır, gönderilmedi:** v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç). Yalnız bu bilgisayarda.
+- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. App Store kullanıcılarına henüz ulaşmadı; sırada Codemagic derleme kontrolü var. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
 - Sahibin arkadaşları App Store sürümünü kullanıyor.
 
 ## Bekleyen işler (öncelik sırasıyla)
@@ -37,6 +37,8 @@ Her biri başlamadan önce kullanıcı onayı ister.
 | YAZIO'yu incele | Arama ve tek dokunuşla ekleme **yapıldı**; sahibi arkadaşına sordu |
 
 **Onaylanan dört öneri (23 Aralık, v96'ya eklendi):** setlerin altında "+ Isınma" · besin ekleyince "Yedim deyince sayılır" · antrenmanda değiştirilen hareket için bitirirken "Programda da kalsın mı?" · 0 kg: ağırlıksız harekette "Vücut", ötekilerde geçen seferki kilo silik ve ✓ ile kaydedilir.
+**v96 kontrolleri:** testler 172/172; sanal kullanıcı 100/100; dokunma Chromium 12/12, WebKit 11/12. WebKit'teki bulgu test aracının bekleme sorunu: ekran sabitken Playwright 3 sn içinde "sabit" sayamıyor, o anda ham dokunuş 0,18 sn'de çalışıyor; tekrarda başka kullanıcıya geçti.
+**Kilit ekranında bakılacak:** sayaç alanı 140'tan 120'ye indi, "BİTTİ!" / "DONE!" sığıyor mu.
 **Bilinen küçük eksik:** 320 px ekranda yazı boyutu "En büyük" iken kilo kutusunda "102,5" kırpılır, alt menü yazıları birbirine değer.
 
 **v96'yı telefonda deneme (burada denenemeyenler):** gerçek iPhone klavyesinde set yazma, besin arama, Profil kutuları · kilit ekranında "Sıradaki" yazısı · parmakla set kaydırma.
