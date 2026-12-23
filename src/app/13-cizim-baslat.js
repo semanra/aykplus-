@@ -39,6 +39,7 @@ function renderAll() {
   if (typeof animEmptyIn === "function") animEmptyIn();   /* v80 ANİM: boş ekran */
   saveState();
   nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki" güncel kalsın
+  quickSync();   // v97: simge kısayollarının adları (dil, kurulum)
   restorePendingFocus();
 }
 
@@ -101,6 +102,7 @@ function bootApp() {
   loadFoodsEn();   // v51: İngilizceyse besin adları dosyası (Türkçede istek yok)
   window.aykBootMs = performance.now();   // v86: Tanılama'da açılış süresi (B12)
   window.aykBooted = true;
+  quickBoot();   // v97: simge kısayolu ile açıldıysa
 }
 storageInit().then(bootApp, e => { console.error(e); storageUseLegacy(); bootApp(); });
 

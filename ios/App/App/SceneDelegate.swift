@@ -11,7 +11,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = AykBridgeViewController()   // v87: kendi eklentilerimiz (iCloud)
         window?.makeKeyAndVisible()
 
+        // v97: uygulama kapalıyken seçilen simge kısayolu (açıkken performActionFor gelir, ikisi birden gelmez)
+        if let item = connectionOptions.shortcutItem { AykEntryPlugin.receive(item) }
+
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+    }
+
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        completionHandler(AykEntryPlugin.receive(shortcutItem))
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

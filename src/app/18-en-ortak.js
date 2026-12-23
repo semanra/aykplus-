@@ -38,3 +38,9 @@ Object.assign(EN, {
   },
   "Bulunamayan besin": "Missing food",
 });
+
+// v97: simge kısayolları
+Object.assign(EN, {
+  "Antrenmanı başlat": "Start workout", "Su ekle": "Add water",
+  "250 ml su eklendi. Bugün {n} L": "250 ml of water added. Today: {n} L",
+});

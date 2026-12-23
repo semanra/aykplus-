@@ -7,5 +7,6 @@ class AykBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AykICloudPlugin())
         bridge?.registerPluginInstance(AykOcrPlugin())   // v88: etiket okuma
         bridge?.registerPluginInstance(AykLivePlugin())   // v89: kilit ekranı sayacı
+        bridge?.registerPluginInstance(AykEntryPlugin())   // v97: simge kısayolları
     }
 }
