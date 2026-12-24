@@ -1,0 +1,97 @@
+// ---------------------------------------------------------------------------
+// ANTRENMAN ÇEKİRDEĞİ (v99): set tamamlama, kilo taşıma, rekor ve bitirme kurallarının TEK yeri.
+// Ekran, bildirim, soru ve sayaç yoktur; gün açık parametredir (activeDay() kullanılmaz). Ekrandaki ✓, kilit ekranı ve Apple Watch
+// aynı işlevleri çağırır. Testi: tests/test_v99_cekirdek.py.
+// ---------------------------------------------------------------------------
+
+// Hareketin rekor işaretlerini yeniden hesaplar; işareti değişen setlerin sırasını döndürür. Kural: bkz. prRefresh (05)
+function woPr(ex) {
+  if (ex.kind !== "weight") return [];
+  const hist = historyFor(ex.name).length > 0, changed = [];
+  let best = bestHistE1RM(ex.name);
+  ex.sets.forEach((s, i) => {
+    const cur = s.done && !isWarmSet(s) ? e1rm(s.kg, s.reps) : 0, pr = hist && cur > best + 0.01;
+    best = Math.max(best, cur);
+    if (!!s.pr !== pr) { s.pr = pr; changed.push(i); }
+  });
+  return changed;
+}
+
+let lastAtPrev = null;   // v98: ✓ yanlışlıkla konup kaldırılırsa önceki son set saati geri gelir
+// Seti "yapıldı" / "yapılmadı" hâline getirir. Rekoru çağıran hesaplatır (woPr / prRefresh). at = basıldığı an (yoksa şimdi).
+function woSetDone(day, ex, i, done, at) {
+  const s = ex.sets[i], fill = done ? setKgFill(ex, i) : 0;
+  if (fill > 0) s.kg = fill;   // v96: silik görünen geçen seferki kilo
+  s.done = done;
+  s.pr = false;
+  if (!done) delete s.e; else if (s.tp === "f") s.e = 4;   // v96: tükeniş seti
+  // v98: günün son seti ne zaman yapıldı (workoutEndTs). Geciken istek saati geriye almaz.
+  if (done) { lastAtPrev = { s, at: num(day.lastAt, 0) }; day.lastAt = Math.round(Math.min(Math.max(lastAtPrev.at, num(at, 0) || Date.now()), Date.now())); }
+  else if (lastAtPrev && lastAtPrev.s === s) { if (lastAtPrev.at) day.lastAt = lastAtPrev.at; else delete day.lastAt; lastAtPrev = null; }
+}
+
+// Yeni kiloyu aynı eski kilodaki, aynı türdeki, yapılmamış SONRAKİ setlere geçirir (skip dışında); değişen setlerin sırası döner.
+function woCarry(ex, i, oldKg, skip) {
+  const s = ex.sets[i], grp = x => (x.tp === "w" || x.tp === "d" ? x.tp : ""), changed = [];
+  if (ex.kind !== "weight" || num(oldKg) === num(s.kg)) return changed;
+  ex.sets.forEach((o, j) => {
+    if (j <= i || o.done || skip.includes(o) || grp(o) !== grp(s) || num(o.kg) !== num(oldKg)) return;
+    o.kg = s.kg;
+    if (s.z) o.z = 1; else delete o.z;
+    changed.push(j);
+  });
+  return changed;
+}
+
+// Yapılan setlerin toplamı; ısınma seti sayılmaz (v96)
+function woTotals(day) {
+  const r = { sets: 0, vol: 0, cMin: 0, cKm: 0, prs: 0 };
+  day.exercises.forEach(ex => ex.sets.forEach(s => {
+    if (!s.done || (ex.kind === "weight" && isWarmSet(s))) return;
+    r.sets++;
+    if (ex.kind === "weight") { r.vol += num(s.kg) * num(s.reps); if (s.pr) r.prs++; }
+    if (ex.kind === "cardio") { r.cMin += num(s.min); r.cKm += num(s.km); }
+  }));
+  return r;
+}
+
+// Günün ✓'li setlerini geçmişe ve antrenman kaydına yazar, günü sıfırlar. Soru sormaz, ekran çizmez; sıradaki günü çağıran seçer.
+// ts = kaydın anı (workoutEndTs), keep = programda da kalacak bugünlük değişiklikler. { li: kaydın sırası, prList: hareket başına en iyi rekor }
+function woFinish(day, { ts, startedAt, keep }) {
+  const logId = "w" + Date.now(), tot = woTotals(day), st = num(startedAt, 0);
+  day.exercises.forEach(ex => {
+    const done = workSets(ex).filter(s => s.done);
+    if (!done.length) return;
+    const key = exKey(ex.name);
+    const arr = exHist(key, true);
+    const sets = done.map(s => ex.kind === "cardio" ? { min: num(s.min), km: num(s.km), lvl: s.lvl || "" }
+      : ex.kind === "time" ? { sec: num(s.sec) } : histSet(s));
+    const sess = { ts, logId, kind: ex.kind, name: ex.name, sets };
+    const warmDone = ex.kind === "weight" ? ex.sets.filter(s => s.done && isWarmSet(s)) : [];
+    if (warmDone.length) sess.warm = warmDone.map(s => ({ kg: num(s.kg), reps: num(s.reps) }));   // v96
+    const mg = muscleOf(ex);
+    if (mg) sess.muscle = mg;
+    pushByTs(arr, sess, "exerciseHistory");   // v36: hiç silinmez
+  });
+  const dur0 = st ? Math.round((ts - st) / 60000) : 0;
+  const durMin = st && Date.now() - ts > LATE_FINISH_MS ? Math.max(dur0, Math.round(cardioMinOf(tot.cMin))) : dur0;   // v99: geç kaydedilen antrenman, içindeki kardiyodan kısa olamaz
+  const li = pushByTs(state.workoutLogs, {
+    id: logId, ts, date: fmtDateStore(ts, true), dayId: day.id, dayName: day.name, sets: tot.sets,
+    durationMin: durMin >= 1 && durMin <= MAX_WORKOUT_MIN ? durMin : 0,
+    volume: Math.round(tot.vol), cardioMin: round1(tot.cMin), cardioKm: Math.round(tot.cKm * 100) / 100, prs: tot.prs,
+    summary: `${day.exercises.length} Hareket`
+  }, "workoutLogs");   // v36: hiç silinmez (Profil → Yedekleme'de kayıt alanı göstergesi)
+  // v57: özet penceresi için rekor hareketleri (her hareketin en iyi rekor seti; kayda yazılmaz)
+  const prList = [];
+  day.exercises.forEach(ex => {
+    if (ex.kind !== "weight") return;
+    const ps = ex.sets.filter(s => s.done && s.pr);
+    if (!ps.length) return;
+    const b = ps.reduce((a, s) => e1rm(s.kg, s.reps) > e1rm(a.kg, a.reps) ? s : a);
+    prList.push({ name: ex.name, kg: num(b.kg), reps: num(b.reps) });
+  });
+  swapSettle(day, keep);   // v96: işaretler silinmeden önce (yapılan set sayısına bakar)
+  day.exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; delete s.z; }));
+  delete day.lastAt;
+  return { li, prList };
+}

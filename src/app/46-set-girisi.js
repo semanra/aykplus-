@@ -89,12 +89,7 @@ let carryMem = { s: null, skip: [] };
 function carrySetKg(exIdx, sIdx, oldKg) {
   const ex = activeDay().exercises[exIdx], s = ex.sets[sIdx];
   if (carryMem.s !== s) carryMem = { s, skip: ex.sets.filter((o, j) => j > sIdx && num(o.kg) !== num(oldKg)) };
-  const grp = x => (x.tp === "w" || x.tp === "d" ? x.tp : "");
-  if (ex.kind !== "weight" || num(oldKg) === num(s.kg)) return;
-  ex.sets.forEach((o, j) => {
-    if (j <= sIdx || o.done || carryMem.skip.includes(o) || grp(o) !== grp(s) || num(o.kg) !== num(oldKg)) return;
-    o.kg = s.kg;
-    if (s.z) o.z = 1; else delete o.z;
+  woCarry(ex, sIdx, oldKg, carryMem.skip).forEach(j => {
     const el = kgBoxSync(exIdx, j);
     if (el) animValue(el);
   });

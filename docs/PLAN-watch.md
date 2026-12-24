@@ -81,7 +81,11 @@ Saat her zaman siyah zemin, turkuaz vurgu. Hep açık ekranda animasyon ve dolgu
 - **Dokunma alanı 44 pt kuralı 40 mm'de de geçerli:** Kilo / Tekrar seçicisi 40 mm'de yoktur (dokunulan sayı açılır); süpersetteki "Yaptın" 40 mm'de listeye taşınır; dinlenmedeki "Yaptın"ın alanı "Sırada" satırına taşar.
 - Sığmayınca gizleme sırası: Süperset yazısı / özetteki gün adı → "Hedef" → set çizgileri. Kilo, tekrar ve düğmeler hiç gizlenmez (`ViewThatFits`).
 - Sağlık'a yazma açılınca Profil'deki "Yalnız okur, Apple Sağlık'a bir şey yazmaz" cümlesi ve `privacy.html` değişir.
-- Drop set ekranı çizilmedi; kodlanmadan önce çizilip gösterilecek.
+- Drop set, esneme ve düzeltilmiş ekranlar çizildi (görsel 8, 9; oynayan örnek 7).
+- **Yapılan seti düzeltme ve kilo değiştirme her boyda aynı:** iki sayı yan yana, dokunulan değişir; ayrı Kilo / Tekrar seçicisi yok (30 pt kalıyordu).
+- 40 mm'de başlık "Süre bitti" ("Dinlenme bitti" sistem saatine biniyor). Drop sette kilo yazısının dokunma alanı 44 pt'ye büyütülür.
+- Esneme önerisi günün planıyla telefondan gelir (saat hesaplamaz); kaydedilmiş özette ve rutin listesinin ilk satırında durur.
+- Büyük harf çevirisi dile göre yapılır (yoksa "SWİTCH").
 
 ## 4. Veri: iki defter, tek yön
 
@@ -129,7 +133,7 @@ Bugün "antrenman sürüyor mu" yalnız ✓'lerden ve tek bir başlangıç saati
 11. `DATA_VER` 8 kalır: yeni alanlar isteğe bağlı, eski biçim çevrilmez.
 
 ### Koddaki çekirdek
-`markSetDone` → `woSetDone`, `carrySetKg` → `woCarry`, `finishAndLogWorkout` → `woFinish` (sorusuz, penceresiz) + `woLogFromList`. **Ayırma tek başına bir commit'tir ve davranış değiştirmez;** aynı antrenmanın kayıt JSON'u önce / sonra birebir karşılaştırılır. Dinlenme ve sıra kuralı Swift'te ikinci kez yazılır; iki dil aynı örnek dosyasıyla test edilir.
+`markSetDone` → `woSetDone`, `carrySetKg` → `woCarry`, `finishAndLogWorkout` → `woFinish` (sorusuz, penceresiz) + `woLogFromList`. **Ayırma yapıldı (24 Aralık, `61-antrenman-cekirdek.js`), davranış değişmedi:** eski ve yeni derleme aynı rastgele antrenmanlarla karşılaştırıldı, 10.800 adımda kayıt birebir aynı. `woLogFromList` 4. adımda yazılacak. Dinlenme ve sıra kuralı Swift'te ikinci kez yazılır; iki dil aynı örnek dosyasıyla test edilir.
 
 ## 5. Apple Sağlık: karışmaz
 
