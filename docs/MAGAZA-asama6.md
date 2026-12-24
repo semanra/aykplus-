@@ -182,7 +182,8 @@ Sonuç yaşı Apple hesaplar (beklenen: 4+ ya da 9+/13+). Gizlilik sayfasında "
 
 - Giriş bilgisi: **Gerekmez** (hesap yok).
 - İletişim: kullanıcının adı, telefonu, e-postası (Apple'a özel, mağazada görünmez).
-- Not (EN):
+- 1.1'de gönderilen not: App Store Connect'teki eski ayrıntılı not (2–7. maddeler) korundu, başına "New in version 1.1" bölümü eklendi (kilit ekranı, widget, Siri, Sağlık, hatırlatmalar). Aşağıdaki kısa taslak kullanılmadı.
+- Not (EN, taslak):
 
 > AYK+ needs no account. On first launch the app asks once for notification permission (rest timer and optional reminders) and a 7-step setup appears; in step 6, turn on the sample options (meal plan, program, stretching routine) to fill the app with sample content. Barcode scanning (Nutrition → add food → barcode) and nutrition-label reading (the custom food form → "Photograph the label" / "Choose from Photos") use the camera or a photo; text is read on-device with Apple Vision. iCloud backup runs automatically when iCloud Drive is on (Profile → Data and backup). The rest timer (Training → start a workout → complete a set) shows a notification and a Lock Screen / Dynamic Island card with buttons. The Home Screen widget (iOS 16.2+) shows today's remaining calories, protein and the next workout; Siri / Shortcuts (iOS 16.4+) and Control Center (iOS 18+) can add water or start a workout. Apple Health (optional, off by default): Profile → Data and backup → Show active energy; it only reads today's active energy and shows it in Progress → Overview. It is never stored, shared or used to change calorie targets. All data stays on the device; the only network request is the barcode lookup to Open Food Facts.
 

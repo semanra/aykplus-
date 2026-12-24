@@ -31,7 +31,7 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar.
 
 7. `git push origin main`. 1–2 dakika sonra canlıda: sürüm v98, `privacy.html` ve `support.html` iki dilde açılıyor.
 
-## D. App Store (ayrı onay)
+## D. App Store — YAPILDI, 24 Aralık (inceleme bekleniyor)
 
 8. **(YAPILDI: derleme 9, 24 Aralık)** Codemagic → dal `main`, akış `AYK+ iOS → TestFlight`. İmza hatası burada çıkar (imzasız kontrol yakalamaz); hatada A ve B'ye dönülür.
 9. App Store Connect → yeni sürüm **1.1** → `docs/MAGAZA-asama6.md`'den TR ve EN: açıklama (3), "Yenilikler" (5), inceleme notu (12). Derlemeyi seç.
