@@ -6,12 +6,12 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar.
 
 ## 0. Başlamadan
 
-- [ ] App Store Connect'te 1.0.1'in durumu: "Ready for Distribution" (yayında) olmalı. "Waiting for Review" / "In Review" ise A bölümüne GEÇİLMEZ.
+- [x] (24 Aralık: 1.0.1 yayında) App Store Connect'te 1.0.1'in durumu: "Ready for Distribution" (yayında) olmalı. "Waiting for Review" / "In Review" ise A bölümüne GEÇİLMEZ.
 - [ ] Reddedildiyse: düzeltme `6cfc508`'den açılan dalda yapılır, 1.1 bekler.
 - [ ] Kullanıcı "Yenilikler" metnini onayladı.
 - [ ] Kullanıcı kilit ekranı düğmelerinin gerçek iPhone'da denenmeden çıkmasına karar verdi.
 
-## A. Apple Developer (developer.apple.com → Certificates, Identifiers & Profiles)
+## A. Apple Developer (developer.apple.com → Certificates, Identifiers & Profiles) — YAPILDI, 24 Aralık
 
 1. **Grup:** Identifiers → "+" → App Groups → açıklama `AYK Plus`, kimlik `group.com.aykplus.app` → Register.
 2. **Uygulama kimliği** `com.aykplus.app`:
@@ -22,10 +22,10 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar.
 3. **Uzantı kimliği** `com.aykplus.app.sayac`: App Groups işaretle → Configure → aynı grubu seç → Save. HealthKit gerekmez.
 4. **Profiller:** Profiles → iki App Store profili artık "Invalid" görünür. Her birini aç → Edit → aynı sertifika seçili kalsın → Save. Durum "Active" olmalı.
 
-## B. Codemagic (imza dosyaları)
+## B. Codemagic (imza dosyaları) — YAPILDI, 24 Aralık
 
 5. Code signing identities → iOS provisioning profiles: eski `ayk_appstore` ve `ayk_sayac` yerine yenilenenler "AYK ASC" bağlantısından alınır.
-6. Adlar AYNI kalmalı: uygulama = `ayk_appstore`, uzantı = `ayk_sayac` (`codemagic.yaml` bu adları arar).
+6. Codemagic aynı adı ikinci kez kabul etmiyor. Yeni adlar: uygulama = `ayk_appstore_v98`, uzantı = `ayk_sayac_v98` (`codemagic.yaml` bu adları arar). Eski ikisi duruyor, geçersiz.
 
 ## C. `main` ve web sürümü (ayrı onay)
 

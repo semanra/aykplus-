@@ -13,8 +13,8 @@ workflows:
     environment:
       ios_signing:   # v89: uygulama + kilit ekranı sayacı uzantısı (Codemagic → Code signing identities'teki adlar)
         provisioning_profiles:
-          - ayk_appstore
-          - ayk_sayac
+          - ayk_appstore_v98
+          - ayk_sayac_v98
         certificates:
           - AYK Dagitim
       vars:
