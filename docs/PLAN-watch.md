@@ -80,7 +80,7 @@ Yeni alanlar: `ex.id`, `s.id`, `s.at` (✓ anı), `s.vt` (değer anı), oturum k
 
 ### Saat → telefon
 - Zarf `{ v, w: saat kimliği, ep: kayıt kimliği, ops: [...] }`. Hepsinde artan sıra no `n`, antrenman kimliği `sid`, an `at`. İşlemler: `start`; `set` (değer ve / veya ✓: tamamlama, düzeltme, geri alma, yalnız kilo değiştirme); `add` (+Set / +Isınma); `skip` (seti atla); `effort`; `finish`; `leave` (yalnız saatin oturumu kapanır, hiçbir set silinmez).
-- `set` "çevir" değil "**şu hâle getir**" demektir ve bütün değerleri taşır (kg, tekrar, sn, dk, bilerek 0 işareti, eski değer).
+- `set` "çevir" değil "**şu hâle getir**" demektir ve bütün değerleri taşır (kg, tekrar, sn, dk, bilerek 0 işareti, eski değer) ve dinlenmenin bitiş anı.
 - `finish` başlangıç, bitiş ve **yapılan bütün setlerin tam listesini** taşır; aradaki kayıp onarılır, program değişmiş olsa da antrenman kaydolur.
 - Her gönderim onaylanmamış BÜTÜN işlemleri taşır; telefon `n` sırasıyla, her birini bir kez işler (`state.watchSeen = { saat: { ep, n } }`). Paket kuyruğun başını (`first`) da söyler: telefonun sayacı yedekten dönüşle geride kaldıysa aradaki eksik "zaten işlenmiş" sayılır, kuyruk kilitlenmez. Yeni `ep` gelince `n` baştan başlar.
 - Yollar: `transferUserInfo` (Apple teslimi ve sırayı garanti eder) + telefon yakınsa `sendMessage` (uygulamayı arka planda uyandırır).
@@ -95,6 +95,8 @@ Bugün "antrenman sürüyor mu" yalnız ✓'lerden ve tek bir başlangıç saati
 - **Açık:** `sid`, gün, başlangıç. Telefonda başlayan antrenmanın da `sid`'i olur ve saate gider; iki cihaz aynı kimliği kullanır.
 - **Bitti / silindi:** biten ve silinen `sid`'ler saklanır. **Bir `sid` en çok bir kayıt üretir** (`logId` ondan türer): iki yerde "Kaydet" çift antrenman yapmaz, silinen antrenman geri gelmez.
 - **Bekleyen:** telefonda BAŞKA gün sürüyorsa saatten gelen setler programa ✓ olarak yazılmaz, kendi oturumunda durur; bitince ayrı kayıt olur.
+- **Yarıda cihaz değiştirme (kullanıcı sordu, 24 Aralık):** telefon açılınca sıradaki sette, süren dinlenme kaldığı yerden devam eder; telefonda yapılanı saat da izler, tersi de böyle.
+- **Setler telefona ulaşmadan telefonda aynı gün başlatılırsa** iki antrenman açılmaz: aynı program günü ve 5 saat içindeyse iki `sid` birleşir, iki taraftaki ✓'ler toplanır, tek kayıt olur.
 
 ### Kurallar
 1. Kalıcı `ex.id` ve `s.id`; sıra ve set sayısına bağlı kimlik kullanılmaz. Kopyalanan sette / günde yeni kimlik üretilir.
@@ -185,7 +187,7 @@ Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca soru
 | 1 | **Görsel örnekler** (`temaci`): saat ekranları (küçük / büyük boy), kadran kısayolu, telefondaki "Saatten gelenler" kartı ve ayar satırı (iki tema) | Kullanıcı seçti |
 | 2 | **Telefondaki dört hata** (§8) | Testleriyle düzeldi |
 | 3 | **Çekirdeği ayırma** (davranış değişmez) | Kayıt JSON'u önce / sonra aynı |
-| 4 | **Saatten gelenleri işleme** (JS), kalıcı kimlikler, "Saatten gelenler" kartı | `tests/test_v99_saat.py`: aşağıdaki 26 senaryo, iki motor; `bozuk_veri.py`, `html_enjeksiyon.py` genişledi; `veri-bekcisi` baktı |
+| 4 | **Saatten gelenleri işleme** (JS), kalıcı kimlikler, "Saatten gelenler" kartı | `tests/test_v99_saat.py`: aşağıdaki 28 senaryo, iki motor; `bozuk_veri.py`, `html_enjeksiyon.py` genişledi; `veri-bekcisi` baktı |
 | 5 | **Swift çekirdek + telefon kutusu + `ios_proje.py`** | `swift test`, imzasız derleme. [ONAY: ayrı dala gönderme] |
 | 6 | **Saat ekranları** | Benzetici görüntüleri; `ekran-denetcisi`, `iphone-denetcisi` |
 | 7 | **Sağlık oturumu, nabız, titreşim** | İzinli / izinsiz / kesilen oturum yolları |
@@ -193,7 +195,7 @@ Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca soru
 | 9 | **Son denetim:** bütün testler, simülasyonlar, bütün denetçiler, metinler, gizlilik, mağaza görüntüsü | `yayin-denetcisi` "gönderilebilir" |
 | 10 | **Yayın.** [ONAY: Apple kimlikleri ve profiller · `main` · yükleme · inceleme] | Yayında |
 
-**Test listesi (4. adım):** eski kayıt değişmeden açılır · çekirdek öncesi / sonrası aynı kayıt · aynı istek iki kez · sırasız ve eksik paket · kayıt yazılamazsa onay yok · iki gün sonra doğru gün ve süre · aynı gün geç bitirme · sil / ekle yanlış sete yazmaz · bitmiş antrenmana geç set · başka gün sürerken ayrı kayıt · aynı set farklı kilo · açık menü ve yazılan kutu bozulmaz · bilerek 0 kg ve lb kayması · geri yükleme sonrası bekleyen istek · silinen antrenman geri gelmez · iki saat aynı `n` · gece yarısı ve saat dilimi · salt okunur ve kurulum · bozuk istek ve HTML · Sağlık verisi kayda girmez · iki yerde Kaydet tek kayıt · `finish` telefondaki ✓'yi düşürmez · geç gelen ✓ yeni kilo yüzünden kaybolmaz · yedekten dönünce kuyruk kilitlenmez · karttaki set `finish` ile ikinci kez yazılmaz · kart ve saat istekleri birlikte.
+**Test listesi (4. adım):** eski kayıt değişmeden açılır · çekirdek öncesi / sonrası aynı kayıt · aynı istek iki kez · sırasız ve eksik paket · kayıt yazılamazsa onay yok · iki gün sonra doğru gün ve süre · aynı gün geç bitirme · sil / ekle yanlış sete yazmaz · bitmiş antrenmana geç set · başka gün sürerken ayrı kayıt · aynı set farklı kilo · açık menü ve yazılan kutu bozulmaz · bilerek 0 kg ve lb kayması · geri yükleme sonrası bekleyen istek · silinen antrenman geri gelmez · iki saat aynı `n` · gece yarısı ve saat dilimi · salt okunur ve kurulum · bozuk istek ve HTML · Sağlık verisi kayda girmez · iki yerde Kaydet tek kayıt · `finish` telefondaki ✓'yi düşürmez · geç gelen ✓ yeni kilo yüzünden kaybolmaz · yedekten dönünce kuyruk kilitlenmez · karttaki set `finish` ile ikinci kez yazılmaz · kart ve saat istekleri birlikte · yarısı saatte, yarısı telefonda tek kayıt · setler ulaşmadan telefonda başlatılan aynı gün birleşir.
 
 ## 12. Animasyonlar (kodlandı, 24 Aralık)
 
