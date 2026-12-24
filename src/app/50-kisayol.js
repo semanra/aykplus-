@@ -38,6 +38,18 @@ function quickCloseWindows() {
   document.querySelectorAll('[id$="Modal"].flex, #exSheet.flex').forEach(m => { if (own[m.id]) own[m.id](); else closeModal(m.id); });
   if (profileIsOpen()) closeProfile();
 }
+// v99: günü kullanıcı değil UYGULAMA değiştiriyor (kilit ekranı, widget, gece yarısı): açık menü, seçici, plaka aracı ve soru ekrandaki
+// günün hareketine bağlıdır, açık kalsa "Hareketi kaldır" yeni günden silerdi. "Hareket ekle" kendi gününü bilir, açık kalır.
+function setDayIdx(i) {
+  if (i !== state.activeWorkoutDayIdx && state.activeTab === "gym" && !profileIsOpen()) {   // Profil'de yazılan ölçü kaybolmasın
+    if (uiDlg) uiDialogDone(false);
+    ["exSheet", "pickerModal", "chartModal", "exerciseModal"].forEach(m => {
+      if (m === "exerciseModal" && exModal.mode === "add") return;
+      if (!$(m).classList.contains("hidden")) closeModal(m);
+    });
+  }
+  state.activeWorkoutDayIdx = i;
+}
 function quickRun(type) {
   if (state.settings.onboarded === false) return;
   if (type !== "water" && quickBlocked()) return;
@@ -74,7 +86,7 @@ function quickGym(finish) {
   if (!on) return;
   const d = state.workoutDays.indexOf(day);
   if (!state.gymActive || state.gymView !== "today" || state.activeWorkoutDayIdx !== d) {
-    state.activeWorkoutDayIdx = d; state.gymActive = true; state.gymView = "today";
+    setDayIdx(d); state.gymActive = true; state.gymView = "today";
     renderAll();
   }
   const p = nextSetPtr(day);

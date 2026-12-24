@@ -46,9 +46,9 @@ try:
     # gece yarısını geçen sıradan antrenman değişmez
     pg.evaluate(DAYS); pg.clock.set_system_time(T("2026-03-11T23:20:00")); pg.evaluate("startWorkout(); toggleSetDone(0, 0)"); pg.clock.set_system_time(T("2026-03-12T00:10:00")); pg.evaluate("toggleSetDone(0, 1)"); pg.clock.set_system_time(T("2026-03-12T00:15:00")); ask(pg); l = pg.evaluate(LOGS)
     check(l[0][1] == "2026-03-12" and l[0][3] == 55, "gece yarısını geçen antrenman eskisi gibi: " + str(l))
-    # aynı gün geç kaydetme: kayıt anı kalır
+    # aynı gün geç kaydetme: v99'dan beri son setin saati (eskiden kayıt anıydı, süre şişiyordu)
     pg.evaluate(DAYS); pg.clock.set_system_time(T("2026-03-12T10:00:00")); pg.evaluate("startWorkout(); toggleSetDone(0, 0)"); pg.clock.set_system_time(T("2026-03-12T21:00:00")); ask(pg); l = pg.evaluate(LOGS)
-    check(l[0][1:4] == ["2026-03-12", 21, 0], "aynı gün geç kaydedilen antrenman eskisi gibi")
+    check(l[0][1:4] == ["2026-03-12", 10, 0], "aynı gün geç kaydedilen antrenman son setin saatine yazılır: " + str(l))
     # dün hiç işaretlenememiş (telefonun şarjı bitmiş), sabah hepsi giriliyor: gün sorulmaz, engel yok; o gün sıradaki antrenman da ayrıca yapılır
     pg.evaluate(DAYS); pg.clock.set_system_time(T("2026-03-13T08:00:00")); pg.evaluate("startWorkout(); [0, 1, 2].forEach(i => toggleSetDone(0, i))"); m = ask(pg)
     pg.clock.set_system_time(T("2026-03-13T12:00:00")); pg.evaluate("startWorkout(); toggleSetDone(0, 0)"); ask(pg); l = pg.evaluate(LOGS)

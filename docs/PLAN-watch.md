@@ -18,8 +18,8 @@ Telefon dolaptayken antrenmanı bilekten yürütmek; hiçbir set kaybolmasın, i
 |---|---|---|
 | Antrenmanı başlat / sürdür / bitir; telefonda başlayanı saatte sürdürme ve tersi | Su ekle, kalan kalori | Öğün kaydı, besin arama |
 | Set tamamla, geri al, **biten seti düzelt** | Saatte hareketi başka hareketle değiştirme | Grafikler, program düzenleme |
-| Kilo / tekrar değiştirme; "+ Set", "+ Isınma" | Bilekte rekor bildirimi | Mobilite |
-| Başka harekete geçme (alet dolu) | Yan başına plaka | Saatten antrenman silme |
+| Kilo / tekrar değiştirme; "+ Set", "+ Isınma" | Bilekte rekor bildirimi | Esneme rutini düzenleme (telefonda) |
+| Başka harekete geçme (alet dolu) | Yan başına plaka; **esneme** (aşağıda) | Saatten antrenman silme |
 | Isınma, süperset, drop, tükeniş, süreli set, kardiyo | Akıllı Yığın'a özel görünüm | Nabza göre yönlendirme |
 | Dinlenme sayacı, titreşim, +15 sn, Atla | | Yakılan kaloriye göre hedef değiştirme |
 | Hareket notu, hedef aralığı, geçen seferki değer, koç önerisi | | |
@@ -28,6 +28,8 @@ Telefon dolaptayken antrenmanı bilekten yürütmek; hiçbir set kaybolmasın, i
 | Kadran kısayolu | | |
 
 Saatte hareket değiştirme sonraya kaldı: set yapılmış hareket ikiye bölünüyor (`33-kutuphane.js:314`); ilk sürümün riskini büyütür. "Başka harekete geç" alet dolu durumunu çözer.
+
+**Esneme (kullanıcı sordu, 24 Aralık):** ekip "hiç" demişti; geri alındı. Rehberli esneme bileğe çok uygun: gözün telefonda olamaz, taraf değişimini titreşim söyler. Verisi de kolaydır: yalnız "bu hareket bugün yapıldı" (`mobilityLog` zaten her adı günde bir kez tutar), çift gelse de zarar vermez. Kapsam: kayıtlı rutini başlat, süre / taraf / tekrar, bitiş; rutin düzenleme telefonda. **Öneri:** set bölümü bitip denendikten sonra ayrı adım; 1.2'ye yetişmezse 1.3. Sürüm kararı ve görseller kullanıcıda.
 
 ## 3. Ekranlar ve davranış
 
@@ -70,8 +72,8 @@ Saatte hareket değiştirme sonraya kaldı: set yapılmış hareket ikiye bölü
 
 Saat her zaman siyah zemin, turkuaz vurgu. Hep açık ekranda animasyon ve dolgu yok, nabız gizli.
 
-### Görsellerden sonra kesinleşenler (24 Aralık; yön seçimi kullanıcıda)
-Örnekler: Masaüstü `AYK+ Saat örnekleri` (altı görsel; A Sayı önde · B Ekranın kendisi düğme · C Set listesi). Öneri A. Aşağıdakiler görsellerdekinden farklıysa BURASI geçerlidir.
+### Görsellerden sonra kesinleşenler (24 Aralık; **kullanıcı A'yı seçti**)
+Örnekler: Masaüstü `AYK+ Saat örnekleri` (altı görsel; A Sayı önde · B Ekranın kendisi düğme · C Set listesi). Aşağıdakiler görsellerdekinden farklıysa BURASI geçerlidir.
 - **Tek onay:** yarıda bitirirken sorudaki "Kaydet" kaydeder, ardından gelen özette yalnız "Tamam" vardır. Son setten sonra kendiliğinden gelen özette "Kaydet" vardır.
 - **"Telefona geçti" yalnız Kaydet'ten sonra** yazar; önce yazarsa antrenman kaydedildi sanılır (görsel 3'te böyle çizildi, yanlış).
 - Hareket listesine dinlenme ekranından da geçilir (sol üst ok); dolu alet en çok dinlenirken fark edilir.
@@ -157,7 +159,7 @@ Bugün "antrenman sürüyor mu" yalnız ✓'lerden ve tek bir başlangıç saati
 ## 7. Teknik kararlar
 
 - `AykSaat` = `com.aykplus.app.watchkitapp`; o temiz derlenince `AykSaatKadran` = `com.aykplus.app.watchkitapp.kadran`. İkisine birer App ID ve profil; HealthKit yalnız `AykSaat`'ta.
-- **En düşük watchOS 11** (Series 6, SE 2, Ultra ve sonrası). Sahibin saat modeli öğrenilince kesinleşir.
+- **En düşük watchOS 11** (Series 6, SE 2, Ultra ve sonrası). Kesinleşti: sahibinin saati watchOS 27.2.1 (model söylenmedi; ekranlar bütün boylara göre yapılır).
 - Saatin kuralları saf Swift bir çekirdekte: işlem + an → yeni durum + yapılacaklar. Önce disk, sonra titreşim ve gönderim. Dosya atomik yazılır, bir yedeği vardır; bozuk dosya silinmez, kenara alınır. Yedeğe dönülürse saat yeni bir kimlik (`w`) alır; yoksa aynı `n` iki ayrı set için kullanılırdı.
 - `WCSession` telefonda `AppDelegate`'te kurulur (arka plan açılışında sayfa ve eklentiler yüklenmeyebilir). `AykWatchInbox` Canlı Etkinlikler'den bağımsızdır. `AykWatchPlugin` yalnız köprü.
 - **32 bit:** Series 6–8 ve SE 2'de `Int` 32 bittir; milisaniye zamanı `Int` yapan kod o saatlerde çöker, benzeticide görünmez. Zaman hep `Double` / `Int64`; `ios_proje.py` saat dosyalarında bunu, `!`, `try!` ve `fatalError`'ı yakalar.
@@ -165,14 +167,16 @@ Bugün "antrenman sürüyor mu" yalnız ✓'lerden ve tek bir başlangıç saati
 - Hazır Capacitor saat eklentisi kullanılmaz.
 - **Kaçış yolu:** saat bölümünü paketten çıkaran betik ve "saatsiz" derleme. Saat yüzünden iPhone güncellemesi beklemez. Saat uygulaması yoksa telefon kodu hiçbir şey yapmaz.
 
-## 8. Telefonda önce düzeltilecekler (bugün de olan hatalar)
+## 8. Telefonda önce düzeltilenler (24 Aralık, kodlandı)
 
-| Hata | Kanıt |
+Hepsi 1.1'de de olan eski hatalar; önce hatayı gösteren test yazıldı (`tests/test_v99_hatalar.py`), sonra düzeltildi.
+
+| Hata | Düzeltme |
 |---|---|
-| **Sahte rekor:** işaretli set 100 → 50 kg düzeltilince rekor işareti ve kayıttaki rekor sayısı kalıyor | `05-…js:402`, denendi |
-| **Şişen süre:** aynı gün geç kaydedilen antrenmanda bitiş "şimdi" sayılıyor (52 dk → 240 dk) | `05-…js:590, 646`, denendi |
-| **Süperset arasına dinlenme:** önceki bir hareket yarımken A1'den sonra dinlenme başlıyor | `05-…js:431`, uzman denedi, kod okundu |
-| **Yanlış günün hareketi silinir (nadir):** başka günün hareket menüsü açıkken kilitlenip karttan set tamamlanırsa, "Hareketi kaldır" süren günün hareketini siler; 6 sn Geri al var | `57-…js:150`, denendi (kilitleme adımı hariç) |
+| **Sahte rekor:** işaretli set 100 → 50 kg düzeltilince rekor kalıyordu | Rekor tek kural (`prRefresh`): her değişiklikte yeniden hesaplanır, dokunma sırasına bağlı değildir. Saat çekirdeği de bunu kullanır. |
+| **Şişen süre:** 52 dk'lık antrenman 4 saat sonra kaydedilince 240 dk | Son ✓'den 20 dk + ✓'li kardiyo dakikası sonra bitiş = son ✓ (`workoutEndTs`) |
+| **Süperset arasına dinlenme:** önceki hareket yarımken | Sıra gruptan sorulur (`ssPick`) |
+| **Yanlış günün hareketi silinir (nadir)** | Günü uygulama değiştirince o güne bağlı pencereler kapanır (`setDayIdx`): kilit ekranı, karta dokunma, gece yarısı |
 
 ## 9. Deneme
 
@@ -208,7 +212,11 @@ Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca soru
 
 **Test listesi (4. adım):** eski kayıt değişmeden açılır · çekirdek öncesi / sonrası aynı kayıt · aynı istek iki kez · sırasız ve eksik paket · kayıt yazılamazsa onay yok · iki gün sonra doğru gün ve süre · aynı gün geç bitirme · sil / ekle yanlış sete yazmaz · bitmiş antrenmana geç set · başka gün sürerken ayrı kayıt · aynı set farklı kilo · açık menü ve yazılan kutu bozulmaz · bilerek 0 kg ve lb kayması · geri yükleme sonrası bekleyen istek · silinen antrenman geri gelmez · iki saat aynı `n` · gece yarısı ve saat dilimi · salt okunur ve kurulum · bozuk istek ve HTML · Sağlık verisi kayda girmez · iki yerde Kaydet tek kayıt · `finish` telefondaki ✓'yi düşürmez · geç gelen ✓ yeni kilo yüzünden kaybolmaz · yedekten dönünce kuyruk kilitlenmez · karttaki set `finish` ile ikinci kez yazılmaz · kart ve saat istekleri birlikte · yarısı saatte, yarısı telefonda tek kayıt · setler ulaşmadan telefonda başlatılan aynı gün birleşir.
 
-## 12. Animasyonlar (kodlandı, 24 Aralık)
+## 12. Animasyonlar
+
+**Saatte (kullanıcı istedi, 24 Aralık; oynayan örnek hazırlanıyor):** Tamamla'da ✓ ve dolan set çizgisi · dinlenme çubuğunun akıcı boşalması, son 10 sn'de sayının hafif atması · değişen rakamların yuvarlanması · yeni hareket adının aşağıdan gelmesi · özette sayarak artan sayılar ve bir kez beliren rekor yıldızı. Set yapılırken hiçbir şey kıpırdamaz (dikkat ve pil). "Hareketi Azalt" açıksa yalnız solma; hep açık ekranda animasyon yok. Animasyon hiçbir kaydı ve düğmeyi bekletmez.
+
+**Telefonda (kodlandı, 24 Aralık):**
 
 - **Kilit ekranı kartı ve ada:** set yazıları yuvarlanarak değişir, hareket adı aşağıdan gelir, karttan basılan set için "Dinlenme"nin yanında ✓ belirir. Yalnız sistemin izin verdiği geçişler; Swift henüz derlenmedi.
 - **Sağlık satırı:** sayı sayarak artar. **Widget:** bilerek yok (sayı uygulama açıkken değişir, kimse görmez).

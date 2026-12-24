@@ -31,7 +31,8 @@ try:
     pg.evaluate("toggleMealDone(0); addWater(0.5); toggleSupp(state.supplementList[0].id); state.mobilityRoutine.routines[0].items[0].done = true; renderAll(); logCurrentWeight()")
     pg.clock.set_system_time(T("2026-03-09T12:30:00"))
     pg.evaluate("ensureDayCopy(); dayMeals()[1].items.push({ foodId: '_est', amount: 1, est: { name: 'Dışarıda', cal: 700, p: 35, c: 70, f: 25 } }); toggleMealDone(1)")
-    pg.clock.set_system_time(T("2026-03-09T18:00:00")); pg.evaluate("switchTab('gym'); startWorkout(); toggleSetDone(0,0); toggleSetDone(0,1)")
+    pg.clock.set_system_time(T("2026-03-09T18:00:00")); pg.evaluate("switchTab('gym'); startWorkout(); toggleSetDone(0,0)")
+    pg.clock.set_system_time(T("2026-03-09T19:05:00")); pg.evaluate("toggleSetDone(0,1)")   # v99: son setten 20 dk sonrası antrenmana sayılmaz
     pg.clock.set_system_time(T("2026-03-09T19:10:00")); pg.evaluate("void finishAndLogWorkout()"); ok(pg)
     pg.clock.set_system_time(T("2026-03-09T23:58:00")); pg.evaluate("switchTab('nutrition'); addWater(0.25)")
     pre = st(pg)

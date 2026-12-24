@@ -147,7 +147,7 @@ function liveApply(all) {
       const s = state.workoutDays[p.d].exercises[p.e].sets[p.s];
       liveUndo = kind === "done" ? String(ev.id) : "";
       if (!!s.done === (kind === "done")) return;   // aynı istek ikinci kez geldi
-      state.activeWorkoutDayIdx = p.d;
+      setDayIdx(p.d);
       state.gymActive = true; state.gymView = "today";
       if (!state.workoutStartedAt) state.workoutStartedAt = Math.min(at, Date.now());
       markSetDone(p.e, p.s, true, at);

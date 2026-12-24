@@ -632,7 +632,7 @@ function workoutInProgress() {
 function autoSelectNextDay() {
   if (workoutInProgress()) return;
   const n = nextDayIdx();
-  if (n != null) state.activeWorkoutDayIdx = n;
+  if (n != null) setDayIdx(n);
 }
 
 // Aktif antrenman: sıradaki yapılmamış set

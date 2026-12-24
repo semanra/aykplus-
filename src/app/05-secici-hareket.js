@@ -340,6 +340,7 @@ function saveExerciseModal() {
   if (kind !== "cardio") ex.rest = v.rest; else delete ex.rest;
   applyExExtras(ex, v);
   ex.targetInfo = targetInfoFor(kind, v, kind === "cardio" ? null : ex);
+  prRefresh(ex);   // v99
   closeModal("exerciseModal");
   toast(t("Hareket güncellendi"));
   renderAll();
@@ -416,6 +417,7 @@ function updateSetData(exIdx, sIdx, field, val) {
     kgBoxSync(exIdx, sIdx);
   }
   const ex = activeDay().exercises[exIdx];
+  if (s.done && (field === "kg" || field === "reps")) prRefresh(ex);
   const rEl = $("exRight_" + exIdx);
   if (rEl) rEl.textContent = exRightText(ex);
   updateActiveProgress();
@@ -423,13 +425,33 @@ function updateSetData(exIdx, sIdx, field, val) {
   if (typeof nativeTimerNext === "function") nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki"
 }
 
+// v99: REKOR TEK KURAL: set, geçmişteki en iyiden ve bugün kendinden ÖNCEKİ satırlardan iyiyse rekordur ("Antrenmanı düzelt" gibi;
+// aynı hareket günde iki kez varsa burada her biri kendi içinde sayılır).
+// ✓, düzeltme, silme, geri al ve tür değişince hareketin bütün işaretleri yeniden hesaplanır; sonuç dokunma sırasına bağlı değildir.
+// Ekran yeniden çizilmez (klavye açık olabilir), yalnız yıldız değişir.
+function prRefresh(ex) {
+  if (ex.kind !== "weight") return;
+  const e = activeDay().exercises.indexOf(ex), hist = historyFor(ex.name).length > 0;
+  let best = bestHistE1RM(ex.name);
+  ex.sets.forEach((s, i) => {
+    const cur = s.done && !isWarmSet(s) ? e1rm(s.kg, s.reps) : 0, pr = hist && cur > best + 0.01;
+    best = Math.max(best, cur);
+    if (!!s.pr === pr) return;
+    s.pr = pr;
+    const no = document.querySelector(`#gymRoot [data-set-no="${e}-${i}"] .set-no`), star = no && no.querySelector(".set-star"), car = no && no.querySelector(".set-car");
+    if (star) star.remove();
+    if (car && pr) car.insertAdjacentHTML("beforebegin", SET_STAR);
+  });
+}
+
 // ✓'den sonraki dinlenme (set "yapıldı" işaretliyken sorulur): sn · 0 = yok · -1 = drop sete geçiliyor, çalışan dinlenme durur
 function restAfterSet(day, exIdx, sIdx) {
   const ex = day.exercises[exIdx];
   if (ex.kind === "cardio") return 0;
   // v75: süperset/devre içinde tur bitmediyse dinlenme yok; tur sonunda grubun son hareketinin dinlenmesi
-  const g = ssInfo(day)[exIdx], p = g ? nextSetPtr(day) : null;
-  if (p && p.e > exIdx && p.e <= g.last) return 0;
+  // v99: sıra GRUBUN içinden sorulur; önceki bir hareket yarımken A1'den sonra dinlenme başlıyordu
+  const g = ssInfo(day)[exIdx], p = g ? ssPick(day, exIdx) : null;
+  if (p && p.e > exIdx) return 0;
   const nx = ex.sets[sIdx + 1];
   if (nx && nx.tp === "d" && !nx.done) return -1;   // v96: drop sete dinlenmeden geçilir; ısınmada en çok 60 sn
   const left = o => o.sets.some(x => !x.done);
@@ -441,7 +463,7 @@ function restAfterSet(day, exIdx, sIdx) {
 let lastAtPrev = null;   // v98: ✓ yanlışlıkla konup kaldırılırsa önceki son set saati geri gelir
 function markSetDone(exIdx, sIdx, live, at) {
   const day = activeDay(), ex = day.exercises[exIdx];
-  const s = ex.sets[sIdx], warm = isWarmSet(s);
+  const s = ex.sets[sIdx];
   dropUndo("state");   // v96: eski bir "Geri al" bu işareti geri almasın
   const fill = s.done ? 0 : setKgFill(ex, sIdx);
   if (fill > 0) s.kg = fill;   // v96: silik görünen geçen seferki kilo
@@ -455,19 +477,10 @@ function markSetDone(exIdx, sIdx, live, at) {
   if (!s.done && !live && !workoutInProgress()) state.workoutStartedAt = 0;
   if (s.done) {
     if (!live && typeof nativeHaptic === "function") nativeHaptic("set");   // v89: iPhone uygulamasında hafif titreşim
-    if (ex.kind === "weight" && !warm) {
-      const cur = e1rm(s.kg, s.reps);
-      const hasHist = historyFor(ex.name).length > 0;
-      if (hasHist && cur > 0) {
-        let best = bestHistE1RM(ex.name);
-        ex.sets.forEach((o, i) => { if (i !== sIdx && o.done && !isWarmSet(o)) best = Math.max(best, e1rm(o.kg, o.reps)); });
-        if (cur > best + 0.01) {
-          s.pr = true;
-          toast(trFill(wTxt(t("YENİ REKOR! {name}: {kg} kg × {reps} (1RM ~{rm} kg)", { kg: fmtWNum(num(s.kg)), reps: String(num(s.reps)), rm: String(Math.round(wRaw(cur))) })), { name: exNameL(ex.name) }), "pr");
-        }
-      }
-    }
   }
+  prRefresh(ex);
+  // ters sırayla işaretlemede (önce 100, sonra 90) hafif set için bildirim çıkmaz
+  if (s.done && s.pr && !ex.sets.some(o => o !== s && o.done && !isWarmSet(o) && e1rm(o.kg, o.reps) >= e1rm(s.kg, s.reps))) toast(trFill(wTxt(t("YENİ REKOR! {name}: {kg} kg × {reps} (1RM ~{rm} kg)", { kg: fmtWNum(num(s.kg)), reps: String(num(s.reps)), rm: String(Math.round(wRaw(e1rm(s.kg, s.reps)))) })), { name: exNameL(ex.name) }), "pr");
 }
 function toggleSetDone(exIdx, sIdx) {
   const ex = activeDay().exercises[exIdx], s = ex.sets[sIdx];
@@ -483,7 +496,7 @@ function toggleSetDone(exIdx, sIdx) {
   if (s.done && typeof animSetTick === "function") animSetTick(exIdx, sIdx, !!s.pr);   // v55 ANİM: set tiki (+ rekor parıltısı)
   if (s.done && ex.sets.every(x => x.done) && typeof animExDone === "function") animExDone(exIdx);   // v57 ANİM: hareket tamam
   if (s.done && ssG) {   // v75: grupta sıradaki harekete kaydır
-    const p = nextSetPtr(activeDay());
+    const p = ssPick(activeDay(), exIdx) || nextSetPtr(activeDay());
     if (p && p.e !== exIdx && p.e >= ssG.first && p.e <= ssG.last) { scrollToExercise(p.e); if (typeof animNextCard === "function") animNextCard(p.e); }   /* v80 ANİM: hareket kartı geçişi */
     else if (ex.sets.every(x => x.done) && p && p.e !== exIdx) { scrollToExercise(p.e); if (typeof animNextCard === "function") animNextCard(p.e); }
   } else if (s.done && ex.sets.every(x => x.done)) {
@@ -585,11 +598,15 @@ function uncheckAllSets() {
 }
 
 // v98: unutulup sonraki bir gün kaydedilen antrenman, son setin yapıldığı güne yazılır (kaydın günü ts'nin takvim günüdür).
-// Aynı günse kayıt anı. lastAt yoksa (güncellemeden önce başlamış) ve 5 saati geçtiyse başlangıç anı.
+// Aynı günse kayıt anı; son setin üstünden 20 dakikadan çok geçtiyse son setin saati (v99: 52 dakikalık antrenman akşam kaydedilince 240 dakika
+// yazılıyordu). ✓ koşunun başında konmuş olabilir: ✓'li kardiyonun dakikası bu süreye eklenir. lastAt yoksa (güncellemeden önce başlamış) ve 5 saati geçtiyse başlangıç anı.
 const MIN_TS = 1.5e12;   // 2017: daha eskisi bozuk saattir
+const LATE_FINISH_MS = 20 * 60000;
+function cardioMinOf(min) { return min <= MAX_WORKOUT_MIN ? min : 0; }   // 40 yerine 400 yazılmışsa hesaba katılmaz
 function workoutEndTs(day) {
   const now = Date.now(), st = num(state.workoutStartedAt, 0), at = num(day.lastAt, 0) || (now - st > MAX_WORKOUT_MIN * 60000 ? st : 0);
-  return at > MIN_TS && at < now && todayStr(new Date(at)) !== todayStr(new Date(now)) ? at : now;
+  const wait = LATE_FINISH_MS + cardioMinOf(day.exercises.reduce((a, ex) => a + (ex.kind === "cardio" ? cardioTotals(ex.sets, true).min : 0), 0)) * 60000;
+  return at > MIN_TS && at < now && (now - at > wait || todayStr(new Date(at)) !== todayStr(new Date(now))) ? at : now;
 }
 // Tarih sırasını bozmadan ekler (araya daha yeni bir kayıt girmiş olabilir). Sona eklenmediyse parça baştan yazılır.
 // İleri tarihli kaydın (saati ileri alınmış telefon) önüne geçmez: yoksa o kayıt hep "son antrenman" kalırdı.
@@ -643,7 +660,8 @@ async function finishAndLogWorkout() {
   });
 
   const startedAt = num(state.workoutStartedAt, 0);
-  const durMin = startedAt ? Math.round((ts - startedAt) / 60000) : 0;
+  const dur0 = startedAt ? Math.round((ts - startedAt) / 60000) : 0;
+  const durMin = startedAt && Date.now() - ts > LATE_FINISH_MS ? Math.max(dur0, Math.round(cardioMinOf(cMin))) : dur0;   // v99: geç kaydedilen antrenman, içindeki kardiyodan kısa olamaz
   const li = pushByTs(state.workoutLogs, {
     id: logId, ts, date: fmtDateStore(ts, true), dayId: day.id, dayName: day.name, sets: doneSets,
     durationMin: durMin >= 1 && durMin <= MAX_WORKOUT_MIN ? durMin : 0,

@@ -65,9 +65,10 @@ function prevSetOf(ex, last, i) {
 }
 
 // --- satır parçaları ---
+const SET_STAR = `<span class="set-star" aria-hidden="true">★</span>`;   // rekor (prRefresh de kullanır)
 function setBadgeHtml(ex, exIdx, s, i, lit, effLbl) {
   const tp = SET_TYPES.includes(s.tp) ? s.tp : "";
-  const star = s.pr ? `<span class="set-star" aria-hidden="true">★</span>` : "";
+  const star = s.pr ? SET_STAR : "";
   return `<button onclick="openSetSheet(${exIdx}, ${i})" data-set-no="${exIdx}-${i}" aria-label="${esc(t("{set}, türü {tur}. Değiştir", { set: setNameL(ex, i), tur: setTypeL(tp) }))}" class="w-11 h-14 flex flex-col items-center justify-center">
       <span class="set-no ${tp ? "tp-" + tp : ""} t-display ${lit ? "text-[var(--t-text)]" : "t-dim"}">${tp ? svgI(SET_TYPE_ICON[tp], 17, 2.3) : setNo(ex, i)}${star}<span class="set-car" aria-hidden="true">${svgI("chevD", 9, 3.4)}</span></span>${effLbl}</button>`;
 }
@@ -117,6 +118,7 @@ function deleteSet(exIdx, sIdx) {
   const name = setNameL(ex, sIdx), day = activeDay(), startedAt = state.workoutStartedAt;
   const gone = ex.sets.splice(sIdx, 1)[0];
   syncTargetCount(ex);
+  prRefresh(ex);
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   renderAll();
   offerUndo(ex.kind === "cardio" ? t("Bölüm silindi") : t("{set} silindi", { set: name }), () => {
@@ -126,6 +128,7 @@ function deleteSet(exIdx, sIdx) {
     ex.sets.splice(Math.min(sIdx, ex.sets.length), 0, gone);
     if (gone.done && !state.workoutStartedAt) state.workoutStartedAt = startedAt;
     syncTargetCount(ex);
+    prRefresh(ex);
     renderAll();
     const w = d === activeDay() ? setRowEl(i, ex.sets.indexOf(gone)) : null;
     if (w && animOK()) animPlay(w, [{ opacity: 0, transform: "translateX(-40%)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: ANIM_EASE });
@@ -299,6 +302,7 @@ function setSetType(exIdx, sIdx, tp) {
   if (tp === "w") { s.pr = false; delete s.e; }
   if (tp === "f" && s.done && !s.e) s.e = 4;
   syncTargetCount(ex);
+  prRefresh(ex);
   renderAll();
   const el = document.querySelector(`#gymRoot [data-set-no="${exIdx}-${sIdx}"] .set-no`);
   if (animOK()) animPlay(el, [{ transform: "scale(.5)" }, { transform: "scale(1.25)", offset: 0.55 }, { transform: "none" }], { duration: 320, easing: "ease-out" });
