@@ -5,17 +5,17 @@
 // Ayar: settings.healthEnergy (varsayılan kapalı), Profil → Veri ve yedekleme. iPhone izni yalnız kullanıcı açınca sorar.
 // iOS okuma izninin verilip verilmediğini söylemez: sayı gelmezse "Henüz veri yok" yazılır, "izin yok" denmez.
 // ============================================================================
-let healthOk = false, healthKcal = null, healthDay = "", healthAt = 0, healthBusy = false;
+let healthOk = false, healthKcal = null, healthDay = "", healthAt = 0, healthBusy = false, healthShown = null;
 function healthPlugin() { const p = isNative() ? capPlugin("AykHealth") : null; return p && p.today ? p : null; }
 function healthOn() { return healthOk && state.settings.healthEnergy === true; }
 
 function healthRowHtml() {
   if (!healthOn()) return "";
   setTimeout(healthLoad, 0);
-  const v = healthDay === todayStr() ? healthKcal : null;
+  const v = healthShown = healthDay === todayStr() ? healthKcal : null;
   return `<div id="pHealth" class="p-health"><span class="pf-ic">${svgI("flame", 20, 1.9)}</span>
     <span class="min-w-0 flex-1"><b class="block text-[15px] font-semibold text-[var(--t-text)]">${t("Aktif enerji")}</b><small class="block text-[13px] text-[var(--t-dim)]">${t(v == null ? "Henüz veri yok" : "Bugün · Apple Sağlık")}</small></span>
-    <span class="shrink-0 flex items-baseline gap-1"><b class="t-display text-[30px] leading-none text-[var(--t-text)] tabular-nums">${v == null ? "—" : fmtInt(v)}</b>${v == null ? "" : `<span class="text-[13px] text-[var(--t-muted)]">kcal</span>`}</span></div>`;
+    <span class="shrink-0 flex items-baseline gap-1"><b id="pHealthV" class="t-display text-[30px] leading-none text-[var(--t-text)] tabular-nums">${v == null ? "—" : fmtInt(v)}</b>${v == null ? "" : `<span class="text-[13px] text-[var(--t-muted)]">kcal</span>`}</span></div>`;
 }
 // Dakikada en çok bir kez; force: uygulamaya dönünce veya ayar açılınca
 async function healthLoad(force) {
@@ -28,8 +28,10 @@ async function healthLoad(force) {
     else { healthKcal = r && num(r.kcal) > 0 ? Math.round(num(r.kcal)) : null; healthDay = todayStr(); }
   } catch (e) { diagLog("saglik", e); }
   healthAt = Date.now(); healthBusy = false;
-  const el = $("pHealth");
-  if (el) el.outerHTML = healthRowHtml();
+  const el = $("pHealth"), from = healthShown;
+  if (!el) return;
+  el.outerHTML = healthRowHtml();
+  countTo($("pHealthV"), healthShown == null ? 0 : num(from), num(healthShown), fmtInt);   // v99: ekrandaki sayıdan (yoksa 0'dan) yenisine sayar
 }
 // Ayar açıldı: iPhone izin penceresini gösterir
 async function healthAsk() {

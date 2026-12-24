@@ -6,6 +6,8 @@ import AppIntents
 // v89 (Aşama 5), v98: kilit ekranında ve Dynamic Island'da antrenman kartı.
 // Set sırasında: set, hareket, kilo × tekrar, "Seti tamamla". Dinlenirken: kalan süre, sıradaki set, geri al, +15 sn, Atla.
 // Uygulama arka planda / kapalıyken de ilerler: süreleri sistem çizer, düğmeler AykLiveIntents.swift ile çalışır (iOS 17+).
+// v99 animasyon: kartta yalnız sistemin geçişleri çalışır (contentTransition, transition); withAnimation / animation yok sayılır,
+// hep açık ekranda hiçbiri oynamaz. Düğmelere .id / .transition verilmez: basarken düğme değişmesin.
 @main
 struct AykSayacBundle: WidgetBundle {
     // Sürüme göre dallanma gövdenin EN ÜSTÜNDE: paket içinde "if #available" eski iOS'ta çöküyordu (Apple forumu 759670, 762688)
@@ -121,7 +123,10 @@ struct AykCardHead: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: card.icon).font(.system(size: 13, weight: .bold))
-            Text(card.head).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(card.head).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
+            if card.phase == .rest, card.state.undo != nil {   // v99: basılan set kaydedildi
+                Image(systemName: "checkmark.circle.fill").font(.system(size: 13, weight: .bold)).transition(.push(from: .leading)).accessibilityHidden(true)
+            }
         }
         .foregroundColor(AykStyle.accent)
         .accessibilityElement(children: .combine)
@@ -162,6 +167,7 @@ struct AykSetBody: View {
         if let step = card.state.step {
             VStack(alignment: .leading, spacing: 6) {
                 Text(step.ex).font(.system(size: 16, weight: .semibold)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.75)
+                    .id(step.ex).transition(.push(from: .bottom))   // v99: hareket değişince ad aşağıdan gelir
                 if #available(iOS 17.0, *) {
                     // Dar ekranda önce düğmenin ✓ simgesi kalkar, kilo okunur kalır
                     ViewThatFits(in: .horizontal) {
@@ -179,7 +185,7 @@ struct AykSetBody: View {
 struct AykSetValue: View {
     let text: String
     var body: some View {
-        Text(text).font(AykStyle.display(34)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.5)
+        Text(text).font(AykStyle.display(34)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.5).contentTransition(.numericText())
     }
 }
 
@@ -252,6 +258,7 @@ struct AykRestTop: View {
                         Text(step.ex).font(.system(size: wrap ? 15 : 16, weight: .semibold)).foregroundColor(.white)
                             .lineLimit(wrap ? 2 : 1).minimumScaleFactor(wrap ? 0.8 : 1)
                         Text("\(step.set) · \(step.val)").font(.system(size: 14, weight: .medium)).foregroundColor(AykStyle.muted).lineLimit(1).minimumScaleFactor(0.8)
+                            .contentTransition(.numericText())
                     } else if let next = card.state.next {
                         Text(next).font(.system(size: 15, weight: .semibold)).foregroundColor(.white).lineLimit(2).minimumScaleFactor(0.8)
                     }
@@ -334,7 +341,7 @@ struct AykCompactText: View {
             switch card.phase {
             case .rest:
                 Text(timerInterval: card.range, countsDown: true, showsHours: false).monospacedDigit().multilineTextAlignment(.trailing).frame(maxWidth: 46, alignment: .trailing)
-            case .set: Text(card.state.step?.count ?? "")
+            case .set: Text(card.state.step?.count ?? "").contentTransition(.numericText())
             case .allDone: Text("")
             case .over: Text(card.doneText).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: 60)
             }
