@@ -27,13 +27,13 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar.
 5. Code signing identities → iOS provisioning profiles: eski `ayk_appstore` ve `ayk_sayac` yerine yenilenenler "AYK ASC" bağlantısından alınır.
 6. Codemagic aynı adı ikinci kez kabul etmiyor. Yeni adlar: uygulama = `ayk_appstore_v98`, uzantı = `ayk_sayac_v98` (`codemagic.yaml` bu adları arar). Eski ikisi duruyor, geçersiz.
 
-## C. `main` ve web sürümü (ayrı onay)
+## C. `main` ve web sürümü — YAPILDI, 24 Aralık
 
 7. `git push origin main`. 1–2 dakika sonra canlıda: sürüm v98, `privacy.html` ve `support.html` iki dilde açılıyor.
 
 ## D. App Store (ayrı onay)
 
-8. Codemagic → dal `main`, akış `AYK+ iOS → TestFlight`. İmza hatası burada çıkar (imzasız kontrol yakalamaz); hatada A ve B'ye dönülür.
+8. **(YAPILDI: derleme 9, 24 Aralık)** Codemagic → dal `main`, akış `AYK+ iOS → TestFlight`. İmza hatası burada çıkar (imzasız kontrol yakalamaz); hatada A ve B'ye dönülür.
 9. App Store Connect → yeni sürüm **1.1** → `docs/MAGAZA-asama6.md`'den TR ve EN: açıklama (3), "Yenilikler" (5), inceleme notu (12). Derlemeyi seç.
 10. App Privacy cevapları değişmez: "Data Not Collected".
 11. Son onay → incelemeye gönder.
