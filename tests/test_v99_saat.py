@@ -329,6 +329,59 @@ try:
     r = run(pg, "const a = F.box(); F.op('set', { sid: 's60', ep: window.__e, ...window.__f, kg: 84, at: Date.now(), vt: Date.now() }); await F.send(); const b = [F.box(), state.watch.wait.map(x => x.sets.map(s => s.kg))]; F.op('finish', { sid: 's60', day: 'd1', dn: 'x', ep: window.__e, list: [{ ...window.__f, kg: 84, vt: Date.now() }] }); await F.send(); const d = [F.box(), state.watch.wait.map(x => x.sets.map(s => s.kg))]; watchWaitDo('s60', true); const e = F.box().concat(F.wait()); await finishAndLogWorkout(); closeModal('finishModal'); return [a, b, d, e, F.h('Bench Press'), F.l().length];")
     check(r == [["Bench Press 83x8"], [[], [[84]]], [[], [[84]]], [], ["80x8,84x8"], 1], "60 yedekten dönünce kartta sorulan set, saat bitirince ikinci kez sorulmaz: " + str(r))
 
+    yeni(); run(pg, "switchTab('gym'); window.__f = [F.f(0, 0, 1), F.f(0, 0, 2)]; window.__e = F.plan.ep; const y = JSON.stringify(state); await restoreFromText(y); window.__a = Date.now();"); at("2026-03-09T18:05:00")
+    r = run(pg, "const [a, b] = window.__f, ep = window.__e, at = window.__a; F.op('set', { sid: 's62', ep, ...a, d: 1, at }); F.op('set', { sid: 't62', ep, ...b, d: 1, at: at + 9e4 }); await F.send(); const k = F.wait(); F.op('finish', { sid: 't62', ep, day: 'd1', dn: 'x', list: [{ ...a, kg: 82, vt: at + 5e3, at }, { ...b, at: at + 9e4 }] }); await F.send(); const m = [F.wait(), state.watch.wait[0].sets.map(s => s.kg)]; watchWaitDo(state.watch.wait[0].sid, true); F.op('set', { sid: 's62', ep, ...a, kg: 82, d: 1, at }); await F.send(); return [k, m, F.wait(), F.box(), F.h('Bench Press'), F.l().length];")
+    check(r == [["Üst Vücut A:1", "Üst Vücut A:1"], [["Üst Vücut A:2"], [82, 80]], [], [], ["82x8,80x8"], 1], "62 yedekten dönünce iki kimlikle gelen aynı antrenman tek bekleyen olur, bir kez sorulur: " + str(r))
+
+    yeni(); run(pg, "switchTab('gym'); toggleSetDone(1, 0); await F.sync(); window.__f = F.f(0, 0, 1);"); at("2026-03-09T18:02:00")
+    r = run(pg, "F.op('set', { sid: state.watch.open.sid, ...window.__f, d: 1, at: Date.now() - 60000, vt: Date.now() - 60000 }); toggleSetDone(0, 1); toggleSetDone(0, 1); await F.send(); state.workoutDays[0].exercises[0].name = 'Dips'; updateSetData(0, 1, 'kg', '20'); toggleSetDone(0, 1); renderAll(); const k = $('watchCard').innerText.includes('Düzelt'); watchBoxDo(state.watch.box[0].s, state.watch.box[0].sid, true); await finishAndLogWorkout(); closeModal('finishModal'); return [k, F.h('Dips'), F.h('Bench Press'), F.box()];")
+    check(r == [False, ["20x8"], ["80x8"], []], "63 hareket başkasıyla değişmişse kart 'Düzelt' demez, yeni hareketin seti ezilmez: " + str(r))
+
+    yeni(); r = run(pg, """const y = JSON.stringify(state), K = 'sahte_saat', ep = F.plan.ep, f = [0, 1, 2, 3].map(i => F.f(0, 0, i)); F.op('start', { sid: 's64', day: 'd1', dn: 'x' }); F.op('set', { sid: 's64', ...f[1], d: 1 }); await F.send(); const son = F.d()[0];
+      F.op('set', { sid: 's64', ...f[2], kg: 81, d: 1 }); F.failAck = true; await F.send(); F.failAck = false; const s = F.load(), kalan = s.in.filter(e => e.n === 3); s.w.saat1.q = []; localStorage.setItem(K, JSON.stringify(s)); await restoreFromText(y);
+      F.op('set', { sid: 's64', ep, ...f[3], kg: 82, d: 1 }); F.put(); const z = F.load(); z.in = kalan.concat(z.in); localStorage.setItem(K, JSON.stringify(z)); await liveTake(); return [son, kalan.length, state.watch.wait.map(x => x.sets.map(q => q.kg)), F.load().in.length];""")
+    check(r == ["0100 00 0 0", 1, [[81, 82]], 0], "64 yedekten dönünce telefonun kutusunda kalmış set atlanmaz: " + str(r))
+
+    yeni(); run(pg, "F.done('s65', 0, 0, 1); await F.send(); window.__a = Date.now(); window.__f = F.f(0, 0, 1);"); at("2026-03-09T18:02:00"); run(pg, "toggleSetDone(0, 1); updateSetData(0, 1, 'kg', '85'); toggleSetDone(0, 1);"); at("2026-03-09T18:04:00")
+    r = run(pg, "F.op('set', { sid: 's65', ...window.__f, d: 0, ma: window.__a }); await F.send(); const a = [F.d()[0], state.workoutDays[0].exercises[0].sets[1].kg], ma = state.workoutDays[0].exercises[0].sets[1].at; F.op('set', { sid: 's65', ...window.__f, d: 0, ma }); await F.send(); return [a, F.d()[0]];")
+    check(r == [["0100 00 0 0", 85], "0000 00 0 0"], "65 saatteki geri alma, telefonda sonradan konan ✓'yi kaldırmaz; gördüğü işareti kaldırır: " + str(r))
+    yeni(); run(pg, "switchTab('gym'); selectWorkoutDay(1); toggleSetDone(0, 0); F.done('s66', 0, 0, 1); await F.send(); window.__f = F.f(0, 0, 1); window.__a = Date.now();"); at("2026-03-09T18:03:00")
+    r = run(pg, "const o = { sid: 's66', ...window.__f }; F.op('set', { ...o, kg: 84, d: 1, vt: Date.now() }, 'saat2'); await F.send('saat2'); F.op('set', { ...o, kg: 82, d: 1, at: window.__a + 6e4, vt: window.__a + 6e4 }); await F.send(); return state.watch.wait.map(x => x.sets.map(s => [s.kg, s.at === Date.now()]));")
+    check(r == [[[84, True]]], "66 bekleyen sette sonra yazılan değer geçerlidir, geç gelen eski paket ezmez: " + str(r))
+
+    yeni(); r = run(pg, """switchTab('gym'); state.watch.open = null; toggleSetDone(0, 1); const y = JSON.stringify(state), s0 = state.workoutDays[0].exercises[0].sets[1], F0 = { ...F.f(0, 0, 1), at: s0.at, vt: s0.vt || s0.at }, F1 = F.f(0, 0, 2);
+      F.op('start', { sid: 's67', day: 'd1', dn: 'x' }); await F.send(); await restoreFromText(y); state.watch.open = null; window.__f0 = F0; window.__f1 = F1; window.uiAsk = async () => true; return state.workoutDays[0].exercises[0].sets[1].done;""")
+    check(r is True, "67 hazırlık: yedekte ✓'li set var"); run(pg, "await finishAndLogWorkout(); closeModal('finishModal');"); at("2026-03-09T18:20:00")
+    r = run(pg, "const ep = 'eskiep12', now = Date.now(); F.op('finish', { sid: 's67', ep, list: [window.__f0, { ...window.__f1, kg: 83, at: now, vt: now }] }); await F.send(); return [state.workoutLogs.length, state.watch.wait.map(x => x.sets.map(s => s.kg)), state.watch.box.length];")
+    check(r == [1, [[83]], 0], "67 yedekten dönüp telefonda bitirilen set, saatin eski listesiyle ikinci kez sorulmaz: " + str(r))
+
+    yeni(); run(pg, "switchTab('gym'); F.done('s68', 0, 0, 1); F.done('s68', 0, 0, 2); await F.send(); window.__f = F.f(0, 0, 1); deleteSet(0, 1);"); at("2026-03-09T18:03:00")
+    r = run(pg, "F.op('set', { sid: 's68', ...window.__f, d: 1, vt: 1 }); await F.send(); const a = state.watch.box.length; [...document.querySelectorAll('#toastWrap [data-undo] button')].pop().click(); return [a, state.watch.box.length, F.d()[0]];")
+    check(r == [1, 0, "0110 00 0 0"], "68 silinen set 'Geri al' ile gelince kartta aynı setin sorusu kalmaz: " + str(r))
+
+    yeni(); r = run(pg, """switchTab('gym'); const f = F.f(0, 0, 1), it = { s: 'yoksetim', day: f.day, dn: f.dn, ex: f.ex, kd: f.kd, kg: 101, reps: 8, d: 1, at: Date.now() - 6e4, vt: Date.now() - 6e4 }; F.op('set', { sid: 's69', ...it }); await F.send(); state.watch.open = null; state.workoutStartedAt = 0; state.gymActive = false;
+      const a = state.watch.box.length; toggleSetDone(0, 1); await F.sync(); F.op('set', { sid: 's69', ...it }); await F.send(); return [a, state.watch.box.map(b => b.sid === state.watch.open.sid), state.watch.open.al];""")
+    check(r == [1, [True], ["s69"]], "69 iki cihazın antrenmanı birleşince karttaki soru iki kez görünmez: " + str(r))
+
+    yeni(); run(pg, "switchTab('gym'); toggleSetDone(0, 1); await F.sync(); window.__f = F.f(0, 0, 1); window.__sid = F.plan.open.sid;"); at("2026-03-09T18:03:00")
+    r = run(pg, "const i = { ...window.__f, kg: 84, at: Date.now(), vt: Date.now() }; F.op('set', { sid: window.__sid, ...i, d: 1 }); await F.send(); const y = JSON.stringify(state); await restoreFromText(y); F.op('finish', { sid: window.__sid, ep: 'eskiep12', list: [i] }); await F.send(); return [state.workoutDays[0].exercises[0].sets[1].kg, state.watch.wait.length, state.watch.box.length];")
+    check(r == [84, 0, 0], "70 yedekten dönünce programda duran set, iki cihazda ayrı işaretlenmiş olsa da kartta sorulmaz: " + str(r))
+
+    # 61 saatte gösterilecekler: geçen seferki, hedef, not, adım, kademeler, koç önerisi. Yalnız gerekenler gider.
+    yeni(); r = run(pg, """const T = Date.now() - 4 * 864e5, E = state.workoutDays[0].exercises; state.exerciseHistory[exKey('Bench Press')] = [{ ts: T, logId: 'w1', kind: 'weight', name: 'Bench Press', warm: [{ kg: 40, reps: 10 }], sets: [{ kg: 77.5, reps: 12 }, { kg: 77.5, reps: 12 }, { kg: 77.5, reps: 12 }] }];
+      state.exerciseHistory[exKey('Plank')] = [{ ts: T, logId: 'w1', kind: 'time', name: 'Plank', sets: [{ sec: 50 }] }]; state.exNotes = { [exKey('Bench Press')]: 'koltuk 4\\nikinci satır' };
+      E[0].sets.forEach((s, i) => { if (i) s.kg = 77.5; }); E[1].levels = { mode: 'step', start: 2.5, step: 2.5, addon: 0 };
+      const p = await F.sync(), [b, c, k, m] = p.days[0].ex, sq = p.days[1].ex[0], s = JSON.stringify(p);
+      return [[b.nt, b.gl, b.st, b.sg, b.lv === undefined], b.sets.map(x => x.pv || ''), [c.lv.length, c.lv.includes(55), c.lv[0], c.st], [k.sets[0].pv, k.gl === undefined, k.st === undefined], [m.nt === undefined, sq.pv === undefined], ['weight\"', 'measure', 'waterLiters', 'calor'].filter(x => s.includes(x + ':'))];""")
+    check(r[0] == ["koltuk 4", "8–12", 2.5, {"kg": 80, "reps": 8}, True] and r[1] == ["40 × 10", "77,5 × 12", "77,5 × 12", "77,5 × 12"] and r[2][1] and r[2][0] <= 40 and r[2][3] == 2.5 and r[3] == ["50 sn", True, True] and r[4] == [True, True] and r[5] == [], "61 plan: geçen seferki, hedef, not, adım, kademe ve öneri gider: " + str(r))
+    r = run(pg, "state.settings.units = 'imperial'; state.settings.lang = 'en'; const p = await F.sync(), b = p.days[0].ex[0], k = p.days[0].ex[2]; state.settings.units = 'metric'; state.settings.lang = 'tr'; return [b.st, b.sets[1].pv, b.sets[1].kg, k.sets[0].pv];")
+    check(r == [5, "171 × 12", 77.5, "50 sec"], "lb ve İngilizcede metinler çevrilir, kayıt kg kalır: " + str(r))
+
+    r = run(pg, """const ad = Object.values(EXERCISE_LIBRARY).flat(), T = Date.now() - 4 * 864e5; let n = 0; state.workoutDays = Array.from({ length: 7 }, (_, d) => ({ id: 'g' + d, name: 'Gün ' + d, exercises: Array.from({ length: 12 }, () => { const a = ad[n++ % ad.length]; state.exNotes[exKey(a)] = 'koltuk 4 tutuş dar '.repeat(4);
+      state.exerciseHistory[exKey(a)] = [{ ts: T, logId: 'w1', kind: 'weight', name: a, sets: Array.from({ length: 5 }, () => ({ kg: 60, reps: 12 })) }]; return { name: a, kind: 'weight', equip: 'stack', levels: { mode: 'step', start: 2.5, step: 2.5, addon: 1.25 }, targetInfo: '5x 8–12', rest: 90, sets: Array.from({ length: 5 }, () => ({ kg: 70, reps: 8, target: '8–12', done: false })) }; }) }));
+      state = normalizeState(state); const p = await F.sync(), boy = new TextEncoder().encode(JSON.stringify(p)).length, i = p.days.findIndex(d => d.id === p.next), b = p.days[i].ex[0], c = p.days[(i + 1) % 7].ex[0]; return [boy < 50000 || boy, p.days.every(d => d.ex.length === 12 && d.ex.every(x => x.sets.length === 5 && x.sets.every(s => s.s && s.kg === 70))), !!(b.lv && b.nt && b.sets[0].pv), !!(c.lv || c.nt || c.sets[0].pv), c.gl];""")
+    check(r == [True, True, True, False, "8–12"], "çok büyük programda plan 50 KB altında kalır, bütün setler gider: " + str(r))
+
     # yeniden açılış: kart ve kimlikler durur
     yeni(); run(pg, "F.op('set', { sid: 'sC', ...F.f(0, 0, 1), s: 'olmayan', d: 1 }); await F.send(); await F.sync(); window.__ids = JSON.stringify(state.workoutDays); sessionStorage.setItem('ids', window.__ids);")
     pg.reload(); boot(); ilk = run(pg, "return [F.box(), JSON.stringify(state.workoutDays) === sessionStorage.getItem('ids')];")

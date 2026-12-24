@@ -15,7 +15,7 @@ struct SaatSet: Codable, Equatable {
     var sec: Double?
     var min: Double?
     var z: Int?                 // bilerek 0 kg
-    var pv: String?             // geçen seferki ("77,5 × 9")
+    var pv: String?             // geçen seferki, yazılacağı gibi ("77,5 × 9", "45 sn")
 }
 
 struct SaatHareket: Codable, Equatable {
@@ -26,9 +26,9 @@ struct SaatHareket: Codable, Equatable {
     var rest: Double = 90
     var ss: String?             // süperset kimliği
     var nt: String?             // hareketin notu
-    var gl: String?             // "Hedef 8–12"
+    var gl: String?             // hedef tekrar aralığı ("8–12")
     var st: Double?             // − / + adımı (kg; imperial'de lb)
-    var lv: [Double]?           // makinenin kademeleri (kg)
+    var lv: [Double]?           // makinenin kademeleri (kg), programdaki kilonun çevresi; dışına çıkınca st
     var sg: Oneri?              // koç önerisi
     var sets: [SaatSet] = []
 

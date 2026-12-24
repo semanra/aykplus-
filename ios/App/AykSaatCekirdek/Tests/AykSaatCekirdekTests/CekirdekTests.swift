@@ -243,6 +243,20 @@ final class CekirdekTests: XCTestCase {
         XCTAssertEqual(c.hareketler()[0].sets.first { $0.s == "b2" }?.kg, 90)
         XCTAssertEqual(c.hareketler()[0].sets.first { $0.s == "b3" }?.kg, 82.5, "telefonda dokunulmayan sete taşınır")
     }
+    func testGeriAlmaYalnizGorduguIsaretiKaldirir() {
+        var c = yeni()
+        let sid = c.durum.oturum?.sid ?? ""
+        _ = c.tamamla(an: t0 + 10_000)
+        XCTAssertEqual(c.geriAl("b0", an: t0 + 90_000).last, .dinlenme(bitis: 0))
+        XCTAssertEqual(c.durum.kuyruk.last?.ma, t0 + 10_000)
+        XCTAssertEqual(c.hareketler()[0].sets[0].d, 0)
+        // telefonda, saatin görmediği anda (geri almadan önce) yeniden işaretlenmiş
+        _ = c.planGeldi(plan(at: t0 + 100_000) { p in
+            p.open = .init(sid: sid, day: "d1", st: self.t0)
+            p.days[0].ex[0].sets[0].d = 1; p.days[0].ex[0].sets[0].at = self.t0 + 50_000
+        }, an: t0 + 100_000)
+        XCTAssertEqual(c.hareketler()[0].sets[0].d, 1)
+    }
     func testGecikenEskiPlanYeniyiEzmez() {
         var c = yeni()
         var a = plan(), b = plan()

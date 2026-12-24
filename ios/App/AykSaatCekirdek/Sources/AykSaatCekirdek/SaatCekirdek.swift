@@ -31,6 +31,7 @@ struct SaatIslem: Codable, Equatable {
     var ok: Double?             // kullanıcı kiloyu değiştirdiyse eski kilo (telefonda da sonraki setlere geçer)
     var e: Int?
     var ends: Double?
+    var ma: Double?             // geri alma (d = 0): hangi işaret; telefonda sonradan konan ✓ kalkmaz
     var list: [Yapilan]?
 
     struct Yapilan: Codable, Equatable {
@@ -52,6 +53,7 @@ struct SaatKayit: Codable, Equatable {
     var z: Int?
     var e: Int?
     var atla: Bool?
+    var ma: Double?             // geri alındıysa: kaldırılan işaretin anı
 }
 
 struct SaatOturum: Codable, Equatable {
@@ -116,7 +118,8 @@ struct SaatCekirdek {
                 var s = s
                 if !ayni { s.d = 0; s.at = nil; s.vt = nil }      // telefondaki BAŞKA antrenmanın işareti ve değeri buraya karışmaz
                 guard let k = o.kayit[s.s] else { return s }
-                if let d = k.d, k.at >= (s.at ?? 0) { s.d = d; s.at = k.at }
+                // geri alma yalnız gördüğü işareti kaldırır: telefonda ondan sonra konan ✓ görünür
+                if let d = k.d, d == 1 ? k.at >= (s.at ?? 0) : (s.at ?? 0) <= (k.ma ?? k.at) { s.d = d; s.at = k.at }
                 if k.vt > 0 ? k.vt >= (s.vt ?? 0) : (!ayni && k.d == 1) {
                     s.kg = k.kg ?? s.kg; s.reps = k.reps ?? s.reps; s.sec = k.sec ?? s.sec; s.min = k.min ?? s.min; s.z = k.z; s.vt = k.vt > 0 ? k.vt : k.gor
                 }
@@ -197,10 +200,11 @@ struct SaatCekirdek {
     mutating func geriAl(_ set: String, an: Double) -> [SaatYapilacak] {
         guard let b = bul(set), b.s.d == 1 else { return [] }
         isaretle(set, 0, an)
+        durum.oturum?.kayit[set]?.ma = b.s.at
         durum.oturum?.bitis = 0
         durum.oturum?.son = nil
         durum.oturum?.kilit = an + Self.kisaAra
-        ekleSet(set, an, d: 0, bitis: 0)
+        ekleSet(set, an, d: 0, bitis: 0, ma: b.s.at)
         return [.kaydet, .titret(.dugme), .gonder, .dinlenme(bitis: 0)]
     }
 
@@ -341,6 +345,7 @@ struct SaatCekirdek {
         durum.oturum?.kayit[set, default: SaatKayit()].d = d
         durum.oturum?.kayit[set]?.at = an
         durum.oturum?.kayit[set]?.atla = nil
+        durum.oturum?.kayit[set]?.ma = nil
         if d == 0 { durum.oturum?.kayit[set]?.e = nil }
         // değere dokunulmadıysa gördüğü değer not edilir: plan sonradan değişse de "yaptığım kilo" değişmez
         if d == 1, let s = gorunen, var k = durum.oturum?.kayit[set], k.vt == 0 {
@@ -364,13 +369,13 @@ struct SaatCekirdek {
         durum.kuyruk.append(i)
         durum.oturum?.sonAt = an
     }
-    private mutating func ekleSet(_ set: String, _ an: Double, d: Int?, bitis: Double?, eski: Double? = nil) {
+    private mutating func ekleSet(_ set: String, _ an: Double, d: Int?, bitis: Double?, eski: Double? = nil, ma: Double? = nil) {
         guard let b = bul(set) else { return }
         let vt = durum.oturum?.kayit[set]?.vt ?? 0, planAt = durum.plan?.at ?? an
         ekle("set", an) {
             $0.s = set; $0.x = b.h.x; $0.ex = b.h.ex; $0.kd = b.h.kd; $0.tp = b.s.tp
             $0.kg = b.s.kg; $0.reps = b.s.reps; $0.sec = b.s.sec; $0.min = b.s.min; $0.z = b.s.z
-            $0.d = d; $0.vt = vt > 0 ? vt : planAt; $0.ok = eski; $0.ends = bitis
+            $0.d = d; $0.vt = vt > 0 ? vt : planAt; $0.ok = eski; $0.ends = bitis; $0.ma = ma
         }
     }
 }

@@ -36,7 +36,15 @@ function watchItem(o) {
   else { r.min = round1(lim(o.min, 1000)); if (ok("km") && num(o.km) > 0) r.km = Math.round(lim(o.km, 1000) * 100) / 100; if (!ok("min")) r.vt = -1; }
   if (EFFORT_LABELS[o.e]) r.e = num(o.e);
   if (o.d === 1 || o.d === 0) r.d = o.d;
+  if (r.d === 0 && watchTs(o.ma)) r.ma = watchTs(o.ma);
   return r;
+}
+// Geri alma yalnız saatin gördüğü işareti (ma: o işaretin anı) kaldırır; telefonda sonradan konan ✓ ve sorusu durur
+function watchSaw(it, at) { return it.d !== 0 || !it.ma || at <= it.ma; }
+// Bekleyen setin iki bildirimi (b: yeni gelen): işareti sonra olan ✓, sonra yazılan değer geçerlidir (iki saatin paketleri sıra değiştirebilir)
+function watchNewer(a, b) {
+  const m = b.d === undefined || b.at < a.at || !watchSaw(b, a.at) ? a : b, v = b.vt >= a.vt ? b : a, e = b.e || a.e;
+  return { ...v, ...(e ? { e } : {}), d: m.d, at: m.at };
 }
 // normalizeState: yalnız doğrular; bozuk parça atılır, hiç yoksa alan açılmaz
 function normWatch(w) {
@@ -111,7 +119,11 @@ function watchNoAdd(list, back) {
 }
 function watchNo(it) { return !!state.watch && state.watch.no.some(x => x[0] === it.s && x[1] === it.at); }
 // Telefonda silinen veya ✓'si kaldırılan YAPILMIŞ setler (back: silme geri alındı)
-function watchForget(sets, back) { watchNoAdd(sets.filter(s => s.done).map(s => [s.id, num(s.at)]), back); }
+function watchForget(sets, back) {
+  const W = state.watch, done = sets.filter(s => s.done), o = back && done.length && watchOpen();
+  watchNoAdd(done.map(s => [s.id, num(s.at)]), back);
+  if (o) W.box = W.box.filter(b => b.log || !watchHas(o, b.sid) || !done.some(s => s.id === b.s && watchVal(b.kd, s) === watchVal(b.kd, b)));   // set aynı değerle geri geldi: bu arada sorulmuşsa soru kalmaz
+}
 
 // Antrenman kaydı silindi: soruları da kalkar, içindeki setler geri gelmez (saat sürdürüyorsa yeni setleri yeni kayıt olur)
 function watchLogGone(id) {
@@ -130,9 +142,18 @@ function watchRoot(sid) {
   for (let i = 0, m; i < 5 && (m = (watchSt().same || []).find(x => x[0] === sid)); i++) sid = m[1];
   return sid;
 }
+// İki kimlik birleşti: karttaki soru da asıl kimliğe geçer (yoksa aynı set iki kez sorulurdu); aynı set iki kez varsa işareti sonra olan kalır
+function watchBoxMove(from, to) {
+  const W = state.watch;
+  W.box.filter(b => b.sid === from).forEach(b => {
+    const y = W.box.find(x => x !== b && x.s === b.s && x.sid === to && !x.log === !b.log);
+    if (!y) b.sid = to; else if (y.at < b.at) { b.sid = to; W.box = W.box.filter(x => x !== y); } else W.box = W.box.filter(x => x !== b);
+  });
+}
 function watchJoin(o, sid) {
   const W = watchSt();
   o.al.push(sid);
+  watchBoxMove(sid, o.sid);
   W.same = [...(W.same || []).filter(x => x[0] !== sid), [sid, o.sid]].slice(-40);
 }
 function watchDone(sid) { return state.watch ? state.watch.done.find(d => watchHas(d, sid)) : null; }
@@ -152,7 +173,10 @@ function watchOpenEnsure() {
   if (o || !(workoutInProgress() || (state.gymActive && state.workoutStartedAt))) return o;
   return (watchSt().open = { sid: watchNewId(), al: [], day: String(workoutDay().id), st: num(state.workoutStartedAt, 0) || Date.now() });
 }
-function watchOpenFor(day) { const o = watchOpen(); return o && o.day === String(day.id) ? o : null; }
+// Telefonda bitirilen antrenmanın kimliği. Saat kullanılıyorsa kimliği henüz yoksa da verilir: kayda giren işaretler not edilir, saatin eski paketi onları yeniden sormaz
+function watchOpenFor(day) { const o = watchOpen(); return o && o.day === String(day.id) ? o : state.watch ? { sid: watchNewId(), al: [] } : null; }
+// Bu işaretin (set + an) girdiği kayıt
+function watchSaved(it) { return it.at > 0 && state.watch.done.find(d => d.v && d.v.some(v => v[0] === it.s && num(v[4]) === it.at) && state.workoutLogs.some(l => l.id === d.id)); }
 function watchVal(kd, s) { return kd === "weight" ? round2(num(s.kg)) + "|" + num(s.reps) : kd === "time" ? String(num(s.sec)) : String(num(s.min)); }
 // woFinish çağırır: kimlik "bitti" olur; kayda giren setler not edilir ki sonradan gelen aynı set ikinci kez yazılmasın.
 // Karttaki cevapsız sorular ve (yedekten dönünce) bekleyene düşmüş setler: kayda aynı değerle girdiyse kalkar, yoksa kayda bağlanıp sorulur.
@@ -170,6 +194,10 @@ function watchClose(o, logId, day) {
   W.box = W.box.filter(b => !mine(b) || b.log);
   W.wait = W.wait.filter(x => !mine(x));
   ask.sort((a, b) => a.at - b.at).forEach(it => watchLate(D, it, true));
+  W.wait.forEach(x => {   // yedekten önceki hâlin bekleyenlerinde aynı işaret varsa artık kayıttadır (sonradan düzeltildiyse kayda sorulur)
+    x.sets = x.sets.filter(it => { if (it.d !== 1 || !v.some(q => q[0] === it.s && q[4] === it.at)) return true; watchLate(D, it); return false; });
+  });
+  W.wait = W.wait.filter(x => x.sets.some(it => it.d === 1) || !x.end);
   if (W.open && W.open.sid === o.sid) W.open = null;
 }
 
@@ -198,11 +226,13 @@ function watchSet(it, o, carry) {
   const p = watchFind(it, o.day), W = watchSt(), old = W.box.find(b => b.s === it.s && watchHas(o, b.sid));
   if (!p || (it.d === 1 && !p.s.done && it.at < num(p.s.at))) {
     if (it.d === 1) watchBoxPut(it, o.sid, o.day, (watchDayOf(o.day) || {}).name || "");
-    else if (old && it.d === 0) W.box = W.box.filter(b => b !== old);
+    else if (old && it.d === 0) { if (watchSaw(it, old.at)) W.box = W.box.filter(b => b !== old); }
     else if (old) Object.assign(old, it, { d: 1, at: old.at });
     return;
   }
-  if (old && (it.d !== undefined || p.s.done)) W.box = W.box.filter(b => b !== old);   // saat bu seti yeniden bildirdi: eski sorusu kalmaz
+  if (it.d === 1) watchWaitDrop(it);
+  if (it.d === 0 && p.s.done && !watchSaw(it, num(p.s.at))) return;
+  if (old && (it.d !== undefined || p.s.done) && watchSaw(it, old.at)) W.box = W.box.filter(b => b !== old);   // saat bu seti yeniden bildirdi: eski sorusu kalmaz
   else if (old) Object.assign(old, it, { d: 1, at: old.at });
   const { day, ex, i, s } = p;
   if (it.vt >= num(s.vt) && it.vt > 0) {
@@ -224,7 +254,7 @@ function watchLate(D, it, ask) {
   const W = watchSt(), old = !ask && W.box.find(b => b.s === it.s && watchHas(D, b.sid));
   if (log && old && it.d !== 1) {   // kartta bekleyen set saatte düzeltildi / geri alındı
     if (it.d === undefined) Object.assign(old, it, { d: 1, at: old.at });
-    if (it.d === 0 || (v && v[1] === val)) W.box = W.box.filter(b => b !== old);
+    if (it.d === 0 ? watchSaw(it, old.at) : v && v[1] === val) W.box = W.box.filter(b => b !== old);
     return;
   }
   if (!log || it.d === 0 || (it.d === undefined ? !v : !ask && watchNo(it))) return;   // silinen antrenman geri gelmez
@@ -267,23 +297,53 @@ function watchLogWait(x) {
   day.lastAt = last;
   return woFinish(day, { ts: workoutEndTs(day, end), startedAt: x.st, keep: [], o: { sid: x.sid, al: [] } }).li;
 }
+// Yedekten dönünce "iki cihazdaki antrenman birleşti" bilgisi (same) kaybolmuş olabilir: aynı işaret (set + an) iki bekleyende de varsa aynı antrenmandır
+function watchWaitMerge(w, y) {
+  const W = state.watch, o = watchOpen(), [alt, root] = o && watchHas(o, y.sid) ? [w.sid, y.sid] : [y.sid, w.sid];
+  W.wait = W.wait.filter(v => v !== y);
+  w.sid = root;
+  w.st = Math.min(w.st, y.st);
+  if (y.end) w.end = Math.max(num(w.end), y.end);
+  if (y.old) w.old = 1;
+  y.sets.forEach(q => {
+    const i = w.sets.findIndex(z => z.s === q.s), z = w.sets[i];
+    if (!z) { w.sets.push(q); return; }
+    const mark = q.at > z.at ? q : z;
+    w.sets[i] = { ...(num(q.vt) > num(z.vt) ? q : z), d: mark.d, at: mark.at };
+  });
+  w.sets.sort((a, b) => a.at - b.at);
+  watchBoxMove(alt, root);
+  W.same = [...(W.same || []).filter(x => x[0] !== alt && x[0] !== root), [alt, root]].slice(-40);
+}
 // Bekleyen antrenmanın seti. Yedekten dönünce programda aynı işaretle (aynı an) duran set ikinci kez beklemez; yalnız değeri değiştiyse sorulur.
 function watchWaitSet(w, it) {
+  const D = it.d === 1 && watchSaved(it);
+  if (D) { watchLate(D, it); return; }
+  const y = state.watch.wait.find(v => v !== w && v.sets.some(q => q.s === it.s && q.d === 1 && q.at === it.at));
+  if (y) watchWaitMerge(w, y);
   const i = w.sets.findIndex(y => y.s === it.s), was = i >= 0 ? w.sets[i] : null, p = watchById(it.s);
-  if (was) { w.sets[i] = { ...was, ...it, d: it.d === undefined ? was.d : it.d, at: it.d === undefined ? was.at : it.at }; return; }
+  if (was) { w.sets[i] = watchNewer(was, it); return; }
   const W = state.watch, b = W.box.find(x => x.s === it.s && x.sid === w.sid && !x.log);   // bu set kartta zaten soruluyor: soru buraya taşınır, iki kez sorulmaz
-  if (b) {
+  if (b && watchSaw(it, b.at)) {
     W.box = W.box.filter(x => x !== b);
     if (it.d === 0) return;
     const { sid, day, dn, ...v } = b, at = it.d === undefined ? b.at : it.at;
     it = { ...(it.vt < b.vt ? v : it), d: 1, at };
   }
   if (it.d === 0 || (it.d === undefined && !(p && p.s.done))) return;
-  if (p && p.s.done && (it.d === undefined || num(p.s.at) === it.at)) {
+  const o = watchOpen(), same = p && p.s.done && o && watchHas(o, w.sid) && it.vt > 0 && num(p.s.vt) === it.vt;   // iki cihazda ayrı işaretlenmiş ama değeri aynı anda yazılmış: aynı set
+  if (p && p.s.done && (it.d === undefined || same || num(p.s.at) === it.at)) {
     if (watchVal(it.kd, it) === watchVal(p.ex.kind, p.s) || it.vt < num(p.s.vt)) return;
     it = { ...it, d: 1, at: num(p.s.at) || it.at };
   }
   w.sets.push(it);
+}
+// Aynı işaret programa kondu: yedekten önceki hâlin bekleyenlerinde ikinci kez sorulmaz
+function watchWaitDrop(it) {
+  const W = state.watch, same = q => q.s === it.s && q.d === 1 && q.at === it.at;
+  if (!W.wait.some(w => w.sets.some(same))) return;
+  W.wait.forEach(w => { w.sets = w.sets.filter(q => !same(q)); });
+  W.wait = W.wait.filter(w => w.sets.some(q => q.d === 1) || !w.end);
 }
 function watchFinish(op, r) {
   const list = op.items;
@@ -405,7 +465,7 @@ function watchApply(list) {
     let q = W.seen.find(x => x.w === e.w);
     if (!q) { W.seen.push(q = { w: e.w, n: 0 }); W.seen = W.seen.slice(-8); }
     if (n <= q.n) return;
-    if (first > q.n + 1 && first <= n) q.n = first - 1;   // kuyruğun başı ileride: aradakiler zaten işlenmişti (yedekten dönüş)
+    if (first > q.n + 1) q.n = Math.min(first, n) - 1;    // kuyruğun başı ileride: aradaki eksikler zaten işlenmişti (yedekten dönüş), artık gelmez
     if (n !== q.n + 1) return;                            // eksik paket: saat hepsini yeniden gönderir
     // eski bir "Geri al" saatten gelen seti silmesin; dinlenme / atlama kaydı değiştirmez, düğme durur
     const quiet = e.k === "rest" || e.k === "skip";
@@ -463,7 +523,7 @@ function watchValL(it) { return setValL({ name: it.ex, kind: it.kd, sets: [{ ...
 function watchWas(b) {
   if (b.log) return b.was || "";
   const o = watchOpen(), p = o && watchHas(o, b.sid) ? watchById(b.s) : null;
-  return p && p.s.done && String(p.day.id) === o.day && p.ex.kind === b.kd ? watchVal(b.kd, p.s) : "";
+  return p && p.s.done && String(p.day.id) === o.day && p.ex.kind === b.kd && exKey(p.ex.name) === exKey(b.ex) ? watchVal(b.kd, p.s) : "";
 }
 function watchWasL(b, was) { const a = String(was).split("|"); return watchValL({ ex: b.ex, kd: b.kd, kg: a[0], reps: a[1], sec: a[0], min: a[0] }); }
 function watchCardHtml() {
@@ -531,7 +591,7 @@ function watchBoxDo(s, sid, add) {
 function watchBoxDay(b, o) {
   if (!state.workoutStartedAt) state.workoutStartedAt = o.st;
   const day = watchDayOf(o.day), p = watchById(b.s);
-  if (p && p.day === day && p.ex.kind === b.kd && (p.s.done || exKey(p.ex.name) === exKey(b.ex))) {   // yapılmışsa değeri düzeltilir
+  if (p && p.day === day && p.ex.kind === b.kd && exKey(p.ex.name) === exKey(b.ex)) {   // yapılmışsa değeri düzeltilir; başka hareketin setine dokunulmaz
     ["kg", "reps", "sec", "min", "km", "z"].forEach(k => { if (b[k] !== undefined) p.s[k] = b[k]; else if (k === "z") delete p.s.z; });
     p.s.vt = Math.max(num(p.s.vt), b.vt > 0 ? b.vt : b.at);
     if (!p.s.done) woSetDone(day, p.ex, p.i, true, b.at);
@@ -578,21 +638,47 @@ function watchBoxLog(b, D, logId) {
 }
 
 // ---- köprü: saate giden plan -----------------------------------------------
-// Bütün günler gider ki telefonsuz ikinci antrenman da yapılabilsin. Besin, vücut kilosu, ölçü, geçmiş ve Sağlık bilgisi GİTMEZ.
+// Bütün günler gider ki telefonsuz ikinci antrenman da yapılabilsin. Besin, vücut kilosu, ölçü ve Sağlık bilgisi GİTMEZ;
+// geçmişten yalnız her setin bir önceki değeri gider. Boş alan yazılmaz (saatte hepsi isteğe bağlıdır, SaatPlan.swift).
+function watchExInfo(ex) {
+  const o = {}, nt = exNote(ex.name).split("\n")[0].trim().slice(0, 80);
+  if (nt) o.nt = nt;
+  if (ex.kind !== "weight") return o;
+  const r = parseRepRange(ex), lv = levelListOf(ex), sg = overloadSuggestion(ex);
+  if (r && r.hi > 0) o.gl = r.lo === r.hi ? String(r.lo) : r.lo + "–" + r.hi;
+  o.st = isImperial() ? 5 : equipOf(ex) === "dumbbell" ? 2 : 2.5;   // koçun artış adımı değil (PLAN-watch §3.4)
+  if (lv) {   // bütün liste 250 değere çıkabilir: programdaki kiloların çevresi yeter, dışında saat o.st ile gider
+    const top = Math.max(...ex.sets.map(s => num(s.kg))), i = Math.max(0, lv.findIndex(v => v >= top - 0.01) - 20);
+    o.lv = lv.slice(i, i + 40);
+  }
+  if (sg && sg.type !== "hold" && sg.kg > 0) o.sg = { kg: sg.kg, reps: sg.reps };
+  return o;
+}
+function watchPrev(ex, last, i) {   // geçen seferki, ekranda yazacağı gibi
+  if (!last || last.kind !== ex.kind) return "";
+  if (ex.kind === "weight") { const p = prevSetOf(ex, last, i); return p ? kgTxt(p.kg, canBodyweight(ex)) + " × " + num(p.reps) : ""; }
+  const p = Array.isArray(last.sets) ? last.sets[i] : null;
+  return !isObj(p) ? "" : ex.kind === "time" ? (num(p.sec) > 0 ? targetL(num(p.sec) + " sn") : "") : num(p.min) > 0 ? targetL(fmtNum(num(p.min)) + " dk") : "";
+}
 function watchPlan() {
   woIds();
   undoKeep(() => { watchSt(); watchOpenEnsure(); });
   const o = watchOpen(), W = watchSt(), next = nextDayIdx();
-  return {
+  const p = {
     v: 1, ep: W.ep, at: Date.now(), ack: W.seen.map(x => ({ w: x.w, n: x.n })), lang: curLang(), lb: isImperial(),
     next: String((state.workoutDays[next == null ? state.activeWorkoutDayIdx : next] || {}).id || ""),
     open: o ? { sid: o.sid, al: o.al, day: o.day, st: o.st, ends: timer.running && String(timer.label).startsWith("Dinlenme") ? timer.endAt : 0 } : null,
     done: W.done.slice(-20).map(d => [d.sid, ...d.al]),
-    days: state.workoutDays.map(d => ({ id: String(d.id), dn: d.name.slice(0, 60), ex: d.exercises.map(ex => ({
-      x: ex.id, ex: ex.name, l: exNameL(ex.name), kd: ex.kind, rest: num(ex.rest ?? state.settings.restSec, 90), ...(ex.ss ? { ss: ex.ss } : {}),
-      sets: ex.sets.map((s, i) => ({ s: s.id, d: s.done ? 1 : 0, ...(s.at ? { at: s.at } : {}), ...(s.vt ? { vt: s.vt } : {}), ...(s.tp ? { tp: s.tp } : {}), ...(ex.kind === "weight" ? { kg: num(s.kg) || setKgFill(ex, i), reps: num(s.reps), ...(s.z ? { z: 1 } : {}) } : ex.kind === "time" ? { sec: num(s.sec) } : { min: num(s.min) }) }))
-    })) }))
+    days: state.workoutDays.map(d => ({ id: String(d.id), dn: d.name.slice(0, 60), ex: d.exercises.map(ex => { const last = historyFor(ex.name).slice(-1)[0]; return {
+      x: ex.id, ex: ex.name, l: exNameL(ex.name), kd: ex.kind, rest: num(ex.rest ?? state.settings.restSec, 90), ...(ex.ss ? { ss: ex.ss } : {}), ...watchExInfo(ex),
+      sets: ex.sets.map((s, i) => { const pv = watchPrev(ex, last, i); return { s: s.id, d: s.done ? 1 : 0, ...(pv ? { pv } : {}), ...(s.at ? { at: s.at } : {}), ...(s.vt ? { vt: s.vt } : {}), ...(s.tp ? { tp: s.tp } : {}), ...(ex.kind === "weight" ? { kg: num(s.kg) || setKgFill(ex, i), reps: num(s.reps), ...(s.z ? { z: 1 } : {}) } : ex.kind === "time" ? { sec: num(s.sec) } : { min: num(s.min) }) }; })
+    }; }) }))
   };
+  // Saate giden paketin boyu sınırlı: çok büyük programda, sırada veya sürmekte olmayan günlerin yalnız ek bilgileri çıkar; setler hep gider
+  if (JSON.stringify(p).length > 40000) p.days.forEach(d => {
+    if (d.id !== p.next && !(o && d.id === o.day)) d.ex.forEach(x => { delete x.lv; delete x.nt; x.sets.forEach(s => { delete s.pv; }); });
+  });
+  return p;
 }
 let watchOn = false, watchSig = "", watchT = 0, watchHoldT = 0;
 function watchSoon() { if (!watchOn) return; clearTimeout(watchT); watchT = setTimeout(watchSend, 400); }
@@ -613,7 +699,10 @@ async function watchPull() {
     if (ev.length && watchBusy()) { watchHoldT = setTimeout(liveTake, 1500); return []; }
     const by = new Map();   // saat başına n sırası
     ev.forEach(e => { const k = String(e.w); if (!by.has(k)) by.set(k, []); by.get(k).push(e); });
-    return [...by.values()].flatMap(a => a.sort((x, y) => num(x.n) - num(y.n)));
+    return [...by.values()].flatMap(a => {   // kuyruğun en ileri başı bütün pakete yazılır: yedekten dönünce kutuda kalmış eski işlem "eksik var" diye beklerken atlanmasın
+      const first = Math.max(0, ...a.map(e => num(e.first) <= num(e.n) ? num(e.first) : 0));
+      return a.map(e => ({ ...e, first })).sort((x, y) => num(x.n) - num(y.n));
+    });
   } catch (e) { diagLog("saat", e); return []; }
 }
 function watchAcks(list) { return [...new Set(list.map(e => e.w))].filter(watchIdOk).map(w => ({ w, n: ((state.watch && state.watch.seen.find(x => x.w === w)) || { n: 0 }).n })); }
