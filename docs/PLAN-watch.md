@@ -1,145 +1,197 @@
-# Plan: AYK+ Apple Watch uygulaması (App Store 1.2, v99)
+# Tasarım: AYK+ Apple Watch uygulaması (App Store 1.2, v99)
 
-24 Aralık 2026. **TASLAK, kullanıcı onayı bekliyor. Kod yazılmadı.** Onaydan sonra ayrıntılı tasarım ve görsel örnekler (`temaci`), onlar da beğenilince kod.
+24 Aralık 2026. Dal: `v99-saat` (yerel). **Saat için kod yok; kullanıcı önce görselleri görüp seçecek.** Animasyonlar (§12) kodlandı.
 
-## 1. Amaç
+Bu belge dört uzmanın birbirinden habersiz hazırladığı raporlardan ve ana oturumun kararlarından oluşur: salon kullanıcısı, antrenman uzmanı, veri bekçisi, iPhone denetçisi. "(denendi)" bugünkü telefon kodunda çalıştırılıp görüldü demektir.
 
-Salonda telefon çantada veya dolapta dururken antrenmanı bilekten yürütmek: sıradaki seti gör, gerekirse kiloyu ve tekrarı değiştir, tamamla, dinlenme bitince bilekte titreşim al. Kayıt yine telefonda durur.
+**Kullanıcının kararları (24 Aralık):** saat antrenmanı yürütür, telefon asıl kayıttır · yalnız kart göstermek ve telefonsuz bağımsız uygulama elendi · Apple Sağlık ile çalışsın ama veriler karışmasın, bozulmasın · gerçek saatte denemeyi yayından sonra kendisi yapacak · fikir ve kararlar ekipten, "hatasız bir şey yapalım".
 
-**Bitti ölçütü:** sahibi gerçek salonda iki tam antrenman yapar (biri telefon yanında, biri telefon uzaktayken); iki kayıtta da eksik, çift veya yanlış set yoktur.
+## 1. Amaç ve ölçüt
 
-## 2. Yollar
+Telefon dolaptayken antrenmanı bilekten yürütmek; hiçbir set kaybolmasın, iki kez yazılmasın, yanlış yere yazılmasın.
 
-| | A. Yalnız kart | **B. Eşlik eden saat uygulaması (öneri)** | C. Telefonsuz, bağımsız uygulama |
-|---|---|---|---|
-| Ne | 1.1'deki kilit ekranı kartı saatte de çıkar; ona saate uygun küçük görünüm | Antrenman saatte yürür, telefon asıl kayıt | Saatte ayrı kayıt, besin, program, geçmiş |
-| Telefon uzaktayken | Çalışmaz | Çalışır; setler saatte birikir, telefon yaklaşınca aktarılır | Çalışır |
-| Kilo / tekrar değiştirme | Yok | Var (saatin tekeri) | Var |
-| Eksisi | Saatteki düğmelerin çalıştığı belli değil (§8) | Yeni bir uygulama: en çok emek ve deneme | İki ayrı kayıt birbirini bozabilir; sunucu yok, verisi buluşturulamaz |
+**Bitti:** (a) §11'deki bütün otomatik testler geçer, (b) saat benzeticisinde baştan sona antrenman ve ekran görüntüleri temiz, (c) yayından sonra sahibi iki gerçek antrenmanda (telefon yanında / uzakta) eksik, çift veya yanlış set görmez.
 
-C elendi: "kayıt telefonda, tek yerde" kuralına ters. A, B'nin içinde ucuza gelir: karta dokununca saatteki AYK+ açılır.
+## 2. Kapsam
 
-## 3. Kapsam
-
-**1.2'de var**
-- Ana ekran: bugünün antrenmanı ve "Başlat"; dinlenme günüyse öyle yazar, istenirse başka gün seçilir.
-- Set ekranı: hareket, "Set 2/4", kilo × tekrar, büyük "Tamamla". Kiloya veya tekrara dokunup tekerle değiştirme.
-- Dinlenme ekranı: kalan süre, sıradaki set, +15 sn, Atla, Geri al. Bitince titreşim.
-- Hareket listesi: başka harekete geçme (alet doluysa).
-- Süreli set (plank) için sayaç; kardiyoda dakika.
-- Bitir: özet ve "Kaydet"; telefonda ayrıca onay istenmez.
-- Seçmeli: antrenmanı Apple Sağlık'a yazma ve canlı nabız (§5).
-- Kadran kısayolu ve Akıllı Yığın: sıradaki gün, sürerken sıradaki set.
-- Çift dokunma hareketi (parmakları iki kez birleştirme) "Tamamla"yı çalıştırır (watchOS 11+, destekleyen saatler).
-- Türkçe ve İngilizce, kg ve lb.
-
-**Sonraki sürüme (1.3 fikri):** su ekle, kalan kalori. Antrenman saatte sağlam çalıştıktan sonra.
-
-**Yok:** öğün kaydı, besin arama, program düzenleme, grafikler, mobilite, yakılan kaloriye göre hedef değiştirme (kullanıcı reddetti).
-
-```
-┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
-│ Set 2/4    24:10 │   │ Dinlenme    ♥ 118 │   │ Üst Vücut A      │
-│ Bench Press      │   │                  │   │ 18 set · 52 dk   │
-│                  │   │      1:24        │   │ 6.240 kg         │
-│   80 kg  ×  8    │   │  ▓▓▓▓▓▓░░░░      │   │ Ort. nabız 121   │
-│                  │   │ Sıradaki: 80 × 8 │   │                  │
-│ [   Tamamla   ]  │   │ [↶] [+15] [Atla] │   │ [    Kaydet    ] │
-└──────────────────┘   └──────────────────┘   └──────────────────┘
-```
-
-(Yerleşim taslağı; renk ve ölçüleri `temaci` hazırlar. Saat her zaman koyu zeminli, vurgu turkuaz.)
-
-## 4. Veri güvenliği (en önemli bölüm)
-
-**Kural: asıl kayıt yalnız telefondadır. Saat kaydı değiştirmez, telefona istek gönderir.** 1.1'deki kilit ekranı düğmelerinin düzeni (`57-kilit-ekrani.js`, `AykLiveCore.swift`) aynen bu mantıktadır ve örnek alınır.
-
-1. **Telefon → saat:** günün planı (hareketler, setler, önceki kilolar, dinlenme süreleri, birim, dil) uygulama her değiştiğinde gönderilir (`updateApplicationContext`: saatte hep en son hâli durur). Bugünkü `livePlan()` yalnız SÜREN antrenmanın kalan setlerini verir; başlamamış gün ve değiştirilebilir kilo için yeni bir plan biçimi gerekir.
-2. **Saat → telefon:** her işlem (başla, tamamla, geri al, kilo, bitir) önce SAATE yazılır, sonra gönderilir. Gönderim `transferUserInfo` ile: Apple teslimi ve sırayı garanti ediyor. Telefon yakınsa ayrıca `sendMessage`: saatten çağrılınca iPhone uygulamasını arka planda uyandırır.
-3. **Telefonda gelen kutusu Swift'tedir.** Uygulama arka planda uyanınca sayfası (JS) çalışmıyor olabilir; istek saklanır, sayfa açılınca işlenir, kayıt DİSKE yazılınca silinir.
-4. **Çift kayıt olmaz:** her işlemin kendine özgü kimliği vardır; iki yoldan gelen aynı işlem bir kez işlenir.
-5. **Yanlış sete yazılmaz:** set kimliği tutmazsa işlem uygulanmaz ama KAYBOLMAZ: telefonda "saatten gelen şu set yerine konamadı" diye değerleriyle gösterilir.
-6. **Aynı set iki yerde değişirse** son yapılan geçerlidir (saat bilgisiyle).
-7. **Kaydetme günü:** telefon iki gün sonra açılsa da antrenman yapıldığı güne yazılır.
-
-**Bugünkü kodda değişmesi gerekenler (okuyarak bulundu):**
-- Kilit ekranı isteği yalnız "yapıldı / geri al" taşır; kilo ve tekrar alanı yok.
-- `finishAndLogWorkout()` iki soru sorar ("kaydedilsin mi?", "programda da kalsın mı?"). Saatten bitirince sorusuz yol gerekir; ikinci soru telefon açılınca sorulur.
-- Kilit ekranı kaydı, kullanıcı Canlı Etkinlikler'i kapattıysa hiç çalışmaz. Saatin kutusu ondan AYRI olmalı.
-- Dinlenme bildirimi (7001) kilitli telefondan saate de yansır; saat kendisi titreşirken çift titreşim olmamalı.
-
-`DATA_VER` değişmesi beklenmiyor (yeni alan: işlenen saat isteklerinin listesi, `liveSeen` gibi). Değişirse eski kayıtla test şart.
-
-## 5. Kullanıcı kararı: antrenman Apple Sağlık'a yazılsın mı?
-
-Apple'ın kuralı: bilek inince uygulama uykuya geçer. Sürekli açık kalmanın antrenmana uygun yolu "antrenman oturumu"dur (`HKWorkoutSession`); o da Sağlık'a antrenman yazma izni ister.
-
-| | Yazsın (öneri: isteğe bağlı, saatte ilk başlatmada sorulur) | Yazmasın |
+| 1.2'de | Sonra (1.3 fikri) | Hiç |
 |---|---|---|
-| Bilek inince | AYK+ ekranda kalır | Saat kadrana dönebilir, uygulama yeniden açılır |
-| Dinlenme bitince | Titreşim uygulamadan | Titreşim bildirimle |
-| Nabız | Canlı görünür | Yok |
-| Halkalar | Egzersiz halkasına sayılır, Fitness'ta görünür | Etkisi yok |
-| Bedeli | "Hiçbir şey yazmaz" cümlesi değişir: uygulama içi yazı, `privacy.html`, mağaza metni, izin metinleri, inceleme notu | Yok |
+| Antrenmanı başlat / sürdür / bitir; telefonda başlayanı saatte sürdürme ve tersi | Su ekle, kalan kalori | Öğün kaydı, besin arama |
+| Set tamamla, geri al, **biten seti düzelt** | Saatte hareketi başka hareketle değiştirme | Grafikler, program düzenleme |
+| Kilo / tekrar değiştirme; "+ Set", "+ Isınma" | Bilekte rekor bildirimi | Mobilite |
+| Başka harekete geçme (alet dolu) | Yan başına plaka | Saatten antrenman silme |
+| Isınma, süperset, drop, tükeniş, süreli set, kardiyo | Akıllı Yığın'a özel görünüm | Nabza göre yönlendirme |
+| Dinlenme sayacı, titreşim, +15 sn, Atla | | Yakılan kaloriye göre hedef değiştirme |
+| Hareket notu, hedef aralığı, geçen seferki değer, koç önerisi | | |
+| Zorluk seçimi (Kolay / Orta / Zor / Tükeniş), isteğe bağlı | | |
+| Apple Sağlık'a yazma ve canlı nabız, isteğe bağlı | | |
+| Kadran kısayolu | | |
 
-- İzin vermeyen de saat uygulamasını sağdaki hâliyle kullanabilir.
-- Aynı anda tek uygulama antrenman oturumu açabilir: Apple'ın Antrenman uygulaması birlikte çalışmaz, yerine AYK+ geçer.
-- Nabız ve kalori AYK+ kaydına, yedeğe ve iCloud'a YAZILMAZ (Apple kuralı 5.1.3; 1.1'deki kuralın aynısı).
+Saatte hareket değiştirme sonraya kaldı: set yapılmış hareket ikiye bölünüyor (`33-kutuphane.js:314`); ilk sürümün riskini büyütür. "Başka harekete geç" alet dolu durumunu çözer.
 
-## 6. Kendi saatinde deneme (en büyük belirsizlik)
+## 3. Ekranlar ve davranış
 
-Kural önerisi: **bilekte denenmeden saat uygulaması yayınlanmaz.** Yollar, sırayla:
+```
+ ANA                  SET                   DEĞER                DİNLENME             ÖZET
+┌────────────────┐  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐
+│ Sıradaki       │  │ Set 2/4  24:10 │  │ Kilo           │  │ Dinlenme  ♥118 │  │ ÜST VÜCUT A    │
+│ ÜST VÜCUT A    │  │ Bench Press    │  │                │  │     1:24       │  │ 18 set  52 dk  │
+│ 6 hareket ~55dk│  │  80 kg × 8     │  │  [−] 82,5 [+]  │  │ Yaptın 80 × 8 ›│  │ 6.240 kg       │
+│                │  │ Hedef 8–12     │  │                │  │ Sırada 80 × 8  │  │ ★ Bench 82,5×8 │
+│ [  Başlat   ]  │  │ Geçen 77,5 × 9 │  │ [   Tamam   ]  │  │ [+15]  [Atla]  │  │ [   Kaydet  ]  │
+│ Başka gün ›    │  │ [  Tamamla  ]  │  │                │  │                │  │ telefona geçti │
+└────────────────┘  └────────────────┘  └────────────────┘  └────────────────┘  └────────────────┘
+        Set ekranından sağa kaydır: Hareketler listesi · + Set · + Isınma · Bitir
+```
 
-1. **TestFlight'ı yeniden dene.** 7 Aralık'ta Apple'ın sistemi "422, sonra tekrar deneyin" vermişti; uygulama o zaman daha onaylanmamıştı. Forumda aynı hata için hem "düzeldi" hem "düzelmedi" yazanlar var. Deneme ücretsiz, bir gönderim. Dış test grubunun bağlantısı davet e-postası ve kod istemez.
-2. **Kabloyla Windows'tan kurma** ("ad hoc" paket). Apple bu yolda telefonda ve saatte Geliştirici Modu istiyor. Telefonda anahtar Windows'tan görünür yapılabiliyor (`pymobiledevice3`); saatte olup olmadığı BELLİ DEĞİL. Bunu vaat eden küçük araçlar var ama aynı açıklamayla kopyalanmış depolar: kaynak kodu incelenmeden kurulmaz, indirmeden önce sorulur. Saat ve telefonun Apple hesabına cihaz olarak eklenmesi gerekir.
-3. **Promosyon kodu:** Apple onayladıktan sonra yayını elle tutup kodla yalnız kendi telefonuna kurma. Apple'ın sayfası yayınlanmamış sürümler için kullanılabildiğini yazıyor; forumda "eski sürüm geldi" diyen de var. Son kontrol için iyi, geliştirme için geç.
-4. **Mac + Xcode:** kesin çalışan yol.
+1. **Ana:** "Sıradaki: gün adı". "Dinlenme günü" yazmaz (`dayType` beslenmenin ayarıdır, antrenmanda gün sırası vardır). Plan hiç gelmediyse: "Telefonda AYK+'ı bir kez aç."
+2. **Set:** hareket, set no, kilo × tekrar, "Hedef 8–12", "Geçen 77,5 × 9". İlk sette hareketin notu tek satır ("koltuk 4"). Koç önerisi varsa ilk setten önce "82,5 dene" düğmesi; dokunulmadan uygulanmaz. Nabız bu ekranda YOK.
+3. **Tamamla:** set önce saatin diskine yazılır, sonra titreşim ve dinlenme ekranı. İlk 3 saniyede ikinci basış sayılmaz (Atla / geri aldan sonra 1 sn, 1.1 kuralı).
+4. **Değer değiştirme:** teker, sayıya DOKUNULMADAN hiçbir şeyi değiştirmez; 5 sn dokunulmazsa kilitlenir. `− / +` aletin adımı, teker ince ayar:
 
-**Bileğe gerek olmayan denemeler:** Codemagic'in Mac'inde saat benzetici çalışır; ekran görüntüleri (mağaza için de gerekli) ve kuyruk testleri orada alınabilir. Titreşim, nabız, bilek indirme ve gerçek telefon–saat aktarımı benzeticide denenemez (Apple `transferUserInfo` için bunu açıkça yazıyor).
+   | Alet | − / + | Teker |
+   |---|---|---|
+   | Kademesi tanımlı makine / dambıl (`10-…js:64`) | sonraki kademe | sonraki kademe |
+   | Bar, plaka, kademesiz makine | 2,5 kg · 5 lb | 0,5 kg · 1 lb |
+   | Dambıl (kademesiz) | 2 kg · 5 lb | 0,5 kg · 1 lb |
+   | Vücut ağırlığı | "Vücut" → 2,5 kg · 5 lb | 0,5 kg · 1 lb |
 
-## 7. Adımlar
+   Tekrar 1; süre 5 sn; kardiyo 1 dk. Adım var olan değere EKLENİR, yuvarlanmaz. Yeni kilo telefondaki gibi sonraki aynı tür setlere geçer. Koçun artış adımı (`autoInc`, bacakta 5 kg) burada kullanılmaz.
+5. **Dinlenme:** büyük süre, "Yaptın 80 × 8" (dokun → düzelt veya geri al; sayaç sürer), "Sırada …", `+15`, `Atla`. Dinlenme 60 sn ve üstündeyse son 10 sn'de bir hafif dokunuş; bitince BİR güçlü titreşim, tekrar yok; "Dinlenme bitti" yazar ("Başla!" değil). Sonra set ekranı kendisi gelir ve nötr renkte "+0:35" sayar.
+6. **Zorluk:** hareketin son çalışma setinden sonraki dinlenmede dört seçenek; cevap beklemez, seçilmezse kaydedilmez. Ayar telefondaki zorluk ayarına uyar.
+7. **Alet dolu:** listeden seçilen harekette, bitene kadar KALINIR; sonra programdaki ilk eksik harekete dönülür. "Seti atla" vardır.
+8. **Süperset:** tur içinde dinlenme yok, "Şimdi: Row" ve hafif dokunuş. **Drop:** sayaç yok, "Kiloyu düşür". **Isınma:** "Isınma 1/3", dinlenme en çok 60 sn, "Isınmayı geç".
+9. **Süreli set:** Başlat → 5 sn hazırlık → sayım; hedefte titreşim, sayım sürer; "Bitti" gerçek süreyi yazar. **Kardiyo:** geçen süre ve nabız; "Bitti" dakikayı yazar, km ve eğim telefonda.
+10. **Çift dokunma hareketi** yalnız "Tamamla"yı çalıştırır; Atla, Kaydet ve değer ekranında çalışmaz.
+11. **Bitirme:** son setten sonra özet kendisi gelir; yarıda "Bitir → 9 set kaydedilsin mi?". Yalnız ısınma yapıldıysa saat bunu söyler. "Programda da kalsın mı?" sorusu saatte sorulmaz, "yalnız bugün" sayılır. Özet: set (eksikse 15/18), süre, tonaj (kardiyoda dakika), varsa rekor. Ortalama nabız yok.
+12. **Durum açık yazılır:** "Telefona geçti" / "18 set telefonu bekliyor" / "Son bilgi 18:05".
+13. **Unutulan antrenman:** 20 dk işlem yoksa bir kez sorar; yanıt yoksa Sağlık oturumu son setin saatinde kapanır. AYK+ kaydı açık kalır, silinmez, kendiliğinden kaydedilmez.
+14. **Set sırasında bileğe hiçbir şey gelmez:** kutlama, soru, nabız uyarısı yok.
 
-Her adımın sonunda durulur; **[ONAY]** olanlar ayrıca sorulur.
+Saat her zaman siyah zemin, turkuaz vurgu. Hep açık ekranda animasyon ve dolgu yok, nabız gizli.
+
+## 4. Veri: iki defter, tek yön
+
+**Asıl kayıt yalnız telefondadır.** Saat "şu set şu değerle, şu saatte yapıldı" diye haber verir. Ekranda görünen = telefonun son planı + telefonun henüz işlemediği haberler; geç gelen eski plan bu yüzden bir seti geri alamaz.
+
+**1.1'in kilit ekranı düzeni saate OLDUĞU GİBİ bağlanmaz (denendi):** biten antrenmana geç gelen set onu yeniden açıyor; ısınma silinip set eklenince 80×8 için gelen ✓ 85×5'e yazılıyor; başka gün sürerken istek kayboluyor; 200 istekten sonra aynı istek ikinci kez işleniyor.
+
+### Saat → telefon
+- Zarf `{ v, w: saat kimliği, ep: kayıt kimliği, ops: [...] }`. İşlemler: `start`, `done`, `undo`, `add` (+Set / +Isınma), `effort`, `finish`, `drop`. Hepsinde artan sıra no `n`, antrenman kimliği `sid`, an `at`.
+- `done` "çevir" değil "**şu hâle getir**" demektir ve bütün değerleri taşır (kg, tekrar, sn, dk, bilerek 0 işareti, eski değer). Düzeltme de yeni bir `done`'dır.
+- `finish` başlangıç, bitiş ve **yapılan bütün setlerin tam listesini** taşır; aradaki kayıp onarılır, program değişmiş olsa da antrenman kaydolur.
+- Her gönderim onaylanmamış BÜTÜN işlemleri taşır; telefon `n` sırasıyla, boşluksuz, her birini bir kez işler (`state.watchSeen = { saat: son n }`).
+- Yollar: `transferUserInfo` (Apple teslimi ve sırayı garanti eder) + telefon yakınsa `sendMessage` (uygulamayı arka planda uyandırır).
+- Silinme sırası: saatin diski → telefonun kutusu (Swift, işlem başına dosya) → `state` diske yazıldı → telefon "kayda geçti" der → saat siler. "Ulaştı" bilgisi silmeye yetmez.
+
+### Telefon → saat
+- `{ v, ep, pv, at, ack, dil, birim, sıradaki gün, açık antrenman, bütün günler }`; `updateApplicationContext`, JSON metin olarak. Bütün günler gider ki telefonsuz ikinci antrenman yapılabilsin. Kilo hep kg.
+- **Gitmez:** besin, vücut kilosu, ölçü, hedef, tam geçmiş, iCloud bilgisi, Sağlık sayısı. Hareketin kısa notu gider (madde 3.2; veri bekçisi "not gitmesin" demişti: not kullanıcının kendi saatine gider, dışarı çıkmaz, faydası büyük).
+
+### Kurallar
+1. Kalıcı `ex.id` ve `s.id`; sıra ve set sayısına bağlı kimlik kullanılmaz. Kopyalanan sette / günde yeni kimlik üretilir.
+2. Yeri bulunamayan işlem **silinmez**: Antrenman'da "Saatten gelenler" kartında değerleriyle durur (Ekle / Sil).
+3. Saatten gelen işlem telefonda açık günü, sekmeyi, pencereyi ve yazılan kutuyu değiştirmez.
+4. Başka gün sürerken biten saat antrenmanı ayrı kayıt olur.
+5. Aynı set iki yerde değişirse saati yeni olan geçerlidir (`s.at`).
+6. Gün ve süre `finish.at` ve başlangıçtan yazılır; telefon iki gün sonra açılsa da doğru.
+7. `finish.at`'ten sonra telefonda ✓ varsa kendiliğinden bitirilmez, sorulur.
+8. Yedekten dönüş / sıfırlama `state.recEpoch`'u yeniler; eski kimlikli istek kendiliğinden işlenmez, karta düşer.
+9. Kayıt salt okunursa veya kurulum bitmemişse istek alınmaz, onaylanmaz.
+10. Sınırlar: kg 0–1000, tekrar 0–500, ad ≤ 60 karakter, `at` en çok şimdi, tür listeden; metinler `esc()`.
+11. `DATA_VER` 8 kalır: yeni alanlar isteğe bağlı, eski biçim çevrilmez.
+
+### Koddaki çekirdek
+`markSetDone` → `woSetDone`, `carrySetKg` → `woCarry`, `finishAndLogWorkout` → `woFinish` (sorusuz, penceresiz) + `woLogFromList`. **Ayırma tek başına bir commit'tir ve davranış değiştirmez;** aynı antrenmanın kayıt JSON'u önce / sonra birebir karşılaştırılır. Dinlenme ve sıra kuralı Swift'te ikinci kez yazılır; iki dil aynı örnek dosyasıyla test edilir.
+
+## 5. Apple Sağlık: karışmaz
+
+| Yön | Ne |
+|---|---|
+| Saat → Sağlık | Yalnız antrenman (tür, başlangıç, bitiş, saatin ölçtüğü nabız ve enerji) ve bizim kimliğimiz. Telefon ASLA yazmaz: tek yazan olduğu için çift kayıt olmaz |
+| Sağlık → ekran | Canlı nabız, bugünkü aktif enerji: yalnız gösterilir |
+| Sağlık → AYK+ kaydı, yedek, iCloud | **Hiçbir şey** |
+| AYK+ → Sağlık | Hareket adı, kilo, tekrar, kendi kalori tahminimiz **gitmez** |
+
+- Apple her kayda hangi uygulamadan geldiğini kendisi yazar; bir uygulama yalnız KENDİ yazdığını silebilir. AYK+ başkasının kaydını bozamaz, Sağlık da AYK+ kaydına ulaşamaz.
+- Ayar isteğe bağlı: saatte ilk başlatmada "Antrenmanlarını Apple Sağlık'a yaz ve nabzını göster?" Reddeden, ya da Apple'ın Antrenman uygulamasını kullanan için oturumsuz çalışır (titreşim bildirimle gelir). Sonradan telefondan değiştirilir.
+- Tür: kuvvet veya karışık gün geleneksel kuvvet; bütün hareketler karınsa çekirdek; yalnız kardiyoysa hareketin türü, birden çoksa karışık kardiyo. Çalışma seti yoksa Sağlık'a yazılmaz.
+- Set akışı oturuma BAĞLI DEĞİL: oturum açılmaz, kesilir veya başka uygulama alırsa setler sürer. Çökerse oturum kurtarılır.
+- Nabız yalnız dinlenme ve kardiyo ekranında, küçük. **Yasak yazılar:** "toparlandın", "hazırsın", "nabzın düştü, başla", "güvenli nabız", yağ yakma bölgesi, azami nabız.
+- Kullanıcıya: "Süre dinlenmeleri de içerir. Kalori saatin tahminidir, kuvvet antrenmanında belirgin şaşabilir; AYK+ hedefini değiştirmez. AYK+'da sildiğin antrenman Sağlık'ta kalır." (EN: "Duration includes rest. Calories are your watch's estimate and can be well off for strength training; they don't change your AYK+ goal. Workouts you delete in AYK+ stay in Health.")
+- **Dürüst sınır:** aynı antrenman ayrıca Apple'ın Antrenman uygulamasıyla da kaydedilirse Sağlık'ta iki antrenman görünür. İki uygulama aynı anda oturum açamaz.
+- Değişecek yazılar: `Info.plist` ve iki `InfoPlist.strings`, `privacy.html`, Profil'deki not, mağaza metni, inceleme notu.
+
+## 6. Dinlenme titreşimi: kim haber verir?
+
+- Set saatten geldiyse yalnız saat titrer; telefon bildirimi (7001) kurulmaz.
+- Set telefondan geldiyse 7001 kurulur; saat "ben titreteceğim" derse iptal edilir. Yanıt yoksa kalır: iki titreşim, hiç titrememekten iyidir.
+- Oturum varken saat kendisi titretir, 3 sn sonraya yedek bildirim kurar ve titreşince iptal eder. Oturum yokken yalnız bildirim.
+- Kilit ekranı kartı saatten gelen setle ilerler (`AykLiveCore`'a seti kimliğiyle çıkaran yeni yol). Antrenman saatten başladıysa kart, telefon açılınca çıkar.
+
+## 7. Teknik kararlar
+
+- `AykSaat` = `com.aykplus.app.watchkitapp`; o temiz derlenince `AykSaatKadran` = `com.aykplus.app.watchkitapp.kadran`. İkisine birer App ID ve profil; HealthKit yalnız `AykSaat`'ta.
+- **En düşük watchOS 11** (Series 6, SE 2, Ultra ve sonrası). Sahibin saat modeli öğrenilince kesinleşir.
+- Saatin kuralları saf Swift bir çekirdekte: işlem + an → yeni durum + yapılacaklar. Önce disk, sonra titreşim ve gönderim. Dosya atomik yazılır, bir yedeği vardır; bozuk dosya silinmez, kenara alınır.
+- `WCSession` telefonda `AppDelegate`'te kurulur (arka plan açılışında sayfa ve eklentiler yüklenmeyebilir). `AykWatchInbox` Canlı Etkinlikler'den bağımsızdır. `AykWatchPlugin` yalnız köprü.
+- **32 bit:** Series 6–8 ve SE 2'de `Int` 32 bittir; milisaniye zamanı `Int` yapan kod o saatlerde çöker, benzeticide görünmez. Zaman hep `Double` / `Int64`; `ios_proje.py` saat dosyalarında bunu, `!`, `try!` ve `fatalError`'ı yakalar.
+- `codemagic.yaml`: kontrol derlemesinden `-sdk iphoneos` kalkar; Xcode sürümü 1.2 boyunca sabitlenir. Saat hedeflerinde `SDKROOT = watchos`, `TARGETED_DEVICE_FAMILY = 4`, `SKIP_INSTALL = YES`.
+- Hazır Capacitor saat eklentisi kullanılmaz.
+- **Kaçış yolu:** saat bölümünü paketten çıkaran betik ve "saatsiz" derleme. Saat yüzünden iPhone güncellemesi beklemez. Saat uygulaması yoksa telefon kodu hiçbir şey yapmaz.
+
+## 8. Telefonda önce düzeltilecekler (bugün de olan hatalar)
+
+| Hata | Kanıt |
+|---|---|
+| **Sahte rekor:** işaretli set 100 → 50 kg düzeltilince rekor işareti ve kayıttaki rekor sayısı kalıyor | `05-…js:402`, denendi |
+| **Şişen süre:** aynı gün geç kaydedilen antrenmanda bitiş "şimdi" sayılıyor (52 dk → 240 dk) | `05-…js:590, 646`, denendi |
+| **Süperset arasına dinlenme:** önceki bir hareket yarımken A1'den sonra dinlenme başlıyor | `05-…js:431`, uzman denedi, kod okundu |
+| **Yanlış günün hareketi silinir (nadir):** başka günün hareket menüsü açıkken kilitlenip karttan set tamamlanırsa, "Hareketi kaldır" süren günün hareketini siler; 6 sn Geri al var | `57-…js:150`, denendi (kilitleme adımı hariç) |
+
+## 9. Deneme
+
+- **Codemagic (Mac'siz):** çekirdek testleri `swift test`; imzasız derleme; saat benzeticisinde örnek veriyle bütün ekranlar (2 dil, en küçük ve en büyük boy); telefon + saat çifti. Tahmini 150 dk/ay, ücretsiz sınır 250; ölçülmedi.
+- **Benzeticide denenemeyenler:** `transferUserInfo`, telefonun uyanması, titreşim, gerçek nabız, bilek indirme, 32 bitlik saatler. Bunlar yayından sonra gerçek saatte (§10).
+- Saat, son 50 günlük satırını (sağlık verisi olmadan) telefondaki tanılama günlüğüne yollar.
+
+## 10. Yayından sonra sahibin deneyecekleri
+
+1. Telefon yanında bir tam antrenman; sonra telefon uzaktayken bir tane. Set sayısı ve değerler.
+2. Telefon kilitliyken ve AYK+ kapatılmışken set gönderme.
+3. Dinlenme titreşimi: Sağlık izinli / izinsiz, bilek aşağıda; çift titreşim var mı.
+4. Bitince Sağlık'ta tek antrenman ve doğru süre.
+5. Telefonda set ekleyip saatten devam etmek.
+6. Çift dokunma ağırlık kavrarken yanlış algılanıyor mu.
+
+## 11. Adımlar
+
+Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca sorulur.
 
 | # | İş | Bitti sayılır |
 |---|---|---|
-| 0 | **Deneme yolu** (§6). [ONAY: Apple'a test gönderimi] | Bugünkü sürüm App Store dışından telefona kuruldu |
-| 1 | **Görsel örnekler:** `temaci`, set / dinlenme / liste / bitiş / kadran, küçük ve büyük saat | Kullanıcı seçti |
-| 2 | **İskelet:** boş saat uygulaması, yeni kimlikler ve imza profilleri. [ONAY: Apple hesabı, Codemagic yüklemesi] | AYK+ simgesi saatte açılıyor |
-| 3 | **Telefon tarafı:** plan gönderme, gelen kutusu, sorusuz bitirme | Kopuk, çift, sırasız, iki gün geç gelen isteklerle testler geçer; `veri-bekcisi` baktı |
-| 4 | **Saatte antrenman** | Benzeticide baştan sona bir antrenman |
-| 5 | **Sağlık ve nabız** (karara göre) | İzin verilince ve reddedilince çalışıyor |
-| 6 | **Kadran, Akıllı Yığın, çift dokunma, kilit ekranı kartından saate geçiş** | Bilekte görüldü |
-| 7 | **Animasyonlar** (§9) | İki temada görüldü |
-| 8 | **Denetim ve salon denemesi:** `iphone-denetcisi`, `ekran-denetcisi`, `profesyonel-kullanici`, bütün testler; sahibin iki antrenmanı | §1'deki ölçüt |
-| 9 | **Yayın:** saat ekran görüntüleri, metinler, gizlilik, inceleme notu. [ONAY: `main`, yükleme, inceleme] | Yayında |
+| 1 | **Görsel örnekler** (`temaci`): saat ekranları (küçük / büyük boy), kadran kısayolu, telefondaki "Saatten gelenler" kartı ve ayar satırı (iki tema) | Kullanıcı seçti |
+| 2 | **Telefondaki dört hata** (§8) | Testleriyle düzeldi |
+| 3 | **Çekirdeği ayırma** (davranış değişmez) | Kayıt JSON'u önce / sonra aynı |
+| 4 | **Saatten gelenleri işleme** (JS), kalıcı kimlikler, "Saatten gelenler" kartı | `tests/test_v99_saat.py`: 20 senaryo, iki motor; `bozuk_veri.py`, `html_enjeksiyon.py` genişledi; `veri-bekcisi` baktı |
+| 5 | **Swift çekirdek + telefon kutusu + `ios_proje.py`** | `swift test`, imzasız derleme. [ONAY: ayrı dala gönderme] |
+| 6 | **Saat ekranları** | Benzetici görüntüleri; `ekran-denetcisi`, `iphone-denetcisi` |
+| 7 | **Sağlık oturumu, nabız, titreşim** | İzinli / izinsiz / kesilen oturum yolları |
+| 8 | **Kadran kısayolu, çift dokunma, karttan saate geçiş** | Derlendi, görüntülendi |
+| 9 | **Son denetim:** bütün testler, simülasyonlar, bütün denetçiler, metinler, gizlilik, mağaza görüntüsü | `yayin-denetcisi` "gönderilebilir" |
+| 10 | **Yayın.** [ONAY: Apple kimlikleri ve profiller · `main` · yükleme · inceleme] | Yayında |
 
-0. adım olmazsa 1 ve 3 yine yapılabilir; 2'den sonrasına başlamadan durulur ve karar kullanıcıya sorulur.
+**Test listesi (4. adım):** eski kayıt değişmeden açılır · çekirdek öncesi / sonrası aynı kayıt · aynı istek iki kez · sırasız ve eksik paket · kayıt yazılamazsa onay yok · iki gün sonra doğru gün ve süre · aynı gün geç bitirme · sil / ekle yanlış sete yazmaz · bitmiş antrenmana geç set · başka gün sürerken ayrı kayıt · aynı set farklı kilo · açık menü ve yazılan kutu bozulmaz · bilerek 0 kg ve lb kayması · geri yükleme sonrası bekleyen istek · silinen antrenman geri gelmez · iki saat aynı `n` · gece yarısı ve saat dilimi · salt okunur ve kurulum · bozuk istek ve HTML · Sağlık verisi kayda girmez.
 
-## 8. Teknik notlar
+## 12. Animasyonlar (kodlandı, 24 Aralık)
 
-- Hedefler: `AykSaat` (watchOS uygulaması, SwiftUI) + kadran uzantısı. `project.pbxproj` elle düzenlenir (Mac yok), `ios_proje.py` yeni hedefleri de denetler. Kimlikler `com.aykplus.app.watchkitapp` ve onun altında; ikisi için birer App ID ve profil. En düşük watchOS 10 (karar: tasarımda kesinleşir).
-- Plist: `WKCompanionAppBundleIdentifier` = `com.aykplus.app`; `WKSupportsLiveActivityLaunchAttributeTypes` (karta dokununca saat uygulaması); arka plan kipleri "Workout processing" ve titreşim için "Audio".
-- Hazır Capacitor saat eklentisi KULLANILMAZ: resmî olanı deneysel; küçük bir `AykWatchPlugin` yeter.
-- Kilit ekranı kartı iOS 18 + watchOS 11'de saatte kendiliğinden görünür (1.1 ile birlikte gelir). Karttaki düğmelerin saatte çalıştığını Apple belgelemiyor; bir geliştirici çalışmadığını yazmış. Küçük saat görünümü: `supplementalActivityFamilies([.small])`, iOS 18+.
-- Mağaza: saat ekran görüntüsü zorunlu; bir ölçü yeterli, iki dilde aynı ölçü.
-- Bugünkü SDK şartı Xcode 26 / watchOS 26; Codemagic en yeni Xcode'u kullanıyor.
-- Yeni ağ isteği yok; veri yalnız telefon ile saat arasında gider.
+- **Kilit ekranı kartı ve ada:** set yazıları yuvarlanarak değişir, hareket adı aşağıdan gelir, karttan basılan set için "Dinlenme"nin yanında ✓ belirir. Yalnız sistemin izin verdiği geçişler; Swift henüz derlenmedi.
+- **Sağlık satırı:** sayı sayarak artar. **Widget:** bilerek yok (sayı uygulama açıkken değişir, kimse görmez).
 
-**Doğrulanmayanlar:** saat kimliğinin ön ek kuralı; küçük görünümde düğmeler; saatte Geliştirici Modu'nun Mac'siz açılması; promosyon kodunun hangi sürümü getirdiği; plan paketinin boyut sınırı. İlgili adımda denenecek.
+## 13. Doğrulanmayanlar
 
-## 9. Animasyonlar (üç yer)
+`transferUserInfo`'nun telefonu uyandırması (tasarım buna dayanmaz) · saatin bildirim iznini telefondan devralması (ikinci soru çıkarsa "izin bir kez sorulur" kararıyla çelişir, kullanıcıya sorulur) · plan paketinin boyut sınırı · titreşim için "Audio" kipinin incelemede sorun çıkarması · kesilen oturumun kaydedilen kısmı · Sağlık toplamının çift saymadığı (belgeye göre saymaz, cihazda bakılacak) · süre ve dakika tahminleri.
 
-| Yer | Karar önerisi | Neden |
-|---|---|---|
-| Kilit ekranı kartı ve ada | **Evet, küçük:** set değişince yazı aşağıdan kayar, sayılar yuvarlanır, tamamlanınca onay işareti belirir | Tam bakıldığı an oluyor ve "basıldı" bilgisini veriyor. Apple kendi animasyonlarına izin veriyor, özel animasyonu yok sayıyor; hep açık ekranda oynatmıyor |
-| Sağlık satırı | **Evet, çok küçük:** sayı gelince sayarak artar | Öteki kutularda zaten var (`animNum`); satır tek başına cansız kalıyor |
-| Ana ekran widget'ı | **Hayır** | Sayı, uygulama açıkken yani widget görünmüyorken değişir; animasyonu gören olmaz |
+## 14. Kaynaklar (24 Aralık 2026'da okundu)
 
-1.1 incelemede olduğu için hepsi 1.2 ile gider.
-
-## 10. Kaynaklar (24 Aralık 2026'da okundu)
-
-- Apple: [sendMessage](https://developer.apple.com/documentation/watchconnectivity/wcsession/sendmessage(_:replyhandler:errorhandler:)), [transferUserInfo](https://developer.apple.com/documentation/watchconnectivity/wcsession/transferuserinfo(_:)), [updateApplicationContext](https://developer.apple.com/documentation/watchconnectivity/wcsession/updateapplicationcontext(_:)), [antrenman oturumu](https://developer.apple.com/documentation/healthkit/running-workout-sessions), [uzatılmış çalışma oturumları](https://developer.apple.com/documentation/watchkit/using-extended-runtime-sessions), [Geliştirici Modu](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device), [karttan uygulama açma](https://developer.apple.com/documentation/activitykit/launching-your-app-from-a-live-activity), [Canlı Etkinlik ve animasyon](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities), [güncel şartlar](https://developer.apple.com/news/upcoming-requirements/), [promosyon kodları](https://developer.apple.com/help/app-store-connect/offer-promo-codes/request-and-manage-promo-codes), [ekran görüntüsü ölçüleri](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
-- Yalnız arama özetinden, sayfası açılmadan: Apple forumu [757358](https://developer.apple.com/forums/thread/757358) (saatte düğmeler), [699148](https://developer.apple.com/forums/thread/699148) ve [22455](https://developer.apple.com/forums/thread/22455) (promosyon kodu), [857429](https://developer.apple.com/forums/thread/857429) (TestFlight hatası), [819307](https://developer.apple.com/forums/thread/819307) (tek antrenman oturumu)
-- Kod: [pymobiledevice3](https://github.com/doronz88/pymobiledevice3)
+Apple: [sendMessage](https://developer.apple.com/documentation/watchconnectivity/wcsession/sendmessage(_:replyhandler:errorhandler:)), [transferUserInfo](https://developer.apple.com/documentation/watchconnectivity/wcsession/transferuserinfo(_:)), [updateApplicationContext](https://developer.apple.com/documentation/watchconnectivity/wcsession/updateapplicationcontext(_:)), [antrenman oturumu](https://developer.apple.com/documentation/healthkit/running-workout-sessions), [Sağlık'ta silme kuralı](https://developer.apple.com/documentation/healthkit/hkhealthstore/deleteobjects(of:predicate:withcompletion:)), [Sağlık kayıtları ve kaynakları](https://developer.apple.com/documentation/healthkit/about-the-healthkit-framework), [Sağlık gizliliği](https://developer.apple.com/documentation/healthkit/protecting-user-privacy), [karttan saat uygulaması açma](https://developer.apple.com/documentation/activitykit/launching-your-app-from-a-live-activity), [Canlı Etkinlik ve animasyon](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities), [güncel şartlar](https://developer.apple.com/news/upcoming-requirements/), [ekran görüntüsü ölçüleri](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications). Aynı anda tek oturum: [Apple forumu 819307](https://developer.apple.com/forums/thread/819307) (yalnız arama özetinden).
