@@ -21,8 +21,10 @@ let lastAtPrev = null;   // v98: ✓ yanlışlıkla konup kaldırılırsa öncek
 // Seti "yapıldı" / "yapılmadı" hâline getirir. Rekoru çağıran hesaplatır (woPr / prRefresh). at = basıldığı an (yoksa şimdi).
 function woSetDone(day, ex, i, done, at) {
   const s = ex.sets[i], fill = done ? setKgFill(ex, i) : 0;
+  if (!done) watchForget([s]);   // v99: kaldırılan işaret saatten geri gelmez
   if (fill > 0) s.kg = fill;   // v96: silik görünen geçen seferki kilo
   s.done = done;
+  s.at = Math.round(Math.min(num(at, 0) || Date.now(), Date.now()));   // işaretin değiştiği an
   s.pr = false;
   if (!done) delete s.e; else if (s.tp === "f") s.e = 4;   // v96: tükeniş seti
   // v98: günün son seti ne zaman yapıldı (workoutEndTs). Geciken istek saati geriye almaz.
@@ -56,10 +58,11 @@ function woTotals(day) {
 }
 
 // Günün ✓'li setlerini geçmişe ve antrenman kaydına yazar, günü sıfırlar. Soru sormaz, ekran çizmez; sıradaki günü çağıran seçer.
-// ts = kaydın anı (workoutEndTs), keep = programda da kalacak bugünlük değişiklikler. { li: kaydın sırası, prList: hareket başına en iyi rekor }
-function woFinish(day, { ts, startedAt, keep }) {
-  const logId = "w" + Date.now(), tot = woTotals(day), st = num(startedAt, 0);
-  day.exercises.forEach(ex => {
+// ts = kaydın anı (workoutEndTs), keep = programda da kalacak bugünlük değişiklikler, o = antrenmanın kimliği (62-saat.js),
+// rec = programda yeri olmayan saat setleriyle birlikte kayda girecek hâl (yoksa günün kendisi). { li: kaydın sırası, prList: hareket başına en iyi rekor }
+function woFinish(day, { ts, startedAt, keep, o, rec = day }) {
+  const logId = "w" + (o ? o.sid : Date.now()), tot = woTotals(rec), st = num(startedAt, 0);
+  rec.exercises.forEach(ex => {
     const done = workSets(ex).filter(s => s.done);
     if (!done.length) return;
     const key = exKey(ex.name);
@@ -83,15 +86,25 @@ function woFinish(day, { ts, startedAt, keep }) {
   }, "workoutLogs");   // v36: hiç silinmez (Profil → Yedekleme'de kayıt alanı göstergesi)
   // v57: özet penceresi için rekor hareketleri (her hareketin en iyi rekor seti; kayda yazılmaz)
   const prList = [];
-  day.exercises.forEach(ex => {
+  rec.exercises.forEach(ex => {
     if (ex.kind !== "weight") return;
     const ps = ex.sets.filter(s => s.done && s.pr);
     if (!ps.length) return;
     const b = ps.reduce((a, s) => e1rm(s.kg, s.reps) > e1rm(a.kg, a.reps) ? s : a);
     prList.push({ name: ex.name, kg: num(b.kg), reps: num(b.reps) });
   });
+  if (o) watchClose(o, logId, rec);
   swapSettle(day, keep);   // v96: işaretler silinmeden önce (yapılan set sayısına bakar)
-  day.exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; delete s.z; }));
+  day.exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; s.pr = false; ["e", "z", "at", "vt"].forEach(k => delete s[k]); }));
   delete day.lastAt;
   return { li, prList };
+}
+// "Saatten gelenler" kartından eklenen set / hareket yalnız o antrenman içindir (tmp): swapSettle çağırır, program eski hâline döner
+function woTmpClean(day) {
+  day.exercises = day.exercises.filter(ex => ex.tmp !== 1);
+  day.exercises.forEach(ex => {
+    const keep = ex.sets.filter(s => s.tmp !== 1);
+    if (keep.length && keep.length < ex.sets.length) { ex.sets = keep; if (ex.kind !== "cardio") syncTargetCount(ex); }
+    ex.sets.forEach(s => { delete s.tmp; });
+  });
 }

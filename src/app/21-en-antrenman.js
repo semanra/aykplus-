@@ -337,3 +337,18 @@ Object.assign(EN, {
   "{ml} ml su eklendi. Bugün {n} L": "Added {ml} ml of water. {n} L today",
   "Öğün kaydı yok": "No meals recorded", "öğün yok": "no meals"
 });
+
+// v99: Apple Watch (62-saat.js)
+Object.assign(EN, {
+  "Saatten gelenler": "From your watch",
+  "Programda yerini bulamadığımız kayıtlar. Sen seçene kadar burada durur.": "Entries we couldn't place in your program. They stay here until you choose.",
+  "Antrenmanı saatte bitirdin": "You finished on your watch",
+  "Sonra telefonda set yaptın. Kaydetmek için antrenmanı bitir.": "Then you did sets on your phone. Finish the workout to save it.",
+  "Saatte sürüyor: {x}": "On your watch: {x}", "Bitince ayrı kaydedilir": "Saved separately when you finish",
+  "{x} antrenmanı": "{x} workout", "(kayıtta {x})": "(saved as {x})", "(telefonda {x})": "(on phone {x})",
+  "bugün {saat}": "today {saat}", "dün {saat}": "yesterday {saat}",
+  "Kayıt değişmiş": "The record has changed", "Bu antrenmanın kaydı sonradan değişmiş. Bir şey eklenmedi. Gerekiyorsa antrenmanı Geçmiş'ten düzeltebilirsin.": "This workout's record was changed later. Nothing was added. If needed, you can edit the workout in History.",
+  "Saatten gelen kayıt silindi": "Watch entry deleted", "Antrenman kaydedildi": "Workout saved",
+  "Saatte yaptığın antrenman kaydedildi: {x}": "Workout from your watch saved: {x}",
+  "Saatten gelen bir setin yeri bulunamadı. Antrenman sekmesinde seni bekliyor.": "A set from your watch couldn't be placed. It's waiting in the Training tab."
+});

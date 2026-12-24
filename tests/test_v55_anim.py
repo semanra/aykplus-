@@ -20,7 +20,7 @@ def page(b, init, **kw):
     c = b.new_context(color_scheme="dark", viewport={"width": 390, "height": 844}, locale="tr-TR", **kw); c.add_init_script(init)
     pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(URL); boot(pg)
     return c, pg
-SET0 = "JSON.stringify(activeDay().exercises[0].sets[0])"
+SET0 = "JSON.stringify({ ...activeDay().exercises[0].sets[0], at: 0, id: 0 })"   # v99: işaret anı ve kimlik her denemede farklıdır
 try:
   with sync_playwright() as p:
     b = p.chromium.launch()

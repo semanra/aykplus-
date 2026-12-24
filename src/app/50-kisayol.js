@@ -41,14 +41,16 @@ function quickCloseWindows() {
 // v99: günü kullanıcı değil UYGULAMA değiştiriyor (kilit ekranı, widget, gece yarısı): açık menü, seçici, plaka aracı ve soru ekrandaki
 // günün hareketine bağlıdır, açık kalsa "Hareketi kaldır" yeni günden silerdi. "Hareket ekle" kendi gününü bilir, açık kalır.
 function setDayIdx(i) {
-  if (i !== state.activeWorkoutDayIdx && state.activeTab === "gym" && !profileIsOpen()) {   // Profil'de yazılan ölçü kaybolmasın
-    if (uiDlg) uiDialogDone(false);
-    ["exSheet", "pickerModal", "chartModal", "exerciseModal"].forEach(m => {
-      if (m === "exerciseModal" && exModal.mode === "add") return;
-      if (!$(m).classList.contains("hidden")) closeModal(m);
-    });
-  }
+  if (i !== state.activeWorkoutDayIdx) quickCloseGym();
   state.activeWorkoutDayIdx = i;
+}
+function quickCloseGym() {
+  if (state.activeTab !== "gym" || profileIsOpen()) return;   // Profil'de yazılan ölçü kaybolmasın
+  if (uiDlg) uiDialogDone(false);
+  ["exSheet", "pickerModal", "chartModal", "exerciseModal"].forEach(m => {
+    if (m === "exerciseModal" && exModal.mode === "add") return;
+    if (!$(m).classList.contains("hidden")) closeModal(m);
+  });
 }
 function quickRun(type) {
   if (state.settings.onboarded === false) return;

@@ -6,7 +6,7 @@
 //  • Swift her basışı sıra numarasıyla SAKLAR; liveTake() alır, liveApply() state'e işler, kayıt DİSKE YAZILINCA ack() ile
 //    sildirir. Arada uygulama kapanırsa aynı istek yeniden gelir: set zaten o hâldeyse dokunulmaz, iki kez işlenmez.
 //  • İşlenmemiş istek varken Swift yeni planı kabul etmez ({ pending: true }): eski bilgi yenisini ezmez.
-// Set kimliği: gün~hareket sırası~set sırası~set sayısı~hareket. Tam tutmayan istek YANLIŞ sete yazılmaz, kullanıcıya söylenir.
+// Set kimliği (v99): #kalıcı set kimliği~hareket; v98'in kartından gelen eski biçim (gün~hareket sırası~set sırası~set sayısı~hareket) de okunur. Tam tutmayan istek YANLIŞ sete yazılmaz, kullanıcıya söylenir.
 // ============================================================================
 const LIVE_MAX = 40;
 let liveBusy = false, liveAgain = false, liveReady = false, liveHold = false, liveApplying = false;
@@ -17,8 +17,16 @@ function livePlugin() { const p = isNative() ? capPlugin("AykLive") : null; retu
 function liveWait() { return !!livePlugin() && (!liveReady || liveApplying); }
 function liveHeld() { return liveHold || liveWait(); }
 
-function liveSetId(day, e, s) { const ex = day.exercises[e]; return [day.id, e, s, ex.sets.length, exKey(ex.name)].join("~"); }
+function liveSetId(day, e, s) { const ex = day.exercises[e]; return ex.sets[s].id ? "#" + ex.sets[s].id + "~" + exKey(ex.name) : [day.id, e, s, ex.sets.length, exKey(ex.name)].join("~"); }
 function liveFind(id) {
+  const k = /^#([a-z0-9]+)~([\s\S]*)$/i.exec(String(id || ""));
+  if (k) {
+    for (let d = 0; d < state.workoutDays.length; d++) for (let e = 0; e < state.workoutDays[d].exercises.length; e++) {
+      const ex = state.workoutDays[d].exercises[e], s = ex.sets.findIndex(x => x.id === k[1]);
+      if (s >= 0) return exKey(ex.name) === k[2] ? { d, e, s } : null;
+    }
+    return null;
+  }
   const m = /^(.*?)~(\d+)~(\d+)~(\d+)~([\s\S]*)$/.exec(String(id || ""));
   if (!m) return null;
   const d = state.workoutDays.findIndex(x => String(x.id) === m[1]), e = +m[2], s = +m[3], ex = d >= 0 ? state.workoutDays[d].exercises[e] : null;
@@ -51,6 +59,7 @@ function livePlan() {
   if (!state || state.settings.onboarded === false) return null;
   const day = workoutDay(), since = num(state.workoutStartedAt, 0);
   if (!day || !day.exercises.length || !(state.gymActive || workoutInProgress()) || !since || Date.now() - since > MAX_WORKOUT_MIN * 60000) return null;
+  woIds();   // v99: kimlik set sırasına bağlı değil (set silinip eklenince ✓ yanlış sete yazılıyordu)
   const d = clone(day), steps = [];
   let prev = null, prevName = "";
   while (steps.length < LIVE_MAX) {
@@ -108,25 +117,37 @@ function livePending(r) {
 
 // Kilit ekranından gelen istekler. true: en az biri işlendi.
 async function liveTake() {
-  const L = livePlugin();
-  if (!L || !window.aykBooted || storeReadOnly || state.settings.onboarded === false) { liveReady = true; return false; }
+  const L = livePlugin(), w = watchPlugin();
+  if ((!L && !w) || !window.aykBooted || storeReadOnly || state.settings.onboarded === false) { liveReady = true; return false; }
   if (liveBusy) { liveAgain = true; return false; }
   liveBusy = true;
   let any = false;
   try {
     do {
       liveAgain = false;
-      const r = await L.take(), evs = r && Array.isArray(r.events) ? r.events.filter(isObj) : [];
-      if (!evs.length) break;
-      liveApply(evs);
+      const r = L ? await L.take() : null, evs = r && Array.isArray(r.events) ? r.events.filter(isObj) : [], ws = await watchPull();
+      if (!evs.length && !ws.length) break;
+      liveMerge(evs, ws);
       any = true;
       if (!(await saveSettled())) throw new Error("kayıt yazılamadı");   // istek silinmez, sonra yeniden gelir
-      await L.ack({ upTo: Math.max(...evs.map(x => num(x.n))) });
+      if (evs.length) await L.ack({ upTo: Math.max(...evs.map(x => num(x.n))) });
+      if (ws.length) { await w.ack({ list: watchAcks(ws) }); watchSoon(); }
     } while (liveAgain);
   } catch (e) { liveErrAt = Date.now(); diagLog("kilit-ekrani", e); }
   liveBusy = false; liveReady = true;
   if (any) nativeTimerSync(true);
   return any;
+}
+// v99: kartın ve saatin istekleri tek sırada, yapıldıkları ana göre işlenir (her birinin kendi içindeki sırası bozulmaz)
+function liveMerge(evs, ws) {
+  let i = 0, j = 0;
+  while (i < evs.length || j < ws.length) {
+    const a = i, b = j;
+    while (i < evs.length && (j >= ws.length || num(evs[i].at) <= num(ws[j].at))) i++;
+    if (i > a) { liveApply(evs.slice(a, i)); continue; }
+    while (j < ws.length && (i >= evs.length || num(ws[j].at) < num(evs[i].at))) j++;
+    watchApply(ws.slice(b, j));
+  }
 }
 // liveSeen aynı kayıtta durur: silinemeyip yeniden gelen istek ikinci kez işlenmez (antrenman bitmiş veya set elle geri alınmış olabilir)
 function liveApply(all) {
@@ -134,6 +155,7 @@ function liveApply(all) {
   if (!evs.length) return;
   state.liveSeen = [...state.liveSeen, ...evs.map(key)].slice(-200);
   commitActiveInput();   // yazılmakta olan kilo önce kaydedilsin
+  undoForget();
   liveApplying = true;
   let miss = 0, hit = false;
   try {

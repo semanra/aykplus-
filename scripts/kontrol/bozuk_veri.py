@@ -27,6 +27,12 @@ RICH = r"""() => {
   state.mobilityLog[key(now - D)] = ["Couch Stretch"]; state.mobilityRoutine.routines[0].items[0].done = true;
   state.supplementList[0].dose = 5; state.supplementList[0].unit = "g"; state.supplementList[0].time = "post";
   state.missSearches = [{ q: "kinoa", n: 2, ts: now }];
+  // v99: Apple Watch (62-saat.js): açık, biten, bekleyen antrenman ve "Saatten gelenler"
+  woIds();
+  { const d = state.workoutDays[0], ex = d.exercises[0]; ex.sets[0].tmp = 1; const it = (n, s) => ({ s, x: ex.id, ex: ex.name, kd: 'weight', kg: 80, reps: 8, d: 1, at: now - 36e5, vt: now - 36e5 });
+    state.watch = { ep: 'ep1', seen: [{ w: 'saat1', n: 12 }], open: { sid: 'acik1', al: ['acik0'], day: String(d.id), st: now - 36e5, fin: now - 6e5 }, no: [['x1', now - 9e5]],
+      done: [{ sid: 'bitti1', al: [], id: 'l5', v: [['a1', '80|8', now - D, 0, now - D]] }], same: [['acik0', 'acik1']], wait: [{ sid: 'bekle1', day: String(d.id), dn: d.name, st: now - 72e5, end: now - 36e5, sets: [it(0, 'w1'), it(0, 'w2')] }],
+      box: [{ ...it(0, 'b1'), sid: 'acik1', day: String(d.id), dn: d.name }, { ...it(0, 'b2'), sid: 'bitti1', day: String(d.id), dn: d.name, log: 'l5', was: '75|8' }] }; }
   renderAll();
   return aykStoredState();
 }"""

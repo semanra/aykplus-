@@ -39,8 +39,12 @@ Her biri başlamadan önce kullanıcı onayı ister.
    - **1.1 telefonda denenecek** (iPhone denetçisi): üç kısayol uygulama kapalıyken ve arka plandayken (su bir kez eklenmeli), iPad'de kısayol; `.aykprogram` dosyası WhatsApp, Mail, AirDrop ve Dosyalar'dan; uygulama kapalıyken hatırlatmaya dokunmak doğru ekranı açıyor mu; son takviyeyi işaretleyip hemen kilitlemek (o günkü bildirim gelmemeli); hatırlatma ile dinlenme sayacı birlikte; uygulama açıkken hatırlatma saatinin gelmesi; "%100 Whey" gibi adın bildirimde düzgün görünmesi ve bildirim sesi; "Ayarları aç" ve izni kapatıp açmak; saat kutusu (tekerlek, Sıfırla, "10:00 PM" sığıyor mu); "Program ekle"de dosyanın seçilebilmesi.
    - **1.1 telefonda denenecek, v98 bölümü:** (1) uygulama tamamen kapalıyken "Seti tamamla": kart ilerliyor mu, dinlenme bildirimi geliyor mu; (2) kilitliyken art arda set, +15 sn, Atla, geri al; (3) süre bitince kart kendiliğinden set hâline dönüyor mu; (4) dinlenme kartının ve geniş adanın üst / alt boşluğu; (5) karta ve widget'a dokununca doğru sekme; (6) cam menü: pencere, klavye, Profil, iki tema, iPad, ana ekran düğmeli iPhone, büyük yazıda basılı tutma; (7) Denetim Merkezi'nden su: uygulama açıkken, kapalıyken, kilitliyken; (8) Türkçe Siri cümleleri; (9) Sağlık izni verilince ve reddedilince; (10) iOS 17'li bir telefonda widget ve kart; (11) yeni kurulumda bildirim izni ilk açılışta bir kez çıkıyor, sonra hiç çıkmıyor; (12) karta dokununca sıradaki set, bütün setler bitince kaydetme sorusu; (13) set ekranında geri al oku ile "Seti tamamla" yan yana rahat mı (küçük iPhone).
    - Bilinen sınır: saat dilimi değişince hatırlatma, uygulama bir kez açılana kadar eski saate göre gelir.
-5. App Store puan isteği ertelendi.
-6. **Abonelik (Pro):** karar verildiğinde. Web sürümünün geleceği o zaman konuşulur.
+5. **1.2: Apple Watch (geliştiriliyor, dal `v99-saat`, yalnız bu bilgisayarda).** Plan ve kararlar `docs/PLAN-watch.md`, kod kuralları `.claude/rules/saat.md`. Kullanıcı kararları (24 Aralık): tasarım **A "Sayı önde"**, animasyonlu; esneme de olsun; saatin sürümü watchOS 27.2.1; deneme yayından sonra kendi saatinde.
+   - Biten: 1. görseller · 2. telefondaki dört hata · 3. çekirdek · 4. saatten gelenleri işleme ve kart.
+   - Sırada: 5. Swift çekirdeği (kural kısmı ve testleri yazıldı, `ios/App/AykSaatCekirdek`; DERLENMEDİ) + telefon kutusu + `ios_proje.py`. Codemagic için ayrı dala gönderme onayı gerekir.
+   - Kullanıcıdan beklenen: masaüstündeki 7, 8, 9 numaralı örnekler; esneme 1.2'de mi 1.3'te mi; kaydedince çıkan "Esneme · 8 dk" düğmesi kalsın mı.
+6. App Store puan isteği ertelendi.
+7. **Abonelik (Pro):** karar verildiğinde. Web sürümünün geleceği o zaman konuşulur.
 
 ## Kullanıcı geri bildirimleri
 

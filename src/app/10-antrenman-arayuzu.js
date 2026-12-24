@@ -162,6 +162,7 @@ function fillExLevels(v) {
 function equipL(eq, short) { return t((short ? EQUIP_SHORT : EQUIP_LABEL)[eq] || ""); }
 const GYM_VIEWS = [["today", "Bugün"], ["program", "Programım"], ["library", "Hareketler"], ["history", "Geçmiş"]];
 const ICON = {
+  watch: "M8.5 6.5h7A2.5 2.5 0 0 1 18 9v6a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 15V9a2.5 2.5 0 0 1 2.5-2.5zM8.8 6.5l.7-4h5l.7 4M8.8 17.5l.7 4h5l.7-4M20.3 10.5v3",
   cal: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   link: "M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1",
   unlink: "M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1M4 4l16 16",
@@ -258,6 +259,7 @@ function gymTodayHtml() {
 
   return `
     <div class="grid grid-cols-7 gap-1.5">${strip}</div>
+    ${watchCardHtml()}
     <div class="t-card rounded-[22px] p-5 space-y-3.5">
       <div class="t-label ${inProg ? "" : "t-accent"}" style="${inProg ? "" : "color:var(--t-acc-text)"}">${inProg ? t("DEVAM EDEN ANTRENMAN") : state.activeWorkoutDayIdx === nIdx ? t("SIRADAKİ ANTRENMAN") : t("SEÇİLİ ANTRENMAN")}</div>
       <div class="t-display text-[34px] leading-none uppercase">${esc(day.name)}</div>
@@ -397,6 +399,7 @@ function gymActiveHtml() {
       <button onclick="finishAndLogWorkout()" class="t-btn-outline h-11 px-4 rounded-full text-sm">${t("Bitir")}</button>
     </div>
     <div class="h-1 rounded-full bg-[var(--t-elev)] overflow-hidden"><div id="gymProgBar" class="h-full bg-[var(--t-acc)] transition-all duration-300" style="width:0%"></div></div>
+    ${watchCardHtml()}
     ${cards || `<div class="t-card rounded-[22px] p-6 text-center text-sm t-muted">${t("Bu günde hareket yok. {prog} sekmesinden ekleyebilirsin.", { prog: `<button onclick="exitActiveWorkout(); setGymView('program')" class="t-accent font-semibold underline" style="color:#1FD1C1">${t("Programım")}</button>` })}</div>`}
     <button onclick="finishAndLogWorkout()" class="t-btn w-full min-h-[56px] py-2 px-3 leading-tight rounded-2xl text-[16px]">${t("✓ Antrenmanı Bitir ve Kaydet")}</button>
     <button onclick="uncheckAllSets()" class="t-btn-ghost w-full h-11 rounded-xl text-sm">${t("Tikleri sıfırla")}</button>`;

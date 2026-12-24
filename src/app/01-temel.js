@@ -164,6 +164,10 @@ function normalizeExercise(ex) {
   ex.sets.forEach(s => { s.done = !!s.done; if (s.e != null && !(EFFORT_LABELS[s.e] && s.done)) delete s.e; });   // v23: set zorluğu (1–4)
   ex.sets.forEach(s => { if (s.tp !== undefined && !(ex.kind === "weight" && SET_TYPES.includes(s.tp))) delete s.tp; });   // v96: set türü
   ex.sets.forEach(s => { if (s.z !== undefined && !(ex.kind === "weight" && s.z === 1 && !(num(s.kg) > 0))) delete s.z; });   // v96: elle yazılan 0 kg
+  // v99: kalıcı kimlik ve işaret / değer anı (62-saat.js); yoksa eklenmez, bozuksa atılır
+  if (ex.id !== undefined && !watchIdOk(ex.id)) delete ex.id;
+  [ex, ...ex.sets].forEach(x => { if (x.tmp !== undefined && x.tmp !== 1) delete x.tmp; });   // v99: karttan eklenen, bugünlük
+  ex.sets.forEach(s => { if (s.id !== undefined && !watchIdOk(s.id)) delete s.id; ["at", "vt"].forEach(k => { if (s[k] !== undefined && !(typeof s[k] === "number" && isFinite(s[k]) && s[k] > 0)) delete s[k]; }); });
   if (ex.note == null) ex.note = "";
   // v82: dinlenme süresi her zaman 0–3600 tam sayı (içe aktarılan yedekte metin olarak gelip ekrana yazılmasın)
   if (ex.rest != null) { const r = Math.round(num(ex.rest, NaN)); if (isFinite(r)) ex.rest = Math.max(0, Math.min(3600, r)); else delete ex.rest; }
@@ -555,6 +559,7 @@ function normalizeStateInner(raw) {
   s.waterLiters = num(s.waterLiters, 0);
   s.quickSeen = Array.isArray(s.quickSeen) ? s.quickSeen.filter(x => typeof x === "string").map(x => x.slice(0, 40)).slice(-200) : [];   // v98: Siri / Denetim Merkezi'nden gelip işlenmiş su eklemeleri (iki kez sayılmasın)
   s.liveSeen = Array.isArray(s.liveSeen) ? s.liveSeen.filter(x => typeof x === "string").map(x => x.slice(0, 40)).slice(-200) : [];   // v98: işlenen kilit ekranı istekleri (57-kilit-ekrani.js)
+  if (s.watch !== undefined) { s.watch = normWatch(s.watch); if (!s.watch) delete s.watch; }   // v99: Apple Watch (62-saat.js)
   if (!s.createdAt) s.createdAt = Date.now();
   // v94 (güvenlik): profil fotoğrafı yalnız cihazda küçültülmüş görsel (data:image/…); yedek dosyasından gelen dış adres
   // (https://…) her açılışta o sunucuya istek attırırdı → boşaltılır (fotoğraf yeniden seçilebilir)

@@ -275,12 +275,13 @@ function swapExercise(exIdx, newName) {
   if (!ex || !newName) return;
   snapshot();
   const kind = detectKind(newName);
-  const done = workSets(ex).filter(s => s.done), todo = workSets(ex).filter(s => !s.done);   // v96: ısınma setleri yeni harekete taşınmaz
+  const real = workSets(ex).filter(s => s.tmp !== 1);   // v99: saatten karttan eklenen bugünlük set (tmp) programdaki set sayısına katılmaz
+  const done = workSets(ex).filter(s => s.done), todo = real.filter(s => !s.done);   // v96: ısınma setleri yeni harekete taşınmaz
   const keepOld = done.length > 0;   // v96: bütün setleri yapılmışsa da silinmez (kayda girsin)
-  const base = (keepOld && todo.length ? todo : workSets(ex)).slice();
+  const base = (keepOld && todo.length ? todo : real).slice();
   const sw0 = ex.sw && (day.swaps || []).find(x => x.id === ex.sw), cur = !!sw0 && !(ex.swR && day.exercises.some(x => x.sw === ex.sw && !x.swR));
   // kardiyodan geri dönerken ve kaldırılan hareketin yerine eski satırdan seçerken: aslının kalan set sayısı kadar
-  if (cur && (ex.kind === "cardio" || ex.swR) && kind !== "cardio" && sw0.org.kind !== "cardio") for (let want = workSets(sw0.org).length - sw0.add; base.length < want;) base.push(base[base.length - 1] || {});
+  if (cur && (ex.kind === "cardio" || ex.swR) && kind !== "cardio" && sw0.org.kind !== "cardio") for (let want = workSets(sw0.org).filter(s => s.tmp !== 1).length - sw0.add; base.length < want;) base.push(base[base.length - 1] || {});
   const n = Math.max(1, base.length);
   const kg = kind === "weight" ? lastWorkKg(newName) : 0;
   let sets;
@@ -289,9 +290,10 @@ function swapExercise(exIdx, newName) {
   else if (kind === ex.kind && kind === "cardio") sets = base.map(s => ({ min: s.min, km: s.km, lvl: "", done: false }));
   else sets = kind === "weight" ? makeWeightSets(n, "", kg, 10) : kind === "time" ? makeTimeSets(n, 30) : [makeCardioRow()];
   if (!sets.length) sets = kind === "weight" ? makeWeightSets(1, "", kg, 10) : kind === "time" ? makeTimeSets(1, 30) : [makeCardioRow()];
-  let keepAdd = keepOld && todo.length ? done.length : 0;
+  let keepAdd = keepOld && todo.length ? real.length - todo.length : 0;
   const nx = { name: newName, kind, targetInfo: kind === ex.kind ? ex.targetInfo || "" : "", note: "", sets };
   if (kind !== "cardio") {
+    if (real.length < workSets(ex).length) syncTargetCount(nx);
     nx.rest = ex.rest != null && ex.kind !== "cardio" ? ex.rest : state.settings.restSec;
     if (ex.ss) nx.ss = ex.ss;   // v96: süperset bağı kalır
   }
@@ -339,13 +341,13 @@ function swapSettle(day, keep, only) {
       out = nw;
       if (nw.kind !== "cardio" && sw.org.kind !== "cardio") {   // yarıda değiştiyse yeni hareket eksik setleriyle duruyor
         const b = { ...clone(workSets(nw).slice(-1)[0] || nw.sets[nw.sets.length - 1]), done: false, pr: false };
-        delete b.tp; delete b.e;
+        ["tp", "e", "id", "at", "vt", "tmp"].forEach(k => delete b[k]);
         for (let k = 0; k < sw.add; k++) nw.sets.push(clone(b));
         if (sw.add > 0) syncTargetCount(nw);
       }
     } else {
       out = sw.org;
-      out.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; });
+      out.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; delete s.at; delete s.vt; });
       if (left && exKey(left.name) === exKey(out.name) && left.kind === out.kind) {   // antrenmanda değiştirilen ayarlar (dinlenme, kademe) kalır
         const { name, kind, sets, targetInfo, ss, ssW, sw: id, swR, ...ayar } = left;
         Object.assign(out, ayar);
@@ -359,6 +361,7 @@ function swapSettle(day, keep, only) {
   day.exercises.forEach(x => { if (x.ssW && x.kind !== "cardio") x.ss = x.ssW; });
   if (only) day.swaps = day.swaps.filter(sw => sw.id !== only);
   if (!only || !day.swaps.length) { delete day.swaps; day.exercises.forEach(x => { delete x.ssW; }); }
+  if (!only) woTmpClean(day);   // v99: saatten karttan eklenen bugünlük set / hareket
   ssCleanDay(day);
 }
 // normalizeState: bozuk değişiklik kaydı atılır, sahipsiz işaretler silinir (hareketlere dokunmaz)

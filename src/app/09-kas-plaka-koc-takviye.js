@@ -239,7 +239,7 @@ function applySuggestion(exIdx) {
   const ex = activeDay().exercises[exIdx];
   const s = overloadSuggestion(ex);
   if (!s) return;
-  ex.sets.forEach(x => { if (x.tp === "w" || x.tp === "d") return; x.kg = s.kg; x.reps = s.reps; x.pr = false; });   // v96: ısınma ve drop setlerine dokunmaz
+  ex.sets.forEach(x => { if (x.tp === "w" || x.tp === "d") return; x.kg = s.kg; x.reps = s.reps; x.pr = false; x.vt = Date.now(); });   // v96: ısınma ve drop setlerine dokunmaz
   ex.sugDismiss = s.ts;
   toast(`${exNameL(ex.name)}: ${fmtW(s.kg)} × ${s.reps}`);
   renderAll();
@@ -583,7 +583,7 @@ function coachHintText() {
 // GERİ AL
 // ---------------------------------------------------------------------------
 let undoSnap = null;
-function snapshot() { undoSnap = JSON.stringify(state); }
+function snapshot() { if (watchOn) woIds(); undoSnap = JSON.stringify(state); }   // v99: geri gelen setin kimliği saattekiyle aynı kalsın
 // v96: ekranda yalnız SON işlemin "Geri al"ı durur (eskisi yanlış işlemi geri alıyordu). fn verilirse bütün kayıt değil
 // yalnız o iş geri alınır (set silme): arada yazılan kilo ve ✓ kaybolmaz.
 // Bütün kaydı geri alan düğme, araya başka bir değişiklik girince kalkar (yoksa o değişikliği de silerdi); ekran / sekme
@@ -601,12 +601,17 @@ function undoStale() {
   if (!document.querySelector('#toastWrap [data-undo="state"]')) { undoBase = ""; return; }
   if (undoSig() !== undoBase) { undoBase = ""; dropUndo("state"); }
 }
-function offerUndo(msg, fn, note) { dropUndo(); if (!fn) undoArm(); toast(msg, "ok", { undo: fn ? "own" : "state", note, label: t("Geri al"), fn: fn || doUndo }); }
+// v99: kullanıcının görmediği düzenleme (setlere kimlik verme) bekleyen "Geri al"ı düşürmez
+function undoKeep(fn) { const same = !!undoBase && undoSig() === undoBase; fn(); if (same) undoBase = undoSig(); }
+// v99: saatten / kilit ekranından set geldi: daha eski kopyaya dönmek o seti silerdi. Kopya bırakılır, düğme kalkar.
+function undoForget() { undoSnap = null; dropUndo("state"); }
+function offerUndo(msg, fn, note) { dropUndo(); if (!fn && !undoSnap) { toast(msg); return; } if (!fn) undoArm(); toast(msg, "ok", { undo: fn ? "own" : "state", note, label: t("Geri al"), fn: fn || doUndo }); }
 function dropUndo(kind) { document.querySelectorAll("#toastWrap [data-undo]").forEach(x => { if (!kind || x.dataset.undo === kind) x.remove(); }); }
 function doUndo() {
   if (!undoSnap) return;
-  const snapUsed = undoSnap;
+  const snapUsed = undoSnap, w = state.watch;
   state = normalizeState(JSON.parse(undoSnap));
+  watchUndo(w);   // v99
   undoSnap = null;
   renderAll();
   if (typeof animUndoReturn === "function") animUndoReturn(snapUsed);   // v57 ANİM: silme ve geri al

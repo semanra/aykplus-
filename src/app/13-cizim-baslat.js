@@ -105,6 +105,7 @@ function bootApp() {
   window.aykBootMs = performance.now();   // v86: Tanılama'da açılış süresi (B12)
   window.aykBooted = true;
   liveInit();   // v98: kilit ekranı düğmeleri
+  watchInit();   // v99: Apple Watch
   nativeTimerBoot();   // v89: önceki oturumdan kalan kilit ekranı sayacı / bildirim
   quickBoot();   // v97: simge kısayolu ile açıldıysa
   remBoot();   // v97: hatırlatmalar

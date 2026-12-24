@@ -115,7 +115,7 @@ async function storageInit() {
     try { aykDB = await idbOpen(10000); } catch (e) { aykDB = null; }
     if (!aykDB) { storageUseLegacy(); storeReadOnly = true; return; }
   }
-  if (!aykDB) return storageUseLegacy();
+  if (!aykDB) { storageUseLegacy(); storageBlind(); return; }
   try {
     storeMeta = { ...storeMeta, ...((await idbGet("meta", "main")) || {}) };
     const lsStr = lsGet(STORAGE_KEY), lg = lsGen();
@@ -157,6 +157,7 @@ async function storageInit() {
     const mirrorOff = lsGet(MIRROR_OFF_KEY) === "1";
     storageUseLegacy();
     if (mirrorOff) storeReadOnly = true; else storeGen += 1e6;
+    storageBlind();
   }
 }
 function storageUseLegacy() {
@@ -165,6 +166,14 @@ function storageUseLegacy() {
   storeGen = lsGen();
   storeMode = "ls";
   storeReady = true;
+}
+// v99: iPhone'da ne depo ne ayna okunabildi (ör. saat, telefon yeniden başlatılıp kilidi hiç açılmadan uygulamayı arka planda
+// açtı). Boş kayıtla çalışılırsa boş hâl aynaya ve iCloud'a yazılırdı: salt okunur kalınır, ekrana gelince yeniden yüklenir.
+var storeIsBlind = false;
+function storageBlind() {
+  if (!isNative() || !window.indexedDB || lsGet(STORAGE_KEY) != null) return;
+  storeReadOnly = storeIsBlind = true;
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && storeReadOnly && storeIsBlind) location.reload(); });
 }
 // Salt okunur açılışta kullanıcı "bu verilerle devam" derse: localStorage'daki hâl bundan sonra en yeni sayılır.
 function storageContinueReadOnly() {

@@ -100,7 +100,7 @@ function fillPrevSet(exIdx, sIdx) {
   const p = s && prevSetOf(ex, h[h.length - 1], sIdx);
   if (!p || s.done) return;
   delete s.z;
-  s.kg = Math.max(0, num(p.kg)); s.reps = Math.max(0, num(p.reps));
+  s.kg = Math.max(0, num(p.kg)); s.reps = Math.max(0, num(p.reps)); s.vt = Date.now();   // v99
   renderAll();
   ["kg", "reps"].forEach(f => animValue(document.querySelector(`#gymRoot [data-fk="w-${exIdx}-${sIdx}-${f}"]`)));
 }
@@ -112,6 +112,7 @@ function deleteSet(exIdx, sIdx) {
   if (ex.sets.length <= 1) { toast(t("Son set silinemez. Hareketi ⋯ menüsünden kaldırabilirsin."), "error"); return false; }
   const name = setNameL(ex, sIdx), day = activeDay(), startedAt = state.workoutStartedAt;
   const gone = ex.sets.splice(sIdx, 1)[0];
+  watchForget([gone]);
   syncTargetCount(ex);
   prRefresh(ex);
   if (!workoutInProgress()) state.workoutStartedAt = 0;
@@ -121,6 +122,7 @@ function deleteSet(exIdx, sIdx) {
     const d = state.workoutDays.find(x => x === day), i = d ? d.exercises.indexOf(ex) : -1;
     if (i < 0) { toast(t("Geri alınamadı: hareket değişmiş"), "error"); return; }
     ex.sets.splice(Math.min(sIdx, ex.sets.length), 0, gone);
+    watchForget([gone], true);
     if (gone.done && !state.workoutStartedAt) state.workoutStartedAt = startedAt;
     syncTargetCount(ex);
     prRefresh(ex);

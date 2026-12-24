@@ -91,7 +91,7 @@ Saat her zaman siyah zemin, turkuaz vurgu. Hep açık ekranda animasyon ve dolgu
 
 **Asıl kayıt yalnız telefondadır.** Saat "şu set şu değerle, şu saatte yapıldı" diye haber verir. Ekranda görünen = telefonun son planı + telefonun henüz işlemediği haberler; geç gelen eski plan bu yüzden bir seti geri alamaz.
 
-Yeni alanlar: `ex.id`, `s.id`, `s.at` (✓ anı), `s.vt` (değer anı), oturum kaydı, `watchSeen`, `recEpoch`, bekleyenler.
+Yeni alanlar: `ex.id`, `s.id`, `s.at` (✓ anı), `s.vt` (değer anı), `tmp` (karttan eklenen, bugünlük) ve `state.watch` (`ep`, `seen`, `open`, `done`, `wait`, `box`, `same`; açıklaması `62-saat.js` başında).
 
 **1.1'in kilit ekranı düzeni saate OLDUĞU GİBİ bağlanmaz (denendi):** biten antrenmana geç gelen set onu yeniden açıyor; ısınma silinip set eklenince 80×8 için gelen ✓ 85×5'e yazılıyor; başka gün sürerken istek kayboluyor; 200 istekten sonra aynı istek ikinci kez işleniyor.
 
@@ -99,7 +99,7 @@ Yeni alanlar: `ex.id`, `s.id`, `s.at` (✓ anı), `s.vt` (değer anı), oturum k
 - Zarf `{ v, w: saat kimliği, ep: kayıt kimliği, ops: [...] }`. Hepsinde artan sıra no `n`, antrenman kimliği `sid`, an `at`. İşlemler: `start`; `set` (değer ve / veya ✓: tamamlama, düzeltme, geri alma, yalnız kilo değiştirme); `add` (+Set / +Isınma); `skip` (seti atla); `effort`; `finish`; `leave` (yalnız saatin oturumu kapanır, hiçbir set silinmez).
 - `set` "çevir" değil "**şu hâle getir**" demektir ve bütün değerleri taşır (kg, tekrar, sn, dk, bilerek 0 işareti, eski değer) ve dinlenmenin bitiş anı.
 - `finish` başlangıç, bitiş ve **yapılan bütün setlerin tam listesini** taşır; aradaki kayıp onarılır, program değişmiş olsa da antrenman kaydolur.
-- Her gönderim onaylanmamış BÜTÜN işlemleri taşır; telefon `n` sırasıyla, her birini bir kez işler (`state.watchSeen = { saat: { ep, n } }`). Paket kuyruğun başını (`first`) da söyler: telefonun sayacı yedekten dönüşle geride kaldıysa aradaki eksik "zaten işlenmiş" sayılır, kuyruk kilitlenmez. Yeni `ep` gelince `n` baştan başlar.
+- Her gönderim onaylanmamış BÜTÜN işlemleri taşır; telefon `n` sırasıyla, her birini bir kez işler (`state.watch.seen = [{ w: saat, n }]`). Paket kuyruğun başını (`first`) da söyler: telefonun sayacı yedekten dönüşle geride kaldıysa aradaki eksik "zaten işlenmiş" sayılır, kuyruk kilitlenmez. **`n` hiç baştan başlamaz**, kayıt kimliği (`ep`) değişince de sürer: baştan başlasaydı yeni işlemler "işlenmiş" sayılıp onaylanırdı (denendi). Diskini kaybeden saat yeni kimlik (`w`) alır.
 - Yollar: `transferUserInfo` (Apple teslimi ve sırayı garanti eder) + telefon yakınsa `sendMessage` (uygulamayı arka planda uyandırır).
 - Silinme sırası: saatin diski → telefonun kutusu (Swift, işlem başına dosya) → `state` diske yazıldı → telefon "kayda geçti" der → saat siler. "Ulaştı" bilgisi silmeye yetmez.
 
@@ -110,7 +110,7 @@ Yeni alanlar: `ex.id`, `s.id`, `s.at` (✓ anı), `s.vt` (değer anı), oturum k
 ### Antrenman oturumu (telefonda yeni kayıt)
 Bugün "antrenman sürüyor mu" yalnız ✓'lerden ve tek bir başlangıç saatinden anlaşılıyor. İki cihazla bu yetmez; her antrenmanın kimliği (`sid`) ve hâli tutulur:
 - **Açık:** `sid`, gün, başlangıç. Telefonda başlayan antrenmanın da `sid`'i olur ve saate gider; iki cihaz aynı kimliği kullanır.
-- **Bitti / silindi:** biten ve silinen `sid`'ler saklanır. **Bir `sid` en çok bir kayıt üretir** (`logId` ondan türer): iki yerde "Kaydet" çift antrenman yapmaz, silinen antrenman geri gelmez.
+- **Bitti / silindi:** biten ve silinen `sid`'ler saklanır. **Bir `sid` en çok bir kayıt üretir** (`logId` ondan türer): iki yerde "Kaydet" çift antrenman yapmaz. Kaydı silinen antrenmanın silinen setleri geri gelmez; saatte o antrenman sürüyorsa yeni setleri yeni kayıt olur.
 - **Bekleyen:** telefonda BAŞKA gün sürüyorsa saatten gelen setler programa ✓ olarak yazılmaz, kendi oturumunda durur; bitince ayrı kayıt olur.
 - **Yarıda cihaz değiştirme (kullanıcı sordu, 24 Aralık):** telefon açılınca sıradaki sette, süren dinlenme kaldığı yerden devam eder; telefonda yapılanı saat da izler, tersi de böyle.
 - **Setler telefona ulaşmadan telefonda aynı gün başlatılırsa** iki antrenman açılmaz: aynı program günü ve 5 saat içindeyse iki `sid` birleşir, iki taraftaki ✓'ler toplanır, tek kayıt olur.
@@ -122,12 +122,13 @@ Bugün "antrenman sürüyor mu" yalnız ✓'lerden ve tek bir başlangıç saati
 4. Başka gün sürerken biten saat antrenmanı ayrı kayıt olur.
 5. Aynı set iki yerde değişirse **✓ ve değer ayrı ayrı** zamanlanır: değerde saati yeni olan geçerlidir; ✓'yi yalnız açık bir geri alma kaldırır. Kilonun sonraki setlere kendiliğinden geçmesi zaman damgası yazmaz.
 5a. `finish` listesi telefondaki ✓'lerle **birleştirilir**, yerine geçmez; listenin kapsadığı "Saatten gelenler" satırları kalkar.
+5a-2. **Denetimden sonra kesinleşenler (24 Aralık):** Aynı gündeki aynı set kimliği, hareketin adı telefonda değişmiş olsa da aynı settir (o harekette yapılmış set varsa). Telefonda silinen yapılmış set "Bitir" ile geri gelmez. 5 saatten eski başlangıçlı antrenman programa ✓ koymaz: bitmişse kendi gününe yazılır, yarımsa kartta sorulur. Karttan eklenen set / hareket bugünlüktür, program değişmez. Kayıtta düzeltilecek set eski değerinde değilse hiçbir şey yazılmaz, söylenir. İki cihazda ayrı başlayıp birleşen antrenmanın kimlik eşleşmesi kalıcıdır (`same`). Saatten set gelince daha eski "Geri al" düşer; dinlenme ve atlama düşürmez. **Silinen şey işaretin kendisidir** (set + işaret anı): yalnız o işaret geri gelmez; aynı set yeniden yapılırsa, başka antrenmanda yapılırsa ya da kullanıcının hiç görmediği bir işaretse gelir veya sorulur (set kimlikleri her hafta aynıdır). Antrenman sürerken yeri telefonda başka değerle dolu olan set için kart "Ekle" değil "Düzelt" der. Telefonun kaydı hiç okunamıyorsa (yeniden başlatılmış, kilidi açılmamış) saat kabul edilmez, set onaylanmaz, hiçbir yere yazılmaz; uygulama ekrana gelince kayıt yeniden yüklenir. Saatte "bırak" denip aynı güne dönülürse antrenman kaldığı yerden sürer. Telefonda aynı gün BAŞKA bir antrenman sürüyorsa onun ✓'leri ve kiloları saate karışmaz.
 5b. Telefonda kaydedilmiş antrenmana sonradan gelen set geçmişi sessizce değiştirmez: kartta "Bench Press 80 × 8 · dünkü Üst Vücut A'ya ekle / sil" diye durur.
 5c. Saatteki "9 set kaydedilsin mi?" sorusunda öteki düğme "Devam et"tir; hiçbir yol setleri silmez.
 5d. Kilit ekranı kartı da kalıcı `s.id`'ye geçer; kartın ve saatin istekleri tek sırada, `at` sırasıyla işlenir.
 6. Gün ve süre `finish.at` ve başlangıçtan yazılır; telefon iki gün sonra açılsa da doğru.
 7. `finish.at`'ten sonra telefonda ✓ varsa kendiliğinden bitirilmez, sorulur.
-8. Yedekten dönüş / sıfırlama `state.recEpoch`'u yeniler; eski kimlikli istek kendiliğinden işlenmez, karta düşer.
+8. Yedekten dönüş / sıfırlama `state.watch.ep`'i yeniler; eski kimlikli istek kendiliğinden işlenmez, karta düşer.
 9. Kayıt salt okunursa veya kurulum bitmemişse istek alınmaz, onaylanmaz.
 10. Sınırlar: kg 0–1000, tekrar 0–500, ad ≤ 60 karakter, `at` en çok şimdi, tür listeden; metinler `esc()`.
 11. `DATA_VER` 8 kalır: yeni alanlar isteğe bağlı, eski biçim çevrilmez.
@@ -206,7 +207,7 @@ Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca soru
 | 1 | **Görsel örnekler** (`temaci`): saat ekranları (küçük / büyük boy), kadran kısayolu, telefondaki "Saatten gelenler" kartı ve ayar satırı (iki tema) | Kullanıcı seçti |
 | 2 | **Telefondaki dört hata** (§8) | Testleriyle düzeldi |
 | 3 | **Çekirdeği ayırma** (davranış değişmez) | Kayıt JSON'u önce / sonra aynı |
-| 4 | **Saatten gelenleri işleme** (JS), kalıcı kimlikler, "Saatten gelenler" kartı | `tests/test_v99_saat.py`: aşağıdaki 28 senaryo, iki motor; `bozuk_veri.py`, `html_enjeksiyon.py` genişledi; `veri-bekcisi` baktı |
+| 4 | **Saatten gelenleri işleme** (JS), kalıcı kimlikler, "Saatten gelenler" kartı. **Kodlandı (24 Aralık)** | `tests/test_v99_saat.py`: aşağıdaki 28 senaryo, iki motor; `bozuk_veri.py`, `html_enjeksiyon.py` genişledi; `veri-bekcisi` baktı |
 | 5 | **Swift çekirdek + telefon kutusu + `ios_proje.py`** | `swift test`, imzasız derleme. [ONAY: ayrı dala gönderme] |
 | 6 | **Saat ekranları** | Benzetici görüntüleri; `ekran-denetcisi`, `iphone-denetcisi` |
 | 7 | **Sağlık oturumu, nabız, titreşim** | İzinli / izinsiz / kesilen oturum yolları |

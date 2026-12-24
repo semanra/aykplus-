@@ -49,6 +49,7 @@ async function ntEnsurePermission(LN) {
 // Sayaç durumu değişti: bildirim ve kilit ekranı sayacını eşitle
 async function nativeTimerSync(force = false) {
   const P = ntPlugins(); if (!P) return;
+  watchSoon();   // v99: süren dinlenme saatte de görünür
   if (force) ntLastKey = "zorla";
   if (liveWait()) { ntLastKey = "zorla"; return; }   // v98: önce kilit ekranındaki istekler işlenir
   const running = !!(timer && timer.running && timer.endAt > Date.now());
@@ -96,6 +97,7 @@ let ntNextT = 0, ntNextSent = "";
 // v98: sayaç çalışmasa da kilit ekranındaki set kartı eşitlenir (liveCard; içerik aynıysa gönderilmez).
 function nativeTimerNext() {
   if (!isNative()) return;
+  watchSoon();   // v99
   clearTimeout(ntNextT);
   ntNextT = setTimeout(nativeTimerNow, 400);
 }

@@ -281,14 +281,14 @@ function buildSets(kind, v) {
 }
 
 function resize(arr, n, makeNew) {
-  while (arr.length > n) arr.pop();
+  while (arr.length > n) watchForget([arr.pop()]);
   while (arr.length < n) arr.push(makeNew(arr[arr.length - 1]));
 }
 
 // v96: çalışma seti sayısını değiştirir; ısınma setleri yerinde kalır
 function resizeWorkSets(ex, n, makeNew) {
   let w = workSets(ex);
-  while (w.length > n) { ex.sets.splice(ex.sets.lastIndexOf(w.pop()), 1); }
+  while (w.length > n) { const s = w.pop(); ex.sets.splice(ex.sets.lastIndexOf(s), 1); watchForget([s]); }
   while (w.length < n) { const s = makeNew(w[w.length - 1]); ex.sets.push(s); w.push(s); }
 }
 
@@ -327,13 +327,13 @@ function saveExerciseModal() {
     ex.sets = buildSets(kind, v);
   } else if (kind === "weight") {
     resizeWorkSets(ex, v.count, last => ({ kg: last ? last.kg : v.kg, reps: last ? last.reps : 10, target: v.target, done: false }));
-    ex.sets.forEach(s => { s.target = v.target; if (v.kg !== o.kg && s.tp !== "w" && s.tp !== "d") s.kg = v.kg; });
+    ex.sets.forEach(s => { s.target = v.target; if (v.kg !== o.kg && s.tp !== "w" && s.tp !== "d") { s.kg = v.kg; s.vt = Date.now(); } });
   } else if (kind === "time") {
     resize(ex.sets, v.tcount, last => ({ sec: last ? last.sec : v.sec, target: v.sec + " sn", done: false }));
-    if (v.sec !== o.sec) ex.sets.forEach(s => { s.sec = v.sec; s.target = v.sec + " sn"; });
+    if (v.sec !== o.sec) ex.sets.forEach(s => { s.sec = v.sec; s.target = v.sec + " sn"; s.vt = Date.now(); });
   } else {
     const r = ex.sets[0];
-    if (v.min !== o.min) r.min = v.min;
+    if (v.min !== o.min) { r.min = v.min; r.vt = Date.now(); }
     if (String(v.km) !== String(o.km)) r.km = v.km;
     if (v.lvl !== o.lvl) r.lvl = v.lvl;
   }
@@ -403,12 +403,13 @@ function selectWorkoutDay(idx) { state.activeWorkoutDayIdx = idx; renderAll(); }
 function updateSetData(exIdx, sIdx, field, val) {
   const s = activeDay().exercises[exIdx].sets[sIdx];
   if (!s) return;
-  const oldKg = s.kg;
+  const oldKg = s.kg, was = s[field];
   if (field === "lvl") s.lvl = String(val).trim();
   else if (field === "km") s.km = String(val).trim() === "" ? "" : Math.max(0, Math.round(num(val) * 100) / 100);
   else if (field === "reps" || field === "sec") s[field] = Math.max(0, Math.round(num(val)));
   else if (field === "kg") s.kg = Math.max(0, exKgIn(val, s.kg, 0));   // v53: lb girişi; gösterilen değer yeniden yazılınca kayıt kaymaz
   else s[field] = Math.max(0, round1(num(val)));
+  if (s[field] !== was) s.vt = Date.now();   // v99: değer anı (saatle aynı sete yazılırsa yeni olan kalır)
   if (field === "kg") {   // v96
     const xs = activeDay().exercises[exIdx].sets;
     if (num(s.kg) > 0 || !String(val).trim()) delete s.z;
@@ -529,6 +530,7 @@ function removeExercise(exIdx) {
   snapshot();
   const day = activeDay(), sw = ex.sw && (day.swaps || []).find(x => x.id === ex.sw);
   day.exercises.splice(exIdx, 1);
+  watchForget(ex.sets);
   // v96: değiştirilen hareketin son satırı kaldırıldıysa programdaki aslı hemen yerine döner (sessizce kaybolmaz)
   const back = sw && !day.exercises.some(x => x.sw === sw.id);
   if (back) { sw.at = exIdx; swapSettle(day, [], sw.id); }
@@ -579,7 +581,7 @@ async function deleteWorkoutDay() {
 }
 function uncheckAllSets() {
   dropUndo();   // v96: silinen ✓'li set, sıfırladıktan sonra geri gelmesin
-  activeDay().exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; s.pr = false; }));
+  activeDay().exercises.forEach(ex => { watchForget(ex.sets); ex.sets.forEach(s => { if (s.done) s.at = Date.now(); s.done = false; s.pr = false; }); });
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   renderAll();
 }
@@ -590,8 +592,8 @@ function uncheckAllSets() {
 const MIN_TS = 1.5e12;   // 2017: daha eskisi bozuk saattir
 const LATE_FINISH_MS = 20 * 60000;
 function cardioMinOf(min) { return min <= MAX_WORKOUT_MIN ? min : 0; }   // 40 yerine 400 yazılmışsa hesaba katılmaz
-function workoutEndTs(day) {
-  const now = Date.now(), st = num(state.workoutStartedAt, 0), at = num(day.lastAt, 0) || (now - st > MAX_WORKOUT_MIN * 60000 ? st : 0);
+function workoutEndTs(day, now = Date.now()) {   // now: "Kaydet"e basılan an (saatte olabilir)
+  const st = num(state.workoutStartedAt, 0), at = num(day.lastAt, 0) || (now - st > MAX_WORKOUT_MIN * 60000 ? st : 0);
   const wait = LATE_FINISH_MS + cardioMinOf(day.exercises.reduce((a, ex) => a + (ex.kind === "cardio" ? cardioTotals(ex.sets, true).min : 0), 0)) * 60000;
   return at > MIN_TS && at < now && (now - at > wait || todayStr(new Date(at)) !== todayStr(new Date(now))) ? at : now;
 }
@@ -623,7 +625,7 @@ async function finishAndLogWorkout() {
   if (marks() !== marks0) { finishAndLogWorkout(); return; }   // v98: soru açıkken kilit ekranından set tamamlandı: sayılar yeniden hesaplanır
   dropUndo(); undoSnap = null;   // v96: eski bir "Geri al" biten antrenmanı silmesin
 
-  const { li, prList } = woFinish(day, { ts: workoutEndTs(day), startedAt: state.workoutStartedAt, keep: swapKeepIds });
+  const { li, prList } = woFinish(day, { ts: workoutEndTs(day), startedAt: state.workoutStartedAt, keep: swapKeepIds, o: watchOpenFor(day) });
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   state.gymActive = false;
   autoSelectNextDay();   // v98: "Antrenmanı başlat" (ekran, kısayol, Siri) biten günü yeniden açmasın; widget da sıradakini gösterir
@@ -657,6 +659,7 @@ function deleteWorkoutLog(idx) {
     });
   }
   state.workoutLogs.splice(idx, 1);
+  if (l.id) watchLogGone(l.id);   // v99: silinen kaydın soruları da kalkar (kimliksiz eski kayıt hiçbir soruyu silmez)
   renderAll();
   offerUndo(t("Antrenman kaydı silindi"));
 }

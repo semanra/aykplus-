@@ -25,6 +25,12 @@ SETUP = r"""(P) => {
   state.mobilityRoutine.routines[0].items.unshift(normMobItem({ name: P.mob, note: P.mobnote, type: "static", region: "hip", mode: "time", sec: 30, sets: 1 }));
   state.mobilityRoutine.routines[0].name = P.mobroutine;   // v39: rutin adı
   state.missSearches = [{ q: P.miss, n: 1, ts: now }];
+  // v99: Apple Watch (62-saat.js): açık, biten, bekleyen antrenman ve "Saatten gelenler"
+  woIds();
+  { const d = state.workoutDays[0], ex = d.exercises[0]; ex.sets[0].tmp = 1; const it = (n, s) => ({ s, x: ex.id, ex: P.watchex, kd: 'weight', kg: 80, reps: 8, d: 1, at: now - 36e5, vt: now - 36e5 });
+    state.watch = { ep: 'ep1', seen: [{ w: 'saat1', n: 12 }], open: { sid: 'acik1', al: ['acik0'], day: String(d.id), st: now - 36e5, fin: now - 6e5 }, no: [['x1', now - 9e5]],
+      done: [{ sid: 'bitti1', al: [], id: 'x1', v: [['a1', '80|8', now - D, 0, now - D]] }], same: [['acik0', 'acik1']], wait: [{ sid: 'bekle1', day: String(d.id), dn: P.watchday, st: now - 72e5, end: now - 36e5, sets: [it(0, 'w1'), it(0, 'w2')] }],
+      box: [{ ...it(0, 'b1'), sid: 'acik1', day: String(d.id), dn: P.watchday }, { ...it(0, 'b2'), sid: 'bitti1', day: String(d.id), dn: P.watchday, log: 'x1', was: '75|8' }] }; }
   state.weightLogs.push({ date: P.wdate, weight: 97, ts: now - D });
   state.foodSnap["kayip_besin"] = { n: P.snap, u: "g", p: 0.1, c: 0.1, f: 0.1, k: 1, d: 100 };
   state.meals[1].items.push({ foodId: "kayip_besin", amount: 50 });
@@ -48,7 +54,7 @@ STEPS = [
   REM_ON + "pfOpen('rem'); ['am', 'mid', 'pm'].forEach(k => { state.settings.reminders[k].on = true; }); remPick('pm', state.supplementList.length - 1); remTap('pm')", REM_OFF,   # v97
   "hideProfile(); offerUndo(state.meals[0].title + ' silindi')", "void uiAsk({ title: state.meals[0].title, message: state.workoutDays[0].name, ok: 'Tamam' })",
 ]
-FIELDS = ["food", "cat", "recipe", "meal", "note", "est", "combo", "day", "ex", "exnote", "logday", "supp", "suppTime", "suppUnit", "suppNote", "mob", "mobnote", "mobroutine", "miss", "wdate", "snap"]
+FIELDS = ["food", "cat", "recipe", "meal", "note", "est", "combo", "day", "ex", "exnote", "logday", "supp", "suppTime", "suppUnit", "suppNote", "mob", "mobnote", "mobroutine", "miss", "wdate", "snap", "watchex", "watchday"]
 
 def main():
     from playwright.sync_api import sync_playwright

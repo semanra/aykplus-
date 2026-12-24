@@ -10,7 +10,8 @@
     "kontrol": "python3 scripts/kontrol/kontrol.py",
     "sim": "python3 tests/sim/simulasyon.py",
     "sim:dokunma": "python3 tests/sim/dokunma.py && python3 tests/sim/dokunma.py --webkit --port 8893",
-    "sim:zaman": "python3 tests/sim/zaman.py && python3 tests/sim/zaman.py --webkit --port 8894"
+    "sim:zaman": "python3 tests/sim/zaman.py && python3 tests/sim/zaman.py --webkit --port 8894",
+    "sim:saat": "python3 tests/sim/saat_rastgele.py 300 && python3 tests/sim/saat_rastgele.py 100 1001 --webkit"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",

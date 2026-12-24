@@ -556,6 +556,7 @@ async function aykSnapRestore(key) {
   await storageSnapshotNow();   // dönmeden önceki hâl de iç yedekte kalsın
   snapshot();
   state = next;
+  watchNewEpoch();   // v99: saatteki eski işlemler bu kayda kendiliğinden yazılmaz
   checkNewDay();
   renderAll();
   loadFoodsEn();   // v52: dil İngilizceyse besin adları dosyası
@@ -602,6 +603,7 @@ async function restoreFromText(text, opts = {}) {
     && !(await askConfirm(t("Önceki hâl yedeklenemedi"), t("Şu anki verilerin iç yedeğe kaydedilemedi. Geri yüklersen önceki hâle dönemezsin. Önce Yedekle ile dosya alman önerilir. Yine de devam edilsin mi?"), t("Yine de geri yükle"), true))) return false;
   next.settings.onboarded = true;   // v44: yedekten dönen kullanıcı kurulumu görmez (renderAll → syncOnboarding kapatır)
   state = next;
+  watchNewEpoch();   // v99: saatteki eski işlemler bu kayda kendiliğinden yazılmaz
   state.lastBackupAt = state.lastBackupAt || Date.now();
   checkNewDay();
   closeSettings();
