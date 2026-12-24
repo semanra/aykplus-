@@ -12,6 +12,10 @@ v98 ek (24 Aralık): `3-gem-2 11-gem-1 12-gem-1 36-gem-1 68-gem-3 76-gem-1 82-ge
 Sert kenarlı düz gri yer gölgesi `isle.FLOOR` ile silinir (değer: silmenin başladığı yükseklik oranı); aynı gri olan arkadaki ayak `isle.KEEP` kutusuyla korunur. Yeni görsel eklenince koyu zeminde ayaklara bak.
 Masaüstü arşivi yoksa `yeni_v70.py` geçici klasörden işler.
 
+v99: mobilite görselleri (189–292, 104 dosya) lavantadan elektrik mora çevrildi: `python scripts/gorsel/mor_v99.py <asıl klasörü> <çıktı klasörü>`.
+Asıllar (lavanta) git'te: `6e17b2f:img/hareket/<no>.webp`. Gri çizim ve saydamlık değişmez. **Drive'daki ham kaynaklar hâlâ lavantadır:** 189–292'den biri
+`isle.py` / `yeni_v70.py` ile yeniden üretilirse bu betikten de geçirilir. Değişen numara `sw.js` `IMG_CHANGED` listesine girer.
+
 ## Kaynak
 Ham görseller (Gemini / ChatGPT, beyaz zemin, büyük boy) depoda DEĞİL: kullanıcının masaüstü
 `AYK+ Egzersizler/<no>..jpg` (+ 5 ilk deneme `Gemini_Generated_Image_*.jpg`: 1, 19, 20, 23, 32). Takip tablosu:

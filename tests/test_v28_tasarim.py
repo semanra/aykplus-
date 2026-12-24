@@ -74,7 +74,7 @@ try:
       check(css(pg, "body", "backgroundColor") == "rgb(7, 6, 13)", tag + "Mobilite zemini indigo-siyah #07060D")
       check(css(pg, "#mobList .m-card:not(.done)", "backgroundColor") == "rgb(19, 17, 28)", tag + "Mobilite kartı #13111C")
       check(css(pg, "#mobList .m-card:not(.done) .m-chk", "borderTopColor") == "rgb(107, 102, 128)", tag + "boş onay kutusu çerçevesi #6B6680 (≥ 3:1)")
-      check(css(pg, "#mobList .m-card.done .m-chk", "backgroundColor") == "rgb(179, 166, 255)", tag + "vurgu lavanta #B3A6FF (parlaklık korunuyor)")
+      check(css(pg, "#mobList .m-card.done .m-chk", "backgroundColor") == "rgb(163, 100, 255)", tag + "vurgu elektrik mor #A364FF")
       pg.evaluate("mobEdit(true)"); pg.wait_for_timeout(80)
       check(css(pg, "#mobList .m-grip", "color") == "rgb(125, 120, 148)", tag + "sürükleme tutamacı #7D7894 (≥ 3:1)")
       pg.evaluate("mobEdit(false)")

@@ -39,7 +39,7 @@ try:
     r = pg.evaluate("() => { const n = document.querySelector('.bottom-nav'); return [document.documentElement.classList.contains('glass-nav'), Math.round(n.getBoundingClientRect().height), getComputedStyle($('navBtnGym')).visibility, getComputedStyle(n).backdropFilter || getComputedStyle(n).webkitBackdropFilter]; }")
     check(r[0] and r[1] == 83 and r[2] == "hidden" and r[3] == "none", "HTML menü görünmez: " + str(r))
     pg.mouse.click(150, 844 - 95); pg.wait_for_timeout(100); check(pg.evaluate("state.activeTab") == "nutrition", "camın üstündeki boşluğa dokunmak sekme değiştirmez")
-    for tab, col in (("gym", "#1fd1c1"), ("mobility", "#b3a6ff"), ("progress", "#f4f4f5")):
+    for tab, col in (("gym", "#1fd1c1"), ("mobility", "#a364ff"), ("progress", "#f4f4f5")):
         pg.evaluate("k => __g.cb({ key: k })", tab); on(pg, tab, f"camdan {tab} sekmesine geçilir"); check(pg.evaluate("[state.activeTab, __g.shows[__g.shows.length - 1].tint]") == [tab, col], f"{tab} rengi {col}")
     n = pg.evaluate("__g.shows.length"); pg.evaluate("() => { for (let i = 0; i < 4; i++) renderAll(); }"); pg.wait_for_timeout(250); check(pg.evaluate("__g.shows.length") == n, "değişmeyen menü yeniden gönderilmez")
     pg.evaluate("__g.cb({ key: 'yok' })"); check(pg.evaluate("state.activeTab") == "progress", "bilinmeyen sekme yok sayılır")

@@ -59,7 +59,7 @@
       --t-acc: #1FD1C1; --t-acc-rgb: 31, 209, 193; --t-on-acc: #00201D; --t-acc-text: #1FD1C1; --t-knob-on: #FFFFFF;
       --t-panel: #0B2624; --t-panel-line: #1B5E58; --t-panel-text: #CCF5F0; --t-well: #0E0E10;
       --t-danger: #FF5A5F; --t-danger-text: #FF8A8A; --t-danger-bg: #2A1517; --t-warn-bg: #2A1F0B; --t-warn-line: #6B4E16; --t-warn-text: #E5B85B; --t-warn-icon: #FBBF24; --t-warn-mid: #FCD34D; --t-warn-hi: #FEF3C7; --t-info: #38BDF8;
-      --d-tq: #1FD1C1; --d-tq-rgb: 31, 209, 193; --d-on-tq: #00201D; --d-gr: #22C55E; --d-on-gr: #04130A; --d-gr-soft: #16241B; --d-lv: #B3A6FF; --d-lv-btn: #B3A6FF; --d-on-lv: #1B1446;
+      --d-tq: #1FD1C1; --d-tq-rgb: 31, 209, 193; --d-on-tq: #00201D; --d-gr: #22C55E; --d-on-gr: #04130A; --d-gr-soft: #16241B; --d-lv: #A364FF; --d-lv-btn: #A364FF; --d-on-lv: #17062E;
       --d-wa: #4EA8DE; --d-kg: #F4F4F5; --d-over: #FB7185; --d-dot: #6B6B73;
     }
     /* v31 AYDINLIK TEMA (html.light). Aynı aile: nötr açık yüzeyler, tek vurgu; vurgu yazı/çizgi olarak koyulaşır (beyazda ≥ 4,5:1).
@@ -72,13 +72,13 @@
       --t-acc: #1FD1C1; --t-acc-rgb: 31, 209, 193; --t-on-acc: #00201D; --t-acc-text: #0E7C72; --t-knob-on: #FFFFFF;
       --t-panel: #E3F7F5; --t-panel-line: #9ADDD6; --t-panel-text: #0B4F49; --t-well: #F6F6F8;
       --t-danger: #DC2626; --t-danger-text: #C81E1E; --t-danger-bg: #FDECEC; --t-warn-bg: #FFF4DB; --t-warn-line: #F0CF85; --t-warn-text: #8A5A00; --t-warn-icon: #B7791F; --t-warn-mid: #8A5A00; --t-warn-hi: #713F12; --t-info: #0369A1;
-      --d-tq: #0F766E; --d-tq-rgb: 15, 118, 110; --d-on-tq: #FFFFFF; --d-gr: #15803D; --d-on-gr: #FFFFFF; --d-gr-soft: #E7F6EC; --d-lv: #7C6BE0; --d-lv-btn: #5B47C9; --d-on-lv: #FFFFFF;
+      --d-tq: #0F766E; --d-tq-rgb: 15, 118, 110; --d-on-tq: #FFFFFF; --d-gr: #15803D; --d-on-gr: #FFFFFF; --d-gr-soft: #E7F6EC; --d-lv: #8A3FF0; --d-lv-btn: #7420D6; --d-on-lv: #FFFFFF;
       --d-wa: #0284C7; --d-kg: #18181B; --d-over: #BE123C; --d-dot: #A1A1AA;
       color-scheme: light;
     }
     html.light body.theme-mob {
       --t-bg: #F5F4FA; --t-surface: #FFFFFF; --t-elev: #EFEDF7; --t-line: #E3E0EF; --t-nav: rgba(255, 255, 255, 0.96);
-      --t-acc: #B3A6FF; --t-acc-rgb: 124, 107, 224; --t-on-acc: #1B1446; --t-acc-text: #5B47C9;
+      --t-acc: #A364FF; --t-acc-rgb: 124, 44, 224; --t-on-acc: #17062E; --t-acc-text: #7420D6; --m-soft: #7420D6;
       --m-chk: #8E88AA; --m-grip: #8A84A6; }
     html.light body.theme-prog, html.light body.pf-page {
       --t-acc: #18181B; --t-acc-rgb: 24, 24, 27; --t-on-acc: #FFFFFF; --t-acc-text: #18181B; --t-knob-on: #FFFFFF; }
@@ -253,18 +253,18 @@
     @keyframes brandOut { 0% { opacity: 1; transform: none; } 70% { opacity: 0; transform: scale(.88) translateX(-4px); } 100% { opacity: 0; transform: scale(.88) translateX(-4px); max-width: 0; margin-left: 0; } }
     .no-brand #brandTag { display: none; }
     body.theme-train #profileBtn { background: var(--t-surface); border-color: var(--t-line); color: var(--t-text2); }
-    /* v27 MOBİLİTE TEMASI: antrenman temasının kardeşi, vurgu lavanta #B3A6FF.
+    /* v27 MOBİLİTE TEMASI: antrenman temasının kardeşi, vurgu elektrik mor #A364FF (v99; v27–v98 lavanta #B3A6FF, kullanıcı soluk buldu).
        v28 "Alacakaranlık": zeminler indigo boyalı siyah (Beslenme'nin yeşil-siyahı gibi), değişkenlerle. */
     body.theme-mob {
       --t-bg: #07060D; --t-surface: #13111C; --t-elev: #1B1927; --t-line: #2A2738; --t-nav: rgba(13, 12, 20, 0.97);
-      --t-acc: #B3A6FF; --t-acc-rgb: 179, 166, 255; --t-on-acc: #1B1446; --t-acc-text: #B3A6FF;
+      --t-acc: #A364FF; --t-acc-rgb: 163, 100, 255; --t-on-acc: #17062E; --t-acc-text: #A364FF; --m-soft: #BD90FF;
       --m-chk: #6B6680; --m-grip: #7D7894;
       background-color: var(--t-bg); padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }
     body.theme-mob .sticky-bar { background-color: var(--t-bg); border-bottom-color: var(--t-elev); }
     body.theme-mob .bottom-nav { background-color: var(--t-nav); border-top-color: var(--t-elev); }
     body.theme-mob #brandPlus { color: var(--t-acc-text); }
     body.theme-mob #profileBtn { background: var(--t-surface); border-color: var(--t-line); color: var(--t-text2); }
-    body.theme-mob #toastWrap .toast { border-color: #4B4380; }
+    body.theme-mob #toastWrap .toast { border-color: #4F2F86; }
     .m-card { display: flex; align-items: center; gap: 8px; padding: 12px 4px 12px 12px; border-radius: 18px; background: var(--t-surface); min-height: 76px; border: 1px solid transparent; }
     .m-card.done { background: transparent; border-color: var(--t-line); }
     .m-card.done .m-name { color: var(--t-dim); }
@@ -274,7 +274,7 @@
     .m-kind.s { color: var(--t-acc-text); }
     .m-chk { width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--m-chk); display: grid; place-items: center; color: transparent; flex: none; }
     .m-card.done .m-chk { background: var(--t-acc); border-color: var(--t-acc-text); color: var(--t-on-acc); }
-    .m-tbtn { width: 52px; height: 44px; border-radius: 14px; background: rgba(var(--t-acc-rgb), 0.15); color: var(--t-acc-text); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(12px * var(--fs, 1)); font-weight: 700; flex: none; gap: 1px; }
+    .m-tbtn { width: 52px; height: 44px; border-radius: 14px; background: rgba(var(--t-acc-rgb), 0.15); color: var(--m-soft, var(--t-acc-text)); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(12px * var(--fs, 1)); font-weight: 700; flex: none; gap: 1px; }
     .m-grip { width: 44px; min-height: 44px; margin-left: -6px; display: grid; place-items: center; color: var(--m-grip); flex: none; touch-action: none; }
     .m-btn { min-height: 52px; border-radius: 16px; font-size: calc(15px * var(--fs, 1)); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--t-elev); color: var(--t-text); padding: 0 16px; }
     .m-btn.pri { background: var(--t-acc); color: var(--t-on-acc); }
@@ -302,7 +302,7 @@
     .m-wk span { display: block; font-size: calc(12.5px * var(--fs, 1)); color: var(--t-muted); margin-top: 4px; }
     .m-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
     .m-days i { height: 34px; border-radius: 10px; background: var(--t-surface); font-style: normal; font-size: calc(12px * var(--fs, 1)); color: var(--t-muted); display: grid; place-items: center; }
-    .m-days i.d { background: rgba(var(--t-acc-rgb), 0.18); color: var(--t-acc-text); font-weight: 700; }
+    .m-days i.d { background: rgba(var(--t-acc-rgb), 0.18); color: var(--m-soft, var(--t-acc-text)); font-weight: 700; }
     .m-days i.t { box-shadow: inset 0 0 0 1.5px var(--t-acc-text); color: var(--t-text); }
     .m-rt { background: var(--t-surface); border-radius: 22px; padding: 16px; }
     .m-rt-name { font-size: calc(26px * var(--fs-d, 1)); line-height: 1.02; color: var(--t-text); text-transform: uppercase; word-break: break-word; }
@@ -319,7 +319,7 @@
     /* v39: rutinin içi + Düzenle */
     .m-del { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; color: var(--d-over); background: var(--t-danger-bg); margin-right: 6px; }
     .m-startbar { position: sticky; bottom: var(--over-nav, calc(6.25rem + env(safe-area-inset-bottom, 0px))); margin-top: 14px; padding-top: 14px; z-index: 5; background: linear-gradient(to bottom, rgba(var(--t-acc-rgb), 0) 0, var(--t-bg) 12px); }
-    /* v40: antrenmandaki ısınma kartı (mobilite lavantası, veri rengi değişkeni) */
+    /* v40: antrenmandaki ısınma kartı (mobilite moru, veri rengi değişkeni) */
     .m-warm { background: var(--t-surface); border: 1px solid var(--d-lv); border-radius: 22px; padding: 14px 16px; }
     .m-warm-go { min-height: 48px; padding: 0 16px; border-radius: 15px; background: var(--d-lv-btn); color: var(--d-on-lv); font-weight: 800; display: flex; align-items: center; gap: 6px; flex: none; }
     /* v39: nasıl yapılır kutusu (detay + seans) */
@@ -345,7 +345,7 @@
     @media (prefers-reduced-motion: reduce) { .m-breath .core { animation: none; } }
     .m-rounds { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
     .m-rounds i { flex: 1 1 56px; height: 52px; border-radius: 14px; border: 1px solid var(--t-line); display: grid; place-items: center; font-style: normal; font-size: calc(13px * var(--fs, 1)); color: var(--t-muted); }
-    .m-rounds i.d { background: rgba(var(--t-acc-rgb), 0.15); color: var(--t-acc-text); border-color: transparent; }
+    .m-rounds i.d { background: rgba(var(--t-acc-rgb), 0.15); color: var(--m-soft, var(--t-acc-text)); border-color: transparent; }
     .m-rounds i.n { border-color: var(--t-acc-text); color: var(--t-text); font-weight: 650; }
     /* v28: rutinde olan hareketin ekle düğmesi: dolu "+" yerine çerçeveli ✓ */
     .m-add.in { background: transparent; border: 1.5px solid var(--t-acc-text); color: var(--t-acc-text); }
@@ -7889,7 +7889,7 @@ function openExerciseChart(exIdx) {
 // ============================================================================
 // v29 — İLERLEME (alt sekmeler: Genel · Kilo · Güç · Beslenme)
 // Renk: "Grafit + kaynak renkleri": dokunulanlar kırık beyaz (#F4F4F5), veriler geldiği sekmenin renginde
-// (antrenman turkuaz, beslenme yeşil, mobilite lavanta, su mavi, kilo beyaz). Anlam yalnızca renkle verilmez:
+// (antrenman turkuaz, beslenme yeşil, mobilite mor, su mavi, kilo beyaz). Anlam yalnızca renkle verilmez:
 // ✓ ~ ! ↑ * simgeleri, çizgili/kesik desen, çizgi ucunda ad + değer. 4'ten az nokta → grafik yerine sayı.
 // Yalnızca açık alt sekme çizilir. Tasarım: tasarimlar/ilerleme-B.html + ilerleme-ozet.md.
 // ============================================================================
@@ -17625,10 +17625,10 @@ const MAP_THEMES = {
   light: { body: [230, 230, 235], idle: [184, 184, 196], a: 1, lo: [0, 110, 100], hi: [0, 196, 178], hl: [120, 245, 232], glow: [0, 196, 178], glowK: 0.6, selDim: 0.38, selLift: 0.08, selGlow: "rgba(0,150,136,0.55)", outline: [140, 140, 153], shadow: 0.22 },
   clear: { body: [255, 255, 255], idle: [255, 255, 255], a: 0.27, aIdle: 0.47, lo: [6, 112, 104], hi: [24, 236, 214], hl: [185, 255, 248], glow: [24, 236, 214], glowK: 1, selDim: 0.42, selLift: 0.12, selGlow: "rgba(24,236,214,0.75)" }
 };
-// v71: mobilite önerisi için lavanta (mobilite vurgusu #B3A6FF; aydınlıkta koyu lavanta, "Aydınlık 3" figürüyle)
+// v71: mobilite önerisi için mor (v99: mobilite vurgusu #A364FF; aydınlıkta koyu mor, "Aydınlık 3" figürüyle)
 Object.assign(MAP_THEMES, {
-  lav: Object.assign({}, MAP_THEMES.dark, { lo: [74, 58, 160], hi: [179, 166, 255], hl: [232, 228, 255], glow: [179, 166, 255] }),
-  lavLight: Object.assign({}, MAP_THEMES.light, { lo: [70, 52, 170], hi: [120, 98, 235], hl: [220, 212, 255], glow: [120, 98, 235], selGlow: "rgba(91,71,201,0.55)" })
+  lav: Object.assign({}, MAP_THEMES.dark, { lo: [80, 32, 158], hi: [168, 104, 255], hl: [232, 214, 255], glow: [163, 100, 255] }),
+  lavLight: Object.assign({}, MAP_THEMES.light, { lo: [84, 22, 168], hi: [138, 63, 240], hl: [226, 206, 255], glow: [138, 63, 240], selGlow: "rgba(116,32,214,0.55)" })
 });
 // v69: seçili kas "spot ışığı" — selDim: geri kalan haritanın görünürlüğü, selLift: seçili kasın beyaza açılması, selGlow: çevresindeki ışıma
 

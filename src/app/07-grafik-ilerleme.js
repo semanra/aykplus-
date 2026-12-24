@@ -77,7 +77,7 @@ function openExerciseChart(exIdx) {
 // ============================================================================
 // v29 — İLERLEME (alt sekmeler: Genel · Kilo · Güç · Beslenme)
 // Renk: "Grafit + kaynak renkleri": dokunulanlar kırık beyaz (#F4F4F5), veriler geldiği sekmenin renginde
-// (antrenman turkuaz, beslenme yeşil, mobilite lavanta, su mavi, kilo beyaz). Anlam yalnızca renkle verilmez:
+// (antrenman turkuaz, beslenme yeşil, mobilite mor, su mavi, kilo beyaz). Anlam yalnızca renkle verilmez:
 // ✓ ~ ! ↑ * simgeleri, çizgili/kesik desen, çizgi ucunda ad + değer. 4'ten az nokta → grafik yerine sayı.
 // Yalnızca açık alt sekme çizilir. Tasarım: tasarimlar/ilerleme-B.html + ilerleme-ozet.md.
 // ============================================================================

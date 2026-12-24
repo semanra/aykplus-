@@ -8,7 +8,8 @@ const NET_TIMEOUT_MS = 3000;
 const IMG_CACHE = 'aykplus-gorsel-1';
 // v98: aynı adla yeniden çizilen görseller; güncellemede yalnız bunlar silinir, ilk görüldüğünde yenisi iner (öbürleri durur).
 // Yeni bir görsel aynı adla değişirse numarasını ekle; bir sonraki sürümde liste boşaltılabilir.
-const IMG_CHANGED = [3, 10, 11, 12, 36, 68, 76, 82, 89, 91, 122, 126, 133, 145, 148, 155, 168, 170];
+const IMG_CHANGED = [3, 10, 11, 12, 36, 68, 76, 82, 89, 91, 122, 126, 133, 145, 148, 155, 168, 170,
+  ...Array.from({ length: 104 }, (_, i) => 189 + i)];   // v99: mobilite görselleri (189–292) lavantadan mora
 const IMG_PATH = '/img/';   // v64: img/olcu/ (ölçü rehberi) de aynı kalıcı görsel önbelleğinde
 // Bir istek zaman aşımına uğrar ya da internet yoksa, sonraki 30 sn boyunca dosyalar beklemeden önbellekten verilir
 // (sayfa + foods.js için ayrı ayrı 3'er sn beklenmesin). İnternet yanıtı yine arka planda önbelleği günceller.

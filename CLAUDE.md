@@ -101,7 +101,7 @@ Adımların tamamı **`/surum`** komutunda (`.claude/skills/surum/SKILL.md`). Ö
 
 ## 7. Tasarım
 
-Antrenman saf siyah + turkuaz `#1FD1C1`; Beslenme "Emerald Obsidian" zümrüt `#22C55E`; Mobilite indigo-siyah + lavanta `#B3A6FF`; İlerleme ve Profil "Grafit". Başlık ve sayılar `t-display`. Aydınlık tema her ekranda var. Renk ve bileşen ayrıntıları `.claude/rules/arayuz-tema.md`. Görsel değişiklikte ekran görüntüsüne iki temada bak.
+Antrenman saf siyah + turkuaz `#1FD1C1`; Beslenme "Emerald Obsidian" zümrüt `#22C55E`; Mobilite indigo-siyah + elektrik mor `#A364FF` (v99); İlerleme ve Profil "Grafit". Başlık ve sayılar `t-display`. Aydınlık tema her ekranda var. Renk ve bileşen ayrıntıları `.claude/rules/arayuz-tema.md`. Görsel değişiklikte ekran görüntüsüne iki temada bak.
 
 ## 8. Kullanıcıyla çalışma şekli
 

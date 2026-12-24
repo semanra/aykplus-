@@ -104,7 +104,7 @@ try:
     # ================= 2) RUTİNİN İÇİ (v39: bölge ızgarası ana ekrana taşındı, süzme yok) =================
     seed(pg, LEGACY)
     check("theme-mob" in (pg.get_attribute("body", "class") or ""), "Mobilite sekmesinde lavanta tema (body.theme-mob)")
-    check(pg.evaluate("getComputedStyle(document.getElementById('navBtnMobility')).color") == "rgb(179, 166, 255)", "alt menüde Mobilite lavanta")
+    check(pg.evaluate("getComputedStyle(document.getElementById('navBtnMobility')).color") == "rgb(163, 100, 255)", "alt menüde Mobilite mor")
     check(pg.locator("#mobilityHeaderBar").count() == 0 and pg.locator("#mobilityTargetType").count() == 0, "eski üst şerit ve tür seçimi kaldırıldı")
     check(pg.locator("#mobList [data-mob-row]").count() == 7, "rutinde 7 hareket")
     check(pg.locator("#mobList [data-mob-timer]").count() == 4, "yalnızca süreli 4 harekette sayaç düğmesi")
