@@ -11,5 +11,6 @@ class AykBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AykWidgetPlugin())   // v98: ana ekran widget'ı
         bridge?.registerPluginInstance(AykHealthPlugin())   // v98: Apple Sağlık (yalnız okur)
         bridge?.registerPluginInstance(AykTabsPlugin())   // v98: cam alt menü (iOS 26+)
+        bridge?.registerPluginInstance(AykWatchPlugin())   // v99: Apple Watch
     }
 }

@@ -54,6 +54,9 @@ workflows:
       node: 22
       xcode: latest
     scripts:
+      # v99: saatin kural çekirdeği (sıra, dinlenme, kuyruk); telefon koduyla aynı örnekler. En hızlı adım olduğu için önce.
+      - name: Saat çekirdeği testleri
+        script: cd ios/App/AykSaatCekirdek && swift test
       - name: Paketler
         script: npm ci
       - name: Web dosyaları → www/

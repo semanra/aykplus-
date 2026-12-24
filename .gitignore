@@ -3,3 +3,6 @@ build/
 tests/shots/
 __pycache__/
 www/
+
+# Swift paketinin derleme klasörü
+.build/

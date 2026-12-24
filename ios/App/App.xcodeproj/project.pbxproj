@@ -31,6 +31,8 @@
 		BD0000000000000000000004 /* AykWidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000003 /* AykWidgetPlugin.swift */; };
 		BD0000000000000000000006 /* AykHealthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000005 /* AykHealthPlugin.swift */; };
 		BD0000000000000000000008 /* AykTabsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000007 /* AykTabsPlugin.swift */; };
+		BE0000000000000000000002 /* AykWatchBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE0000000000000000000001 /* AykWatchBox.swift */; };
+		BE0000000000000000000004 /* AykWatchPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE0000000000000000000003 /* AykWatchPlugin.swift */; };
 		BD0000000000000000000010 /* AykShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000009 /* AykShortcuts.swift */; };
 		BD0000000000000000000012 /* AykLiveIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000011 /* AykLiveIntents.swift */; };
 		BD0000000000000000000013 /* AykLiveIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000011 /* AykLiveIntents.swift */; };
@@ -102,6 +104,8 @@
 		BD0000000000000000000003 /* AykWidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykWidgetPlugin.swift; sourceTree = "<group>"; };
 		BD0000000000000000000005 /* AykHealthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykHealthPlugin.swift; sourceTree = "<group>"; };
 		BD0000000000000000000007 /* AykTabsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykTabsPlugin.swift; sourceTree = "<group>"; };
+		BE0000000000000000000001 /* AykWatchBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykWatchBox.swift; sourceTree = "<group>"; };
+		BE0000000000000000000003 /* AykWatchPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykWatchPlugin.swift; sourceTree = "<group>"; };
 		BD0000000000000000000009 /* AykShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykShortcuts.swift; sourceTree = "<group>"; };
 		BD0000000000000000000011 /* AykLiveIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykLiveIntents.swift; sourceTree = "<group>"; };
 		BD0000000000000000000014 /* AykAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykAppIntents.swift; sourceTree = "<group>"; };
@@ -191,6 +195,8 @@
 				BD0000000000000000000038 /* AppShortcuts.strings */,
 				BD0000000000000000000009 /* AykShortcuts.swift */,
 				BD0000000000000000000007 /* AykTabsPlugin.swift */,
+				BE0000000000000000000001 /* AykWatchBox.swift */,
+				BE0000000000000000000003 /* AykWatchPlugin.swift */,
 				BD0000000000000000000005 /* AykHealthPlugin.swift */,
 				BD0000000000000000000003 /* AykWidgetPlugin.swift */,
 				BD0000000000000000000001 /* AykLiveCore.swift */,
@@ -353,6 +359,8 @@
 				BD0000000000000000000012 /* AykLiveIntents.swift in Sources */,
 				BD0000000000000000000010 /* AykShortcuts.swift in Sources */,
 				BD0000000000000000000008 /* AykTabsPlugin.swift in Sources */,
+				BE0000000000000000000002 /* AykWatchBox.swift in Sources */,
+				BE0000000000000000000004 /* AykWatchPlugin.swift in Sources */,
 				BD0000000000000000000006 /* AykHealthPlugin.swift in Sources */,
 				BD0000000000000000000004 /* AykWidgetPlugin.swift in Sources */,
 				BD0000000000000000000002 /* AykLiveCore.swift in Sources */,
