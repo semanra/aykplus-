@@ -70,6 +70,17 @@ Saatte hareket değiştirme sonraya kaldı: set yapılmış hareket ikiye bölü
 
 Saat her zaman siyah zemin, turkuaz vurgu. Hep açık ekranda animasyon ve dolgu yok, nabız gizli.
 
+### Görsellerden sonra kesinleşenler (24 Aralık; yön seçimi kullanıcıda)
+Örnekler: Masaüstü `AYK+ Saat örnekleri` (altı görsel; A Sayı önde · B Ekranın kendisi düğme · C Set listesi). Öneri A. Aşağıdakiler görsellerdekinden farklıysa BURASI geçerlidir.
+- **Tek onay:** yarıda bitirirken sorudaki "Kaydet" kaydeder, ardından gelen özette yalnız "Tamam" vardır. Son setten sonra kendiliğinden gelen özette "Kaydet" vardır.
+- **"Telefona geçti" yalnız Kaydet'ten sonra** yazar; önce yazarsa antrenman kaydedildi sanılır (görsel 3'te böyle çizildi, yanlış).
+- Hareket listesine dinlenme ekranından da geçilir (sol üst ok); dolu alet en çok dinlenirken fark edilir.
+- Sağ üst köşe sistem saatinindir: geçen süre ve "+0:35" "Hedef" satırının sağına, nabız "Sırada" satırına iner. "82,5 dene" görünürken ikisi de gizlenir.
+- **Dokunma alanı 44 pt kuralı 40 mm'de de geçerli:** Kilo / Tekrar seçicisi 40 mm'de yoktur (dokunulan sayı açılır); süpersetteki "Yaptın" 40 mm'de listeye taşınır; dinlenmedeki "Yaptın"ın alanı "Sırada" satırına taşar.
+- Sığmayınca gizleme sırası: Süperset yazısı / özetteki gün adı → "Hedef" → set çizgileri. Kilo, tekrar ve düğmeler hiç gizlenmez (`ViewThatFits`).
+- Sağlık'a yazma açılınca Profil'deki "Yalnız okur, Apple Sağlık'a bir şey yazmaz" cümlesi ve `privacy.html` değişir.
+- Drop set ekranı çizilmedi; kodlanmadan önce çizilip gösterilecek.
+
 ## 4. Veri: iki defter, tek yön
 
 **Asıl kayıt yalnız telefondadır.** Saat "şu set şu değerle, şu saatte yapıldı" diye haber verir. Ekranda görünen = telefonun son planı + telefonun henüz işlemediği haberler; geç gelen eski plan bu yüzden bir seti geri alamaz.
