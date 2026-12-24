@@ -73,6 +73,12 @@ try:
     pg.evaluate("toggleSetDone(2, 0)"); check(pg.evaluate(REST) == 120, "tur bitince dinlenme başlar: " + str(pg.evaluate(REST)))
     pg.evaluate(DAYS); pg.evaluate("startWorkout(); [0, 1, 2].forEach(i => toggleSetDone(0, i)); stopTimer(); toggleSetDone(1, 0)"); check(pg.evaluate(REST) == 0, "önceki hareket tamamsa da dinlenme yok (eskisi gibi)")
     pg.evaluate("toggleSetDone(2, 0); stopTimer(); toggleSetDone(2, 1)"); check(pg.evaluate(REST) == 0 or pg.evaluate("activeDay().exercises[1].sets[1].done") is False, "sıra dışı işaretleme hata vermez")
+    # listenin sonundaki hareket bitti ama öndeki yarım: dinlenme başlar (kullanıcı kararı, 24 Aralık)
+    LAST = "f => { startWorkout(); %s; activeDay().exercises.splice(1, 2); activeDay().exercises.push({ name: 'Leg Press', kind: 'weight', rest: 90, targetInfo: '', sets: [{ kg: 100, reps: 10, done: false }] }); renderAll(); stopTimer(); toggleSetDone(1, 0); }"
+    pg.evaluate(DAYS); pg.evaluate(LAST % "toggleSetDone(0, 0)"); check(pg.evaluate(REST) == 90, "öndeki hareket yarımken son hareket bitince dinlenme başlar: " + str(pg.evaluate(REST)))
+    pg.evaluate(DAYS); pg.evaluate(LAST % "[0, 1, 2].forEach(i => toggleSetDone(0, i))"); check(pg.evaluate(REST) == 0, "her şey bitince dinlenme başlamaz")
+    pg.evaluate(DAYS); pg.evaluate(LAST % "activeDay().exercises[0].sets[0].tp = 'w'; toggleSetDone(0, 1); toggleSetDone(0, 2)"); check(pg.evaluate(REST) == 0, "önde yalnız işaretlenmemiş ısınma seti kaldıysa dinlenme başlamaz")
+    pg.evaluate(DAYS); pg.evaluate("startWorkout(); toggleSetDone(0, 0); toggleSetDone(1, 0); toggleSetDone(2, 0); toggleSetDone(1, 1); stopTimer(); toggleSetDone(2, 1)"); check(pg.evaluate(REST) == 120, "süperset bitti, önceki hareket yarım: dinlenme başlar: " + str(pg.evaluate(REST)))
     # ===== 4) Kilit ekranından gelen set, açık kalan başka günün menüsünü kapatır =====
     MENU = "() => { startWorkout(); toggleSetDone(0, 0); stopTimer(); setGymView('program'); selectWorkoutDay(1); openExSheet(0); }"
     SEND = "() => { liveApply([{ n: %d, k: 'done', id: liveSetId(state.workoutDays[0], 0, 1), at: Date.now(), ends: 0, lb: '' }]); }"

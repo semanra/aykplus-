@@ -6755,7 +6755,8 @@ function restAfterSet(day, exIdx, sIdx) {
   const nx = ex.sets[sIdx + 1];
   if (nx && nx.tp === "d" && !nx.done) return -1;   // v96: drop sete dinlenmeden geçilir; ısınmada en çok 60 sn
   const left = o => o.sets.some(x => !x.done);
-  if (!left(ex) && !day.exercises.some((o, i) => (i > exIdx || (g && i >= g.first && i !== exIdx)) && left(o))) return 0;
+  // v99: öndeki bir hareket yarım kaldıysa da dinlenme başlar (kullanıcı kararı); orada yalnız ısınma seti kaldıysa başlamaz
+  if (!left(ex) && !day.exercises.some((o, i) => i !== exIdx && (i > exIdx || (g && i >= g.first) ? left(o) : workSets(o).some(x => !x.done)))) return 0;
   const rest = num((g ? day.exercises[g.last] : ex).rest ?? state.settings.restSec, 90);
   return isWarmSet(ex.sets[sIdx]) ? Math.min(rest, 60) : rest;
 }
