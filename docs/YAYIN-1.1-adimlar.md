@@ -8,7 +8,7 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar.
 
 - [x] (24 Aralık: 1.0.1 yayında) App Store Connect'te 1.0.1'in durumu: "Ready for Distribution" (yayında) olmalı. "Waiting for Review" / "In Review" ise A bölümüne GEÇİLMEZ.
 - [ ] Reddedildiyse: düzeltme `6cfc508`'den açılan dalda yapılır, 1.1 bekler.
-- [ ] Kullanıcı "Yenilikler" metnini onayladı.
+- [x] Kullanıcı "Yenilikler" metnini ve 14 yeni görseli onayladı (24 Aralık).
 - [ ] Kullanıcı kilit ekranı düğmelerinin gerçek iPhone'da denenmeden çıkmasına karar verdi.
 
 ## A. Apple Developer (developer.apple.com → Certificates, Identifiers & Profiles) — YAPILDI, 24 Aralık

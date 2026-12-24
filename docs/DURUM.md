@@ -6,10 +6,10 @@ Son güncelleme: 24 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçm
 
 | Ne | Sürüm | Tarih |
 |---|---|---|
-| App Store (uygulama no 6840189919) | 1.0 (içinde v94 olmalı; Profil'in en altında yazar, telefonda doğrulanacak) | 16 Aralık 2026 |
+| App Store (uygulama no 6840189919) | 1.0.1 (içinde v96; Profil'in en altında yazar, telefonda doğrulanacak) | 24 Aralık 2026 |
 | Web sürümü (GitHub Pages) | v96 | 23 Aralık 2026 |
 
-- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. **App Store'da 1.0.1 olarak yayında (24 Aralık 2026, 01.13)**; Codemagic derleme kontrolü başarılı (23 Aralık, 6cfc508, 1 dk 27 sn); 1.0.1 paketi (derleme 8) aynı gün App Store Connect'e hatasız yüklendi; **incelemeye gönderildi (23 Aralık 13.51, "Waiting for Review")**; onaylanınca kendiliğinden yayınlanır. Kullanıcı kararı: normal yayın, kademeli değil. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
+- **v96 (App Store 1.0.1 adayı):** GitHub'a gönderildi, web sürümünde yayında. **App Store'da 1.0.1 olarak yayında (24 Aralık 2026, 01.13)**; Codemagic derleme kontrolü başarılı (23 Aralık, 6cfc508, 1 dk 27 sn); 1.0.1 paketi (derleme 8) aynı gün App Store Connect'e hatasız yüklendi; 23 Aralık 13.51'de incelemeye gönderildi, aynı gece onaylandı. Kullanıcı kararı: normal yayın, kademeli değil. İçinde v95 (destek sayfası, temizlik) + v96 (set girişi, set türleri, klavye, hızlı besin arama, hareketli görsel, sayaç).
 - Sahibin arkadaşları App Store sürümünü kullanıyor.
 
 ## Bekleyen işler (öncelik sırasıyla)
@@ -33,7 +33,7 @@ Her biri başlamadan önce kullanıcı onayı ister.
    - 1.1 örnek görselleri masaüstünde (`AYK+ 1.1 örnekler`). Kullanıcı A önerilerinin hepsini ve kilit ekranındaki geri al okunu onayladı (23 Aralık). Metin tablosu ve kurallar: `docs/PLAN-v97-v98.md` sonu. Kullanıcı cam menünün gerçek iPhone'da denenmeden çıkma riskini kabul etti (23 Aralık); yerel menü açılamazsa bugünkü menü görünür. Swift ile baştan yazım konuşuldu, yapılmıyor.
    - **24 Aralık gecesi eklendi:** beş küçük düzeltme (bitince sıradaki gün; unutulan antrenman yapıldığı güne; widget "84 g kaldı"; Siri "su ekle"; dar ekranda "102,5") ve 14 görsel. Ayrıntı `docs/SURUM-GECMISI.md`; tıklama sırası `docs/YAYIN-1.1-adimlar.md`; eski / yeni karşılaştırma masaüstünde (`AYK+ 1.1 örnekler`).
    - **24 Aralık kontrolleri (son kod):** iki motorda 190 paket; 188'i ilk koşuda geçti, kalan ikisi destek sayfasının eski soru sayısını bekliyordu, düzeltilip iki motorda geçti. Sanal kullanıcı 100/100, dokunma iki motorda 12/12, zaman, bozuk veri (80 deneme) ve HTML testi temiz; ekran karşılaştırmasında sorun yok. iPhone denetçisi ve spor eğitmeni baktı. Denenemeyen: gerçek iPhone, imzalı yükleme.
-   - Sonraya kalan küçük öneri: karttan plank sayacı. Kullanıcıya sorulacak: unutulan setler ertesi sabah işaretlenirse hangi güne yazılsın (şimdi: işaretlendiği güne).
+   - Sonraya kalan küçük öneri: karttan plank sayacı. **Karar (24 Aralık):** unutulan setler ertesi sabah serbestçe işaretlenir (telefonun şarjı bitmiş olabilir), uygulama gün sormaz, kayıt işaretlendiği güne yazılır. Yan etkisi: o gün widget "Bugün tamam" der ve antrenman hatırlatması gelmez.
    - Bilinen: arkadaşın programı sona eklenir, sıradaki gün dönüşüne de girer ("+ Yeni gün" gibi).
    - Görsellerde kalan küçük kusurlar (yanlış öğretmez): 11 dizler sehpanın üstünde; 36 bitişte dirsekler fazla bükük; 82 çekişte gövde biraz kalkıyor; 91 omuz başı da boyalı; 170'te ok yok, sap iki pozda farklı; 122 ve 168'de boyalı kasın çevresinde açık hale.
    - **1.1 telefonda denenecek** (iPhone denetçisi): üç kısayol uygulama kapalıyken ve arka plandayken (su bir kez eklenmeli), iPad'de kısayol; `.aykprogram` dosyası WhatsApp, Mail, AirDrop ve Dosyalar'dan; uygulama kapalıyken hatırlatmaya dokunmak doğru ekranı açıyor mu; son takviyeyi işaretleyip hemen kilitlemek (o günkü bildirim gelmemeli); hatırlatma ile dinlenme sayacı birlikte; uygulama açıkken hatırlatma saatinin gelmesi; "%100 Whey" gibi adın bildirimde düzgün görünmesi ve bildirim sesi; "Ayarları aç" ve izni kapatıp açmak; saat kutusu (tekerlek, Sıfırla, "10:00 PM" sığıyor mu); "Program ekle"de dosyanın seçilebilmesi.

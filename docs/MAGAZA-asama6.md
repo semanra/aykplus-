@@ -121,7 +121,7 @@ AYK+ is for general information only and is not medical advice. Talk to a doctor
 **TR:** Hata düzeltmeleri ve iyileştirmeler.
 **EN:** Bug fixes and improvements.
 
-**1.1 (taslak; kullanıcı görecek):**
+**1.1 (kullanıcı onayladı, 24 Aralık 2026):**
 
 **TR:** Kilit ekranından antrenman (iOS 17 ve üstü): setini tamamla, dinlenmeyi uzat ya da atla, yanlış basarsan geri al. Ana ekrana widget ekle; kalan kalorin, proteinin ve sıradaki antrenmanın hep önünde. Siri'ye "AYK Plus su ekle" de ya da Denetim Merkezi'nden (iOS 18 ve üstü) tek dokunuşla ekle. iOS 26'da alt menü artık gerçek cam. İstersen Apple Sağlık'taki aktif enerjini İlerleme'de gör; kalori hedefin değişmez.
 Hatırlatmalar geldi: antrenman, tartı, takviye ve su için günü ve saati sen seç. 187 harekette adım adım yapılış var. Programını arkadaşına gönder, onunkini kendi programına ekle; kiloların ve notların gitmez. Uygulama simgesine basılı tutunca antrenmanı başlat, besin ya da su ekle.
@@ -206,5 +206,5 @@ Eski not (v3, 30 Kasım 2026):
 | Ad | 30 | 29 | 27 |
 | Alt başlık | 30 | 27 | 30 |
 | Tanıtım | 170 | 122 | 130 |
-| Açıklama | 4000 | ~1570 | ~1590 |
+| Açıklama | 4000 | 1936 | 1976 |
 | Anahtar kelime | 100 | 97 | 98 |

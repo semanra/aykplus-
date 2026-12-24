@@ -49,6 +49,10 @@ try:
     # aynı gün geç kaydetme: kayıt anı kalır
     pg.evaluate(DAYS); pg.clock.set_system_time(T("2026-03-12T10:00:00")); pg.evaluate("startWorkout(); toggleSetDone(0, 0)"); pg.clock.set_system_time(T("2026-03-12T21:00:00")); ask(pg); l = pg.evaluate(LOGS)
     check(l[0][1:4] == ["2026-03-12", 21, 0], "aynı gün geç kaydedilen antrenman eskisi gibi")
+    # dün hiç işaretlenememiş (telefonun şarjı bitmiş), sabah hepsi giriliyor: gün sorulmaz, engel yok; o gün sıradaki antrenman da ayrıca yapılır
+    pg.evaluate(DAYS); pg.clock.set_system_time(T("2026-03-13T08:00:00")); pg.evaluate("startWorkout(); [0, 1, 2].forEach(i => toggleSetDone(0, i))"); m = ask(pg)
+    pg.clock.set_system_time(T("2026-03-13T12:00:00")); pg.evaluate("startWorkout(); toggleSetDone(0, 0)"); ask(pg); l = pg.evaluate(LOGS)
+    check([x[:2] for x in l] == [["d1", "2026-03-13"], ["d2", "2026-03-13"]] and "yazılır" not in m and pg.evaluate("activeDay().id") == "d3" and pg.evaluate("historyFor('Bench Press').at(-1).sets.length") == 3, "sabah sonradan girilen antrenman ve aynı günün antrenmanı ayrı ayrı kaydedilir: " + str(l))
     # araya başka antrenman girdiyse sıra tarihe göre kalır
     pg.evaluate(DAYS); pg.evaluate("state.workoutDays[1].exercises[0].name = 'Bench Press'")
     pg.clock.set_system_time(T("2026-03-13T18:00:00")); pg.evaluate("startWorkout(); toggleSetDone(0, 0)")
