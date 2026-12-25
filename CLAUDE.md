@@ -117,7 +117,7 @@ Antrenman saf siyah + turkuaz `#1FD1C1`; Beslenme "Emerald Obsidian" zümrüt `#
 - **Gizli anahtar taraması:** `scripts/gizli_tara.py` her commit'ten önce kendiliğinden çalışır (yeni bilgisayarda bir kez `python scripts/gizli_tara.py --kur`). Durdurursa anahtarı çıkar; kancayı atlama (`--no-verify` yasak). API anahtarları koda / depoya yazılmaz.
 - Başka yapay zekânın görüşünü doğrulamadan uygulama. Kullanıcının kararı üstündür; bu dosya eklenti becerilerinden üstündür.
 - Aşama sonunda kod temizliği yap. Bu dosyayı kısa tut: ayrıntı konu dosyasına yazılır.
-- Kullanıcının **istemediği** şeyler: ilerleme fotoğrafları, sosyal ağ/akış (paylaşım görselleri istenir), vücut istatistik ekranı ("Body"), sıralama tablosu, hazır program şablonları (yeni kullanıcıya isteğe bağlı örnek program hariç), yakılan kaloriye göre değişen günlük kalori hedefi.
+- Kullanıcının **istemediği** şeyler: sosyal ağ/akış (paylaşım görselleri istenir), vücut istatistik ekranı ("Body"), sıralama tablosu, hazır program şablonları (yeni kullanıcıya isteğe bağlı örnek program hariç), yakılan kaloriye göre değişen günlük kalori hedefi.
 
 ### Denetçiler (`.claude/agents/`)
 

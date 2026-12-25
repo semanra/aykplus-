@@ -27,11 +27,13 @@ Son güncelleme: 25 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 5. **Abonelik (Pro):** plandan çıktı, fikir olarak duruyor; kullanıcı sayısı çok artarsa (kullanıcı kararı, 25 Aralık). Web sürümünün geleceği o zaman konuşulur.
 
 6. **1.4: "Yapay zekâna sor" (kullanıcı onayladı, 25 Aralık; 1.3 esneme sürümünden sonra).** Sunucu ve hesap yok: soru ve kullanıcının seçtiği veri, telefonundaki kendi yapay zekâ uygulamasına (ChatGPT, Claude, Gemini) gider; cevap yapıştırılır, önizlenir, onayla eklenir. Antrenman, beslenme, ilerleme ve mobilitede olacak. Örnekler masaüstünde `AYK+ Yapay zekâ örnekleri`; yeni sekmelerin örneği beğenilmeden kod yok.
-   - Açık karar: gelen program sona mı eklensin, eskisinin yerine mi geçsin (öneri: kullanıcı her seferinde seçsin).
-   - Fikir: Kestirmeler köprüsü (AYK+ eylemleri + "Ask ChatGPT" / "Ask Claude") kopyala-yapıştırı kaldırabilir; gerçek iPhone'da denenmedi.
+   - Kararlar (25 Aralık): 4, 5, 6 numaralı örnekler beğenildi. Gelen programda önizlemede seçilir, **"Eski günlerin yerine koy" hazır işaretli**; değiştirmeden önce eski programın kopyası saklanır ("Geri al" yalnız bir sonraki değişikliğe kadar yaşıyor). Besinde yapay zekânın kalorisi alınmaz, yalnız ad ve gram.
+   - Koddan önce çizilecek: birkaç öğünlük menü önizlemesi, "takıldığım hareket" için hareket seçme, hareket tekniği fotoğrafı sorusu.
+   - Sonra denenecek: Kestirmeler köprüsü (AYK+ eylemleri + "Ask ChatGPT" / "Ask Claude"). Cevabın AYK+'a döndüğü gerçek iPhone'da denenmedi.
    - Tam bağlantı (Yol B: sunucu, hesap, KVKK) fikir olarak duruyor; sunucu gideri düşük (tahmini 100.000 kullanıcıda ayda 90–250 $), asıl yük güvenlik ve hukuk.
-   - Form takibi: kullanıcı hem hareket tekniğini hem vücut değişimini istiyor (25 Aralık); kapsamı ve sürümü konuşulacak.
-   - Video denemesi (kullanıcı istedi): Google Flow, Pro planındaki krediyle, 3 sn = 9 kredi; kareler `build/video-deneme/`. Gemini sohbeti üç istekte de video vermedi.
+   - **1.5: vücut değişimi fotoğrafları (kullanıcı onayladı, 25 Aralık; önceki "istemiyorum" kararı kalktı).** İsteyen kullanır; fotoğraf yalnız telefonda durur, aynı açıdan çekilenler yan yana görünür. Depolama ve yedek planı koddan önce.
+   - **Etiket okuma (kullanıcı istedi, 25 Aralık):** özellik v88'den beri var ama "Özel besin" formunun içinde gizli. Yapılacak: Beslenme'de görünür düğme, gerçek etiketlerle doğruluk denemesi. Sürümü konuşulacak (öneri 1.3).
+   - **Hareket videosu denemesi (25 Aralık, Google Flow, Omni 1.2 Flash, ilk + son kare, 3 sn = 9 kredi):** 4 hareketten 3'ü temiz (deadlift, swing, 90/90 Hip Switch); Bulgarian'da çift görüntü var, nedeni iki karede sehpanın 40 px kayması. Kareler üretimden önce hizalanmalı (`bulgarian-2h.png` hazır). Küçük hâli (480 px, ~5 sn döngü) 0,10–0,14 MB. Videolar `build/video-deneme/` ve masaüstünde `AYK+ Hareket videoları (deneme)`. Bütün hareketler için karar verilmedi.
 7. **Büyük cila (kullanıcı kararı, 25 Aralık):** bütün geliştirmeler bitince, çok sayıda ajanla (ultracode) eksikler, animasyonlar, pratiklik ve yaratıcı öneriler taranır. Önce liste ve örnekler, kullanıcı seçince kod.
 8. **Mağaza sayfası baştan:** ciladan sonra, bütün görüntüler (iPhone + saat).
 
