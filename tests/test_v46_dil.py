@@ -291,10 +291,9 @@ try:
         for ln, kind in t_bindings(code_only(open(fn, encoding="utf-8").read())):
             shadow.append("%s:%d %s" % (os.path.basename(fn), ln, kind))
     check(nfiles >= 15 and shadow == [], "M2: src/app/*.js içinde `t` bağlaması yok (%d dosya) %d yer: %s" % (nfiles, len(shadow), shadow))
-    # M8: koddaki t("…")/tn(n,"…") anahtarlarından sözlükte (EN) olmayanlar. v46'da yalnızca UYARI (sayı yazılır);
-    # v49'da (İngilizce herkese açılırken) bu denetim BAŞARISIZLIK olur.
+    # M8: koddaki t("…")/tn(n,"…") anahtarlarından sözlükte (EN) olmayan varsa test düşer (bütün src/app dosyaları).
     enkeys = set(pg.evaluate("Object.keys(EN)"))
-    lit = r'"((?:[^"\\n]|\.)*)"'
+    lit = r'"((?:[^"\\\n]|\\.)*)"'
     used = set()
     for fn in app_files():
         raw = open(fn, encoding="utf-8").read()
@@ -304,7 +303,7 @@ try:
         try: return json.loads('"' + k + '"')
         except Exception: return k
     missing = sorted(k for k in used if unesc(k) not in enkeys)
-    print("UYARI M8: EN sözlüğünde eksik t()/tn() anahtarı: %d / %d" % (len(missing), len(used)))
+    check(len(used) > 1000 and any("n" in k for k in used) and missing == [], "M8: her t()/tn() anahtarının İngilizcesi var (%d anahtar), eksik: %s" % (len(used), missing[:8]))
     pg = page("en-US", flag=True)
     pg.evaluate("state.settings.lang = 'tr'")
     check(errs == [], "sayfa hatası yok: " + str(errs[:3]))
