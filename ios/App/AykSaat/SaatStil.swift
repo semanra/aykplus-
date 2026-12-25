@@ -7,7 +7,8 @@ import WatchKit
 struct Olcu: Equatable {
     var en: CGFloat = 198
     var boy: CGFloat = 242
-    var ust: CGFloat = 36           // sistem saatinin durduğu üst şerit
+    var saatY: CGFloat = 21.5       // sistem saatinin (12:36) dikey ortası: başlık da bu hizada durur
+    var ust: CGFloat { saatY + 13 } // sistem saatinin durduğu üst şerit; içerik buradan başlar
 
     private func ara(_ k: CGFloat, _ o: CGFloat, _ b: CGFloat) -> CGFloat {
         if en <= 198 {
@@ -30,11 +31,12 @@ struct Olcu: Equatable {
     var sure: CGFloat { ara(72, 90, 96) }
     var genis: CGFloat { en - 2 * kenar }
 
-    /// Güvenli alanın verdiği üst şerit; alışılmadık bir değer gelirse çizimdeki ölçü kullanılır
+    /// Sistemin güvenli alanı saatten epey aşağıda biter; hepsi boş bırakılırsa 40 mm'de içerik sığmaz. Saatin ortası güvenli alandan
+    /// hesaplanır (benzetici görüntülerinde ölçüldü: 40 mm 39,7 → 15,5 · 49 mm 54,5 → 27); alışılmadık değerde çizimdeki ölçü kullanılır.
     init(en: CGFloat, boy: CGFloat, guvenliUst: CGFloat) {
         self.en = en
         self.boy = boy
-        ust = guvenliUst >= 20 && guvenliUst <= 60 ? guvenliUst : ara(28, 36, 41)
+        saatY = guvenliUst >= 34 && guvenliUst <= 62 ? guvenliUst * 0.777 - 15.3 : ara(15.5, 21.5, 27.5)
     }
     init() {}
 }
@@ -131,6 +133,7 @@ struct BuyukYazi: View {
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.45)
+            .fixedSize(horizontal: false, vertical: true)       // yoksa aşağıdaki alçak satıra sığsın diye yazı da küçülür
             .offset(y: -boy * 0.05)
             .frame(height: boy * 0.74)
     }
@@ -229,7 +232,7 @@ struct Kalip<Icerik: View>: View {
             .zIndex(arkada ? 2 : 0)
             baslikGorunumu.zIndex(1)
         }
-        .frame(width: o.en, height: o.boy)
+        .frame(width: o.en, height: o.boy, alignment: .topLeading)      // taşan içerik başlığı yukarı itmesin
         .background(Color.black)
     }
     @ViewBuilder private var baslikGorunumu: some View {
@@ -241,7 +244,7 @@ struct Kalip<Icerik: View>: View {
         .foregroundStyle(kisik ? Renk.vurguKisik : Renk.vurgu)
         .padding(.leading, ok ? o.baslikX - 5 : o.baslikX)
         .frame(width: o.en * 0.6, height: 20, alignment: .leading)
-        .padding(.top, o.ust * 0.56 - 10)
+        .padding(.top, o.saatY - 10)
         if let geri {
             Button(action: geri) { yazi.frame(height: max(44, o.ust + 4), alignment: .top) }
                 .buttonStyle(CizgisizDugme())
@@ -252,15 +255,32 @@ struct Kalip<Icerik: View>: View {
     }
 }
 
-/// "Hedef 8–12": soluk etiket, beyaz değer
+/// "Hedef 8–12": soluk etiket, beyaz değer. Sığmazsa etiketin yerine simgesi gelir, değer kesilmez.
 struct Bilgi: View {
     let etiket: String
     let deger: String
+    var simge = ""
+    var body: some View {
+        if simge.isEmpty { BilgiYazisi(etiket: etiket, deger: deger) } else {
+            ViewThatFits(in: .horizontal) {
+                BilgiYazisi(etiket: etiket, deger: deger)
+                BilgiYazisi(etiket: etiket, deger: deger, simge: simge)
+            }
+        }
+    }
+}
+struct BilgiYazisi: View {
+    let etiket: String
+    let deger: String
+    var simge = ""
     @Environment(\.olcu) private var o
     @Environment(\.isLuminanceReduced) private var kisik
     var body: some View {
         HStack(spacing: 4) {
-            Text(etiket).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk)
+            Group {
+                if simge.isEmpty { Text(etiket) } else { Image(systemName: simge).font(.system(size: o.bilgi - 2, weight: .medium)).accessibilityLabel(etiket) }
+            }
+            .foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk)
             Text(deger).fontWeight(.semibold).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
         }
         .font(.system(size: o.bilgi))

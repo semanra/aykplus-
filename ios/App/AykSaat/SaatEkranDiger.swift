@@ -69,10 +69,10 @@ struct LogoKalip<Icerik: View>: View {
                 icerik.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.horizontal, o.kenar).padding(.bottom, o.alt)
             }
             Image("Logo").resizable().scaledToFit().frame(height: o.kucuk ? 12 : 14)
-                .frame(height: 20).padding(.leading, o.baslikX).padding(.top, o.ust * 0.56 - 10)
+                .frame(height: 20).padding(.leading, o.baslikX).padding(.top, o.saatY - 10)
                 .accessibilityLabel("AYK+")
         }
-        .frame(width: o.en, height: o.boy)
+        .frame(width: o.en, height: o.boy, alignment: .topLeading)
     }
 }
 
@@ -87,12 +87,10 @@ struct AnaEkran: View {
             if let plan, let s = suren(plan), model.secilenGun == nil || model.secilenGun == s.gun.id {
                 // telefon bir süredir haber vermediyse ne zamanki bilgi olduğu yazar
                 govde(etiket: model.an - plan.at < 120_000 ? m("Telefonda sürüyor", "In progress on iPhone") : m("Telefonda · son bilgi \(saat(plan.at))", "On iPhone · as of \(saat(plan.at))"),
-                      gun: s.gun, alt: telefondaki(s), dugme: m("Sürdür", "Resume")) { altta(plan) }
+                      gun: s.gun, alt: telefondaki(s), dugme: m("Sürdür", "Resume"), plan: plan)
             } else if let plan, let gun = plan.gun(model.secilenGun ?? "") ?? plan.gun(plan.next ?? "") ?? plan.days.first {
                 govde(etiket: gun.id == plan.next ? m("Sıradaki", "Up next") : m("Seçtiğin gün", "Your pick"), gun: gun,
-                      alt: Text("\(m.hareket(gun.ex.count)) · ~\(SaatYazi.tahmin(gun)) \(m("dk", "min"))"), dugme: m("Başlat", "Start")) {
-                    altta(plan)
-                }
+                      alt: Text("\(m.hareket(gun.ex.count)) · ~\(SaatYazi.tahmin(gun)) \(m("dk", "min"))"), dugme: m("Başlat", "Start"), plan: plan)
             }
         }
     }
@@ -109,13 +107,13 @@ struct AnaEkran: View {
         Date(timeIntervalSince1970: ms / 1000).formatted(date: .omitted, time: .shortened)
     }
 
+    /// Önceki antrenman telefona geçmediyse görünür
+    private var bekliyor: some View {
+        Label(model.m.bekliyor(model.c.bekleyenSet), systemImage: "iphone").labelStyle(DugmeYazisi(ara: 4))
+            .font(.system(size: o.bilgi - 0.5, weight: .medium)).foregroundStyle(Renk.soluk).lineLimit(1).minimumScaleFactor(0.75)
+    }
     @ViewBuilder private func altta(_ plan: SaatPlan) -> some View {
         let m = model.m
-        if !model.c.durum.kuyruk.isEmpty {      // önceki antrenman telefona geçmediyse görünsün
-            Label(m.bekliyor(model.c.bekleyenSet), systemImage: "iphone").labelStyle(DugmeYazisi(ara: 4))
-                .font(.system(size: o.bilgi - 1, weight: .medium)).foregroundStyle(Renk.soluk).lineLimit(1).minimumScaleFactor(0.75)
-                .padding(.bottom, 4)
-        }
         if plan.days.count > 1 {
             Button { model.git(.gunler) } label: {
                 HStack(spacing: 5) {
@@ -130,19 +128,33 @@ struct AnaEkran: View {
         }
     }
 
-    private func govde<A: View>(etiket: String, gun: SaatGun, alt: Text, dugme: String, @ViewBuilder _ altta: () -> A) -> some View {
+    private func govde(etiket: String, gun: SaatGun, alt: Text, dugme: String, plan: SaatPlan) -> some View {
+        let bekleyen = !model.c.durum.kuyruk.isEmpty
+        return ViewThatFits(in: .vertical) {
+            govde(etiket, gun, alt, dugme, plan, bekleyenAltta: bekleyen, bekleyenIcte: false)
+            govde(etiket, gun, alt, dugme, plan, bekleyenAltta: false, bekleyenIcte: bekleyen)      // küçük saatte hareket sayısının yerine geçer
+        }
+    }
+    private func govde(_ etiket: String, _ gun: SaatGun, _ alt: Text, _ dugme: String, _ plan: SaatPlan, bekleyenAltta: Bool, bekleyenIcte: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 5) {
                 Text(etiket).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk).lineLimit(1).minimumScaleFactor(0.8)
                 BuyukYazi(metin: model.m.buyuk(gun.dn), boy: o.kucuk ? 32 : 40).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
-                alt.font(.system(size: o.bilgi).monospacedDigit()).foregroundStyle(kisik ? Renk.kisikSilik : Renk.acik).lineLimit(1).minimumScaleFactor(0.8)
+                if bekleyenIcte { bekliyor } else {
+                    alt.font(.system(size: o.bilgi).monospacedDigit()).foregroundStyle(kisik ? Renk.kisikSilik : Renk.acik).lineLimit(1).minimumScaleFactor(0.8)
+                }
             }
             .padding(.horizontal, o.ic)
             Spacer(minLength: 6)
             Button { model.antrenmanBaslat(gun.id) } label: { Label(dugme, systemImage: "play.fill").labelStyle(DugmeYazisi()) }
                 .buttonStyle(SaatDugme())
-            VStack(spacing: 0) { altta() }.frame(maxWidth: .infinity).padding(.top, 6)
+            VStack(spacing: 4) {
+                if bekleyenAltta { bekliyor }
+                altta(plan)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 6)
         }
     }
 }
@@ -176,6 +188,7 @@ struct Satir: View {
     let secili: Bool
     let soluk: Bool
     let tik: Bool
+    var ok = false              // sağda "›": dokununca açılır
     @Environment(\.olcu) private var o
     @Environment(\.isLuminanceReduced) private var kisik
     var body: some View {
@@ -184,7 +197,8 @@ struct Satir: View {
                 .lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.85)
             Spacer(minLength: 0)
             if tik { Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Renk.vurgu) } else {
-                Text(sag).font(.system(size: o.bilgi, weight: .semibold).monospacedDigit()).foregroundStyle(secili ? Renk.vurgu : Renk.soluk).fixedSize()
+                if !sag.isEmpty { Text(sag).font(.system(size: o.bilgi, weight: .semibold).monospacedDigit()).foregroundStyle(secili ? Renk.vurgu : Renk.soluk).fixedSize() }
+                if ok { Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Renk.silik) }
             }
         }
         .padding(.horizontal, 11)
@@ -275,7 +289,7 @@ struct SetlerEkrani: View {
                         Text(h.ad).font(.system(size: o.ad, weight: .semibold)).lineLimit(2).padding(.horizontal, o.ic).padding(.bottom, 2)
                         ForEach(h.sets.filter { $0.d == 1 }, id: \.s) { s in
                             Button { model.git(.deger(s.s, .kilo)) } label: {
-                                Satir(ad: model.yazi.set(h, s), sag: SaatSira.isinma(h, s) ? model.m("Isınma", "Warm-up") : "›", secili: false, soluk: false, tik: false)
+                                Satir(ad: model.yazi.set(h, s), sag: SaatSira.isinma(h, s) ? model.m("Isınma", "Warm-up") : "", secili: false, soluk: false, tik: false, ok: true)
                             }
                             .buttonStyle(SaatSatir(zemin: Renk.satir))
                         }
@@ -437,15 +451,10 @@ struct BitirEkrani: View {
         Kalip(baslik: m("Bitir", "Finish")) {
             VStack(spacing: 6) {
                 Spacer(minLength: 0)
-                VStack(alignment: .leading, spacing: 5) {
-                    if model.unutuldu { Text(m("Antrenman sürüyor mu?", "Still working out?")).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk) }
-                    Text(s.yapilan > 0 ? m.kaydedilsinMi(s.yapilan) : isinmaVar ? m("Yalnız ısınma yaptın", "Only warm-ups done") : m("Henüz set yapmadın", "No sets done yet"))
-                        .font(.system(size: o.ad + 3, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-                    Text(s.yapilan > 0 ? m.yapildi(s.yapilan, s.toplam) : m("Kaydedilecek çalışma seti yok.", "There are no working sets to save."))
-                        .font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk).lineLimit(2).minimumScaleFactor(0.85)
+                ViewThatFits(in: .vertical) {
+                    soru(altyazi: true)
+                    soru(altyazi: false)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, o.ic)
                 Spacer(minLength: 0)
                 if s.yapilan > 0 {
                     Button { model.bitir() } label: { Text(m("Kaydet", "Save")) }.buttonStyle(SaatDugme())
@@ -459,6 +468,20 @@ struct BitirEkrani: View {
             .padding(.horizontal, o.kenar)
             .padding(.bottom, o.alt)
         }
+    }
+    private func soru(altyazi: Bool) -> some View {
+        let m = model.m, s = model.c.sayim()
+        return VStack(alignment: .leading, spacing: 5) {
+            if model.unutuldu { Text(m("Antrenman sürüyor mu?", "Still working out?")).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk) }
+            Text(s.yapilan > 0 ? m.kaydedilsinMi(s.yapilan) : isinmaVar ? m("Yalnız ısınma yaptın", "Only warm-ups done") : m("Henüz set yapmadın", "No sets done yet"))
+                .font(.system(size: o.ad + (o.kucuk ? 1 : 3), weight: .semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            if altyazi {
+                Text(s.yapilan > 0 ? m.yapildi(s.yapilan, s.toplam) : m("Kaydedilecek çalışma seti yok.", "There are no working sets to save."))
+                    .font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, o.ic)
     }
     private var isinmaVar: Bool { model.c.hareketler().contains { $0.sets.contains { $0.d == 1 } } }
 }
@@ -498,17 +521,11 @@ struct OzetEkrani: View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 2)
             if gun { Text(kare.gun).font(.system(size: o.ad, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, o.ic).padding(.bottom, 6) }
-            HStack(alignment: .top, spacing: 8) {
-                sayi(Double(kare.set), model.m("set", "sets"), 0, ek: kare.set < kare.toplam ? "/\(kare.toplam)" : "") { model.yazi.sayi($0.rounded()) }
-                Spacer(minLength: 0)
-                sayi(Double(kare.dakika), model.m("dk", "min"), 1) { model.yazi.sayi($0.rounded()) }
-                if kare.tonaj > 0 {
-                    Spacer(minLength: 0)
-                    sayi(kare.tonaj, kare.birim, 2) { model.yazi.binlik($0) }
-                } else if kare.kardiyo > 0 {
-                    Spacer(minLength: 0)
-                    sayi(kare.kardiyo, model.m("dk kardiyo", "min cardio"), 2) { model.yazi.sayi($0.rounded()) }
-                }
+            ViewThatFits(in: .horizontal) {
+                sayilar(1)
+                sayilar(0.87)
+                sayilar(0.75)
+                sayilar(0.62)
             }
             .padding(.horizontal, o.ic)
             Spacer(minLength: 5)
@@ -526,8 +543,22 @@ struct OzetEkrani: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func sayi(_ v: Double, _ ad: String, _ sira: Int, ek: String = "", _ yaz: @escaping (Double) -> String) -> some View {
-        let b: CGFloat = o.kucuk ? 27 : 32
+    private func sayilar(_ oran: CGFloat) -> some View {
+        let b: CGFloat = (o.kucuk ? 30 : 36) * oran
+        return HStack(alignment: .top, spacing: 0) {
+            sayi(Double(kare.set), model.m("set", "sets"), 0, b, ek: kare.set < kare.toplam ? "/\(kare.toplam)" : "") { model.yazi.sayi($0.rounded()) }
+            Spacer(minLength: 8)
+            sayi(Double(kare.dakika), model.m("dk", "min"), 1, b) { model.yazi.sayi($0.rounded()) }
+            if kare.tonaj > 0 {
+                Spacer(minLength: 8)
+                sayi(kare.tonaj, kare.birim, 2, b) { model.yazi.binlik($0) }
+            } else if kare.kardiyo > 0 {
+                Spacer(minLength: 8)
+                sayi(kare.kardiyo, model.m("dk kardiyo", "min cardio"), 2, b) { model.yazi.sayi($0.rounded()) }
+            }
+        }
+    }
+    private func sayi(_ v: Double, _ ad: String, _ sira: Int, _ b: CGFloat, ek: String = "", _ yaz: @escaping (Double) -> String) -> some View {
         return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .bottom, spacing: 1) {
                 BuyukYazi(metin: yaz(v), boy: b).hidden()        // yer baştan son değere göre ayrılır, sayarken hiçbir şey kaymaz

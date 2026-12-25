@@ -22,6 +22,7 @@ struct SetEkrani: View {
                     icerik(ustYazi: false, hedef: true, cizgi: true)
                     icerik(ustYazi: false, hedef: false, cizgi: true)
                     icerik(ustYazi: false, hedef: false, cizgi: false)
+                    icerik(ustYazi: false, hedef: false, cizgi: false, tekSatir: true)
                 }
                 .frame(maxHeight: .infinity)
                 if kare.sure != nil {
@@ -46,22 +47,22 @@ struct SetEkrani: View {
         })
     }
 
-    private func icerik(ustYazi: Bool, hedef: Bool, cizgi: Bool) -> some View {
+    private func icerik(ustYazi: Bool, hedef: Bool, cizgi: Bool, tekSatir: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if cizgi { SetCizgisi(haller: kare.cizgi).padding(.top, 2) }
-            Spacer(minLength: 3)
-            baslik(ustYazi: ustYazi, notu: hedef)
-            Spacer(minLength: 5)
+            Spacer(minLength: 2)
+            baslik(ustYazi: ustYazi, notu: hedef, tekSatir: tekSatir)
+            Spacer(minLength: 4)
             DegerSatiri(kare: kare, boy: o.deger, m: model.m) { alan in model.git(.deger(kare.set, alan)) }
                 .padding(.horizontal, o.ic)
-            Spacer(minLength: 5)
-            alt(hedef: hedef)
             Spacer(minLength: 4)
+            alt(hedef: hedef)
+            Spacer(minLength: 3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private func baslik(ustYazi: Bool, notu: Bool) -> some View {
+    @ViewBuilder private func baslik(ustYazi: Bool, notu: Bool, tekSatir: Bool) -> some View {
         let m = model.m
         VStack(alignment: .leading, spacing: 2) {
             if kare.ust == .drop {
@@ -76,8 +77,8 @@ struct SetEkrani: View {
                 Text(kare.ust == .superset ? m("Şimdi: \(kare.ad)", "Now: \(kare.ad)") : kare.ad)
                     .font(.system(size: o.ad, weight: .semibold))
                     .foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
+                    .lineLimit(tekSatir ? 1 : 2)
+                    .minimumScaleFactor(tekSatir ? 0.7 : 0.85)
                     .fixedSize(horizontal: false, vertical: true)
                     .id(kare.hareket)
                     .transition(adGecisi)
@@ -93,33 +94,57 @@ struct SetEkrani: View {
         let m = model.m
         if let y = kare.yaptin, let yazi = kare.yaptinYazi, !o.kucuk {
             YaptinSatiri(etiket: m("Yaptın", "Done"), deger: yazi) { model.git(.deger(y, .kilo)) }
-        } else {
+        } else if let d = kare.dene, !kare.bitti {
             HStack(alignment: .center, spacing: 6) {
                 VStack(alignment: .leading, spacing: 2) {
                     if hedef, let h = kare.hedef { Bilgi(etiket: m("Hedef", "Goal"), deger: h) }
                     if !hedef, let n = kare.not { NotSatiri(metin: n) }
-                    if let g = kare.gecen { Bilgi(etiket: m("Geçen", "Last"), deger: g) }
+                    if let g = kare.gecen { Bilgi(etiket: m("Geçen", "Last"), deger: g, simge: Self.gecenSimge) }
                 }
                 Spacer(minLength: 0)
-                if let d = kare.dene, !kare.bitti {
-                    Button { model.oneriyiUygula() } label: {
-                        VStack(spacing: 3) {
-                            BuyukYazi(metin: d, boy: 20)
-                            Text(m("dene", "try")).font(.system(size: 12, weight: .semibold))
-                        }
-                        .foregroundStyle(kisik ? Renk.kisikSilik : Renk.vurgu)
-                        .padding(.horizontal, 6)
-                        .frame(minWidth: o.kucuk ? 44 : 48)
-                        .frame(height: 44)
+                Button { model.oneriyiUygula() } label: {
+                    VStack(spacing: 3) {
+                        BuyukYazi(metin: d, boy: 20).fixedSize()
+                        Text(m("dene", "try")).font(.system(size: 12, weight: .semibold))
                     }
-                    .buttonStyle(SaatSatir(zemin: Renk.panel, cerceve: true, kose: 15))
-                    .accessibilityLabel(m("Önerilen kiloyu dene: \(d)", "Try the suggested weight: \(d)"))
-                } else {
-                    GecenSure(model: model).frame(maxHeight: .infinity, alignment: .top)
+                    .foregroundStyle(kisik ? Renk.kisikSilik : Renk.vurgu)
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: o.kucuk ? 44 : 48)
+                    .frame(height: 44)
                 }
+                .buttonStyle(SaatSatir(zemin: Renk.panel, cerceve: true, kose: 15))
+                .accessibilityLabel(m("Önerilen kiloyu dene: \(d)", "Try the suggested weight: \(d)"))
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, o.ic)
+        } else {
+            VStack(alignment: .leading, spacing: 2) {
+                // Süre ilk satırın sağındadır; alttaki "Geçen" bütün genişliği kullanır
+                if hedef, let h = kare.hedef {
+                    sureli { _ in BilgiYazisi(etiket: m("Hedef", "Goal"), deger: h) }
+                    gecenSatiri
+                } else if !hedef, let n = kare.not {
+                    sureli { _ in NotSatiri(metin: n) }
+                    gecenSatiri
+                } else if let g = kare.gecen {
+                    sureli { kisa in BilgiYazisi(etiket: m("Geçen", "Last"), deger: g, simge: kisa ? Self.gecenSimge : "") }
+                } else {
+                    GecenSure(model: model).frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
+            .padding(.horizontal, o.ic)
+        }
+    }
+    private static let gecenSimge = "clock.arrow.circlepath"
+    @ViewBuilder private var gecenSatiri: some View {
+        if let g = kare.gecen { Bilgi(etiket: model.m("Geçen", "Last"), deger: g, simge: Self.gecenSimge) }
+    }
+    /// Solda bilgi, sağda süre; sığmazsa önce sürenin simgesi, sonra bilginin etiketi gider. Değer kesilmez.
+    private func sureli<I: View>(@ViewBuilder _ bilgi: @escaping (Bool) -> I) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) { bilgi(false); Spacer(minLength: 8); GecenSure(model: model) }
+            HStack(spacing: 0) { bilgi(false); Spacer(minLength: 6); GecenSure(model: model, simgesiz: true) }
+            HStack(spacing: 0) { bilgi(true); Spacer(minLength: 6); GecenSure(model: model, simgesiz: true) }
         }
     }
 }
@@ -181,7 +206,6 @@ struct DegerSatiri: View {
             satir(boy * 0.5)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: boy * 0.74)
         .foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
     }
     // Dokunma alanı 44 pt'nin altına inmesin diye düğmeler yukarı ve aşağı taşar, yerleşim değişmez
@@ -228,6 +252,7 @@ struct DegerSatiri: View {
 /// Sağda antrenmanın geçen süresi; dinlenme aşıldıysa nötr renkte "+0:35"
 struct GecenSure: View {
     @ObservedObject var model: SaatModel
+    var simgesiz = false
     @Environment(\.olcu) private var o
     @Environment(\.isLuminanceReduced) private var kisik
     var body: some View {
@@ -238,7 +263,7 @@ struct GecenSure: View {
             let ms = asim ? an - bitis : an - st
             let yazi = (asim ? "+" : "") + (dakikada ? "\(Int(ms / 60_000)) \(model.m("dk", "min"))" : SaatYazi.sure(ms / 1000))
             HStack(spacing: 3) {
-                if !kisik { Image(systemName: asim ? "timer" : "clock").font(.system(size: o.bilgi - 2, weight: .medium)) }
+                if !kisik, !simgesiz { Image(systemName: asim ? "timer" : "clock").font(.system(size: o.bilgi - 2, weight: .medium)) }
                 Text(yazi)
             }
             .font(.system(size: o.bilgi, weight: asim ? .semibold : .regular).monospacedDigit())
@@ -270,7 +295,7 @@ struct SayacEkrani: View {
                     if !o.kucuk || kare.cizgi.count > 1 { SetCizgisi(haller: kare.cizgi).padding(.top, 2) }
                     Spacer(minLength: 2)
                     Text(kare.ad).font(.system(size: o.ad, weight: .semibold)).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .lineLimit(1).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, o.ic)
                     Spacer(minLength: 4)
                     BuyukYazi(metin: hazirlik ? String(Int(((bas - an) / 1000 - 0.02).rounded(.up))) : gecen(gecenSn, t.cadence == .minutes), boy: o.sure * (o.kucuk ? 0.86 : 0.92))
@@ -318,7 +343,7 @@ struct DinlenmeEkrani: View {
             if let z = model.c.zorlukSorusu(), !kisik {
                 ScrollView {
                     VStack(spacing: 0) {
-                        KalanSure(model: model, boy: o.sure * 0.64)
+                        KalanSure(model: model, boy: o.sure * (o.kucuk ? 0.5 : 0.6))     // dört seçenek kaydırmadan görünsün
                         Text(m("Son set nasıl geçti?", "How was the last set?")).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk)
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, o.ic).padding(.top, 7).padding(.bottom, 5)
@@ -330,16 +355,9 @@ struct DinlenmeEkrani: View {
                     .padding(.bottom, o.alt)
                 }
             } else {
-                VStack(spacing: 0) {
-                    KalanSure(model: model, boy: sayiBoyu)
-                    Spacer(minLength: 5)
-                    if let y = model.yaptin {
-                        YaptinSatiri(etiket: m("Yaptın", "Done"), deger: y.yazi, dokunusAlti: tasma) { model.git(.deger(y.set, .kilo)) }
-                        Spacer(minLength: 4)
-                    }
-                    sirada
-                    Spacer(minLength: 4)
-                    dugmeler
+                // Sayı, altındakilere yer bırakan en büyük boyda
+                ViewThatFits(in: .vertical) {
+                    govde(1); govde(0.92); govde(0.84); govde(0.76); govde(0.68); govde(0.6); govde(0.5)
                 }
                 .padding(.horizontal, o.kenar)
                 .padding(.bottom, o.alt)
@@ -350,18 +368,36 @@ struct DinlenmeEkrani: View {
         })
     }
     private var tasma: CGFloat { o.kucuk ? 14 : 8 }
-    /// Sayı, altındakilere yer bırakan en büyük boyda: 45 mm'de 90, 40 mm'de yaklaşık 63 pt
-    private var sayiBoyu: CGFloat {
-        let digerleri: CGFloat = 24 + (44 - tasma) + 4 + o.bilgi * 1.25 + 4 + o.dugme
-        return min(o.sure, (o.boy - o.ust - o.alt - digerleri) / 0.74)
+    private func govde(_ oran: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            KalanSure(model: model, boy: o.sure * oran)
+            Spacer(minLength: 5)
+            if let y = model.yaptin {
+                YaptinSatiri(etiket: model.m("Yaptın", "Done"), deger: y.yazi, dokunusAlti: tasma) { model.git(.deger(y.set, .kilo)) }
+                Spacer(minLength: 4)
+            }
+            sirada
+            Spacer(minLength: 4)
+            dugmeler
+        }
     }
     private var sirada: some View {
-        Group {
-            if let s = model.siradakiYazi { Bilgi(etiket: model.m("Sırada", "Next"), deger: s) }
+        HStack(alignment: .bottom, spacing: 6) {
+            if let s = model.siradakiYazi { siradaYazisi(s) }
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, o.ic)
         .allowsHitTesting(false)        // "Yaptın"ın dokunma alanı bu satıra taşar
+    }
+    /// Uzun hareket adı ikinci satıra iner, kesilmez
+    private func siradaYazisi(_ s: String) -> some View {
+        let etiket = Text(model.m("Sırada", "Next")).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk)
+        let deger = Text(s).fontWeight(.semibold).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
+        return Text("\(etiket) \(deger)")
+            .font(.system(size: o.bilgi))
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+            .fixedSize(horizontal: false, vertical: true)
     }
     private var dugmeler: some View {
         HStack(spacing: 6) {

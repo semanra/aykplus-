@@ -113,6 +113,8 @@ enum SaatOrnek {
         }
         model.ornekYukle(c.durum, yer: yer, ozetli: ozetli)
         if e == "asim" { model.ornekBitti() }
+        // çekim betiği bu dosyayı bekler: açılış ekranı fotoğraflanmasın
+        try? Data(e.utf8).write(to: FileManager.default.temporaryDirectory.appendingPathComponent("ornek-hazir"))
     }
 }
 #endif
