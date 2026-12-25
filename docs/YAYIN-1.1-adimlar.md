@@ -1,6 +1,6 @@
 # App Store 1.1 — yayın adımları (tıklama sırası)
 
-Hazırlandı: 23 Aralık 2026 gecesi. Sıra ve gerekçeler `docs/DURUM.md` madde 4'te. Yayın bitince bu dosya silinir.
+Hazırlandı: 23 Aralık 2026 gecesi. Güncel durum `docs/DURUM.md`'de. Yayın bitince bu dosya silinir.
 Apple ve Codemagic ekranlarındaki yazılar değişmiş olabilir; farklıysa durup bakılır, tahminle basılmaz.
 Girişleri (şifre, doğrulama kodu) kullanıcı yapar.
 

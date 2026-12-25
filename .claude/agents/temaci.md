@@ -28,7 +28,7 @@ Birleşik görselin tam yolu · önerdiğin seçenek ve nedeni (2–3 cümle) ·
 
 - Türkçe yaz. Önce `CLAUDE.md`, sonra işinle ilgili `.claude/rules/*.md` dosyasını oku.
 - **Yalnız rapor verirsin.** Depodaki dosyaları değiştirme, derleme (`npm run build`), commit, GitHub gönderimi, silme YOK. Dış servise hiçbir şey gönderme. Deneme betiklerini ve ekran görüntülerini sana verilen geçici klasöre yaz; verilmediyse sistemin geçici klasöründe yeni bir klasör aç.
-- Tarayıcı denemesi: Playwright (Python), `tests/ortak_tohum.py` içindeki `TEST_INIT`, açık `locale`, 390×844, `has_touch`. İki motor: Chromium ve WebKit (iPhone motoru). Sunucu portu 8900 ve üstü; bitince kendi sunucunu kapat. Windows Python ayarı `.claude/rules/test.md` sonunda. Aynı anda tek betik, her biri 1 dakikanın altında.
+- Tarayıcı denemesi: Playwright (Python), `tests/ortak_tohum.py` içindeki `TEST_INIT`, açık `locale`, 390×844, `has_touch`. İki motor: Chromium ve WebKit (iPhone motoru). Sunucu portu 8950 ve üstü (altını testler kullanır); bitince kendi sunucunu kapat. Windows Python ayarı `.claude/rules/test.md` sonunda. Aynı anda tek betik, her biri 1 dakikanın altında.
 - Şüpheyi bulgu diye yazma: önce dene veya kodda kanıtla. Denediğini "denendi", yalnız okuduğunu "okundu" diye işaretle. Bir alan temizse açıkça "temiz" yaz; bulgu uydurma.
 - Gerçek iPhone, gerçek klavye, kilit ekranı ve Swift derlemesi burada denenemez; denenmiş gibi yazma.
 - CLAUDE.md §8 ve `docs/DURUM.md` "İstenmedi" listesindekileri önerme.
