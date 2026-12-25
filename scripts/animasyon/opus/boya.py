@@ -117,3 +117,4 @@ R/=top[:,None]; el=sm(.02,.0,abs(P[:,2]*0+1)) ; R[km>.5,1:]=0
 print("dolu",do.mean().round(3))
 O=np.zeros((T,T,3),'f'); O[ii]=R; iy=ndi.distance_transform_edt(~do,return_distances=False,return_indices=True); O=O[iy[0],iy[1]]
 np.save("tb.npy",O); cv2.imwrite("tb.png",np.hstack([(np.clip(O[::-1,:,i],0,1)*255).astype('u1') for i in range(3)])[::2,::2])
+np.savez("tb_p.npz",P=P.astype("f"),km=km.astype("f"),iy=ii[0].astype("i2"),ix=ii[1].astype("i2"),n=n.astype("f"),V=V.astype("f"),kolA=kolA.astype("f"),F=F)

@@ -15,9 +15,12 @@ Yeni hareket = yeni duruş betiği; `poz_doksan.py` içindeki iki kemik çözüm
 
 ## 2. tur (26 Aralık): anatomi ve yüzey
 
-Eski kabartma dokuları (`tx_*`, `tz_*`) kullanılmaz. Kas, kiriş ve sınır çizgileri Gemini'nin üç görünüşünden (`gemini-anatomy/heykel-apose-on|yan|arka.jpg`) gelir.
+Eski kabartma dokuları (`tx_*`, `tz_*`) kullanılmaz. Gövde, kol ve ayak çizimi Gemini'nin üç görünüşünden (`gemini-anatomy/heykel-apose-on|yan|arka.jpg`) gelir. Uyluk, kalça, baldır ve gövde yanı elle tanımlı kas sınırlarıyla çizilir, çünkü yan resimde el bu bölgeyi kapatıyor.
 
 1. `python govde2.py -.042 .998 .098 .020 gv4.npz .578`: kalça ve diz eklemi insandaki yerine alınır, popoya hacim eklenir (kalça y, z, x; hacim m; diz z).
-2. `python boya.py gv4.npz 2048` → `tb.npy` (renk, bölge maskesi, ana kas maskesi). Kas sınırları `boya.py` içinde resim pikseliyle yazılıdır; şu an yalnız squat kasları çizili.
-3. `B poz_squat3.py -- gv4.npz 9 38 87 30 12 pz4.npz` (kare, gövde eğimi, uyluk, kaval, bel payı), sonra `et.py`.
-4. `B ciz2.py -- …` (`gorunum2.py`), en son `python hale.py 0|1 kareler` (ışık halkası; 1 = mor).
+2. `python boya.py gv4.npz 2048` → `tb.npy`, `tb_p.npz`.
+3. `bash doku.sh` → `tb2.npy` (renk, birincil kas, ikincil kas, kabarıklık). Kaslar `kas_ciz.py` içindeki `K` tablosunda: (yükseklik, sol açı, sağ açı); 0 ön, 90 dış, 180 arka, 270 iç. `g=(birincil, ikincil)` renk gücüdür: başka hareket için yalnız bunlar değişir (üst gövde kasları henüz tabloda yok).
+4. `B poz_squat3.py -- gv4.npz 9 38 87 30 12 pz6.npz` (kare, gövde eğimi, uyluk, kaval, bel payı) → `python et.py gv4.npz pz6.npz e6.npz .018 7` → `python duzelt.py e6.npz e9d.npz` (uyluk altı, popo altı geçişi, diz kapağı) → `ara.py`.
+5. `bash uc.sh ar9.npz ar9.npz ÖNEK kareler açılar 800 14` (`ciz3.py` + `gorunum3.py`), sonra `python hale.py 0|1 kareler` (ışık halkası; 1 = mor), en son `film.py`.
+
+Puanlar (kör, bağımsız denetçiler): ilk hâl 4,8 ve kullanıcıdan 3,5; 2. tur ortası görsel 6,4, antrenman 7. Kullanıcı görmeden "tamam" sayılmaz.
