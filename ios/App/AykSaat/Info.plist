@@ -27,6 +27,18 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Read to show your heart rate during a workout and to add heart rate and active energy to the saved workout. It is not stored in AYK+.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Used to save your workouts (type, duration, and the heart rate and energy measured by your watch) to Apple Health.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AYKDisplay.ttf</string>

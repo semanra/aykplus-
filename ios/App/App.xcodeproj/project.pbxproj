@@ -57,6 +57,9 @@
 		CE0000000000000000000034 /* SaatEkranAntrenman.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000033 /* SaatEkranAntrenman.swift */; };
 		CE0000000000000000000036 /* SaatEkranDiger.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000035 /* SaatEkranDiger.swift */; };
 		CE0000000000000000000038 /* SaatOrnek.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000037 /* SaatOrnek.swift */; };
+		CE0000000000000000000050 /* SaatSaglik.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000049 /* SaatSaglik.swift */; };
+		CE0000000000000000000052 /* SaatBildirim.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000051 /* SaatBildirim.swift */; };
+		CE0000000000000000000054 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000053 /* InfoPlist.strings */; };
 		CE0000000000000000000040 /* SaatCekirdek.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000039 /* SaatCekirdek.swift */; };
 		CE0000000000000000000042 /* SaatDepo.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000041 /* SaatDepo.swift */; };
 		CE0000000000000000000044 /* SaatPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000043 /* SaatPlan.swift */; };
@@ -166,6 +169,11 @@
 		CE0000000000000000000033 /* SaatEkranAntrenman.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatEkranAntrenman.swift; sourceTree = "<group>"; };
 		CE0000000000000000000035 /* SaatEkranDiger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatEkranDiger.swift; sourceTree = "<group>"; };
 		CE0000000000000000000037 /* SaatOrnek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatOrnek.swift; sourceTree = "<group>"; };
+		CE0000000000000000000049 /* SaatSaglik.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatSaglik.swift; sourceTree = "<group>"; };
+		CE0000000000000000000051 /* SaatBildirim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatBildirim.swift; sourceTree = "<group>"; };
+		CE0000000000000000000055 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		CE0000000000000000000056 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		CE0000000000000000000057 /* AykSaat.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AykSaat.entitlements; sourceTree = "<group>"; };
 		CE0000000000000000000039 /* SaatCekirdek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatCekirdek.swift; sourceTree = "<group>"; };
 		CE0000000000000000000041 /* SaatDepo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatDepo.swift; sourceTree = "<group>"; };
 		CE0000000000000000000043 /* SaatPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatPlan.swift; sourceTree = "<group>"; };
@@ -288,7 +296,11 @@
 				CE0000000000000000000031 /* SaatStil.swift */,
 				CE0000000000000000000033 /* SaatEkranAntrenman.swift */,
 				CE0000000000000000000035 /* SaatEkranDiger.swift */,
+				CE0000000000000000000049 /* SaatSaglik.swift */,
+				CE0000000000000000000051 /* SaatBildirim.swift */,
 				CE0000000000000000000037 /* SaatOrnek.swift */,
+				CE0000000000000000000053 /* InfoPlist.strings */,
+				CE0000000000000000000057 /* AykSaat.entitlements */,
 				CE0000000000000000000014 /* Assets.xcassets */,
 				CE0000000000000000000011 /* Info.plist */,
 				CE0000000000000000000012 /* PrivacyInfo.xcprivacy */,
@@ -446,6 +458,7 @@
 				CE0000000000000000000021 /* AYKDisplay.ttf in Resources */,
 				CE0000000000000000000022 /* AYKDisplayExt.ttf in Resources */,
 				CE0000000000000000000013 /* PrivacyInfo.xcprivacy in Resources */,
+				CE0000000000000000000054 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -504,6 +517,8 @@
 				CE0000000000000000000034 /* SaatEkranAntrenman.swift in Sources */,
 				CE0000000000000000000036 /* SaatEkranDiger.swift in Sources */,
 				CE0000000000000000000038 /* SaatOrnek.swift in Sources */,
+				CE0000000000000000000050 /* SaatSaglik.swift in Sources */,
+				CE0000000000000000000052 /* SaatBildirim.swift in Sources */,
 				CE0000000000000000000040 /* SaatCekirdek.swift in Sources */,
 				CE0000000000000000000042 /* SaatDepo.swift in Sources */,
 				CE0000000000000000000044 /* SaatPlan.swift in Sources */,
@@ -529,6 +544,15 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		CE0000000000000000000053 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CE0000000000000000000055 /* en */,
+				CE0000000000000000000056 /* tr */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
 		AA0000000000000000000002 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -798,6 +822,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = AykSaat/AykSaat.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -821,6 +846,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = AykSaat/AykSaat.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;

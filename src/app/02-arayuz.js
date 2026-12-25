@@ -186,11 +186,11 @@ async function updateWakeLock() {
 // ---------------------------------------------------------------------------
 // SAYAÇ (Zaman damgası tabanlı: uygulama arka plana geçse de doğru kalır)
 // ---------------------------------------------------------------------------
-const timer = { endAt: 0, label: "Dinlenme", running: false, iv: null, finishedAt: 0 };
+const timer = { endAt: 0, label: "Dinlenme", running: false, iv: null, finishedAt: 0, watch: false };   // watch (v99): bu dinlenmenin sonunda saat titreyecek, telefon susar
 // v36: çalışan sayaç ayrı bir küçük kayıtta tutulur; iOS arka plandaki uygulamayı kapatırsa açılışta kaldığı yerden sürer
 const TIMER_KEY = "ayk_timer";
 function timerPersist() {
-  try { if (timer.running) localStorage.setItem(TIMER_KEY, JSON.stringify({ endAt: timer.endAt, label: timer.label })); else localStorage.removeItem(TIMER_KEY); } catch (e) { /* yok sayılır */ }
+  try { if (timer.running) localStorage.setItem(TIMER_KEY, JSON.stringify({ endAt: timer.endAt, label: timer.label, ...(timer.watch ? { watch: 1 } : {}) })); else localStorage.removeItem(TIMER_KEY); } catch (e) { /* yok sayılır */ }
 }
 function resumeTimer() {
   let sv = null;
@@ -198,7 +198,7 @@ function resumeTimer() {
   const left = sv ? num(sv.endAt, 0) - Date.now() : 0;
   if (left <= 0 || left > 3600000) { timer.running = false; timerPersist(); return; }
   timer.endAt = num(sv.endAt, 0); timer.label = typeof sv.label === "string" ? sv.label.slice(0, 40) : "Dinlenme";
-  timer.running = true; timer.finishedAt = 0;
+  timer.running = true; timer.finishedAt = 0; timer.watch = sv.watch === 1;
   clearInterval(timer.iv); timer.iv = setInterval(tickTimer, 250);
   tickTimer();
   if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
@@ -219,6 +219,7 @@ function startTimer(sec, label = "Dinlenme") {
   timer.endAt = Date.now() + sec * 1000;
   timer.label = label;
   timer.running = true;
+  timer.watch = false;
   timer.finishedAt = 0;
   clearInterval(timer.iv);
   timer.iv = setInterval(tickTimer, 250);
@@ -229,7 +230,8 @@ function startTimer(sec, label = "Dinlenme") {
 }
 
 // v98: kilit ekranında başlayan / uzayan dinlenme (ses ve bildirim izni istenmez)
-function timerAdopt(endAt, label) {
+function timerAdopt(endAt, label, watch = false) {
+  timer.watch = watch;
   timer.endAt = endAt; timer.label = String(label || "Dinlenme").slice(0, 80); timer.running = true; timer.finishedAt = 0;
   clearInterval(timer.iv); timer.iv = setInterval(tickTimer, 250);
   timerPersist();
@@ -258,12 +260,13 @@ function finishTimer() {
   toast(t("{ad} bitti!", { ad: timerLabelText(timer.label) }));
   setTimeout(() => { if (!timer.running) resetTimerUI(); }, 4500);
   if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı
-  if (!late && typeof nativeHaptic === "function") nativeHaptic("done");
+  if (!late && !timer.watch && typeof nativeHaptic === "function") nativeHaptic("done");
 }
 
 function adjustTimer(delta) {
   if (!timer.running) return;
   timer.endAt += delta * 1000;
+  timer.watch = false;   // v99: saatin sözü eski bitiş içindi; yeni süreyi duyunca yeniden üstlenir
   timerPersist();
   tickTimer();
   if (typeof nativeTimerSync === "function") nativeTimerSync();   // v89: bildirim / kilit ekranı sayacı

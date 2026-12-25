@@ -19,6 +19,8 @@ final class SaatDelege: NSObject, WKApplicationDelegate {
         #endif
         SaatModel.ortak.basla()
     }
+    /// Antrenman sırasında çöktüyse sistem uygulamayı yeniden açar
+    func handleActiveWorkoutRecovery() { SaatModel.ortak.saglikKurtar() }
     /// Uygulama kapalıyken telefondan plan gelince sistem kısa süre uyandırır
     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
         for t in backgroundTasks {
@@ -83,6 +85,8 @@ struct Ekranlar: View {
                 KilitliEkran(m: model.m)
             } else if model.c.durum.oturum == nil {
                 disarida
+            } else if model.saglikSorusu {
+                SaglikSorusu(model: model).transition(gecis(.bottom))
             } else {
                 antrenman
             }

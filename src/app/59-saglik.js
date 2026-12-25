@@ -1,6 +1,6 @@
 // ============================================================================
 // v98 — APPLE SAĞLIK (yalnız iPhone uygulaması): bugünkü aktif enerji İlerleme → Genel'de. Swift: AykHealthPlugin.swift.
-// Yalnız OKUR ve yalnız gösterir: kalori hedefini, koçu, hiçbir hesabı değiştirmez.
+// Telefon yalnız OKUR ve yalnız gösterir (antrenmanı Sağlık'a saat yazar: ios/App/AykSaat/SaatSaglik.swift): kalori hedefini, koçu, hiçbir hesabı değiştirmez.
 // Okunan sayı KAYDEDİLMEZ (state'e, yedeğe, iCloud'a girmez: Apple kuralı 5.1.3); yalnız ekrandayken bellekte durur.
 // Ayar: settings.healthEnergy (varsayılan kapalı), Profil → Veri ve yedekleme. iPhone izni yalnız kullanıcı açınca sorar.
 // iOS okuma izninin verilip verilmediğini söylemez: sayı gelmezse "Henüz veri yok" yazılır, "izin yok" denmez.
@@ -46,8 +46,12 @@ async function healthAsk() {
 }
 // Profil bölümü (fillProfileFields çağırır)
 function healthUI() {
-  $("pfHealth").classList.toggle("hidden", !healthOk);
-  $("pfH6").classList.toggle("pf-dup", !healthOk);   // bölümde iki başlık olunca "Yedekleme" de görünür
+  const any = healthOk || watchOn;   // v99: saat satırları da bu bölümde
+  $("pfHealth").classList.toggle("hidden", !any);
+  $("pfHealthEnergy").classList.toggle("hidden", !healthOk);
+  $("pfHHealth").textContent = t(watchOn ? "Apple Watch ve Apple Sağlık" : "Apple Sağlık");
+  watchHealthUI();
+  $("pfH6").classList.toggle("pf-dup", !any);   // bölümde iki başlık olunca "Yedekleme" de görünür
   const on = state.settings.healthEnergy === true;
   $("setHealth").checked = on;
   $("pfHealthNote").classList.toggle("hidden", !on);

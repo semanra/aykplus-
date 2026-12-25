@@ -111,14 +111,14 @@ final class CekirdekTests: XCTestCase {
     }
     func testAletDoluVeAtla() {
         var c = yeni()
-        _ = c.gec("row")
+        _ = c.gec("row", an: t0 + 1000)
         _ = c.tamamla(an: t0 + 10_000); _ = c.tamamla(an: t0 + 100_000)
         XCTAssertEqual(yapilan(c), ["r1", "r2"])
         XCTAssertEqual(c.siradaki(), .init(e: 0, s: 0), "seçilen hareket bitince programa dönülür")
         _ = c.atla("b0", an: t0 + 101_000)
         XCTAssertEqual(c.siradaki(), .init(e: 0, s: 1))
         XCTAssertEqual(yapilan(c), ["r1", "r2"], "atlanan set yapılmış sayılmaz")
-        _ = c.gec("bench")
+        _ = c.gec("bench", an: t0 + 102_000)
         XCTAssertEqual(c.siradaki(), .init(e: 0, s: 0), "listeden dönülünce atlanan set yeniden açılır")
     }
     func testSetEkle() {
@@ -324,7 +324,8 @@ final class CekirdekTests: XCTestCase {
         }, an: t0 - 1000)
         _ = c.basla("d1", an: t0)
         _ = c.sayacBaslat(an: t0)
-        _ = c.gec("row")
+        _ = c.gec("row", an: t0 + 25 * 60_000)
+        XCTAssertEqual(c.durum.oturum?.sonAt, t0 + 25 * 60_000, "uzun süren sayaçtan geçmek de işlemdir")
         XCTAssertNil(c.sayac)
         XCTAssertEqual(c.sayacBitir(an: t0 + 60_000), [])
         XCTAssertEqual(yapilan(c), [])
@@ -381,6 +382,93 @@ final class CekirdekTests: XCTestCase {
         XCTAssertGreaterThan(c.durum.oturum?.bitis ?? 0, t0 + 115_000, "gönderilmemiş set varken telefonun sözü geçmez")
         _ = c.planGeldi({ var p = gelen(t0 + 116_000); p.ack = [.init(w: "saat1", n: 99)]; return p }(), an: t0 + 117_000)
         XCTAssertEqual(c.durum.oturum?.bitis, 0, "süren dinlenme telefonda atlandıysa saatte de biter")
+    }
+    func testTitremeKimde() {
+        var c = yeni()
+        _ = c.tamamla(an: t0 + 60_000)
+        XCTAssertNil(c.durum.kuyruk.last?.vb, "saat titreyemeyecekse telefon susmaz")
+        XCTAssertEqual(c.haberEsitle(an: t0 + 61_000), [], "söz verilmediyse geri alınacak bir şey yok")
+        c.titrer = true
+        _ = c.dinlenmeUzat(an: t0 + 62_000)
+        XCTAssertEqual(c.durum.kuyruk.last?.vb, 1)
+        _ = c.dinlenmeAtla(an: t0 + 63_000)
+        XCTAssertNil(c.durum.kuyruk.last?.vb, "biten dinlenmede söylenecek bir şey yok")
+        XCTAssertEqual(c.haberEsitle(an: t0 + 64_000), [])
+        _ = c.tamamla(an: t0 + 70_000)
+        XCTAssertEqual(c.haberEsitle(an: t0 + 71_000), [], "set zaten söyledi")
+        let son = c.durum.oturum?.sonAt
+        c.titrer = false
+        XCTAssertEqual(c.haberEsitle(an: t0 + 72_000), [.kaydet, .gonder], "titreyemeyecekse telefon devralır")
+        XCTAssertEqual(c.durum.kuyruk.last?.d, 0)
+        XCTAssertNil(c.durum.kuyruk.last?.vb)
+        XCTAssertEqual(c.haberEsitle(an: t0 + 73_000), [], "bir kez söylenir")
+        c.titrer = true
+        XCTAssertEqual(c.haberEsitle(an: t0 + 75_000), [.kaydet, .gonder])
+        XCTAssertEqual(c.durum.kuyruk.last?.k, "buzz")
+        XCTAssertEqual(c.durum.kuyruk.last?.ends, c.durum.oturum?.bitis)
+        XCTAssertEqual(c.durum.oturum?.sonAt, son, "kullanıcının işlemi sayılmaz")
+    }
+    func testKesilenOturumUnutulmaz() throws {
+        var c = yeni()
+        XCTAssertEqual(c.saglikKesildi(), [.kaydet])
+        XCTAssertEqual(c.saglikKesildi(), [])
+        let d = try JSONDecoder().decode(SaatDurum.self, from: JSONEncoder().encode(c.durum))
+        XCTAssertEqual(d.oturum?.kesildi, true, "uygulama yeniden açılınca da başka uygulamanın antrenmanı kesilmez")
+    }
+    func testSiradakiGun() {
+        var c = yeni()
+        let gunler = c.durum.plan?.days.map { $0.id } ?? []
+        XCTAssertGreaterThan(gunler.count, 1)
+        XCTAssertEqual(c.siradakiGun?.id, c.durum.plan?.next ?? gunler.first)
+        _ = c.tamamla(an: t0 + 10_000); _ = c.tamamla(an: t0 + 100_000)
+        _ = c.bitir(an: t0 + 110_000)
+        XCTAssertEqual(c.siradakiGun?.id, gunler[1], "biten gün telefon uzaktayken yeniden önerilmez")
+        let n = c.durum.n
+        _ = c.planGeldi(plan(at: t0 + 200_000) { p in p.ack = [.init(w: "saat1", n: n)]; p.next = gunler[0] }, an: t0 + 200_000)
+        XCTAssertEqual(c.siradakiGun?.id, gunler[0], "kayıt ulaşınca telefonun sözü geçer")
+    }
+    func testSaglikAyari() {
+        var c = yeni()
+        XCTAssertNil(c.durum.saglik)
+        XCTAssertEqual(c.izinBildir(false, an: t0 + 500), [], "sorulmadan izin bildirilmez")
+        XCTAssertEqual(c.saglikSec(true, an: t0 + 1000), [.kaydet, .titret(.dugme), .gonder])
+        let n = c.durum.n
+        _ = c.planGeldi({ var p = plan(); p.at = t0 + 2000; p.hw = false; return p }(), an: t0 + 2000)
+        XCTAssertEqual(c.durum.saglik, true, "cevap telefona ulaşmadan eski ayar geçmez")
+        XCTAssertEqual(c.izinBildir(true, an: t0 + 2500), [], "izin açıksa söylenecek bir şey yok")
+        XCTAssertEqual(c.izinBildir(false, an: t0 + 3000), [.kaydet, .gonder])
+        XCTAssertEqual(c.izinBildir(false, an: t0 + 3500), [], "bir kez söylenir")
+        XCTAssertEqual(c.durum.kuyruk.suffix(2).map { $0.iz }, [nil, 0])
+        var b = c
+        _ = b.planGeldi({ var p = plan(); p.at = t0 + 3600; p.hw = true; p.hp = 0; p.ack = [.init(w: "saat1", n: b.durum.n)]; return p }(), an: t0 + 3600)
+        XCTAssertEqual(b.izinBildir(false, an: t0 + 3700), [], "telefon biliyor")
+        XCTAssertEqual(b.izinBildir(true, an: t0 + 3800), [.kaydet, .gonder], "izin açılınca uyarı kalkar")
+        _ = c.planGeldi({ var p = plan(); p.at = t0 + 4000; p.hw = false; p.ack = [.init(w: "saat1", n: n + 1)]; return p }(), an: t0 + 4000)
+        XCTAssertEqual(c.durum.saglik, false, "sonra asıl ayar telefondakidir")
+        _ = c.planGeldi({ var p = plan(); p.at = t0 + 5000; return p }(), an: t0 + 5000)
+        XCTAssertNil(c.durum.saglik, "telefon hatırlamıyorsa (eski yedek) yeniden sorulur")
+    }
+    func testSaglikTuru() {
+        func tur(_ hs: [(String, String?)]) -> String {
+            var c = SaatCekirdek(SaatDurum(w: "saat1"))
+            _ = c.planGeldi(plan { p in p.days[0].ex = hs.enumerated().map { i, h in var x = SaatHareket(x: "h\(i)", ex: "H\(i)", kd: h.0, sets: [self.set("k\(i)", 0, 10)]); x.tu = h.1; return x } }, an: t0 - 1000)
+            _ = c.basla("d1", an: t0)
+            return c.saglikTuru()
+        }
+        XCTAssertEqual(tur([("weight", nil), ("weight", "core")]), "strength")
+        XCTAssertEqual(tur([("weight", "core"), ("time", "core")]), "core")
+        XCTAssertEqual(tur([("weight", "core"), ("cardio", "run")]), "strength", "karışık gün kuvvettir")
+        XCTAssertEqual(tur([("cardio", "run"), ("cardio", "run")]), "run")
+        XCTAssertEqual(tur([("cardio", "run"), ("cardio", "row")]), "mixed")
+        XCTAssertEqual(tur([("cardio", nil)]), "mixed")
+    }
+    func testBitisAni() {
+        var c = yeni()
+        XCTAssertNil(c.sonSet)
+        _ = c.tamamla(an: t0 + 60_000)
+        XCTAssertEqual(c.sonSet, t0 + 60_000)
+        XCTAssertEqual(c.bitisAni(an: t0 + 120_000), t0 + 120_000)
+        XCTAssertEqual(c.bitisAni(an: t0 + 60_000 + 21 * 60_000), t0 + 60_000, "çok geç bitirilen antrenman son sette biter")
     }
     func testIsinmayiGec() {
         var c = SaatCekirdek(SaatDurum(w: "saat1"))

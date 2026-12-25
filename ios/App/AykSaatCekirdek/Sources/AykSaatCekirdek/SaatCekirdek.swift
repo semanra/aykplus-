@@ -9,7 +9,7 @@ import Foundation
 /// Telefona giden işlem. Alan adları src/app/62-saat.js ile birebir aynıdır.
 struct SaatIslem: Codable, Equatable {
     var n: Int64
-    var k: String               // start | set | add | skip | effort | rest | finish | leave
+    var k: String               // start | set | add | skip | effort | rest | finish | leave | buzz | health
     var ep: String
     var sid: String
     var day: String
@@ -26,11 +26,13 @@ struct SaatIslem: Codable, Equatable {
     var sec: Double?
     var min: Double?
     var z: Int?
-    var d: Int?
+    var d: Int?                 // buzz: 0 = saat artık haber veremez, telefon devralır
     var vt: Double?
     var ok: Double?             // kullanıcı kiloyu değiştirdiyse eski kilo (telefonda da sonraki setlere geçer)
     var e: Int?
     var ends: Double?
+    var vb: Int?                // 1 = bu dinlenmenin sonunda saat titreyecek, telefon susar
+    var iz: Int?                // health: 0 = saatte Apple Sağlık izni kapalı
     var ma: Double?             // geri alma (d = 0): hangi işaret; telefonda sonradan konan ✓ kalkmaz
     var list: [Yapilan]?
 
@@ -70,6 +72,8 @@ struct SaatOturum: Codable, Equatable {
     var son: String?            // "Yaptın 80 × 8" satırındaki set
     var kilit: Double = 0       // bu ana kadar "Tamamla" sayılmaz (üst üste basma)
     var sonAt: Double = 0       // son işlemin anı
+    var soz: Double?            // telefona "sonunda ben haber vereceğim" denen dinlenmenin bitişi
+    var kesildi: Bool?          // Sağlık oturumunu başka uygulama kesti: ondan geri alınmaya çalışılmaz
     var sayac: Sayac?           // süren süreli set veya kardiyo; uygulama kapanıp açılsa da sürer
 
     /// bas = saymanın başladığı an (süreli sette hazırlıktan sonra, yani başta ileridedir)
@@ -86,6 +90,7 @@ struct SaatDurum: Codable, Equatable {
     var oturum: SaatOturum?
     var biten: [String] = []    // saatte bitirilen antrenmanlar
     var birakilan: SaatOturum?  // "bırak" denen antrenman: aynı güne dönülürse kaldığı yerden sürer
+    var saglik: Bool?           // antrenman Apple Sağlık'a yazılsın mı; yok = sorulmadı. Asıl kayıt telefonda (plan.hw)
 }
 
 enum SaatTitresim: Equatable { case tamam, dugme, siradaki, hata }
@@ -100,6 +105,7 @@ struct SaatDeger: Equatable { var kg: Double?; var reps: Double?; var sec: Doubl
 
 struct SaatCekirdek {
     private(set) var durum: SaatDurum
+    var titrer = false          // dinlenme bitince saat haber verebilecek mi (kaydedilmez; her işlemden önce SaatModel yazar)
     static let basmaArasi: Double = 3000, kisaAra: Double = 1000, enUzun: Double = 5 * 3_600_000
 
     init(_ durum: SaatDurum) { self.durum = durum }
@@ -184,12 +190,24 @@ struct SaatCekirdek {
     /// Antrenmanın dakikası. Son setten çok sonra bitirildiyse son sete kadar (telefonda: workoutEndTs)
     func dakika(an: Double) -> Double {
         guard let o = durum.oturum else { return 0 }
+        return Swift.max(0, (bitisAni(an: an) - o.st) / 60_000)
+    }
+    /// Son yapılan setin anı (ısınma dahil); set yoksa nil
+    var sonSet: Double? { hareketler().flatMap { $0.sets }.compactMap { $0.d == 1 ? $0.at : nil }.max() }
+    /// Antrenman şimdi biterse bitiş anı: son setten çok sonraysa son set
+    func bitisAni(an: Double) -> Double {
+        guard let o = durum.oturum else { return an }
         let yapilan = hareketler().flatMap { h in h.sets.filter { $0.d == 1 }.map { (h.kd, $0) } }
         let son = yapilan.compactMap { $0.1.at }.max() ?? 0
         let kardiyo: Double = yapilan.filter { $0.0 == "cardio" }.reduce(0) { $0 + ($1.1.min ?? 0) }
         let bekle: Double = (20 + kardiyo) * 60_000
-        let bitis = son > o.st && an - son > bekle ? son : an
-        return Swift.max(0, (bitis - o.st) / 60_000)
+        return son > o.st && an - son > bekle ? son : an
+    }
+    /// Apple Sağlık'taki antrenman türü: kuvvet veya karışık gün "strength", hepsi karınsa "core", yalnız kardiyoysa hareketin türü (birden çoksa "mixed")
+    func saglikTuru() -> String {
+        let hs = hareketler(), kardiyo = Set(hs.filter { $0.kd == "cardio" }.map { $0.tu ?? "mixed" }), kuvvet = hs.filter { $0.kd != "cardio" }
+        if kuvvet.isEmpty { return kardiyo.count == 1 ? kardiyo.first ?? "mixed" : kardiyo.isEmpty ? "strength" : "mixed" }
+        return kardiyo.isEmpty && kuvvet.allSatisfy { $0.tu == "core" } ? "core" : "strength"
     }
     func kardiyoDakikasi() -> Double {
         hareketler().filter { $0.kd == "cardio" }.flatMap { $0.sets }.filter { $0.d == 1 }.reduce(0) { $0 + ($1.min ?? 0) }
@@ -203,6 +221,13 @@ struct SaatCekirdek {
     func bul(_ kimlik: String) -> (h: SaatHareket, s: SaatSet)? {
         for h in hareketler() { if let s = h.sets.first(where: { $0.s == kimlik }) { return (h, s) } }
         return nil
+    }
+
+    /// Ana ekranın önerdiği gün. Saatte biten antrenman telefona ulaşmadıysa plan hâlâ o günü söyler: telefondaki gibi bir sonrakine geçilir.
+    var siradakiGun: SaatGun? {
+        guard let p = durum.plan else { return nil }
+        if let son = durum.kuyruk.last(where: { $0.k == "finish" }), let i = p.days.firstIndex(where: { $0.id == son.day }) { return p.days[(i + 1) % p.days.count] }
+        return p.gun(p.next ?? "") ?? p.days.first
     }
 
     // MARK: Antrenman
@@ -340,11 +365,12 @@ struct SaatCekirdek {
         return kalan.reduce([]) { son, s in let y = atla(s.s, an: an); return y.isEmpty ? son : y }
     }
     /// Alet dolu: bu hareket bitene kadar burada kalınır, sonra programdaki ilk eksiğe dönülür. Atlanmış setleri de geri açar.
-    mutating func gec(_ hareket: String) -> [SaatYapilacak] {
+    mutating func gec(_ hareket: String, an: Double) -> [SaatYapilacak] {
         guard let h = hareketler().first(where: { $0.x == hareket }) else { return [] }
         for s in h.sets { durum.oturum?.kayit[s.s]?.atla = nil }
         durum.oturum?.sayac = nil
         durum.oturum?.kal = hareket
+        durum.oturum?.sonAt = an        // kullanıcının işlemidir: uzun kardiyodan geçince "20 dakikadır işlem yok" sayılmasın
         return [.kaydet]
     }
     mutating func zorluk(_ set: String, _ e: Int, an: Double) -> [SaatYapilacak] {
@@ -369,6 +395,44 @@ struct SaatCekirdek {
         durum.oturum?.kilit = an + Self.kisaAra
         ekle("rest", an) { $0.ends = 0 }
         return [.kaydet, .titret(.dugme), .gonder, .dinlenme(bitis: 0)]
+    }
+
+    /// Süren dinlenmenin sonunda kim haber verecek: saat üstlenir ya da verdiği sözü tutamayacaksa telefona geri verir.
+    /// Telefon sözü duymazsa kendi bildirimi durur: en kötü ikisi de haber verir, hiçbiri susmaz.
+    mutating func haberEsitle(an: Double) -> [SaatYapilacak] {
+        guard let o = durum.oturum, o.bitis > an else { return [] }
+        if titrer {
+            guard o.soz != o.bitis else { return [] }
+            ekle("buzz", an) { $0.ends = o.bitis }
+        } else {
+            guard o.soz == o.bitis else { return [] }
+            ekle("buzz", an) { $0.d = 0 }
+            durum.oturum?.soz = nil
+        }
+        durum.oturum?.sonAt = o.sonAt       // kullanıcının işlemi değil
+        return [.kaydet, .gonder]
+    }
+
+    // MARK: Apple Sağlık (yalnız ayar; ölçülen hiçbir sayı buraya girmez)
+
+    mutating func saglikSec(_ evet: Bool, an: Double) -> [SaatYapilacak] {
+        guard durum.oturum != nil else { return [] }
+        durum.saglik = evet
+        ekle("health", an) { $0.d = evet ? 1 : 0 }
+        return [.kaydet, .titret(.dugme), .gonder]
+    }
+    /// Saatteki izin telefonun bildiğinden farklıysa söylenir ki Profil'deki anahtar boşuna açık görünmesin
+    mutating func izinBildir(_ acik: Bool, an: Double) -> [SaatYapilacak] {
+        let bilinen = durum.kuyruk.last(where: { $0.k == "health" && $0.iz != nil })?.iz ?? durum.plan?.hp ?? 1
+        guard let o = durum.oturum, durum.saglik == true, bilinen != (acik ? 1 : 0) else { return [] }
+        ekle("health", an) { $0.d = 1; $0.iz = acik ? 1 : 0 }
+        durum.oturum?.sonAt = o.sonAt       // kullanıcının işlemi değil
+        return [.kaydet, .gonder]
+    }
+    mutating func saglikKesildi() -> [SaatYapilacak] {
+        guard let o = durum.oturum, o.kesildi != true else { return [] }
+        durum.oturum?.kesildi = true
+        return [.kaydet]
     }
 
     // MARK: Bitirme
@@ -409,6 +473,7 @@ struct SaatCekirdek {
         // iki kanaldan gelen planlar sıra değiştirebilir: az önceki plan yenisinin yerine geçmez. Fark büyükse telefonun saati geri alınmıştır, kabul edilir.
         if let eski = durum.plan, eski.ep == p.ep, p.at < eski.at, eski.at - p.at < 600_000 { return [.kaydet] }
         durum.plan = p
+        if !durum.kuyruk.contains(where: { $0.k == "health" }) { durum.saglik = p.hw }     // saatte verilen cevap telefona ulaşana kadar saatinki geçerlidir
         guard let o = durum.oturum else { return [.kaydet] }
         if p.bitti(o.sid) {                  // antrenman telefonda kaydedildi
             kapat(o.sid)
@@ -455,6 +520,7 @@ struct SaatCekirdek {
         durum.n += 1
         var i = SaatIslem(n: durum.n, k: k, ep: plan.ep, sid: o.sid, day: o.gun, dn: o.dn, st: o.st, at: an)
         doldur(&i)
+        if titrer, let b = i.ends, b > 0 { i.vb = 1; durum.oturum?.soz = b }
         durum.kuyruk.append(i)
         durum.oturum?.sonAt = an
     }

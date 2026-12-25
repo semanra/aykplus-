@@ -47,15 +47,16 @@ struct SetEkrani: View {
         })
     }
 
+    private var altindaKart: Bool { kare.yaptinYazi != nil && !o.kucuk }
     private func icerik(ustYazi: Bool, hedef: Bool, cizgi: Bool, tekSatir: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if cizgi { SetCizgisi(haller: kare.cizgi).padding(.top, 2) }
             Spacer(minLength: 2)
             baslik(ustYazi: ustYazi, notu: hedef, tekSatir: tekSatir)
             Spacer(minLength: 4)
-            DegerSatiri(kare: kare, boy: o.deger, m: model.m) { alan in model.git(.deger(kare.set, alan)) }
+            DegerSatiri(kare: kare, boy: altindaKart ? o.deger * 0.92 : o.deger, m: model.m) { alan in model.git(.deger(kare.set, alan)) }
                 .padding(.horizontal, o.ic)
-            Spacer(minLength: 4)
+            Spacer(minLength: altindaKart ? 8 : 4)       // virgülün kuyruğu karta değmesin
             alt(hedef: hedef)
             Spacer(minLength: 3)
         }
@@ -306,9 +307,11 @@ struct SayacEkrani: View {
                     Spacer(minLength: 5)
                     SureCubugu(oran: hazirlik || hedefMs <= 0 ? 0 : min(1, (an - bas) / hedefMs))
                     Spacer(minLength: 5)
-                    Group {
+                    HStack(spacing: 6) {
                         if hazirlik { Text(m("Hazırlan", "Get ready")).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk) }
                         else if hedefMs > 0 { Bilgi(etiket: m("Hedef", "Goal"), deger: "\(kare.sure ?? "") \(kare.sureBirimi ?? "")") }
+                        Spacer(minLength: 0)
+                        if kardiyo { Nabiz(deger: model.nabiz, m: m) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, o.ic)
                     Spacer(minLength: 4)
@@ -323,6 +326,7 @@ struct SayacEkrani: View {
             .padding(.bottom, o.alt)
         }
     }
+    private var kardiyo: Bool { model.c.bul(kare.set)?.h.kd == "cardio" }
     private var hedefMs: Double {
         guard let b = model.c.bul(kare.set) else { return 0 }
         return b.h.kd == "cardio" ? (b.s.min ?? 0) * 60_000 : (b.s.sec ?? 0) * 1000
@@ -385,6 +389,7 @@ struct DinlenmeEkrani: View {
         HStack(alignment: .bottom, spacing: 6) {
             if let s = model.siradakiYazi { siradaYazisi(s) }
             Spacer(minLength: 0)
+            Nabiz(deger: model.nabiz, m: model.m)
         }
         .padding(.horizontal, o.ic)
         .allowsHitTesting(false)        // "Yaptın"ın dokunma alanı bu satıra taşar

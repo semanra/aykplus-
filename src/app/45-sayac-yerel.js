@@ -53,12 +53,12 @@ async function nativeTimerSync(force = false) {
   if (force) ntLastKey = "zorla";
   if (liveWait()) { ntLastKey = "zorla"; return; }   // v98: önce kilit ekranındaki istekler işlenir
   const running = !!(timer && timer.running && timer.endAt > Date.now());
-  const key = running ? timer.endAt + "|" + timer.label : "";
+  const key = running ? timer.endAt + "|" + timer.label + (timer.watch ? "|saat" : "") : "";
   if (key === ntLastKey) return;
   ntLastKey = key;
   // sayaç durdu / bitti: bildirimi kaldır; teslim edilmişse Bildirim Merkezi'nden de. Sayaç SÜRÜYORSA silinmez: aynı kimlikle
   // kurulan bildirim eskisinin yerine geçer. Önce silinip sonra kurulsaydı iOS arada uygulamayı dondurunca bildirim kaybolurdu (v98).
-  if (P.LN && (!running || !ntSettingOn("restNotify"))) {
+  if (P.LN && (!running || timer.watch || !ntSettingOn("restNotify"))) {   // v99: saat titreyecekse telefonun bildirimi kurulmaz
     try { await P.LN.cancel({ notifications: [{ id: NT_NOTIF_ID }] }); } catch (e) { /* yoksay */ }
     if (!running) { try { await P.LN.removeDeliveredNotifications({ notifications: [{ id: NT_NOTIF_ID }] }); } catch (e) { /* yoksay */ } }
   }
@@ -66,7 +66,7 @@ async function nativeTimerSync(force = false) {
   if (!running || !ntSettingOn("restNotify")) { liveCard(P, true); return; }
   const label = timerLabelText(timer.label);
   ntNextSent = ntNextText();
-  if (P.LN && await ntEnsurePermission(P.LN)) {
+  if (P.LN && !timer.watch && await ntEnsurePermission(P.LN)) {
     if (ntLastKey !== key) return;
     try {
       await P.LN.schedule({ notifications: [{

@@ -2,4 +2,4 @@
 "NSPhotoLibraryAddUsageDescription" = "Antrenman paylaşım kartlarını fotoğraflarına kaydetmek için kullanılır.";
 "NSPhotoLibraryUsageDescription" = "Profil fotoğrafı veya antrenman paylaşım kartı için fotoğraf seçmeye kullanılır. Fotoğraflar telefonunda kalır.";
 "NSHealthShareUsageDescription" = "Bugünkü aktif enerjini İlerleme'de göstermek için kullanılır. Yalnız okunur, kaydedilmez, kalori hedefini değiştirmez.";
-"NSHealthUpdateUsageDescription" = "AYK+ Apple Sağlık'tan yalnız okur, bir şey yazmaz.";
+"NSHealthUpdateUsageDescription" = "iPhone uygulaması Apple Sağlık'a bir şey yazmaz. Antrenmanlarını, sen açarsan, Apple Watch uygulaması yazar.";

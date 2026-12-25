@@ -20,9 +20,16 @@ final class SaatModel: ObservableObject {
     @Published private(set) var diskHatasi = false
     @Published var secilenGun: String?
     @Published var sakin = false                        // Hareketi Azalt veya kısık ekran
+    @Published private(set) var saglikSorusu = false    // "Apple Sağlık'a yazılsın mı?" ekranı
+    @Published private(set) var nabiz: Int?             // yalnız ekranda; hiçbir yere kaydedilmez
 
     private let depo: SaatDepo
     private let baglanti = SaatBaglanti()
+    private let saglik = SaatSaglik()
+    private let bildirim = SaatBildirim()
+    private var bagli = false                           // basla() çağrıldı; ekran görüntüsü örneklerinde Sağlık ve bildirim hiç çalışmaz
+    private var nabizIsi: Task<Void, Never>?
+    private var bosIsi: Task<Void, Never>?
     private var dinlenmeIsi: Task<Void, Never>?
     private var sayacIsi: Task<Void, Never>?
     private var yaziIsi: Task<Void, Never>?
@@ -62,8 +69,16 @@ final class SaatModel: ObservableObject {
         baglanti.planGeldi = { [weak self] p in self?.planGeldi(p) }
         baglanti.durumDegisti = { [weak self] in self?.telefonaGonder(yeniden: true) }
         baglanti.basla()
+        saglik.nabizGeldi = { [weak self] v in self?.nabizYaz(v) }
+        saglik.kaydedilsin = { [weak self] in (self?.c.sayim().yapilan ?? 0) > 0 }
+        saglik.durumDegisti = { [weak self] in self?.habercilerDegisti() }
+        bildirim.izinDegisti = { [weak self] in self?.habercilerDegisti() }
+        bagli = true
+        bildirim.basla()
+        saglik.kurtar()
         tazele()
     }
+    func saglikKurtar() { saglik.kurtar() }
     /// Uygulama ekrana gelince: süre arada bitmiş olabilir
     func tazele() {
         if !hazir {
@@ -75,6 +90,8 @@ final class SaatModel: ObservableObject {
         sayacKur()
         telefonaGonder(yeniden: true)
         unutulduMu()
+        if bagli { bildirim.izneBak(); izniSoyle() }
+        saglikEsitle()
     }
     private func telefonaGonder(yeniden: Bool = false) { if hazir { baglanti.gonder(c.durum, yeniden: yeniden) } }
 
@@ -82,6 +99,7 @@ final class SaatModel: ObservableObject {
         diskiOku()
         let once = ozetKaresi(kaydedildi: true)
         yap(canli: Canli.soluk) { $0.planGeldi(p, an: self.an) }
+        haberEsitle()       // dinlenme telefonda başlamış veya uzatılmış olabilir
         if telefondaBitti {
             telefondaBitti = false
             ozet = once.map { var o = $0; o.telefonda = true; return o }
@@ -96,11 +114,12 @@ final class SaatModel: ObservableObject {
         let isaret = c.hareketler().flatMap { $0.sets }.compactMap { $0.d == 1 ? $0.at : nil }.max() ?? 0
         return max(max(o.sonAt, o.st, o.bitis), max(isaret, acilis))
     }
+    private static let unutma: Double = 20 * 60_000
     /// 20 dakikadır işlem yoksa bir kez sorulur; süren kardiyo ve süreli set sayılmaz
     private func unutulduMu() {
         guard c.durum.oturum != nil, c.sayac == nil else { return }
         let son = sonIslem
-        guard an - son > 20 * 60_000, sorulan != son else { return }
+        guard an - son > Self.unutma, sorulan != son else { return }
         sorulan = son
         yer = .bitir
     }
@@ -112,6 +131,7 @@ final class SaatModel: ObservableObject {
     private func yap(canli: Animation? = nil, _ islem: (inout SaatCekirdek) -> [SaatYapilacak]) -> Bool {
         guard hazir else { return false }
         var yeni = c
+        yeni.titrer = titrer
         let isler = islem(&yeni)
         guard !isler.isEmpty else { return false }
         if isler.contains(.kaydet) {
@@ -122,8 +142,12 @@ final class SaatModel: ObservableObject {
             }
             diskHatasi = false
         }
-        let eskiSayac = c.sayac
+        let eskiSayac = c.sayac, onceki = c
         withAnimation(sakin ? Canli.soluk : canli ?? Canli.gecis) { c = yeni }
+        if onceki.durum.oturum != nil, c.durum.oturum == nil {
+            saglikSorusu = false
+            saglik.bitir(an: onceki.bitisAni(an: an), kaydet: onceki.sayim().yapilan > 0)
+        }
         if c.sayac != eskiSayac { sayacKur() }      // biten, atlanan veya telefonda kapanan sayaç sonradan titremesin
         for i in isler {
             switch i {
@@ -134,6 +158,7 @@ final class SaatModel: ObservableObject {
             case .telefondaBitti: telefondaBitti = true
             }
         }
+        saglikEsitle()
         return true
     }
     private func titret(_ t: SaatTitresim) {
@@ -152,8 +177,10 @@ final class SaatModel: ObservableObject {
 
     func antrenmanBaslat(_ gun: String) {
         guard !korumada else { return }
-        yap { $0.basla(gun, an: self.an) }
         acilis = an
+        yap { $0.basla(gun, an: self.an) }
+        haberEsitle()       // telefonda süren dinlenmeye katılmış olabilir
+        saglikSor()
         koru()
         ozet = nil
         secilenGun = nil
@@ -199,7 +226,7 @@ final class SaatModel: ObservableObject {
     func dinlenmeUzat() { if !korumada { yap { $0.dinlenmeUzat(an: self.an) } } }
     func dinlenmeAtla() { if !korumada { yap(canli: Canli.alttan) { $0.dinlenmeAtla(an: self.an) } } }
     func zorluk(_ set: String, _ e: Int) { yap { $0.zorluk(set, e, an: self.an) } }
-    func hareketeGec(_ x: String) { yap { $0.gec(x) }; git(.akis) }
+    func hareketeGec(_ x: String) { yap { $0.gec(x, an: self.an) }; git(.akis) }
     func setEkle(_ x: String, isinma: Bool) { yap { $0.setEkle(x, isinma: isinma, an: self.an) } }
     func setiAtla() {
         guard let y = c.siradaki() else { return }
@@ -228,7 +255,104 @@ final class SaatModel: ObservableObject {
     func ozetiKapat() { if !korumada { koru(); ozetiSil() } }
     private func ozetiSil() { withAnimation(sakin ? Canli.soluk : Canli.gecis) { ozet = nil } }
 
-    // MARK: Zamanlayıcılar (uygulama açıkken; kapalıyken haber verme 7. adımda)
+    // MARK: Apple Sağlık ve haber verme
+
+    /// Bilek aşağıdayken de haber verebilecek miyiz? Hayırsa telefon kendi bildirimini kurar
+    private var titrer: Bool { saglik.calisiyor || bildirim.izinli }
+
+    /// Antrenman başlayınca: cevap yoksa bir kez sorulur. Antrenman o sırada çoktan başlamıştır, cevap beklemez.
+    private func saglikSor() {
+        guard bagli, c.durum.oturum != nil else { return }
+        if saglik.izin == .yok || c.durum.saglik == false { bildirimIzni(); return }
+        if c.durum.saglik == nil { saglikSorusu = true; return }
+        izinAl()
+    }
+    func saglikCevap(_ evet: Bool) {
+        guard !korumada else { return }
+        koru()
+        yap { $0.saglikSec(evet, an: self.an) }
+        withAnimation(sakin ? Canli.soluk : Canli.gecis) { saglikSorusu = false }
+        guard bagli else { return }
+        if evet { izinAl() } else { bildirimIzni() }
+    }
+    private func izinAl() {
+        Task { [weak self] in
+            guard let self else { return }
+            if self.saglik.izin == .sorulmadi { await self.saglik.izinIste() }
+            self.izniSoyle()
+            if self.saglik.izin != .acik { self.bildirimIzni() }
+            self.saglikEsitle()
+        }
+    }
+    private func izniSoyle() {
+        let i = saglik.izin
+        if i == .acik || i == .kapali { yap { $0.izinBildir(i == .acik, an: self.an) } }
+    }
+    private var arkada: Bool { WKApplication.shared().applicationState == .background }
+    private func bildirimIzni() { if bagli, !arkada { bildirim.izinIste() } }
+    /// Dinlenmenin sonunu kim haber verecek: saatin durumu değiştiyse telefona söylenir
+    private func haberEsitle() {
+        guard bagli, saglik.hazir, bildirim.bilindi else { return }
+        yap { $0.haberEsitle(an: self.an) }
+    }
+    /// Kesilen oturum antrenmanın kaydına yazılır: uygulama kapanıp açılsa da öteki uygulamanın antrenmanı yarıda kesilmez
+    private func kesilmeyiYaz() {
+        guard saglik.kesildi else { return }
+        yap { $0.saglikKesildi() }
+        if c.durum.oturum?.kesildi ?? true { saglik.kesildi = false }
+    }
+    /// Sağlık oturumu antrenmanı izler: 20 dk işlem yoksa son setin saatinde kapanır, sonraki işlemle yenisi açılır
+    private func saglikEsitle() {
+        bosIsi?.cancel()
+        guard bagli, hazir, saglik.hazir else { return }
+        guard let o = c.durum.oturum else {     // çökmeden sonra bulunan oturumun antrenmanı bu arada bitmiş
+            if saglik.calisiyor { saglik.bitir(an: an, kaydet: saglik.sid.map { c.durum.biten.contains($0) } ?? false) }
+            nabiz = nil
+            saglik.kesildi = false
+            return
+        }
+        let son = c.sayac.map { $0.bas + 3 * 3_600_000 } ?? sonIslem + Self.unutma      // açık unutulan kardiyo pili bitirmesin
+        if saglik.calisiyor {
+            if c.durum.saglik == false { saglik.bitir(an: an, kaydet: false) }
+            else if an >= son { saglik.bitir(an: c.sonSet ?? an, kaydet: c.sayim().yapilan > 0) }
+        } else if an < son, c.durum.saglik == true, !saglik.kesildi, o.kesildi != true, !arkada {      // arka planda oturum açılamaz, ekrana gelince açılır
+            saglik.basla(sid: o.sid, tur: c.saglikTuru(), an: an)
+            kesilmeyiYaz()
+        }
+        guard saglik.calisiyor else {
+            nabiz = nil
+            if c.durum.saglik == false || o.kesildi == true { bildirimIzni() }     // bilek aşağıdayken tek haber yolu artık bildirim
+            return
+        }
+        let bekle = Int64(max(0, son - an)) + 1000
+        bosIsi = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(bekle))
+            guard !Task.isCancelled else { return }
+            self?.unutulduMu()
+            self?.saglikEsitle()
+        }
+    }
+    /// Oturum açıldı / kesildi veya bildirim izni değişti: kurulu haberler yeni duruma göre yeniden kurulur
+    private func habercilerDegisti() {
+        guard hazir else { return }
+        kesilmeyiYaz()
+        saglikEsitle()
+        haberEsitle()
+        dinlenmeKur()
+        sayacKur()
+    }
+    private func nabizYaz(_ v: Int) {
+        nabiz = v
+        nabizIsi?.cancel()
+        nabizIsi = Task { [weak self] in        // ölçüm kesildiyse eski sayı ekranda kalmaz
+            try? await Task.sleep(for: .seconds(30))
+            guard !Task.isCancelled else { return }
+            self?.nabiz = nil
+        }
+    }
+
+    // MARK: Zamanlayıcılar
+
 
     private func dinlenmeKur(_ canli: Animation? = nil) {
         dinlenmeIsi?.cancel()
@@ -236,7 +360,9 @@ final class SaatModel: ObservableObject {
         let suruyor = bitis > an
         if suruyor { bittiYazisi = false }
         if dinleniyor != suruyor { withAnimation(sakin ? Canli.soluk : canli ?? Canli.gecis) { dinleniyor = suruyor } }
-        guard suruyor else { return }
+        guard suruyor else { if bagli { bildirim.iptal(.dinlenme) }; return }
+        // Yedek haber: önce saat kendisi titreşir ve bunu iptal eder. Oturum yokken uygulama durmuş olabilir, beklenmez.
+        if bagli { bildirim.kur(.dinlenme, an: bitis + (saglik.calisiyor ? 3000 : 1000), baslik: m("Dinlenme bitti", "Rest over"), govde: siradakiYazi.map { m("Sırada", "Next") + " " + $0 } ?? "") }
         let uzun = bitis - bas >= 59_000
         dinlenmeIsi = Task { [weak self] in
             guard let simdi = self?.an else { return }
@@ -252,7 +378,10 @@ final class SaatModel: ObservableObject {
         }
     }
     private func dinlenmeBitti(_ bitis: Double) {
-        if an - bitis < 3000 { WKInterfaceDevice.current().play(.notification) }    // uygulama durduysa geç titremez
+        if an - bitis < 2500 {      // uygulama durduysa geç titremez, haberi bildirim vermiştir
+            WKInterfaceDevice.current().play(.notification)
+            if bagli { bildirim.iptal(.dinlenme) }
+        }
         bittiYazisi = true
         if yer == .akis { koru() }          // tam o anda "Atla"ya basan, gelen ekranda seti tamamlamasın
         withAnimation(sakin ? Canli.soluk : Canli.alttan) { dinleniyor = false }
@@ -266,19 +395,22 @@ final class SaatModel: ObservableObject {
     /// Süreli set: hazırlık bitince ve hedefe varınca birer titreşim. Kardiyoda yalnız hedefte.
     private func sayacKur() {
         sayacIsi?.cancel()
-        guard let s = c.sayac, let b = c.bul(s.s) else { return }
+        guard let s = c.sayac, let b = c.bul(s.s) else { if bagli { bildirim.iptal(.sayac) }; return }
         let hedef = b.h.kd == "cardio" ? (b.s.min ?? 0) * 60_000 : (b.s.sec ?? 0) * 1000
         var anlar: [(Double, WKHapticType)] = []
         if b.h.kd == "time" { anlar.append((s.bas, .start)) }
         if hedef > 0 { anlar.append((s.bas + hedef, .notification)) }
+        if bagli { bildirim.kur(.sayac, an: hedef > 0 ? s.bas + hedef + (saglik.calisiyor ? 3000 : 1000) : 0, baslik: m("Süre doldu", "Time's up"), govde: b.h.ad) }
         let sirali = anlar
         sayacIsi = Task { [weak self] in
             for (ne, tur) in sirali {
                 guard let simdi = self?.an else { return }
                 if ne <= simdi { continue }
                 try? await Task.sleep(for: .milliseconds(Int64(ne - simdi)))
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, let sonra = self?.an else { return }
+                if sonra - ne >= 2500 { continue }
                 WKInterfaceDevice.current().play(tur)
+                if tur == .notification, self?.bagli == true { self?.bildirim.iptal(.sayac) }
             }
         }
     }
@@ -309,6 +441,7 @@ struct SetKare: Equatable {
     var bitti = false
 }
 struct OzetKare: Equatable {
+    struct Rekor: Equatable { var ad: String; var deger: String }
     var gun: String
     var set: Int
     var toplam: Int
@@ -316,7 +449,7 @@ struct OzetKare: Equatable {
     var tonaj: Double                   // gösterim biriminde
     var birim: String
     var kardiyo: Double
-    var rekor: [String]
+    var rekor: [Rekor]
     var kaydedildi: Bool
     var telefonda = false
 }
@@ -389,7 +522,7 @@ extension SaatModel {
         let s = c.sayim(), yz = yazi, t = c.tonaj(), sure = c.dakika(an: an)
         return OzetKare(gun: o.dn, set: s.yapilan, toplam: s.toplam, dakika: Int(sure.rounded()),
                         tonaj: yz.lb ? t / SaatYazi.lbKg : t, birim: yz.birim, kardiyo: c.kardiyoDakikasi().rounded(),
-                        rekor: c.rekorlar().map { "\($0.h.ad) \(yz.set($0.h, $0.s))" }, kaydedildi: kaydedildi)
+                        rekor: c.rekorlar().map { .init(ad: $0.h.ad, deger: yz.set($0.h, $0.s)) }, kaydedildi: kaydedildi)
     }
 }
 
@@ -406,5 +539,6 @@ extension SaatModel {
         sayacKur()
     }
     func ornekBitti() { bittiYazisi = true }
+    func ornekSaglik(soru: Bool, nabiz n: Int?) { saglikSorusu = soru; nabiz = n }
 }
 #endif

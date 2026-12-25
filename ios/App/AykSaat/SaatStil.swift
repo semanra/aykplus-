@@ -55,6 +55,7 @@ enum Renk {
     static let kart = AykStyle.hex(0x1B1B1E), satir = AykStyle.hex(0x17171A), koyu = AykStyle.elev, bos = AykStyle.hex(0x2E2E33)
     static let soluk = AykStyle.muted, silik = AykStyle.hex(0x8B8B93), acik = AykStyle.hex(0xD4D4D8)
     static let kisikYazi = AykStyle.hex(0xA9A9B1), kisikSilik = AykStyle.hex(0x7C7C84), kisikCizgi = AykStyle.hex(0x3A3A40)
+    static let nabiz = AykStyle.hex(0xFF4D57)
     static let zorluk = [AykStyle.hex(0x4ADE80), AykStyle.hex(0x1FD1C1), AykStyle.hex(0xFBBF24), AykStyle.hex(0xFF7A7F)]
 }
 
@@ -266,6 +267,24 @@ struct Bilgi: View {
                 BilgiYazisi(etiket: etiket, deger: deger)
                 BilgiYazisi(etiket: etiket, deger: deger, simge: simge)
             }
+        }
+    }
+}
+/// Kırmızı kalp ve sayı: yalnız dinlenme ve kardiyoda. Yorum yazılmaz ("hazırsın" gibi); kısık ekranda ve ölçüm yokken görünmez
+struct Nabiz: View {
+    let deger: Int?
+    let m: SaatMetin
+    @Environment(\.olcu) private var o
+    @Environment(\.isLuminanceReduced) private var kisik
+    var body: some View {
+        if let deger, !kisik {
+            HStack(spacing: 3) {
+                Image(systemName: "heart.fill").font(.system(size: o.bilgi - 2)).foregroundStyle(Renk.nabiz)
+                Text(String(deger)).font(.system(size: o.bilgi, weight: .semibold)).monospacedDigit().foregroundStyle(Color.white)
+            }
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(m("Nabız \(deger)", "Heart rate \(deger)"))
         }
     }
 }

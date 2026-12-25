@@ -7,6 +7,7 @@
 //  • Telefonda başka gün sürüyorsa saatin antrenmanı programa ✓ koymaz, kendi köşesinde bekler (wait), bitince ayrı kayıt olur.
 // state.watch = { ep: kayıt kimliği (yedekten dönünce yenilenir), seen: [{ w, n }], open: { sid, al, day, st, fin } | null,
 //   done: [{ sid, al, id: kayıt, v: [[set, değer, değer anı, kayıttaki sırası, işaret anı]] }], wait: [{ sid, day, dn, st, end, old, sets }], box: [set + sid, day, dn, log, was],
+//   hw: antrenman Apple Sağlık'a yazılsın mı (yok = saatte henüz sorulmadı), perm: 0 = saatte izin kapalı, last: saatten son haberin anı,
 //   same: [[birleşen kimlik, asıl kimlik]]: iki cihazda ayrı başlatılıp birleşen antrenman; istek girişte asıl kimliğe çevrilir,
 //   no: [[set, işaret anı]]: kullanıcının sildiği / ✓'sini kaldırdığı İŞARETİN kendisi. Yalnız o işaret geri gelmez; aynı setin başka işareti
 //   (yeniden yapıldı, başka antrenman, henüz görülmemiş) gelir ya da sorulur. Telefonun saatiyle karşılaştırılmaz. }
@@ -84,6 +85,9 @@ function normWatch(w) {
   });
   const same = (Array.isArray(w.same) ? w.same : []).filter(x => Array.isArray(x) && watchIdOk(x[0]) && watchIdOk(x[1]) && x[0] !== x[1]).map(x => [x[0], x[1]]).slice(-40);
   if (same.length) out.same = same;
+  if (typeof w.hw === "boolean") out.hw = w.hw;
+  if (w.perm === 0) out.perm = 0;
+  if (watchTs(w.last)) out.last = watchTs(w.last);
   out.wait = out.wait.slice(-30); out.box = out.box.slice(-300);
   return out;
 }
@@ -108,6 +112,7 @@ function woIds() {
 function watchUndo(w) {
   if (!w) return;
   if (!state.watch) { state.watch = w; return; }
+  if (w.ep === state.watch.ep) ["hw", "perm", "last"].forEach(k => { if (w[k] === undefined) delete state.watch[k]; else state.watch[k] = w[k]; });   // saat ayarı antrenman değildir, geri alınmaz (yedeğe dönüş geri alınıyorsa asıl kaydınki kalır)
   w.seen.forEach(x => { const y = state.watch.seen.find(z => z.w === x.w); if (!y) state.watch.seen.push(x); else y.n = Math.max(y.n, x.n); });   // işlenen istek yeniden işlenmez
   if (!state.watch.open && w.open && w.ep === state.watch.ep && !watchDone(w.open.sid)) state.watch.open = w.open;
 }
@@ -457,7 +462,7 @@ function watchOne(op) {   // kaydedilen antrenmanın sırası veya -1
 // list: [{ w, ep, first, n, k, sid, day, dn, st, at, … }]. Aynı işlem ikinci kez gelirse atlanır; arada eksik varsa beklenir.
 function watchApply(list) {
   const W = watchSt(), box0 = W.box.length + W.wait.length;
-  let any = false, rest = null, li = -1;
+  let any = false, rest = null, buzz = 0, hush = true, li = -1;   // hush false: saat artık haber veremiyor (söyledi veya antrenmandan çıktı), telefon devralır
   watchPromote();
   list.forEach(e => {
     if (!isObj(e) || !watchIdOk(e.w)) return;
@@ -468,16 +473,19 @@ function watchApply(list) {
     if (first > q.n + 1) q.n = Math.min(first, n) - 1;    // kuyruğun başı ileride: aradaki eksikler zaten işlenmişti (yedekten dönüş), artık gelmez
     if (n !== q.n + 1) return;                            // eksik paket: saat hepsini yeniden gönderir
     // eski bir "Geri al" saatten gelen seti silmesin; dinlenme / atlama kaydı değiştirmez, düğme durur
-    const quiet = e.k === "rest" || e.k === "skip";
-    if (quiet) undoKeep(() => { q.n = n; }); else { undoForget(); q.n = n; }
+    const quiet = ["rest", "skip", "buzz", "health"].includes(e.k), when = watchTs(e.at);
+    if (quiet) undoKeep(() => { q.n = n; if (when > num(W.last)) W.last = when; if (e.k === "health") watchHealthOp(e); }); else { undoForget(); q.n = n; if (when > num(W.last)) W.last = when; }
     any = true;
+    if (e.k === "health") return;
+    if (e.k === "buzz") { hush = e.d !== 0; buzz = hush ? num(e.ends, 0) : 0; return; }
     const at = watchTs(e.at) || Date.now(), op = { ...e, k: String(e.k), at, st: Math.min(watchTs(e.st) || at, at), day: watchTxt(e.day, 80), dn: watchTxt(e.dn, 60) };
     if (!watchIdOk(op.sid)) return;
     op.sid = watchRoot(op.sid);
     try {
       const r = watchOne(op);
       if (r >= 0) li = r;
-      if ((op.k === "set" && op.d !== undefined) || op.k === "rest") rest = op;
+      if ((op.k === "set" && op.d !== undefined) || op.k === "rest") { rest = op; hush = true; buzz = 0; }
+      if (op.k === "leave") { hush = false; buzz = 0; }
     } catch (err) {   // bir bozuk işlem kuyruğu kilitlemesin; yapılan set yine de kaybolmaz
       diagLog("saat", err);
       const it = op.k === "set" ? watchItem(op) : null;
@@ -489,10 +497,13 @@ function watchApply(list) {
   const o = watchOpen();
   if (rest && o && watchHas(o, rest.sid)) {   // dinlenme saatte başladı: telefon aynı anı gösterir
     const ends = num(rest.ends, 0), p = watchFind(watchItem(rest) || {}, o.day);
-    if (ends > Date.now() && ends - Date.now() <= 3600000) timerAdopt(ends, p ? "Dinlenme • " + p.ex.name : String(timer.label || "Dinlenme"));
+    if (ends > Date.now() && ends - Date.now() <= 3600000) timerAdopt(ends, p ? "Dinlenme • " + p.ex.name : String(timer.label || "Dinlenme"), rest.vb === 1);
     else if (timer.running && String(timer.label).startsWith("Dinlenme")) stopTimer();
   }
+  if (buzz && timer.running && Math.abs(timer.endAt - buzz) < 1500) { timer.watch = true; timerPersist(); }   // dinlenme telefonda başlamıştı, saat "ben titreyeceğim" dedi
+  if (!hush && timer.watch) { timer.watch = false; timerPersist(); }
   watchDraw();
+  healthUI();
   const log = li >= 0 && state.workoutLogs[li];
   if (log) toast(t("Saatte yaptığın antrenman kaydedildi: {x}", { x: dayNameOnly(log.dayName) + " · " + tn(num(log.sets), "{n} set") }));
   else if (W.box.length + W.wait.filter(x => x.old).length > box0) toast(t("Saatten gelen bir setin yeri bulunamadı. Antrenman sekmesinde seni bekliyor."));
@@ -637,12 +648,42 @@ function watchBoxLog(b, D, logId) {
   return true;
 }
 
+// ---- Profil → Veri ve yedekleme: saat ve Apple Sağlık satırları -------------
+// Saatin haberi: d = saatte verilen cevap, iz = 0 saatte Sağlık izni kapalı. Ölçülen hiçbir sayı gelmez.
+function watchHealthOp(e) {
+  const W = watchSt();
+  if (e.d === 0 || e.d === 1) W.hw = e.d === 1;
+  if (e.iz === 0) W.perm = 0; else if (e.iz === 1) delete W.perm;
+}
+function watchHealthSet(on) {
+  undoKeep(() => { const W = watchSt(); W.hw = on === true; });   // izin bilgisi kalır: yeniden açılınca uyarı da gelir
+  saveState(); healthUI(); watchSoon();
+}
+function watchHealthUI() {
+  const W = state.watch || {}, on = watchOn && W.hw === true;
+  $("pfWatchRow").classList.toggle("hidden", !watchOn);
+  $("pfWatchHealth").classList.toggle("hidden", !watchOn);
+  $("pfWatchInfo").textContent = t("Saatte yüklü") + (W.last ? " · " + t("son bilgi {x}", { x: watchWhen(W.last) }) : "");
+  $("setWatchHealth").checked = on;
+  $("pfWatchNote").classList.toggle("hidden", !on);
+  $("pfWatchPerm").classList.toggle("hidden", !(on && W.perm === 0));
+}
+
 // ---- köprü: saate giden plan -----------------------------------------------
 // Bütün günler gider ki telefonsuz ikinci antrenman da yapılabilsin. Besin, vücut kilosu, ölçü ve Sağlık bilgisi GİTMEZ;
 // geçmişten yalnız her setin bir önceki değeri gider. Boş alan yazılmaz (saatte hepsi isteğe bağlıdır, SaatPlan.swift).
+// Apple Sağlık'taki antrenman türü (saat karar verir: SaatCekirdek.saglikTuru). Bilinmeyen kardiyo boş kalır, "karışık kardiyo" olur
+const WATCH_CARDIO = [["walk", /walk|yürüyüş|yürüme/], ["bike", /bike|bisiklet|cycl|spinning/], ["row", /\brow|kürek/], ["elliptical", /ellipt|eliptik/], ["stairs", /stair|merdiven|step ?mill/], ["rope", /\brope|ip atlama/], ["run", /run|koşu|treadmill|jog/]];
+function watchType(ex) {
+  if (ex.kind !== "cardio") return muscleOf(ex) === "Karın" ? "core" : "";
+  const n = String(ex.name || "").toLocaleLowerCase("tr").replace(/ı/g, "i"), k = WATCH_CARDIO.find(([, re]) => re.test(n));
+  return k ? k[0] : "";
+}
 function watchExInfo(ex) {
   const o = {}, nt = exNote(ex.name).split("\n")[0].trim().slice(0, 80);
   if (nt) o.nt = nt;
+  const tu = watchType(ex);
+  if (tu) o.tu = tu;
   if (ex.kind !== "weight") return o;
   const r = parseRepRange(ex), lv = levelListOf(ex), sg = overloadSuggestion(ex);
   if (r && r.hi > 0) o.gl = r.lo === r.hi ? String(r.lo) : r.lo + "–" + r.hi;
@@ -667,7 +708,7 @@ function watchPlan() {
   undoKeep(() => { watchSt(); watchOpenEnsure(); });
   const o = watchOpen(), W = watchSt(), next = nextDayIdx();
   const p = {
-    v: 1, ep: W.ep, at: Date.now(), ack: W.seen.map(x => ({ w: x.w, n: x.n })), lang: curLang(), lb: isImperial(),
+    v: 1, ep: W.ep, at: Date.now(), ack: W.seen.map(x => ({ w: x.w, n: x.n })), lang: curLang(), lb: isImperial(), ...(typeof W.hw === "boolean" ? { hw: W.hw } : {}), ...(W.perm === 0 ? { hp: 0 } : {}),
     next: String((state.workoutDays[next == null ? state.activeWorkoutDayIdx : next] || {}).id || ""),
     open: o ? { sid: o.sid, al: o.al, day: o.day, st: o.st, ends: timer.running && String(timer.label).startsWith("Dinlenme") ? timer.endAt : 0 } : null,
     done: W.done.slice(-20).map(d => [d.sid, ...d.al]),
@@ -711,7 +752,7 @@ function watchAcks(list) { return [...new Set(list.map(e => e.w))].filter(watchI
 async function watchInit() {
   const P = watchPlugin();
   if (!P) return;
-  const look = async () => { try { const r = P.status ? await P.status() : null; watchOn = !!(r && r.installed); } catch (e) { watchOn = false; } if (watchOn) watchSoon(); };
+  const look = async () => { try { const r = P.status ? await P.status() : null; watchOn = !!(r && r.installed); } catch (e) { watchOn = false; } healthUI(); if (watchOn) watchSoon(); };
   try { if (P.addListener) P.addListener("watch", () => { look(); liveTake(); }); } catch (e) { /* yoksay */ }
   await look();
 }

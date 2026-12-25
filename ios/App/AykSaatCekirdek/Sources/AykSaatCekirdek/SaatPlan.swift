@@ -31,6 +31,7 @@ struct SaatHareket: Codable, Equatable {
     var lv: [Double]?           // makinenin kademeleri (kg), programdaki kilonun çevresi; dışına çıkınca st
     var sg: Oneri?              // koç önerisi
     var bw: Int?                // 1 = vücut ağırlığıyla yapılabilir (0 kg "Vücut" yazılır)
+    var tu: String?             // Apple Sağlık'taki tür: karın hareketi "core"; kardiyoda run | walk | bike | row | elliptical | stairs | rope
     var e1: Double?             // geçmişteki en iyi 1 tekrar tahmini; geçmişi olmayan harekette yok (rekor sayılmaz)
     var sets: [SaatSet] = []
 
@@ -60,6 +61,8 @@ struct SaatPlan: Codable, Equatable {
     var ack: [Onay] = []
     var lang: String?
     var lb: Bool?
+    var hw: Bool?               // antrenman Apple Sağlık'a yazılsın mı; yok = henüz sorulmadı
+    var hp: Int?                // telefonun bildiği Sağlık izni: 0 = saatte kapalı
     var next: String?
     var open: Acik?
     var done: [[String]] = []   // telefonda kaydedilmiş antrenmanların kimlikleri

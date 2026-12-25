@@ -1950,13 +1950,26 @@
         <div class="pf-sec space-y-6" data-pf-sec="data">
         <!-- v98: Apple Sağlık (59-saglik.js; yalnız iPhone uygulaması, Sağlık olan cihazda) -->
         <section id="pfHealth" class="hidden space-y-2.5" aria-labelledby="pfHHealth">
-          <div id="pfHHealth" class="t-label !normal-case" data-t="Apple Sağlık">Apple Sağlık</div>
-          <div class="t-card rounded-[22px] overflow-hidden" data-pf-row>
+          <div id="pfHHealth" class="t-label !normal-case"></div>
+          <!-- v99: saat satırları (62-saat.js watchHealthUI; yalnız AYK+ saatte yüklüyse) -->
+          <div id="pfWatchRow" class="hidden t-card rounded-[22px] flex items-center gap-3 min-h-[60px] px-4 py-3" data-pf-row>
+            <span class="min-w-0 flex-1"><span class="block text-[15px] font-semibold text-[var(--t-text)]">Apple Watch</span><span id="pfWatchInfo" class="block text-[13px] text-[var(--t-dim)]"></span></span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[var(--t-acc-text)]" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </div>
+          <div id="pfWatchHealth" class="hidden t-card rounded-[22px] overflow-hidden" data-pf-row>
+            <label class="flex items-center justify-between gap-3 min-h-[60px] px-4 py-3">
+              <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Antrenmanları Sağlık'a yaz">Antrenmanları Sağlık'a yaz</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Nabzını ölçer, dinlenirken gösterir.">Nabzını ölçer, dinlenirken gösterir.</span></span>
+              <input id="setWatchHealth" type="checkbox" role="switch" class="t-sw" onchange="watchHealthSet(this.checked)" />
+            </label>
+            <p id="pfWatchPerm" class="hidden text-[13px] leading-snug text-[var(--t-text)] px-4 py-3 border-t border-[var(--t-line)]" data-t="Saatte izin kapalı, antrenmanların yazılmıyor. Açmak için: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.">Saatte izin kapalı, antrenmanların yazılmıyor. Açmak için: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.</p>
+            <p id="pfWatchNote" class="hidden text-[13px] leading-snug text-[var(--t-dim)] px-4 py-3 border-t border-[var(--t-line)]" data-t="Süre dinlenmeleri de içerir. Kalori saatin tahminidir, kuvvet antrenmanında belirgin şaşabilir; AYK+ hedefini değiştirmez. AYK+'da sildiğin antrenman Sağlık'ta kalır.">Süre dinlenmeleri de içerir. Kalori saatin tahminidir, kuvvet antrenmanında belirgin şaşabilir; AYK+ hedefini değiştirmez. AYK+'da sildiğin antrenman Sağlık'ta kalır.</p>
+          </div>
+          <div id="pfHealthEnergy" class="t-card rounded-[22px] overflow-hidden" data-pf-row>
             <label class="flex items-center justify-between gap-3 min-h-[60px] px-4 py-3">
               <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Aktif enerjiyi göster">Aktif enerjiyi göster</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Apple Sağlık'taki bugünkü aktif enerjini İlerleme'de gösterir. Kalori hedefin değişmez.">Apple Sağlık'taki bugünkü aktif enerjini İlerleme'de gösterir. Kalori hedefin değişmez.</span></span>
               <input id="setHealth" type="checkbox" role="switch" class="t-sw" />
             </label>
-            <p id="pfHealthNote" class="hidden text-[13px] leading-snug text-[var(--t-dim)] px-4 py-3 border-t border-[var(--t-line)]" data-t="Yalnız okur, Apple Sağlık'a bir şey yazmaz. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.">Yalnız okur, Apple Sağlık'a bir şey yazmaz. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.</p>
+            <p id="pfHealthNote" class="hidden text-[13px] leading-snug text-[var(--t-dim)] px-4 py-3 border-t border-[var(--t-line)]" data-t="Bu sayı yalnız okunur, kaydedilmez. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.">Bu sayı yalnız okunur, kaydedilmez. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.</p>
           </div>
         </section>
         <section class="space-y-2.5" aria-labelledby="pfH6">

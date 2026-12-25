@@ -25,6 +25,7 @@ try:
     b = getattr(p, eng).launch(); c = b.new_context(viewport={"width": 390, "height": 844}, locale="tr-TR"); c.add_init_script(FAKE); c.add_init_script(TEST_INIT)
     pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(f"http://localhost:{PORT}/index.html"); pg.wait_for_function("window.aykBooted === true")
     done = lambda v: pg.wait_for_function("v => { const e = document.querySelector('#pHealth .t-display'); return e && e.textContent === v && !Object.values(animNums).some(x => x.raf); }", arg=v, timeout=5000)
+    pg.evaluate("() => new Promise(r => { let n = 0; const f = () => ++n < 5 ? requestAnimationFrame(f) : r(); f(); })")   # Chromium'un ilk karesi 1 sn gecikebilir, animasyon o arada biterdi
     pg.evaluate(WATCH); pg.evaluate("() => { window.AYK_NO_ANIM = false; state.settings.healthEnergy = true; switchTab('progress'); }"); done("1.412"); pg.wait_for_timeout(100)
     v = pg.evaluate(NUM); check(len(v) >= 3 and v == sorted(v) and v[-1] == 1412, "sayı gelince sayarak artar: " + str(v[:4]) + " … " + str(v[-1:]))
     pg.evaluate("() => { __v.length = 0; for (let i = 0; i < 3; i++) renderAll(); }"); pg.wait_for_timeout(300); check(pg.evaluate("__v") in ([], ["1.412"]), "yeniden çizimde oynamaz")

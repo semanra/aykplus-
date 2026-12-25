@@ -91,7 +91,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Used to show today's active energy in Progress. Read only; it is not saved and does not change your calorie target.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>AYK+ only reads from Apple Health; it does not write anything.</string>
+	<string>The iPhone app does not write to Apple Health. If you turn it on, the Apple Watch app saves your workouts.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Used to save your workout share cards to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

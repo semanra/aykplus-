@@ -356,6 +356,11 @@ Object.assign(EN, {
   "Apple Sağlık": "Apple Health", "Aktif enerjiyi göster": "Show active energy", "Aktif enerji": "Active energy",
   "Bugün · Apple Sağlık": "Today · Apple Health", "Henüz veri yok": "No data yet",
   "Apple Sağlık'taki bugünkü aktif enerjini İlerleme'de gösterir. Kalori hedefin değişmez.": "Shows today's active energy from Apple Health in Progress. Your calorie target doesn't change.",
-  "Yalnız okur, Apple Sağlık'a bir şey yazmaz. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.": "Read-only: never writes to Apple Health. If no number appears, go to iPhone Settings → Privacy & Security → Health → AYK+.",
+  "Bu sayı yalnız okunur, kaydedilmez. Sayı görünmüyorsa: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.": "This number is only read, never saved. If no number appears, go to iPhone Settings → Privacy & Security → Health → AYK+.",
+  // v99: Apple Watch satırları
+  "Apple Watch ve Apple Sağlık": "Apple Watch and Apple Health", "Saatte yüklü": "Installed on your watch", "son bilgi {x}": "last update {x}",
+  "Antrenmanları Sağlık'a yaz": "Save workouts to Health", "Nabzını ölçer, dinlenirken gösterir.": "Measures your heart rate and shows it while you rest.",
+  "Saatte izin kapalı, antrenmanların yazılmıyor. Açmak için: iPhone Ayarlar → Gizlilik ve Güvenlik → Sağlık → AYK+.": "Access is off on your watch, so workouts aren't being saved. To turn it on, go to iPhone Settings → Privacy & Security → Health → AYK+.",
+  "Süre dinlenmeleri de içerir. Kalori saatin tahminidir, kuvvet antrenmanında belirgin şaşabilir; AYK+ hedefini değiştirmez. AYK+'da sildiğin antrenman Sağlık'ta kalır.": "Duration includes rest. Calories are your watch's estimate and can be well off for strength training; they don't change your AYK+ calorie target. Workouts you delete in AYK+ stay in Health.",
   "Apple Sağlık açılamadı. Biraz sonra yeniden dene.": "Couldn't open Apple Health. Try again in a moment."
 });

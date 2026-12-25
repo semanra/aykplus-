@@ -51,7 +51,7 @@ enum SaatOrnek {
             basla(); yap(4, son: 200_000); _ = c.bitir(an: an - 100_000)
         case "ana-telefonda":
             for i in 0..<4 { p.days[0].ex[0].sets[i].d = 1 }
-            p.open = .init(sid: "telefon", day: "ust", st: an - 750_000)
+            p.open = .init(sid: "telefon", day: "ust", st: an - 2_900_000)
             _ = c.planGeldi(p, an: an)
         case "gunler": _ = c.planGeldi(p, an: an); yer = .gunler
         case "ilk", "uzun-ilk":
@@ -98,6 +98,7 @@ enum SaatOrnek {
             p.days[0].ex[0] = agirlik("bench", "Bench Press", 102.5, 12, n: 4)
             basla(); yap(2, son: 5000); yer = .deger("bench2", .kilo)
         case "liste", "liste-alt": basla(); yap(5, son: 400_000); yer = .liste
+        case "saglik": basla(2000)
         case "setler": basla(); yap(5, son: 400_000); yer = .setler("bench")
         case "bitir": basla(); yap(9, son: 200_000); yer = .bitir
         case "ozet", "ozet-bitti", "ozet-uzun":
@@ -113,6 +114,7 @@ enum SaatOrnek {
         }
         model.ornekYukle(c.durum, yer: yer, ozetli: ozetli)
         if e == "asim" { model.ornekBitti() }
+        model.ornekSaglik(soru: e == "saglik", nabiz: ["dinlenme", "dinlenme-uzun", "zorluk", "kisik-dinlenme"].contains(e) ? 128 : e == "kardiyo" ? 142 : nil)
         // çekim betiği bu dosyayı bekler: açılış ekranı fotoğraflanmasın
         try? Data(e.utf8).write(to: FileManager.default.temporaryDirectory.appendingPathComponent("ornek-hazir"))
     }
