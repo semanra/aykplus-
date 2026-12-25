@@ -21,7 +21,7 @@ final class SaatModel: ObservableObject {
     @Published private(set) var diskHatasi = false
     @Published var secilenGun: String?
     @Published var sakin = false                        // Hareketi Azalt veya kısık ekran
-    @Published private(set) var saglikSorusu = false    // "Apple Sağlık'a yazılsın mı?" ekranı
+    @Published private(set) var saglikSorusu = false    // izin penceresinden önceki Apple Sağlık açıklaması
     @Published private(set) var nabiz: Int?             // yalnız ekranda; hiçbir yere kaydedilmez
 
     private let depo: SaatDepo
@@ -288,13 +288,12 @@ final class SaatModel: ObservableObject {
         if c.durum.saglik == nil { saglikSorusu = true; return }
         izinAl()
     }
-    func saglikCevap(_ evet: Bool) {
+    func saglikDevam() {
         guard !korumada else { return }
         koru()
-        yap { $0.saglikSec(evet, an: self.an) }
+        yap { $0.saglikSec(true, an: self.an) }
         withAnimation(sakin ? Canli.soluk : Canli.gecis) { saglikSorusu = false }
-        guard bagli else { return }
-        if evet { izinAl() } else { bildirimIzni() }
+        if bagli { izinAl() }
     }
     private func izinAl() {
         Task { [weak self] in

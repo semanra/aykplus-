@@ -42,11 +42,10 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar. Ekrandaki yazı buradaki
 **EN:** • Apple Health (optional): shows today's active energy; on Apple Watch, saves your workouts to Health if you agree
 Eski inceleme notundaki "it only reads today's active energy" cümlesi "on iPhone it only reads…" olur.
 
-**İnceleme notu, EN:** New in version 1.2: an Apple Watch app. The watch shows the program created on the iPhone, so please finish setup on the iPhone first (turn on the sample program in step 6), then open AYK+ on the watch and tap Start. On the first workout the watch explains why it uses Apple Health and, if you agree, the system permission sheet appears. With permission it runs a HealthKit workout session, shows heart rate and saves one workout to Apple Health; without permission every other feature works the same, and the watch asks to send notifications instead so it can tell you when a rest ends. The Audio background mode is on because the watch gives haptic feedback at the end of a rest during a running workout session, as described in Apple's "Running workout sessions" documentation. Data goes only between the paired iPhone and watch.
+**İnceleme notu, EN:** New in version 1.2: an Apple Watch app. The watch shows the program created on the iPhone, so please finish setup on the iPhone first (turn on the sample program in step 6), then open AYK+ on the watch and tap Start. On the first workout the watch explains why it uses Apple Health, then the system permission sheet appears. With permission it runs a HealthKit workout session, shows heart rate and saves one workout to Apple Health; without permission every other feature works the same, and the watch asks to send notifications instead so it can tell you when a rest ends. The Audio background mode is on because the watch gives haptic feedback at the end of a rest during a running workout session, as described in Apple's "Running workout sessions" documentation. Data goes only between the paired iPhone and watch.
 
 **Saat görüntüleri (hazır, onay bekliyor):** 410 × 502 (Ultra / Ultra 2; Apple'ın kabul ettiği boylardan, 25 Aralık'ta bakıldı), saydamlıksız, TR ve EN altışar: ana, set, dinlenme, zorluk, liste, özet. Bütün dillerde aynı boy kullanılır. Yer: Masaüstü `AYK+ Saat örnekleri/Mağaza görüntüleri (1.2)`.
 
-## Bilinen küçük inceleme riskleri
+## Bilinen küçük inceleme riski
 
-- Sağlık izninden önce kendi sorumuzda "Hayır" düğmesi var (Apple bazen izin öncesi ekranda vazgeçme düğmesi istemez).
 - Saat uygulamasında arka plan "Audio" kipi açık: Apple belgesi antrenman oturumunda titreşim için istiyor; gerekçesi inceleme notunda.

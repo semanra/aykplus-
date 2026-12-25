@@ -505,7 +505,7 @@ struct BitirEkrani: View {
     private var isinmaVar: Bool { model.c.hareketler().contains { $0.sets.contains { $0.d == 1 } } }
 }
 
-/// Antrenman ilk başladığında bir kez. Ayar sonra telefonda değişir (Profil → Veri ve yedekleme)
+/// Antrenman ilk başladığında bir kez, Apple'ın izin penceresinden önce. Vazgeçme düğmesi yok (App Review 5.1.1): izin o pencerede reddedilir. Ayar sonra telefonda değişir (Profil → Veri ve yedekleme)
 struct SaglikSorusu: View {
     @ObservedObject var model: SaatModel
     @Environment(\.olcu) private var o
@@ -520,8 +520,7 @@ struct SaglikSorusu: View {
                 }
                 .layoutPriority(1)          // boşluklar yeri paylaşmasın, yoksa alt yazı sığdığı hâlde düşer
                 Spacer(minLength: 0)
-                Button { model.saglikCevap(true) } label: { Text(m("Evet", "Yes")) }.buttonStyle(SaatDugme())
-                Button { model.saglikCevap(false) } label: { Text(m("Hayır", "No")) }.buttonStyle(SaatDugme(tur: .koyu))
+                Button { model.saglikDevam() } label: { Text(m("Devam", "Continue")) }.buttonStyle(SaatDugme())
             }
             .padding(.horizontal, o.kenar)
             .padding(.bottom, o.alt)
@@ -530,10 +529,10 @@ struct SaglikSorusu: View {
     private func soru(altyazi: Bool) -> some View {
         let m = model.m
         return VStack(alignment: .leading, spacing: 5) {
-            Text(m("Antrenmanlarını Apple Sağlık'a yaz ve nabzını göster?", "Save workouts to Apple Health and show heart rate?"))
-                .font(.system(size: o.ad, weight: .semibold)).lineLimit(4).fixedSize(horizontal: false, vertical: true)
+            Text(m("İzin verirsen antrenmanların Apple Sağlık'a yazılır ve nabzın görünür.", "If you allow it, workouts are saved to Apple Health and your heart rate is shown."))
+                .font(.system(size: o.ad, weight: .semibold)).lineLimit(5).fixedSize(horizontal: false, vertical: true)
             if altyazi {
-                Text(m("Sonra telefondan değiştirebilirsin.", "You can change this later on iPhone."))
+                Text(m("Sonra telefondan kapatabilirsin.", "You can turn this off later on iPhone."))
                     .font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
         }
