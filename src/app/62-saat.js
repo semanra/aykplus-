@@ -738,6 +738,13 @@ async function watchSend() {
   if (sig === watchSig) return;
   try { if (!(await saveSettled())) return; await P.plan({ json: JSON.stringify(o) }); watchSig = sig; } catch (e) { diagLog("saat-plan", e); }   // kimlikler önce diske
 }
+// Fabrika ayarlarından sonra: kurulum bitene kadar plan gitmez, o yüzden saatteki eski program ve kilolar hemen boşaltılır.
+// Yalnız sıfırlamada: yeni kurulan telefon, saatte duran antrenmanı silmemeli.
+async function watchWipe() {
+  const P = watchPlugin();
+  if (!P || !P.plan || !watchOn || storeReadOnly) return;
+  try { if (!(await saveSettled())) return; await P.plan({ json: JSON.stringify({ ...watchPlan(), next: "", open: null, done: [], days: [] }) }); watchSig = ""; } catch (e) { diagLog("saat-plan", e); }
+}
 // liveTake çağırır: bekleyen işlemler ([] = yok ya da telefonda bir şey yazılıyor, birazdan yeniden bakılır)
 async function watchPull() {
   const P = watchPlugin();

@@ -21,6 +21,7 @@ Tasarım ve bütün kararlar: `docs/PLAN-watch.md`. Burada yalnız kod yazarken 
 - **Birleşen antrenman:** iki cihazda ayrı başlayan aynı gün tek kimlikte birleşir (`watchJoin` → `same`); her istek girişte `watchRoot` ile asıl kimliğe çevrilir. Karttaki sorular da taşınır (`watchBoxMove`).
 - **Geri alma işarete bağlıdır:** saat `d: 0` ile kaldırdığı işaretin anını (`ma`) yollar; `watchSaw` ondan sonra konan ✓'yi ve sorusunu korur. Aynı işaret (set + an) bir kayıttaysa `watchSaved`, programa konduysa `watchWaitDrop` bekleyenden düşürür. Sıra numarası (`n`) değil, `at` / `vt` hangisinin yeni olduğunu söyler.
 - **Yeri bulunamayan set silinmez, tahminle yazılmaz:** `box` → "Saatten gelenler" kartı. Kaydedilmiş antrenman sessizce değişmez.
+- **Boş plan yalnız sıfırlamada gider** (`watchWipe`). Kurulumu bitmemiş yeni telefon saate plan göndermez: saatte süren antrenman silinmesin.
 - **Kayıt okunamadan açılış (`storageBlind`, 00):** saat, telefon yeniden başlatılıp kilidi hiç açılmadan uygulamayı arka planda açabilir. Depo da ayna da okunamıyorsa oturum salt okunurdur (hiçbir yere yazmaz, set onaylamaz), ekrana gelince sayfa yeniden yüklenir.
 - **Swift kaydına (`SaatDurum`, `SaatPlan` ve içindekiler) eklenen alan isteğe bağlı (`?`) olur;** zorunlu alan eski kaydı okunmaz yapar. Paket bölünürse `first` her parçada kuyruğun başıdır.
 - **Kayıt değişince saatteki eski istekler:** `state`'i baştan değiştiren her yol (`state = next`) `watchNewEpoch()` çağırır.

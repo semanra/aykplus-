@@ -653,6 +653,7 @@ async function resetToDefaults() {
   stopTimer();
   renderAll();
   loadFoodsEn();   // v52: dil İngilizceyse besin adları dosyası
+  watchWipe();     // v99: saatteki eski program
   toast(t("Uygulama sıfırlandı"));
 }
 

@@ -6,7 +6,7 @@
 workflows:
   ios-testflight:
     name: AYK+ iOS → TestFlight
-    max_build_duration: 40
+    max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
       app_store_connect: AYK ASC
@@ -29,6 +29,8 @@ workflows:
         script: node scripts/native.mjs
       - name: iOS projesine kopyala
         script: npx cap sync ios
+      - name: watchOS kurulu mu
+        script: xcrun simctl list runtimes | grep watchOS || xcodebuild -downloadPlatform watchOS
       - name: İmza profilleri
         script: xcode-project use-profiles
       - name: Derleme numarası
@@ -37,6 +39,10 @@ workflows:
           grep -m1 "CURRENT_PROJECT_VERSION" ios/App/App.xcodeproj/project.pbxproj
       - name: Derle (.ipa)
         script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+      - name: Saat uygulaması pakette mi
+        script: |
+          unzip -l build/ios/ipa/*.ipa > /tmp/ipa.txt
+          for f in Watch/AykSaat.app/AykSaat Watch/AykSaat.app/PlugIns/AykSaatKadran.appex/AykSaatKadran; do grep -q "$f\$" /tmp/ipa.txt || { echo "HATA: pakette $f yok"; exit 1; }; done
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log

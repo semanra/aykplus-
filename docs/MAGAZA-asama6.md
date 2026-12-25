@@ -56,7 +56,7 @@ MOBİLİTE
 IPHONE İLE
 • Ana ekran widget'ı (iOS 16.2 ve üstü): kalan kalori, protein ve sıradaki antrenman
 • Siri ve Kısayollar ile su ekle, antrenmanı başlat (iOS 16.4 ve üstü); iOS 18 ve üstünde Denetim Merkezi düğmeleri
-• Apple Sağlık (isteğe bağlı): bugünkü aktif enerjini yalnız okur ve gösterir, hiçbir şey yazmaz
+• Apple Sağlık (isteğe bağlı): bugünkü aktif enerjini gösterir; Apple Watch'ta istersen antrenmanını Sağlık'a yazar (1.2 ile; 1.1'deki metin: "yalnız okur ve gösterir, hiçbir şey yazmaz")
 
 VERİLERİN SENİN
 • Her şey telefonunda saklanır; iCloud Drive'a otomatik yedek
@@ -99,7 +99,7 @@ PROGRESS
 WORKS WITH YOUR IPHONE
 • Home Screen widget (iOS 16.2 or later): remaining calories, protein and your next workout
 • Add water or start a workout with Siri and Shortcuts (iOS 16.4 or later); Control Center buttons on iOS 18 or later
-• Apple Health (optional): reads and shows today's active energy only, never writes anything
+• Apple Health (optional): shows today's active energy; on Apple Watch, saves your workouts to Health if you agree (from 1.2; 1.1 text: "reads and shows today's active energy only, never writes anything")
 
 YOUR DATA STAYS YOURS
 • Everything is stored on your phone, with automatic backup to iCloud Drive

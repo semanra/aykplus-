@@ -417,6 +417,10 @@ try:
     yeni(); r = run(pg, "state.workoutLogs = [{ id: 'yeni', ts: Date.now(), dayName: 'Yeni', sets: 3 }]; const asil = shareData; let ad = ''; shareData = l => { ad = l.dayName; throw new Error('yeter'); }; const dene = async (...a) => { ad = ''; try { await openShareCard(...a); } catch (e) {} return ad; }; const a = await dene(0, 'yeni'); state.workoutLogs.unshift({ id: 'eski', ts: 1, dayName: 'Eski', sets: 1 }); const b = [await dene(0, 'yeni'), await dene(0, 'silinmis'), await dene(1)]; shareData = asil; return [a, b];")
     check(r == ["Yeni", ["Yeni", "", "Yeni"]], "83 paylaşım, sıra kaysa da aynı antrenmanı bulur: " + str(r))
 
+    # 84 fabrika ayarları: saate boş plan gider (kimlik yeni, Sağlık onayı yok); kurulum bitince yeni program gider
+    yeni(); r = run(pg, "state.watch && (state.watch.hw = true); const p0 = await F.sync(), sor = askConfirm; tohum = window.AYK_TEST_SEED, eski = state; askConfirm = async () => true; window.AYK_TEST_SEED = null; F.plan = null; await resetToDefaults(); askConfirm = sor; window.AYK_TEST_SEED = tohum; for (let i = 0; i < 60 && !F.plan; i++) await new Promise(r => setTimeout(r, 50)); renderAll(); await new Promise(r => setTimeout(r, 700)); const p = F.plan, son = state.settings.onboarded; state = eski; renderAll(); return [p0.days.length > 0, p && p.days, p && p.open, p && p.done, p && p.ep !== p0.ep, p && p.hw === undefined, son];")
+    check(r == [True, [], None, [], True, True, False], "84 sıfırlayınca saatteki eski program boşalır: " + str(r))
+
     # 61 saatte gösterilecekler: geçen seferki, hedef, not, adım, kademeler, koç önerisi. Yalnız gerekenler gider.
     yeni(); r = run(pg, """const T = Date.now() - 4 * 864e5, E = state.workoutDays[0].exercises; state.exerciseHistory[exKey('Bench Press')] = [{ ts: T, logId: 'w1', kind: 'weight', name: 'Bench Press', warm: [{ kg: 40, reps: 10 }], sets: [{ kg: 77.5, reps: 12 }, { kg: 77.5, reps: 12 }, { kg: 77.5, reps: 12 }] }];
       state.exerciseHistory[exKey('Plank')] = [{ ts: T, logId: 'w1', kind: 'time', name: 'Plank', sets: [{ sec: 50 }] }]; state.exNotes = { [exKey('Bench Press')]: 'koltuk 4\\nikinci satır' };
