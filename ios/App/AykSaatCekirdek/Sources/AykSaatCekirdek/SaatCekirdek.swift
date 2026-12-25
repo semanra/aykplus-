@@ -344,7 +344,7 @@ struct SaatCekirdek {
         switch h.kd {
         case "time": s.sec = kaynak?.sec ?? 45
         case "cardio": s.min = kaynak?.min ?? 10
-        default: s.kg = kaynak?.kg ?? 0; s.reps = kaynak?.reps ?? 10
+        default: s.kg = kaynak?.kg ?? SaatYazi(lb: durum.plan?.lb == true).isinmaKilosu(h); s.reps = kaynak?.reps ?? 10
         }
         durum.oturum?.ek.append(.init(x: hareket, set: s))
         ekle("add", an) { $0.s = s.s; $0.x = hareket; $0.ex = h.ex; $0.kd = h.kd; $0.tp = s.tp; $0.kg = s.kg; $0.reps = s.reps; $0.sec = s.sec; $0.min = s.min }
@@ -365,9 +365,10 @@ struct SaatCekirdek {
         return kalan.reduce([]) { son, s in let y = atla(s.s, an: an); return y.isEmpty ? son : y }
     }
     /// Alet dolu: bu hareket bitene kadar burada kalınır, sonra programdaki ilk eksiğe dönülür. Atlanmış setleri de geri açar.
-    mutating func gec(_ hareket: String, an: Double) -> [SaatYapilacak] {
+    /// atlananiAc = false: yalnız yeni eklenen sete geçilir, bilerek atlanmış ısınma geri gelmez.
+    mutating func gec(_ hareket: String, an: Double, atlananiAc: Bool = true) -> [SaatYapilacak] {
         guard let h = hareketler().first(where: { $0.x == hareket }) else { return [] }
-        for s in h.sets { durum.oturum?.kayit[s.s]?.atla = nil }
+        if atlananiAc { for s in h.sets { durum.oturum?.kayit[s.s]?.atla = nil } }
         durum.oturum?.sayac = nil
         durum.oturum?.kal = hareket
         durum.oturum?.sonAt = an        // kullanıcının işlemidir: uzun kardiyodan geçince "20 dakikadır işlem yok" sayılmasın

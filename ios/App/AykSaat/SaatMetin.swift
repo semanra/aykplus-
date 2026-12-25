@@ -13,7 +13,7 @@ struct SaatMetin: Equatable {
     func set(_ n: Int) -> String { self("\(n) set", n == 1 ? "\(n) set" : "\(n) sets") }
     func bekliyor(_ n: Int) -> String { n > 0 ? self("\(n) set telefonu bekliyor", n == 1 ? "1 set waiting for iPhone" : "\(n) sets waiting for iPhone") : self("Telefonu bekliyor", "Waiting for iPhone") }
     func kaydedilsinMi(_ n: Int) -> String { self("\(n) set kaydedilsin mi?", n == 1 ? "Save 1 set?" : "Save \(n) sets?") }
-    func yapildi(_ n: Int, _ toplam: Int) -> String { self("\(toplam) setten \(n) tanesi yapıldı.", "\(n) of \(toplam) sets done.") }
+    func yapildi(_ n: Int, _ toplam: Int) -> String { self("\(n)/\(toplam) set yapıldı.", "\(n) of \(toplam) sets done.") }
     func zorluk(_ e: Int) -> String {
         switch e {
         case 1: return self("Kolay", "Easy")

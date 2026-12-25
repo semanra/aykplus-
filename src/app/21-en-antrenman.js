@@ -341,7 +341,7 @@ Object.assign(EN, {
 // v99: Apple Watch (62-saat.js)
 Object.assign(EN, {
   "Saatten gelenler": "From your watch",
-  "Programda yerini bulamadığımız kayıtlar. Sen seçene kadar burada durur.": "Entries we couldn't place in your program. They stay here until you choose.",
+  "Programda yeri olmayan veya antrenmandan sonra gelen kayıtlar. Sen seçene kadar burada durur.": "Entries that have no place in your program or arrived after the workout. They stay here until you choose.",
   "Antrenmanı saatte bitirdin": "You finished on your watch",
   "Sonra telefonda set yaptın. Kaydetmek için antrenmanı bitir.": "Then you did sets on your phone. Finish the workout to save it.",
   "Saatte sürüyor: {x}": "On your watch: {x}", "Bitince ayrı kaydedilir": "Saved separately when you finish",

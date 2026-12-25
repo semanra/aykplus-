@@ -130,6 +130,39 @@ final class CekirdekTests: XCTestCase {
         _ = c.planGeldi(plan(at: t0 + 3000) { $0.days[0].ex[0].sets.append(yeniSet) }, an: t0 + 4000)
         XCTAssertEqual(c.hareketler()[0].sets.filter { $0.s == yeniSet.s }.count, 1, "telefon ekleyince çift görünmez")
     }
+    func testIsinmaYariKilo() {
+        var c = yeni()
+        _ = c.setEkle("row", isinma: true, an: t0 + 1000)
+        XCTAssertEqual(c.hareketler()[1].sets.map { $0.kg ?? -1 }, [27.5, 55, 55], "ilk ısınma çalışma kilosunun yarısı")
+        XCTAssertEqual(c.durum.kuyruk.last?.kg, 27.5, "telefona da aynı kilo gider")
+        let kg = SaatYazi(), lb = SaatYazi(en: true, lb: true)
+        func h(_ k: Double, st: Double? = nil, lv: [Double]? = nil) -> SaatHareket { var x = SaatHareket(x: "h", ex: "H", kd: "weight", sets: [set("a", k)]); x.st = st; x.lv = lv; return x }
+        XCTAssertEqual(kg.isinmaKilosu(h(82.5)), 40)
+        XCTAssertEqual(kg.isinmaKilosu(h(14, st: 2)), 6)
+        XCTAssertEqual(kg.isinmaKilosu(h(3)), 1.5, "adımdan küçükse tam yarısı")
+        XCTAssertEqual(kg.isinmaKilosu(h(0)), 0, "vücut ağırlığı")
+        XCTAssertEqual(kg.isinmaKilosu(h(55, lv: [20, 25, 30, 55])), 25)
+        XCTAssertEqual(lb.goster(lb.isinmaKilosu(h(lb.kayit(225)))), 110)
+    }
+    func testBitmisHareketeSet() {
+        var c = yeni(), an = t0
+        _ = c.isinmayiGec("bench", an: an + 1000)
+        for _ in 0..<3 { an += 100_000; _ = c.tamamla(an: an) }
+        XCTAssertEqual(c.siradaki(), .init(e: 1, s: 0))
+        _ = c.setEkle("bench", isinma: false, an: an + 5000); _ = c.gec("bench", an: an + 5000, atlananiAc: false)
+        XCTAssertEqual(c.siradaki(), .init(e: 0, s: 4), "eklenen set hemen sıradadır, atlanan ısınma geri gelmez")
+        XCTAssertGreaterThan(c.durum.oturum?.bitis ?? 0, an + 5000, "dinlenme sürer")
+        an += 100_000; _ = c.tamamla(an: an)
+        XCTAssertEqual(c.siradaki(), .init(e: 1, s: 0), "bitince programa dönülür")
+    }
+    func testDinlenirkenSonrakiKilo() {
+        var c = yeni()
+        _ = c.tamamla(an: t0 + 10_000); _ = c.tamamla(an: t0 + 80_000)
+        let bitis = c.durum.oturum?.bitis
+        XCTAssertEqual(c.degistir("b2", SaatDeger(kg: 85), an: t0 + 90_000), [.kaydet, .gonder])
+        XCTAssertEqual(c.durum.oturum?.bitis, bitis, "sayaç sürer")
+        XCTAssertEqual(c.hareketler()[0].sets.map { $0.kg ?? 0 }, [40, 80, 85, 85], "yapılan set değişmez")
+    }
     func testBitir() {
         var c = yeni()
         _ = c.tamamla(an: t0 + 10_000)

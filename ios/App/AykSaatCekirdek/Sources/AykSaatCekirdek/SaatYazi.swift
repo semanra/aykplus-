@@ -47,6 +47,16 @@ struct SaatYazi: Equatable {
         return Swift.min(9999, Swift.max(0, kayit(goster(kg) + Double(yon) * a)))
     }
 
+    /// Hareketin ilk ısınma seti: çalışma kilosunun yarısı, aletin adımına aşağı yuvarlanır
+    func isinmaKilosu(_ h: SaatHareket) -> Double {
+        let yari: Double = (SaatSira.calisma(h).first?.kg ?? 0) / 2
+        guard yari > 0 else { return 0 }
+        if let v = h.lv?.last(where: { $0 <= yari + 0.01 }) { return v }
+        let a: Double = h.st ?? (lb ? 5 : 2.5)
+        let v: Double = a > 0 ? (goster(yari) / a + 0.001).rounded(.down) * a : 0
+        return kayit(v > 0 ? v : goster(yari))
+    }
+
     /// Günün tahmini dakikası (telefonda: estimateMinutes)
     static func tahmin(_ g: SaatGun) -> Int {
         var sn = 0.0

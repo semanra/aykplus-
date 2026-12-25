@@ -92,15 +92,16 @@ enum SaatOrnek {
         case "zorluk": basla(); yap(4, son: 5000)
         case "dinlenme-uzun":
             p.days[0].ex[0] = agirlik("bench", "Incline Dumbbell Bench Press", 102.5, 12, n: 4)
-            p.days[0].ex[1] = agirlik("row", "Bulgarian Split Squat", 60, 10, n: 3)
+            p.days[0].ex[1] = agirlik("row", "Bulgarian Split Squat", 101.25, 12, n: 3)     // en uzun değer: iki ondalık
             basla(); yap(4, son: 5000); _ = c.zorluk("bench4", 2, an: an - 1000)
         case "kilo": basla(); yap(1, son: 400_000); yer = .deger("bench2", .kilo)
         case "duzelt":
             p.days[0].ex[0] = agirlik("bench", "Bench Press", 102.5, 12, n: 4)
-            basla(); yap(2, son: 5000); yer = .deger("bench2", .kilo)
-        case "liste", "liste-alt": basla(); yap(5, son: 400_000); yer = .liste
+            basla(); yap(2, son: 5000); yer = .deger("bench2", .tekrar)
+        case "liste": basla(); yap(5, son: 400_000); yer = .liste
+        case "liste-alt": p.days[0].ex = [bench]; basla(); yap(2, son: 400_000); yer = .liste        // "Bu harekette" bölümü kaydırmadan görünsün
         case "saglik": basla(2000)
-        case "setler": basla(); yap(5, son: 400_000); yer = .setler("bench")
+        case "setler": p.days[0].ex[0] = agirlik("bench", "Bench Press", 80, 8, n: 2); basla(); yap(3, son: 400_000); yer = .setler("bench")
         case "bitir": basla(); yap(9, son: 200_000); yer = .bitir
         case "ozet", "ozet-bitti", "ozet-uzun":
             if e == "ozet-uzun" { p.days[0].ex[0] = agirlik("bench", "Incline Dumbbell Bench Press", 102.5, 12, n: 4) }

@@ -95,7 +95,7 @@ struct SetEkrani: View {
     @ViewBuilder private func alt(hedef: Bool) -> some View {
         let m = model.m
         if let y = kare.yaptin, let yazi = kare.yaptinYazi, !o.kucuk {
-            YaptinSatiri(etiket: m("Yaptın", "Done"), deger: yazi) { model.git(.deger(y, .kilo)) }
+            YaptinSatiri(etiket: m("Yaptın", "Done"), deger: yazi) { model.git(.deger(y, .tekrar)) }
         } else if let d = kare.dene, !kare.bitti {
             HStack(alignment: .center, spacing: 6) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -294,7 +294,7 @@ struct SayacEkrani: View {
                 let an = max(t.date.timeIntervalSince1970 * 1000, model.an - 1500)
                 let hazirlik = an < bas - 20, gecenSn = max(0, (an - bas) / 1000 + 0.02)     // vuruş tam saniyeye denk gelir, küsurat rakamı oynatmasın
                 VStack(spacing: 0) {
-                    if !o.kucuk || kare.cizgi.count > 1 { SetCizgisi(haller: kare.cizgi).padding(.top, 2) }
+                    if kare.cizgi.count > 1 { SetCizgisi(haller: kare.cizgi).padding(.top, 2) }       // tek setin çizgisi bir şey söylemez
                     Spacer(minLength: 2)
                     Text(kare.ad).font(.system(size: o.ad, weight: .semibold)).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
                         .lineLimit(1).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
@@ -348,13 +348,14 @@ struct DinlenmeEkrani: View {
             if let z = model.c.zorlukSorusu(), !kisik {
                 ScrollView {
                     VStack(spacing: 0) {
-                        KalanSure(model: model, boy: o.sure * (o.kucuk ? 0.5 : 0.6))     // dört seçenek kaydırmadan görünsün
+                        KalanSure(model: model, boy: o.sure * (o.kucuk ? 0.5 : 0.6), nabizYanda: true)     // dört seçenek kaydırmadan görünsün
                         Text(m("Son set nasıl geçti?", "How was the last set?")).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk)
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, o.ic).padding(.top, 7).padding(.bottom, 5)
                         ZorlukSecimi(m: m) { model.zorluk(z, $0) }
-                        sirada.padding(.top, 7)
+                        if let ad = model.siradakiKare?.ad { siradakiAd(ad).padding(.top, 7) }
                         dugmeler.padding(.top, 9)
+                        kutular.padding(.top, 6)
                     }
                     .padding(.horizontal, o.kenar)
                     .padding(.bottom, o.alt)
@@ -372,38 +373,36 @@ struct DinlenmeEkrani: View {
             if d.translation.width > 44, abs(d.translation.width) > abs(d.translation.height) * 1.6 { model.git(.liste) }
         })
     }
-    private var tasma: CGFloat { o.kucuk ? 14 : 8 }
     private func govde(_ oran: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            KalanSure(model: model, boy: o.sure * oran)
+        let ad = model.siradakiKare?.ad
+        return VStack(spacing: 0) {
+            KalanSure(model: model, boy: o.sure * oran, nabizYanda: o.kucuk || ad != nil)
             Spacer(minLength: 5)
-            if let y = model.yaptin {
-                YaptinSatiri(etiket: model.m("Yaptın", "Done"), deger: y.yazi, dokunusAlti: tasma) { model.git(.deger(y.set, .kilo)) }
-                Spacer(minLength: 4)
-            }
-            sirada
+            kutular
+            if let ad { siradakiAd(ad).padding(.top, 4) }
             Spacer(minLength: 4)
             dugmeler
         }
     }
-    private var sirada: some View {
-        HStack(alignment: .bottom, spacing: 6) {
-            if let s = model.siradakiYazi { siradaYazisi(s) }
-            Spacer(minLength: 0)
-            Nabiz(deger: model.nabiz, m: model.m)
+    /// Solda az önce yapılan (tekrarı seçili açılır), sağda sıradaki (kilosu seçili açılır). İkisinde de sayaç sürer.
+    private var kutular: some View {
+        HStack(spacing: 5) {
+            if let y = model.yaptin { DegerKutusu(etiket: model.m("Yaptın", "Done"), deger: y.yazi) { model.git(.deger(y.set, .tekrar)) } }
+            if let s = model.siradakiKare { DegerKutusu(etiket: s.etiket, deger: s.yazi) { model.git(.deger(s.set, .kilo)) } }
         }
-        .padding(.horizontal, o.ic)
-        .allowsHitTesting(false)        // "Yaptın"ın dokunma alanı bu satıra taşar
     }
-    /// Uzun hareket adı ikinci satıra iner, kesilmez
-    private func siradaYazisi(_ s: String) -> some View {
-        let etiket = Text(model.m("Sırada", "Next")).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk)
-        let deger = Text(s).fontWeight(.semibold).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
-        return Text("\(etiket) \(deger)")
-            .font(.system(size: o.bilgi))
-            .lineLimit(2)
-            .minimumScaleFactor(0.85)
-            .fixedSize(horizontal: false, vertical: true)
+    /// Başka harekete geçilirken adı, tek satır: sığmazsa "Sırada" yerine ok
+    private func siradakiAd(_ s: String) -> some View {
+        let ad = Text(s).fontWeight(.semibold).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) { Text(model.m("Sırada", "Next")).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk); ad }.fixedSize()
+            HStack(spacing: 4) { Image(systemName: "arrow.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Renk.silik).accessibilityLabel(model.m("Sırada", "Next")); ad.minimumScaleFactor(0.7) }
+        }
+        .font(.system(size: o.bilgi))
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, o.ic)
+        .accessibilityElement(children: .combine)
     }
     private var dugmeler: some View {
         HStack(spacing: 6) {
@@ -441,6 +440,7 @@ struct ZorlukSecimi: View {
 struct KalanSure: View {
     @ObservedObject var model: SaatModel
     let boy: CGFloat
+    var nabizYanda = false          // nabız sayının yanında; büyük sayıda yer kalmaz, çubuğun yanına iner
     @State private var at = false
     @Environment(\.olcu) private var o
     @Environment(\.sakin) private var sakin
@@ -450,16 +450,22 @@ struct KalanSure: View {
         TimelineView(.periodic(from: Date(timeIntervalSince1970: bitis / 1000 - 3600), by: 1)) { t in
             let kalan = max(0, (bitis - max(t.date.timeIntervalSince1970 * 1000, model.an - 1500)) / 1000), sn = Int(max(0, kalan - 0.02).rounded(.up))
             VStack(spacing: 7) {
-                BuyukYazi(metin: t.cadence == .minutes ? "\(max(1, Int((kalan / 60).rounded(.up)))) \(model.m("dk", "min"))" : SaatYazi.sure(Double(sn)), boy: boy)
-                    .contentTransition(.numericText(countsDown: true))
-                    .animation(sakin ? nil : Canli.rakam, value: sn)
-                    .foregroundStyle(kisik ? Renk.vurguKisik : Renk.vurgu)
-                    .scaleEffect(at ? 1.055 : 1, anchor: .leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, o.ic)
-                    .accessibilityLabel(model.m("Kalan süre \(sn) saniye", "\(sn) seconds left"))
-                SureCubugu(oran: bitis > bas ? min(1, kalan * 1000 / (bitis - bas)) : 0)
-                    .animation(sakin ? nil : .linear(duration: 1), value: sn)
+                HStack(alignment: .bottom, spacing: 4) {
+                    BuyukYazi(metin: t.cadence == .minutes ? "\(max(1, Int((kalan / 60).rounded(.up)))) \(model.m("dk", "min"))" : SaatYazi.sure(Double(sn)), boy: boy)
+                        .contentTransition(.numericText(countsDown: true))
+                        .animation(sakin ? nil : Canli.rakam, value: sn)
+                        .foregroundStyle(kisik ? Renk.vurguKisik : Renk.vurgu)
+                        .scaleEffect(at ? 1.055 : 1, anchor: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityLabel(model.m("Kalan süre \(sn) saniye", "\(sn) seconds left"))
+                    if nabizYanda { Nabiz(deger: model.nabiz, m: model.m) }
+                }
+                .padding(.horizontal, o.ic)
+                HStack(spacing: 0) {
+                    SureCubugu(oran: bitis > bas ? min(1, kalan * 1000 / (bitis - bas)) : 0)
+                        .animation(sakin ? nil : .linear(duration: 1), value: sn)
+                    if !nabizYanda, model.nabiz != nil, !kisik { Nabiz(deger: model.nabiz, m: model.m).padding(.trailing, o.ic) }
+                }
             }
             .onChange(of: sn) { _, yeni in
                 guard yeni <= 10, yeni > 0, !sakin else { return }

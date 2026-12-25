@@ -102,6 +102,7 @@ final class SaatModel: ObservableObject {
         let once = ozetKaresi(kaydedildi: true)
         yap(canli: Canli.soluk) { $0.planGeldi(p, an: self.an) }
         haberEsitle()       // dinlenme telefonda başlamış veya uzatılmış olabilir
+        dinlenmeHaberi()    // sıradaki setin kilosu telefonda değişmiş olabilir
         if telefondaBitti {
             telefondaBitti = false
             ozet = once.map { var o = $0; o.telefonda = true; return o }
@@ -224,7 +225,7 @@ final class SaatModel: ObservableObject {
     }
     func degerYaz(_ set: String, _ d: SaatDeger) {
         guard !korumada else { return }
-        if yap({ $0.degistir(set, d, an: self.an) }) { titret(.dugme) }
+        if yap({ $0.degistir(set, d, an: self.an) }) { titret(.dugme); dinlenmeHaberi() }
         git(.akis)
     }
     func geriAl(_ set: String) {
@@ -234,19 +235,30 @@ final class SaatModel: ObservableObject {
     }
     func dinlenmeUzat() { if !korumada { yap { $0.dinlenmeUzat(an: self.an) } } }
     func dinlenmeAtla() { if !korumada { yap(canli: Canli.alttan) { $0.dinlenmeAtla(an: self.an) } } }
-    func zorluk(_ set: String, _ e: Int) { yap { $0.zorluk(set, e, an: self.an) } }
-    func hareketeGec(_ x: String) { yap { $0.gec(x, an: self.an) }; git(.akis) }
-    func setEkle(_ x: String, isinma: Bool) { yap { $0.setEkle(x, isinma: isinma, an: self.an) } }
+    func zorluk(_ set: String, _ e: Int) {
+        guard !korumada else { return }
+        yap { $0.zorluk(set, e, an: self.an) }
+        koru()          // seçenekler gidince altından başka düğmeler çıkar
+    }
+    func hareketeGec(_ x: String, atlananiAc: Bool = true) { yap { $0.gec(x, an: self.an, atlananiAc: atlananiAc) }; dinlenmeHaberi(); git(.akis) }
+    func setEkle(_ x: String, isinma: Bool) { yap { $0.setEkle(x, isinma: isinma, an: self.an) }; dinlenmeHaberi() }
+    /// "Yaptıkların" ekranından: bir set daha eklenir ve sıra ona geçer
+    func setEkleVeGec(_ x: String) {
+        guard !korumada, yap({ $0.setEkle(x, isinma: false, an: self.an) }) else { return }
+        if let y = c.siradaki(), c.hareketler()[y.e].x == x { dinlenmeHaberi(); git(.akis) } else { hareketeGec(x, atlananiAc: false) }
+    }
     func setiAtla() {
         guard let y = c.siradaki() else { return }
         let s = c.hareketler()[y.e].sets[y.s].s
         yap { $0.atla(s, an: self.an) }
+        dinlenmeHaberi()
         git(.akis)
     }
     func isinmayiGec() {
         guard let y = c.siradaki() else { return }
         let x = c.hareketler()[y.e].x
         yap { $0.isinmayiGec(x, an: self.an) }
+        dinlenmeHaberi()
         git(.akis)
     }
     func bitir() {
@@ -370,8 +382,7 @@ final class SaatModel: ObservableObject {
         if suruyor { bittiYazisi = false }
         if dinleniyor != suruyor { withAnimation(sakin ? Canli.soluk : canli ?? Canli.gecis) { dinleniyor = suruyor } }
         guard suruyor else { if bagli { bildirim.iptal(.dinlenme) }; return }
-        // Yedek haber: önce saat kendisi titreşir ve bunu iptal eder. Oturum yokken uygulama durmuş olabilir, beklenmez.
-        if bagli { bildirim.kur(.dinlenme, an: bitis + (saglik.calisiyor ? 3000 : 1000), baslik: m("Dinlenme bitti", "Rest over"), govde: siradakiYazi.map { m("Sırada", "Next") + " " + $0 } ?? "") }
+        dinlenmeHaberi()
         let uzun = bitis - bas >= 59_000
         dinlenmeIsi = Task { [weak self] in
             guard let simdi = self?.an else { return }
@@ -385,6 +396,12 @@ final class SaatModel: ObservableObject {
             guard !Task.isCancelled else { return }
             self?.dinlenmeBitti(bitis)
         }
+    }
+    /// Yedek haber: önce saat kendisi titreşir ve bunu iptal eder. Oturum yokken uygulama durmuş olabilir, beklenmez.
+    /// Dinlenirken sıradaki set veya kilosu değişince yazısı da yenilenir.
+    private func dinlenmeHaberi() {
+        guard bagli, let bitis = c.durum.oturum?.bitis, bitis > an else { return }
+        bildirim.kur(.dinlenme, an: bitis + (saglik.calisiyor ? 3000 : 1000), baslik: m("Dinlenme bitti", "Rest over"), govde: siradakiYazi.map { m("Sırada", "Next") + " " + $0 } ?? "")
     }
     private func dinlenmeBitti(_ bitis: Double) {
         if an - bitis < 2500 {      // uygulama durduysa geç titremez, haberi bildirim vermiştir
@@ -449,6 +466,12 @@ struct SetKare: Equatable {
     var isinma = false
     var bitti = false
 }
+struct SiradakiKare: Equatable {
+    var set: String
+    var yazi: String
+    var etiket: String
+    var ad: String?                     // yalnız başka harekete geçilirken
+}
 struct OzetKare: Equatable {
     struct Rekor: Equatable { var ad: String; var deger: String }
     var gun: String
@@ -507,12 +530,20 @@ extension SaatModel {
         guard let son = c.durum.oturum?.son, let b = c.bul(son), b.s.d == 1 else { return nil }
         return (son, yazi.set(b.h, b.s))
     }
-    var siradakiYazi: String? {
+    var siradakiKare: SiradakiKare? {
         guard let y = c.siradaki() else { return nil }
-        let h = c.hareketler()[y.e]
-        if let son = c.durum.oturum?.son, let b = c.bul(son), b.h.x != h.x { return h.ad }
-        return yazi.set(h, h.sets[y.s])
+        let h = c.hareketler()[y.e], s = h.sets[y.s]
+        var k = SiradakiKare(set: s.s, yazi: yazi.set(h, s), etiket: m("Sırada", "Next"))
+        let b = c.durum.oturum?.son.flatMap { c.bul($0) }
+        if b?.h.x != h.x {      // başka harekete geçiliyor (veya dinlenme telefonda başladı, son set bilinmiyor): adı ayrı satırda, kutuda kaçıncı set olduğu
+            k.ad = h.ad
+            let n = (SaatSira.calisma(h).firstIndex { $0.s == s.s } ?? 0) + 1
+            k.etiket = SaatSira.isinma(h, s) ? m("Isınma", "Warm-up") : "Set \(n)"
+        }
+        return k
     }
+    /// Bildirimde: "Cable Row · 60 × 10"
+    private var siradakiYazi: String? { siradakiKare.map { k in k.ad.map { $0 + " · " + k.yazi } ?? k.yazi } }
     func satirlar() -> [SatirKare] {
         let hs = c.hareketler(), y = c.siradaki()
         return hs.indices.map { i in

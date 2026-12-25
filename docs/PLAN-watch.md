@@ -59,7 +59,7 @@ Saatte hareket değiştirme sonraya kaldı: set yapılmış hareket ikiye bölü
    | Vücut ağırlığı | "Vücut" → 2,5 kg · 5 lb | 0,5 kg · 1 lb |
 
    Tekrar 1; süre 5 sn; kardiyo 1 dk. Adım var olan değere EKLENİR, yuvarlanmaz. Yeni kilo telefondaki gibi sonraki aynı tür setlere geçer. Koçun artış adımı (`autoInc`, bacakta 5 kg) burada kullanılmaz.
-5. **Dinlenme:** büyük süre, "Yaptın 80 × 8" (dokun → düzelt veya geri al; sayaç sürer), "Sırada …", `+15`, `Atla`. Dinlenme 60 sn ve üstündeyse son 10 sn'de bir hafif dokunuş; bitince BİR güçlü titreşim, tekrar yok; "Dinlenme bitti" yazar ("Başla!" değil). Sonra set ekranı kendisi gelir ve nötr renkte "+0:35" sayar.
+5. **Dinlenme:** büyük süre, yan yana iki kutu: "Yaptın 80 × 8" (dokun → tekrar seçili açılır, düzelt veya geri al) ve "Sırada 80 × 8" (dokun → sonraki setin kilosu); ikisinde de sayaç sürer. Başka harekete geçiliyorsa adı altta yazar. `+15`, `Atla`. Dinlenme 60 sn ve üstündeyse son 10 sn'de bir hafif dokunuş; bitince BİR güçlü titreşim, tekrar yok; "Dinlenme bitti" yazar ("Başla!" değil). Sonra set ekranı kendisi gelir ve nötr renkte "+0:35" sayar.
 6. **Zorluk:** hareketin son çalışma setinden sonraki dinlenmede dört seçenek; cevap beklemez, seçilmezse kaydedilmez. Telefonda bunun ayarı yoktur (soru orada da hep görünür), saatte de hep sorulur. Antrenmanın en son setinden sonra dinlenme olmadığı için orada sorulmaz.
 7. **Alet dolu:** listeden seçilen harekette, bitene kadar KALINIR; sonra programdaki ilk eksik harekete dönülür. "Seti atla" vardır.
 8. **Süperset:** tur içinde dinlenme yok, "Şimdi: Row" ve hafif dokunuş. **Drop:** sayaç yok, "Kiloyu düşür". **Isınma:** "Isınma 1/3", dinlenme en çok 60 sn, "Isınmayı geç".
@@ -77,8 +77,8 @@ Saat her zaman siyah zemin, turkuaz vurgu. Hep açık ekranda animasyon ve dolgu
 - **Tek onay:** yarıda bitirirken sorudaki "Kaydet" kaydeder, ardından gelen özette yalnız "Tamam" vardır. Son setten sonra kendiliğinden gelen özette "Kaydet" vardır.
 - **"Telefona geçti" yalnız Kaydet'ten sonra** yazar; önce yazarsa antrenman kaydedildi sanılır (görsel 3'te böyle çizildi, yanlış).
 - Hareket listesine dinlenme ekranından da geçilir (sol üst ok); dolu alet en çok dinlenirken fark edilir.
-- Sağ üst köşe sistem saatinindir: geçen süre ve "+0:35" "Hedef" satırının sağına, nabız "Sırada" satırına iner. "82,5 dene" görünürken ikisi de gizlenir.
-- **Dokunma alanı 44 pt kuralı 40 mm'de de geçerli:** Kilo / Tekrar seçicisi 40 mm'de yoktur (dokunulan sayı açılır); süpersetteki "Yaptın" 40 mm'de listeye taşınır; dinlenmedeki "Yaptın"ın alanı "Sırada" satırına taşar.
+- Sağ üst köşe sistem saatinindir: geçen süre ve "+0:35" "Hedef" satırının sağına, nabız dinlenmede sayacın (yer yoksa çubuğun) yanında durur. "82,5 dene" görünürken ikisi de gizlenir.
+- **Dokunma alanı 44 pt kuralı 40 mm'de de geçerli:** Kilo / Tekrar seçicisi 40 mm'de yoktur (dokunulan sayı açılır); süpersetteki "Yaptın" 40 mm'de listeye taşınır; dinlenmede "Yaptın" ve "Sırada" yan yana iki kutudur.
 - Sığmayınca gizleme sırası: Süperset yazısı / özetteki gün adı → "Hedef" → set çizgileri. Kilo, tekrar ve düğmeler hiç gizlenmez (`ViewThatFits`).
 - Sağlık'a yazma açılınca Profil'deki "Yalnız okur, Apple Sağlık'a bir şey yazmaz" cümlesi ve `privacy.html` değişir.
 - Drop set, esneme ve düzeltilmiş ekranlar çizildi (görsel 8, 9; oynayan örnek 7).
@@ -213,8 +213,8 @@ Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca soru
 | 5 | **Swift çekirdek + telefon kutusu + `ios_proje.py`**. **Bitti (25 Aralık)** | `swift test` 23/23, imzasız derleme başarılı (Codemagic 7, 1 dk 51 sn) |
 | 6 | **Saat ekranları**. **Bitti (25 Aralık, derleme 9)** | Benzetici görüntüleri; `ekran-denetcisi`, `iphone-denetcisi` |
 | 7 | **Sağlık oturumu, nabız, titreşim**. **Bitti (25 Aralık, derleme 10)** | İzinli / izinsiz / kesilen oturum yolları |
-| 8 | **Kadran kısayolu, çift dokunma, karttan saate geçiş**. **Kodlandı (25 Aralık), derleme 11'de deneniyor** | Derlendi, görüntülendi |
-| 9 | **Son denetim:** bütün testler, simülasyonlar, bütün denetçiler, metinler, gizlilik, mağaza görüntüsü | `yayin-denetcisi` "gönderilebilir" |
+| 8 | **Kadran kısayolu, çift dokunma, karttan saate geçiş**. **Bitti (25 Aralık, derleme 11)** | Derlendi, görüntülendi |
+| 9 | **Son denetim** (sürüyor)**:** bütün testler, simülasyonlar, bütün denetçiler, metinler, gizlilik, mağaza görüntüsü | `yayin-denetcisi` "gönderilebilir" |
 | 10 | **Yayın.** [ONAY: Apple kimlikleri ve profiller · `main` · yükleme · inceleme] | Yayında |
 
 **Test listesi (4. adım):** eski kayıt değişmeden açılır · çekirdek öncesi / sonrası aynı kayıt · aynı istek iki kez · sırasız ve eksik paket · kayıt yazılamazsa onay yok · iki gün sonra doğru gün ve süre · aynı gün geç bitirme · sil / ekle yanlış sete yazmaz · bitmiş antrenmana geç set · başka gün sürerken ayrı kayıt · aynı set farklı kilo · açık menü ve yazılan kutu bozulmaz · bilerek 0 kg ve lb kayması · geri yükleme sonrası bekleyen istek · silinen antrenman geri gelmez · iki saat aynı `n` · gece yarısı ve saat dilimi · salt okunur ve kurulum · bozuk istek ve HTML · Sağlık verisi kayda girmez · iki yerde Kaydet tek kayıt · `finish` telefondaki ✓'yi düşürmez · geç gelen ✓ yeni kilo yüzünden kaybolmaz · yedekten dönünce kuyruk kilitlenmez · karttaki set `finish` ile ikinci kez yazılmaz · kart ve saat istekleri birlikte · yarısı saatte, yarısı telefonda tek kayıt · setler ulaşmadan telefonda başlatılan aynı gün birleşir.

@@ -313,12 +313,10 @@ struct BilgiYazisi: View {
 struct YaptinSatiri: View {
     let etiket: String
     let deger: String
-    var dokunusAlti: CGFloat = 0        // dokunma alanı 44 pt'ye tamamlansın diye alttaki satıra taşan pay
     let islem: () -> Void
     @Environment(\.olcu) private var o
     @Environment(\.isLuminanceReduced) private var kisik
     var body: some View {
-        let boy: CGFloat = dokunusAlti > 0 ? 44 - dokunusAlti : 44
         Button(action: islem) {
             HStack(spacing: 6) {
                 Text(etiket).font(.system(size: o.bilgi)).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk)
@@ -331,13 +329,38 @@ struct YaptinSatiri: View {
             .padding(.leading, 11)
             .padding(.trailing, 9)
             .frame(maxWidth: .infinity)
-            .frame(height: boy)
+            .frame(height: 44)
         }
         .buttonStyle(SaatSatir(kose: 13))
-        // görünen satır alçak olabilir, basılan alan 44 pt'dir
-        .background(alignment: .top) {
-            if dokunusAlti > 0 { Color.clear.frame(height: 44).contentShape(Rectangle()).onTapGesture(perform: islem) }
+    }
+}
+
+/// Dinlenmede yan yana iki kutu: "Yaptın / 80 × 8" ve "Sırada / 80 × 8". Dokununca o set düzeltilir.
+struct DegerKutusu: View {
+    let etiket: String
+    let deger: String
+    let islem: () -> Void
+    @Environment(\.olcu) private var o
+    @Environment(\.isLuminanceReduced) private var kisik
+    var body: some View {
+        Button(action: islem) {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 3) {
+                    Text(etiket).font(.system(size: o.bilgi)).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(Renk.silik)
+                }
+                Text(deger).font(.system(size: o.bilgi + 1, weight: .semibold)).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.leading, 10)
+            .padding(.trailing, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: o.kucuk ? 44 : 46)
         }
+        .buttonStyle(SaatSatir(kose: 13))
+        .accessibilityElement(children: .combine)
     }
 }
 

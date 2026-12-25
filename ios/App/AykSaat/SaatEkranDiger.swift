@@ -139,7 +139,7 @@ struct AnaEkran: View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 5) {
-                Text(etiket).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk).lineLimit(1).minimumScaleFactor(0.8)
+                Text(etiket).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk).lineLimit(1).minimumScaleFactor(0.8).padding(.bottom, 2)      // "Ü"nün noktaları değmesin
                 BuyukYazi(metin: model.m.buyuk(gun.dn), boy: o.kucuk ? 32 : 40).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
                 if bekleyenIcte { bekliyor } else {
                     alt.font(.system(size: o.bilgi).monospacedDigit()).foregroundStyle(kisik ? Renk.kisikSilik : Renk.acik).lineLimit(1).minimumScaleFactor(0.8)
@@ -254,8 +254,13 @@ struct ListeEkrani: View {
         .font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, o.ic).padding(.top, 9)
-        if let y = model.yaptin {
-            YaptinSatiri(etiket: m("Yaptın", "Done"), deger: y.yazi) { model.git(.deger(y.set, .kilo)) }
+        let yapilan = h.sets.filter { $0.d == 1 }
+        if yapilan.count > 1 {
+            YaptinSatiri(etiket: m("Yaptıkların", "Your sets"), deger: String(yapilan.count)) { model.git(.setler(h.x)) }      // eski setler de düzeltilebilsin
+        } else if let s = yapilan.first {
+            YaptinSatiri(etiket: m("Yaptın", "Done"), deger: model.yazi.set(h, s)) { model.git(.deger(s.s, .tekrar)) }
+        } else if let y = model.yaptin {
+            YaptinSatiri(etiket: m("Yaptın", "Done"), deger: y.yazi) { model.git(.deger(y.set, .tekrar)) }
         }
         HStack(spacing: 5) {
             Button { model.setEkle(h.x, isinma: false) } label: { Label("Set", systemImage: "plus").labelStyle(DugmeYazisi(ara: 4)) }
@@ -275,7 +280,7 @@ struct ListeEkrani: View {
     }
 }
 
-/// Bitmiş hareketin setleri: dokununca düzeltilir
+/// Bir hareketin yapılmış setleri: dokununca düzeltilir; "+ Set" bir set daha ekler ve sırayı ona geçirir
 struct SetlerEkrani: View {
     @ObservedObject var model: SaatModel
     let hareket: String
@@ -288,11 +293,13 @@ struct SetlerEkrani: View {
                     if let h {
                         Text(h.ad).font(.system(size: o.ad, weight: .semibold)).lineLimit(2).padding(.horizontal, o.ic).padding(.bottom, 2)
                         ForEach(h.sets.filter { $0.d == 1 }, id: \.s) { s in
-                            Button { model.git(.deger(s.s, .kilo)) } label: {
+                            Button { model.git(.deger(s.s, .tekrar)) } label: {
                                 Satir(ad: model.yazi.set(h, s), sag: SaatSira.isinma(h, s) ? model.m("Isınma", "Warm-up") : "", secili: false, soluk: false, tik: false, ok: true)
                             }
                             .buttonStyle(SaatSatir(zemin: Renk.satir))
                         }
+                        Button { model.setEkleVeGec(h.x) } label: { Label("Set", systemImage: "plus").labelStyle(DugmeYazisi(ara: 4)) }
+                            .buttonStyle(SaatDugme(tur: .koyu)).accessibilityLabel(model.m("Set ekle", "Add set")).padding(.top, 2)
                     }
                 }
                 .padding(.top, 44 - o.ust > 0 ? 44 - o.ust : 6)
@@ -598,13 +605,13 @@ struct OzetEkrani: View {
         let b: CGFloat = (o.kucuk ? 30 : 36) * oran
         return HStack(alignment: .top, spacing: 0) {
             sayi(Double(kare.set), model.m("set", "sets"), 0, b, ek: kare.set < kare.toplam ? "/\(kare.toplam)" : "") { model.yazi.sayi($0.rounded()) }
-            Spacer(minLength: 8)
+            Spacer(minLength: 15)
             sayi(Double(kare.dakika), model.m("dk", "min"), 1, b) { model.yazi.sayi($0.rounded()) }
             if kare.tonaj > 0 {
-                Spacer(minLength: 8)
+                Spacer(minLength: 15)
                 sayi(kare.tonaj, kare.birim, 2, b) { model.yazi.binlik($0) }
             } else if kare.kardiyo > 0 {
-                Spacer(minLength: 8)
+                Spacer(minLength: 15)
                 sayi(kare.kardiyo, model.m("dk kardiyo", "min cardio"), 2, b) { model.yazi.sayi($0.rounded()) }
             }
         }
