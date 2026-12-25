@@ -1,6 +1,6 @@
 # AYK+ — Güncel durum
 
-Son güncelleme: 24 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçmiş `docs/SURUM-GECMISI.md`'dedir.
+Son güncelleme: 25 Aralık 2026. Bu dosya her işin sonunda güncellenir; geçmiş `docs/SURUM-GECMISI.md`'dedir.
 
 ## Yayında
 
@@ -39,11 +39,13 @@ Her biri başlamadan önce kullanıcı onayı ister.
    - **1.1 telefonda denenecek** (iPhone denetçisi): üç kısayol uygulama kapalıyken ve arka plandayken (su bir kez eklenmeli), iPad'de kısayol; `.aykprogram` dosyası WhatsApp, Mail, AirDrop ve Dosyalar'dan; uygulama kapalıyken hatırlatmaya dokunmak doğru ekranı açıyor mu; son takviyeyi işaretleyip hemen kilitlemek (o günkü bildirim gelmemeli); hatırlatma ile dinlenme sayacı birlikte; uygulama açıkken hatırlatma saatinin gelmesi; "%100 Whey" gibi adın bildirimde düzgün görünmesi ve bildirim sesi; "Ayarları aç" ve izni kapatıp açmak; saat kutusu (tekerlek, Sıfırla, "10:00 PM" sığıyor mu); "Program ekle"de dosyanın seçilebilmesi.
    - **1.1 telefonda denenecek, v98 bölümü:** (1) uygulama tamamen kapalıyken "Seti tamamla": kart ilerliyor mu, dinlenme bildirimi geliyor mu; (2) kilitliyken art arda set, +15 sn, Atla, geri al; (3) süre bitince kart kendiliğinden set hâline dönüyor mu; (4) dinlenme kartının ve geniş adanın üst / alt boşluğu; (5) karta ve widget'a dokununca doğru sekme; (6) cam menü: pencere, klavye, Profil, iki tema, iPad, ana ekran düğmeli iPhone, büyük yazıda basılı tutma; (7) Denetim Merkezi'nden su: uygulama açıkken, kapalıyken, kilitliyken; (8) Türkçe Siri cümleleri; (9) Sağlık izni verilince ve reddedilince; (10) iOS 17'li bir telefonda widget ve kart; (11) yeni kurulumda bildirim izni ilk açılışta bir kez çıkıyor, sonra hiç çıkmıyor; (12) karta dokununca sıradaki set, bütün setler bitince kaydetme sorusu; (13) set ekranında geri al oku ile "Seti tamamla" yan yana rahat mı (küçük iPhone).
    - Bilinen sınır: saat dilimi değişince hatırlatma, uygulama bir kez açılana kadar eski saate göre gelir.
-5. **1.2: Apple Watch (geliştiriliyor, dal `v99-saat`, yalnız bu bilgisayarda).** Plan ve kararlar `docs/PLAN-watch.md`, kod kuralları `.claude/rules/saat.md`. Kullanıcı kararları (24 Aralık): tasarım **A "Sayı önde"**, animasyonlu; esneme de olsun; saatin sürümü watchOS 27.2.1; deneme yayından sonra kendi saatinde.
+5. **1.2: Apple Watch (geliştiriliyor, dal `v99-saat`; `main`'e girmedi).** Plan ve kararlar `docs/PLAN-watch.md`, kod kuralları `.claude/rules/saat.md`. Kullanıcı kararları (24 Aralık): tasarım **A "Sayı önde"**, animasyonlu; esneme de olsun; saatin sürümü watchOS 27.2.1; deneme yayından sonra kendi saatinde.
    - Biten (yerel kayıtlar): 1. görseller · 2. telefondaki dört hata · 3. çekirdek · 4. saatten gelenleri işleme ve kart (üç tur veri denetimi, 198/198 paket, 109 saat kontrolü, son koddan sonra 600 yeni rastgele antrenman temiz) · 5'in kod kısmı: Swift çekirdeği ve testleri, telefon kutusu, saate giden plan.
-   - Sırada: 5'in derlemesi. Swift tarafı HİÇ DERLENMEDİ (iPhone denetçisi okudu, bulguları düzeltildi); `v99-saat` dalını GitHub'a gönderme ve Codemagic'te imzasız `ios-derleme-kontrol` için kullanıcı onayı bekleniyor. Sonra 6. saat ekranları. Kullanıcıya sorulanlar (24 Aralık, cevap bekliyor): saatte esneme ekranları (8. örnek) ve "Esneme · 8 dk" düğmesi; esneme 1.2 mi 1.3 mü. Mobilite rengi seçildi ve yapıldı (elektrik mor `#A364FF`, 104 görsel dahil); saatteki esneme ekranları da bu renkle kodlanır. 190 numaralı görselin (90/90 Hip Switch) koyu temadaki karın boşluğu düzeltilecek mi, kullanıcıya soruldu. **Kaldığımız yer (24 Aralık akşamı, kullanıcı "iki onay beklesin" dedi):** (1) 190'ın onarımı, sağdaki figürün aynasından tamamlanır, deneme görüntüsü masaüstünde ("AYK+ Mobilite renk örnekleri", 8. dosya), kenar temizliği kaldı; (2) `v99-saat` dalını gönderme + imzasız derleme.
+   - **5. adım bitti (25 Aralık):** `v99-saat` dalı GitHub'a gönderildi (69c3553), Codemagic imzasız derleme 7 ilk denemede başarılı (1 dk 51 sn); saat çekirdeğinin Swift testleri 23/23. Tek derleyici uyarısı (`AykWatchBox.swift`) düzeltildi, bir sonraki derlemede doğrulanacak.
+   - **Kararlar (25 Aralık):** esneme ekranları onaylandı, **1.3'te** gelir; özetteki "Esneme · 8 dk" düğmesi de onunla. 190 numaralı görselin (90/90 Hip Switch) karnı onarıldı (`scripts/gorsel/onar_190.py`), kullanıcılara 1.2 ile gider.
+   - Sırada: 6. saat ekranları (`docs/PLAN-watch.md` §3, §11).
    - **1.2 telefonda denenecek:** telefon kilitliyken ve uygulama kapalıyken saatten set · telefonu yeniden başlatıp kilidi açmadan set · saat uygulamasını silip yeniden kurunca planın gelmesi · iPad'de açılış.
-   - Kullanıcıdan beklenen: masaüstündeki 7, 8, 9 numaralı örnekler; esneme 1.2'de mi 1.3'te mi; kaydedince çıkan "Esneme · 8 dk" düğmesi kalsın mı.
+   - Kullanıcıdan beklenen: yok.
 6. App Store puan isteği ertelendi.
 7. **Abonelik (Pro):** karar verildiğinde. Web sürümünün geleceği o zaman konuşulur.
 

@@ -1,6 +1,6 @@
 # Tasarım: AYK+ Apple Watch uygulaması (App Store 1.2, v99)
 
-24 Aralık 2026. Dal: `v99-saat` (yerel). **Saat için kod yok; kullanıcı önce görselleri görüp seçecek.** Animasyonlar (§12) kodlandı.
+24 Aralık 2026, son değişiklik 25 Aralık. Dal: `v99-saat` (GitHub'da ayrı dal). 1–5. adımlar bitti; Swift çekirdeği ve telefon kutusu Codemagic'te derlendi. Sırada saat ekranları (6).
 
 Bu belge dört uzmanın birbirinden habersiz hazırladığı raporlardan ve ana oturumun kararlarından oluşur: salon kullanıcısı, antrenman uzmanı, veri bekçisi, iPhone denetçisi. Beşinci bir göz belgeyi baştan okudu; bulduğu çelişkiler §4'te kapatıldı. "(denendi)" bugünkü telefon kodunda çalıştırılıp görüldü demektir.
 
@@ -29,7 +29,7 @@ Telefon dolaptayken antrenmanı bilekten yürütmek; hiçbir set kaybolmasın, i
 
 Saatte hareket değiştirme sonraya kaldı: set yapılmış hareket ikiye bölünüyor (`33-kutuphane.js:314`); ilk sürümün riskini büyütür. "Başka harekete geç" alet dolu durumunu çözer.
 
-**Esneme (kullanıcı sordu, 24 Aralık):** ekip "hiç" demişti; geri alındı. Rehberli esneme bileğe çok uygun: gözün telefonda olamaz, taraf değişimini titreşim söyler. Verisi de kolaydır: yalnız "bu hareket bugün yapıldı" (`mobilityLog` zaten her adı günde bir kez tutar), çift gelse de zarar vermez. Kapsam: kayıtlı rutini başlat, süre / taraf / tekrar, bitiş; rutin düzenleme telefonda. **Öneri:** set bölümü bitip denendikten sonra ayrı adım; 1.2'ye yetişmezse 1.3. Sürüm kararı ve görseller kullanıcıda.
+**Esneme (kullanıcı sordu, 24 Aralık):** ekip "hiç" demişti; geri alındı. Rehberli esneme bileğe çok uygun: gözün telefonda olamaz, taraf değişimini titreşim söyler. Verisi de kolaydır: yalnız "bu hareket bugün yapıldı" (`mobilityLog` zaten her adı günde bir kez tutar), çift gelse de zarar vermez. Kapsam: kayıtlı rutini başlat, süre / taraf / tekrar, bitiş; rutin düzenleme telefonda. **Karar (kullanıcı, 25 Aralık):** ekranlar (görsel 8) onaylandı, esneme **1.3'te** gelir; rengi elektrik mor `#A364FF`. Kaydedilmiş özetteki "Esneme · 8 dk" düğmesi de onaylandı, esnemeyle birlikte 1.3'te çıkar; 1.2'de özette yalnız "Tamam" vardır, ana ekranda "Esneme" düğmesi yoktur.
 
 ## 3. Ekranlar ve davranış
 
@@ -208,7 +208,7 @@ Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca soru
 | 2 | **Telefondaki dört hata** (§8) | Testleriyle düzeldi |
 | 3 | **Çekirdeği ayırma** (davranış değişmez) | Kayıt JSON'u önce / sonra aynı |
 | 4 | **Saatten gelenleri işleme** (JS), kalıcı kimlikler, "Saatten gelenler" kartı. **Kodlandı (24 Aralık)** | `tests/test_v99_saat.py`: aşağıdaki 28 senaryo, iki motor; `bozuk_veri.py`, `html_enjeksiyon.py` genişledi; `veri-bekcisi` baktı |
-| 5 | **Swift çekirdek + telefon kutusu + `ios_proje.py`** | `swift test`, imzasız derleme. [ONAY: ayrı dala gönderme] |
+| 5 | **Swift çekirdek + telefon kutusu + `ios_proje.py`**. **Bitti (25 Aralık)** | `swift test` 23/23, imzasız derleme başarılı (Codemagic 7, 1 dk 51 sn) |
 | 6 | **Saat ekranları** | Benzetici görüntüleri; `ekran-denetcisi`, `iphone-denetcisi` |
 | 7 | **Sağlık oturumu, nabız, titreşim** | İzinli / izinsiz / kesilen oturum yolları |
 | 8 | **Kadran kısayolu, çift dokunma, karttan saate geçiş** | Derlendi, görüntülendi |

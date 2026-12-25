@@ -14,7 +14,7 @@ Masaüstü arşivi yoksa `yeni_v70.py` geçici klasörden işler.
 
 v99: mobilite görselleri (189–292, 104 dosya) lavantadan elektrik mora çevrildi: `python scripts/gorsel/mor_v99.py <asıl klasörü> <çıktı klasörü>`.
 Asıllar (lavanta) git'te: `6e17b2f:img/hareket/<no>.webp`. Gri çizim ve saydamlık değişmez. **Drive'daki ham kaynaklar hâlâ lavantadır:** 189–292'den biri
-`isle.py` / `yeni_v70.py` ile yeniden üretilirse bu betikten de geçirilir. Değişen numara `sw.js` `IMG_CHANGED` listesine girer.
+`isle.py` / `yeni_v70.py` ile yeniden üretilirse bu betikten de geçirilir. **190** ayrıca `onar_190.py`'den geçer (sol figürün solan karnı aynadan tamamlanır). Değişen numara `sw.js` `IMG_CHANGED` listesine girer.
 
 ## Kaynak
 Ham görseller (Gemini / ChatGPT, beyaz zemin, büyük boy) depoda DEĞİL: kullanıcının masaüstü

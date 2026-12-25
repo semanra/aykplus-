@@ -59,7 +59,10 @@ final class AykWatchBox: NSObject, WCSessionDelegate {
             }
         }
         // onayı saate taşıyan plan birazdan gönderilir (62-saat.js watchSoon): uygulama arada durmasın
-        DispatchQueue.main.async { let id = self.bg; DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.endBackground(id) } }
+        DispatchQueue.main.async { [weak self] in
+            guard let id = self?.bg else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.endBackground(id) }
+        }
     }
     func plan(_ json: String) throws {
         try q.sync { if let f = planFile { try Data(json.utf8).write(to: f, options: .atomic) } }
