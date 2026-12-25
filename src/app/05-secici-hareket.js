@@ -324,6 +324,7 @@ function saveExerciseModal() {
   ex.name = v.name;
   if (kind !== o.kind) {
     ex.kind = kind;
+    watchForget(ex.sets);   // v99: silinen setler saatten geri gelmez
     ex.sets = buildSets(kind, v);
   } else if (kind === "weight") {
     resizeWorkSets(ex, v.count, last => ({ kg: last ? last.kg : v.kg, reps: last ? last.reps : 10, target: v.target, done: false }));

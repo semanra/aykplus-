@@ -44,7 +44,7 @@ struct SaatYazi: Equatable {
     func adim(_ h: SaatHareket, kg: Double, yon: Int, ince: Bool) -> Double {
         if let l = h.lv, let v = yon > 0 ? l.first(where: { $0 > kg + 0.01 }) : l.last(where: { $0 < kg - 0.01 }) { return v }
         let a = ince ? (lb ? 1 : 0.5) : (h.st ?? (lb ? 5 : 2.5))
-        return Swift.min(1000, Swift.max(0, kayit(goster(kg) + Double(yon) * a)))
+        return Swift.min(9999, Swift.max(0, kayit(goster(kg) + Double(yon) * a)))
     }
 
     /// Günün tahmini dakikası (telefonda: estimateMinutes)

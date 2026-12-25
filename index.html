@@ -2959,6 +2959,12 @@ function storageBlind() {
   storeReadOnly = storeIsBlind = true;
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && storeReadOnly && storeIsBlind) location.reload(); });
 }
+// Kör açılışta kayıt boş görünür, asıl kayıt depodadır: önce yalnız "Yeniden dene". Yeniden deneyince de okunamazsa devam edilebilir.
+function storageReadOnlyAct() {
+  let tried = false; try { tried = sessionStorage.getItem("ayk_blind") === "1"; } catch (e) { tried = true; }
+  if (!storeIsBlind || tried) return { label: t("Bu verilerle devam"), fn: storageContinueReadOnly };
+  return { label: t("Yeniden dene"), fn: () => { try { sessionStorage.setItem("ayk_blind", "1"); } catch (e) {} location.reload(); } };
+}
 // Salt okunur açılışta kullanıcı "bu verilerle devam" derse: localStorage'daki hâl bundan sonra en yeni sayılır.
 function storageContinueReadOnly() {
   storeReadOnly = false;
@@ -6654,6 +6660,7 @@ function saveExerciseModal() {
   ex.name = v.name;
   if (kind !== o.kind) {
     ex.kind = kind;
+    watchForget(ex.sets);   // v99: silinen setler saatten geri gelmez
     ex.sets = buildSets(kind, v);
   } else if (kind === "weight") {
     resizeWorkSets(ex, v.count, last => ({ kg: last ? last.kg : v.kg, reps: last ? last.reps : 10, target: v.target, done: false }));
@@ -10743,7 +10750,7 @@ function openFinishSummary(li, prList) {
     ${typeof mobSuggestData === "function" && mobSuggestData() ? `<button id="finStretch" onclick="finStretchGo()" class="w-full min-h-[52px] mt-3 rounded-2xl bg-[var(--w-elev)] text-[var(--w-text)] text-[15px] font-semibold flex items-center justify-center gap-2"><span style="color:var(--d-lv)">${svgI("play", 16, 2.4)}</span>${t("Esneme önerisi")}</button>` : ""}
     <div class="grid grid-cols-2 gap-2.5 mt-5">
       <button id="finClose" onclick="closeModal('finishModal')" class="h-[52px] rounded-2xl bg-[var(--w-elev)] text-[var(--w-text)] text-[15px] font-bold">${t("Kapat")}</button>
-      <button id="finShare" onclick="closeModal('finishModal'); openShareCard(${li})" class="w-btn h-[52px] rounded-2xl text-[15px]">${t("Paylaş")}</button>
+      <button id="finShare" onclick="closeModal('finishModal'); openShareCard(${li}, ${esc(JSON.stringify(log.id || ""))})" class="w-btn h-[52px] rounded-2xl text-[15px]">${t("Paylaş")}</button>
     </div>`;
   openModal("finishModal");
   if (typeof animFinishIn === "function") animFinishIn(stats);   // v57 ANİM: antrenman özeti
@@ -11896,7 +11903,7 @@ function bootApp() {
   try { if (hadV5State && !loadFailed && localStorage.getItem("ayk_plus_v4_state") != null) localStorage.removeItem("ayk_plus_v4_state"); } catch (e) { /* yok sayılır */ }
   setTimeout(checkFoodHealth, 1500);
   setTimeout(checkStorageWarn, 2500);   // v36
-  if (storeReadOnly) setTimeout(() => toast(t("Kayıt deposu açılamadı. Verilerin güvende; uygulamayı tamamen kapatıp yeniden aç. Bu açılışta yapılan değişiklikler kaydedilmez."), "error", { label: t("Bu verilerle devam"), fn: storageContinueReadOnly }), 300);
+  if (storeReadOnly) setTimeout(() => toast(t("Kayıt deposu açılamadı. Verilerin güvende; uygulamayı tamamen kapatıp yeniden aç. Bu açılışta yapılan değişiklikler kaydedilmez."), "error", storageReadOnlyAct()), 300);
   if (loadFailed) setTimeout(() => toast(t("Kayıtlı veriler okunamadı. Okunamayan hâli saklandı: Profil → Yedekleme'den indirebilir veya geri yüklemeyi deneyebilirsin."), "error"), 300);
 
   document.addEventListener("visibilitychange", () => {
@@ -12514,7 +12521,7 @@ Object.assign(EN, {
   "Profil fotoğrafı kaldırıldı": "Profile photo removed",
   // depolama, kurtarma, yedek uyarıları
   "Bu verilerle devam ediliyor": "Continuing with this data",
-  "Bu verilerle devam": "Continue with this data",
+  "Bu verilerle devam": "Continue with this data", "Yeniden dene": "Try again",
   "Veriler kaydedilemedi! Hemen yedek al.": "Your data couldn't be saved. Back it up now.",
   "Kayıt deposu açılamadı. Verilerin güvende; uygulamayı tamamen kapatıp yeniden aç. Bu açılışta yapılan değişiklikler kaydedilmez.": "Couldn't open the storage. Your data is safe: fully close the app and reopen it. Changes made in this session won't be saved.",
   "Kayıtlı veriler okunamadı. Okunamayan hâli saklandı: Profil → Yedekleme'den indirebilir veya geri yüklemeyi deneyebilirsin.": "Your saved data couldn't be read. The unreadable copy was kept: you can download it or try restoring it from Profile → Backup.",
@@ -17323,7 +17330,8 @@ function shareOpts(tpl) {
 function shareKey(tpl) { const s = shareSettings(); return [tpl, s.size, s.theme, JSON.stringify(s.stats), tpl === "photo" ? sharePhotoId : 0].join("|"); }
 function shareCanBlob(cv) { return new Promise(res => cv.toBlob(res, "image/png")); }
 
-async function openShareCard(logIdx) {
+async function openShareCard(logIdx, id) {   // id: pencere açıkken saatten kayıt gelip sıra kaymış olabilir
+  if (id && (state.workoutLogs[logIdx] || {}).id !== id) logIdx = state.workoutLogs.findIndex(l => l.id === id);
   const log = state.workoutLogs[logIdx];
   if (!log) return;
   shareClearPhoto();
@@ -18358,7 +18366,7 @@ function renderCalendar() {
       const meta = [tn(num(l.sets), "{n} set"), num(l.volume) ? (isImperial() ? Math.round(wRaw(num(l.volume))).toLocaleString(locale()) : num(l.volume).toLocaleString(locale())) + " " + wUnit() : "", num(l.durationMin) ? fmtMinutes(num(l.durationMin)) : "", num(l.prs) ? tn(num(l.prs), "{n} rekor") : ""].filter(Boolean).join(" · ");
       return `<div class="rounded-2xl bg-[var(--t-elev0)] p-3 space-y-2" data-cal-log>
         <div class="flex items-start justify-between gap-2"><span class="flex flex-col"><span class="text-[15px] font-bold">${esc(l.dayName || t("Antrenman"))}</span><span class="text-xs t-muted">${esc(fmtDate(l.ts, true))} · ${meta}</span></span>
-          <button onclick="closeModal('calModal'); openShareCard(${i})" aria-label="${t("Paylaş")}" class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center t-muted">${svgI("share", 20)}</button></div>
+          <button onclick="closeModal('calModal'); openShareCard(${i}, ${esc(JSON.stringify(l.id || ""))})" aria-label="${t("Paylaş")}" class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center t-muted">${svgI("share", 20)}</button></div>
         ${lines ? `<ul class="text-[13px] space-y-1">${lines}</ul>` : ""}</div>`;
     }).join("");
     const mobN = (state.mobilityLog[calView.sel] || []).length;
@@ -21952,6 +21960,7 @@ async function liveTake() {
       if (!evs.length && !ws.length) break;
       liveMerge(evs, ws);
       any = true;
+      saveState();   // ekran çizilirken hata olduysa set yalnız bellekte kalmış olabilir: onaydan önce mutlaka yazılır
       if (!(await saveSettled())) throw new Error("kayıt yazılamadı");   // istek silinmez, sonra yeniden gelir
       if (evs.length) await L.ack({ upTo: Math.max(...evs.map(x => num(x.n))) });
       if (ws.length) { await w.ack({ list: watchAcks(ws) }); watchSoon(); }
@@ -22371,13 +22380,13 @@ function watchPlugin() { const p = isNative() ? capPlugin("AykWatch") : null; re
 // Set bilgisini temizler (saatten veya kayıttan); okunamayan için null. Değeri eksik / bozuksa vt = -1: işaret geçerli, değer değil.
 function watchItem(o) {
   if (!isObj(o) || !watchIdOk(o.s)) return null;
-  const kd = ["time", "cardio"].includes(o.kd) ? o.kd : "weight", ex = watchTxt(o.ex, 100);
+  const kd = ["time", "cardio"].includes(o.kd) ? o.kd : "weight", ex = watchTxt(o.ex, 500);   // telefonda ad uzunluğu sınırsız: kısaltılan ad setin yerini ve geçmişini koparır
   if (!ex) return null;
   const r = { s: o.s, ex, kd, at: watchTs(o.at), vt: watchTs(o.vt) || watchTs(o.at) }, lim = (v, a) => Math.min(a, Math.max(0, num(v, 0)));
   const ok = k => isFinite(num(o[k], NaN));
   if (watchIdOk(o.x)) r.x = o.x;
   if (kd === "weight") {
-    r.kg = lim(o.kg, 1000); r.reps = Math.round(lim(o.reps, 500));
+    r.kg = lim(o.kg, 9999); r.reps = Math.round(lim(o.reps, 9999));
     if (!ok("kg") || !ok("reps")) r.vt = -1;
     if (o.z === 1 && !r.kg) r.z = 1;
     if (SET_TYPES.includes(o.tp)) r.tp = o.tp;
@@ -22626,6 +22635,11 @@ function watchAdd(op, o) {   // saatte "+ Set" / "+ Isınma"
   if (warm) { s.tp = "w"; ex.sets.splice(ex.sets.filter(isWarmSet).length ? ex.sets.lastIndexOf(src) + 1 : 0, 0, s); } else ex.sets.push(s);
   syncTargetCount(ex);
 }
+// Saat km ve eğimi bilmez: kardiyo seti kayda giderken programdaki aynı setten alınır
+function watchCardio(it) {
+  const p = it.kd === "cardio" ? watchById(it.s) : null, s = p && p.ex.kind === "cardio" && exKey(p.ex.name) === exKey(it.ex) ? p.s : {};
+  return { km: num(it.km) || num(s.km), lvl: s.lvl || "" };
+}
 // Saatin set listesinden (programa dokunmadan) antrenman günü: aynı adlı hareketler birleşir. base: programın o günkü hareketleri
 function watchDayFrom(day, dn, list, base) {
   const exs = (base || []).map(ex => ({ ...ex, sets: ex.sets.slice() })), touched = new Set();
@@ -22637,6 +22651,7 @@ function watchDayFrom(day, dn, list, base) {
     }
     const s = { id: it.s, done: true, pr: false, vt: it.vt };
     ["kg", "reps", "sec", "min", "km", "tp", "e"].forEach(k => { if (it[k] !== undefined) s[k] = it[k]; });
+    if (it.kd === "cardio") Object.assign(s, watchCardio(it));
     ex.sets.push(s); touched.add(ex);
   });
   touched.forEach(ex => woPr(ex));
@@ -22977,7 +22992,7 @@ function watchBoxDay(b, o) {
 function watchBoxLog(b, D, logId) {
   const log = state.workoutLogs.find(l => l.id === logId), warm = b.kd === "weight" && b.tp === "w", lst = x => (warm ? (Array.isArray(x.warm) ? x.warm : []) : x.sets);
   if (!log) return false;
-  const key = exKey(b.ex), set = b.kd === "cardio" ? { min: num(b.min), km: num(b.km), lvl: "" } : b.kd === "time" ? { sec: num(b.sec) } : histSet(b);
+  const key = exKey(b.ex), set = b.kd === "cardio" ? { min: num(b.min), ...watchCardio(b) } : b.kd === "time" ? { sec: num(b.sec) } : histSet(b);
   const v = D && D.v && D.v.find(x => x[0] === b.s), all = (exHist(key) || []).filter(x => x.logId === log.id && (x.kind || "weight") === b.kd);
   let at = v ? v[3] : -1, ses = b.was ? all.find(x => lst(x)[at] && watchVal(b.kd, lst(x)[at]) === b.was) : all[0];
   if (b.was && !ses) return false;

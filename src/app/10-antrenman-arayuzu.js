@@ -689,7 +689,7 @@ function openFinishSummary(li, prList) {
     ${typeof mobSuggestData === "function" && mobSuggestData() ? `<button id="finStretch" onclick="finStretchGo()" class="w-full min-h-[52px] mt-3 rounded-2xl bg-[var(--w-elev)] text-[var(--w-text)] text-[15px] font-semibold flex items-center justify-center gap-2"><span style="color:var(--d-lv)">${svgI("play", 16, 2.4)}</span>${t("Esneme önerisi")}</button>` : ""}
     <div class="grid grid-cols-2 gap-2.5 mt-5">
       <button id="finClose" onclick="closeModal('finishModal')" class="h-[52px] rounded-2xl bg-[var(--w-elev)] text-[var(--w-text)] text-[15px] font-bold">${t("Kapat")}</button>
-      <button id="finShare" onclick="closeModal('finishModal'); openShareCard(${li})" class="w-btn h-[52px] rounded-2xl text-[15px]">${t("Paylaş")}</button>
+      <button id="finShare" onclick="closeModal('finishModal'); openShareCard(${li}, ${esc(JSON.stringify(log.id || ""))})" class="w-btn h-[52px] rounded-2xl text-[15px]">${t("Paylaş")}</button>
     </div>`;
   openModal("finishModal");
   if (typeof animFinishIn === "function") animFinishIn(stats);   // v57 ANİM: antrenman özeti

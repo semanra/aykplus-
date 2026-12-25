@@ -166,8 +166,8 @@ try:
     yeni(); r = run(pg, "F.done('s18', 0, 0, 1); storeReadOnly = true; await F.send(); const a = F.left(); storeReadOnly = false; state.settings.onboarded = false; await F.send(); const b = F.left(); state.settings.onboarded = true; await F.send(); return [a, b, F.left(), F.d()[0]];")
     check(r == [1, 1, 0, "0100 00 0 0"], "18 kayıt salt okunurken ve kurulumda istek alınmaz: " + str(r))
     # 19 bozuk istek ve HTML
-    yeni(); r = run(pg, "const X = '<img src=x onerror=window.__xss=1>'; [{ k: 'set' }, { k: 'set', sid: 's19' }, { k: 'set', sid: 's19', s: '__proto__', ex: 5, d: 1 }, { k: 'zzz', sid: 's19' }, { k: 'finish', sid: 's19x', day: 'd1', list: 'x' }, { k: 'add', sid: 's19', x: 'yok', s: 'y' }, { k: 'set', sid: 's19', day: 'd1', s: 'yeni1', ex: X, dn: X, kd: 'weight', kg: 'abc', reps: 1e9, d: 1, at: 9e15 }, { k: 'set', sid: 's19', day: 'd1', s: 'yeni2', ex: 'Curl', kd: 'weight', kg: 5000, reps: 700, d: 1 }].forEach(o => F.op(o.k, o)); await F.send(); switchTab('gym'); await new Promise(r => setTimeout(r, 0)); return [F.left(), F.box(), F.wait().join() + F.d()[0], window.__xss === undefined, document.querySelectorAll('#watchCard img').length, state.watch.box.every(x => x.at <= Date.now())];")
-    check(r == [0, ["<img src=x onerror=window.__xss=1> 0x500", "Curl 1000x500"], "0000 00 0 0", True, 0, True], "19 bozuk istek kuyruğu kilitlemez, sayılar sınırlanır, HTML çalışmaz: " + str(r))
+    yeni(); r = run(pg, "const X = '<img src=x onerror=window.__xss=1>'; [{ k: 'set' }, { k: 'set', sid: 's19' }, { k: 'set', sid: 's19', s: '__proto__', ex: 5, d: 1 }, { k: 'zzz', sid: 's19' }, { k: 'finish', sid: 's19x', day: 'd1', list: 'x' }, { k: 'add', sid: 's19', x: 'yok', s: 'y' }, { k: 'set', sid: 's19', day: 'd1', s: 'yeni1', ex: X, dn: X, kd: 'weight', kg: 'abc', reps: 1e9, d: 1, at: 9e15 }, { k: 'set', sid: 's19', day: 'd1', s: 'yeni2', ex: 'Curl', kd: 'weight', kg: 50000, reps: 70000, d: 1 }].forEach(o => F.op(o.k, o)); await F.send(); switchTab('gym'); await new Promise(r => setTimeout(r, 0)); return [F.left(), F.box(), F.wait().join() + F.d()[0], window.__xss === undefined, document.querySelectorAll('#watchCard img').length, state.watch.box.every(x => x.at <= Date.now())];")
+    check(r == [0, ["<img src=x onerror=window.__xss=1> 0x9999", "Curl 9999x9999"], "0000 00 0 0", True, 0, True], "19 bozuk istek kuyruğu kilitlemez, sayılar sınırlanır, HTML çalışmaz: " + str(r))
     r = run(pg, "watchBoxDo('yeni2', 's19', true); const e = state.workoutDays[0].exercises.slice(-1)[0]; return [e.name, e.sets[0].done, F.box().length];")
     check(r == ["Curl", True, 1], "programda olmayan hareket 'Ekle' ile süren antrenmana eklenir: " + str(r))
     yeni(); r = run(pg, "F.op('start', { sid: 's19b', day: 'd1', dn: 'Üst Vücut A' }); await F.send(); const a = state.gymActive; F.op('leave', { sid: 's19b', day: 'd1' }); await F.send(); return [a, state.gymActive, state.workoutStartedAt, state.watch.open];")
@@ -395,6 +395,28 @@ try:
     check(r == [[True, True, True], [True, True, True]], "78 yedeğe dönüş geri alınınca Sağlık'a yazma ayarı asıl hâline döner: " + str(r))
     run(pg, "delete window.Capacitor.Plugins.LocalNotifications;")
 
+    # 79 saat km ve eğimi bilmez: kardiyo telefon yanındayken, ertesi gün ve karttan kayda eklenince programdakiyle kaydolur
+    KOSU = "Object.assign(state.workoutDays[0].exercises[3].sets[0], { km: 3, lvl: '6' }); await F.sync(); "
+    GOR = "return [(state.exerciseHistory[exKey('Koşu Bandı')] || []).map(x => x.sets), state.workoutLogs.map(l => [l.cardioMin, l.cardioKm])];"
+    bek = [[[{"min": 10, "km": 3, "lvl": "6"}]], [[10, 3]]]
+    yeni(); a = run(pg, KOSU + "F.done('s79', 0, 3, 0); F.fin('s79', 0, [[3, 0]]); await F.send(); " + GOR)
+    yeni(); run(pg, KOSU + "F.done('s79', 0, 3, 0); F.fin('s79', 0, [[3, 0]]);"); at("2026-03-10T09:00:00"); g = run(pg, "await F.send(); " + GOR)
+    yeni(); k = run(pg, KOSU + "const f = F.f(0, 3, 0); F.done('s79', 0, 0, 1); F.fin('s79', 0, [[0, 1]]); await F.send(); const b = watchItem({ ...f, d: 1, at: Date.now() }); watchBoxLog(b, null, state.workoutLogs[0].id); " + GOR)
+    check([a, g, k] == [bek] * 3, "79 kardiyonun mesafesi ve eğimi her yolda kayda girer: " + str([a, g, k]))
+    # 80 çizim hatası: set yalnız bellekteyken saate "aldım" denmez
+    yeni(); r = run(pg, """await saveSettled(); const asil = watchDraw; watchDraw = () => { throw new Error('deneme çizim hatası'); }; F.done('s80', 0, 0, 1); await F.send(); const a = F.left(); watchDraw = asil; await liveTake();
+      const { raw } = partsToRaw(await idbGetAll('parts')); return [a, F.left(), raw.workoutDays[0].exercises[0].sets.map(s => s.done ? 1 : 0).join('')];""")
+    check(r[1:] == [0, "0100"], "80 çizim hatasından sonra onaylanan set depoda da vardır: " + str(r))
+    # 81 çok tekrar ve çok uzun ad: değer kırpılmaz, set yerini ve geçmişini bulur
+    yeni(); r = run(pg, "const ad = 'Uzun hareket adı '.repeat(9).trim(), E = state.workoutDays[0].exercises[0]; E.name = ad; E.sets[1].reps = 600; E.sets[1].kg = 1200; await F.sync(); F.done('s81', 0, 0, 1); await F.send(); const a = [F.d()[0], F.box().length, E.sets[1].kg, E.sets[1].reps]; F.fin('s81', 0, [[0, 1]]); await F.send(); return [a, ad.length > 100, F.h(ad), Object.keys(state.exerciseHistory).length];")
+    check(r == [["0100 00 0 0", 0, 1200, 600], True, ["1200x600"], 1], "81 600 tekrar 500'e inmez; 100 harften uzun adlı hareket kendi geçmişine yazılır: " + str(r))
+    # 82 türü değiştirilen hareketin silinen seti geri gelmez
+    yeni(); r = run(pg, "switchTab('gym'); F.done('s82', 0, 0, 1); await F.send(); await F.sync(); const it = { ...F.f(0, 0, 1), d: 1, at: Date.now() }; state.gymActive = true; renderAll(); openEditExercise(0); setExModalKind('time'); $('exTimeSetCount').value = '2'; saveExerciseModal(); F.op('finish', { sid: 's82', day: 'd1', dn: 'Üst Vücut A', list: [it] }); await F.send(); return [F.left(), F.h('Bench Press'), F.box(), F.wait()];")
+    check(r == [0, [], [], []], "82 türü değiştirilen hareketin silinen seti saatten geri gelmez: " + str(r))
+    # 83 özet açıkken saatten daha eski bir kayıt gelirse Paylaş yine bu antrenmanı açar
+    yeni(); r = run(pg, "state.workoutLogs = [{ id: 'yeni', ts: Date.now(), dayName: 'Yeni', sets: 3 }]; const asil = shareData; let ad = ''; shareData = l => { ad = l.dayName; throw new Error('yeter'); }; const dene = async (...a) => { ad = ''; try { await openShareCard(...a); } catch (e) {} return ad; }; const a = await dene(0, 'yeni'); state.workoutLogs.unshift({ id: 'eski', ts: 1, dayName: 'Eski', sets: 1 }); const b = [await dene(0, 'yeni'), await dene(0, 'silinmis'), await dene(1)]; shareData = asil; return [a, b];")
+    check(r == ["Yeni", ["Yeni", "", "Yeni"]], "83 paylaşım, sıra kaysa da aynı antrenmanı bulur: " + str(r))
+
     # 61 saatte gösterilecekler: geçen seferki, hedef, not, adım, kademeler, koç önerisi. Yalnız gerekenler gider.
     yeni(); r = run(pg, """const T = Date.now() - 4 * 864e5, E = state.workoutDays[0].exercises; state.exerciseHistory[exKey('Bench Press')] = [{ ts: T, logId: 'w1', kind: 'weight', name: 'Bench Press', warm: [{ kg: 40, reps: 10 }], sets: [{ kg: 77.5, reps: 12 }, { kg: 77.5, reps: 12 }, { kg: 77.5, reps: 12 }] }];
       state.exerciseHistory[exKey('Plank')] = [{ ts: T, logId: 'w1', kind: 'time', name: 'Plank', sets: [{ sec: 50 }] }]; state.exNotes = { [exKey('Bench Press')]: 'koltuk 4\\nikinci satır' };
@@ -425,6 +447,8 @@ try:
     pg.goto(f"http://localhost:{PORT}/index.html?kilit=1"); pg.wait_for_function("window.aykBooted === true")
     r = run(pg, "const a = [storeReadOnly, state.waterLiters === 1.5]; window.__kilit = false; const once = localStorage.getItem(STORAGE_KEY); await liveTake(); state.waterLiters = 9; renderAll(); writeMirror(true); await saveSettled(); return [a, localStorage.getItem(STORAGE_KEY) === once, once.length > 100, F.acks.length, F.load().in.length, await icloudSync(true)];")
     check(r == [[True, False], True, True, 0, 1, "skip"], "59 kilitliyken açılan boş oturum hiçbir şeyin üstüne yazmaz, setler kutuda kalır: " + str(r))
+    r = run(pg, "const a = storageReadOnlyAct().label; sessionStorage.setItem('ayk_blind', '1'); const b = storageReadOnlyAct().label; sessionStorage.removeItem('ayk_blind'); return [a, b];")
+    check(r == ["Yeniden dene", "Bu verilerle devam"], "59 kilitliyken önce yeniden denenir, boş kayıtla devam ilk seçenek değildir: " + str(r))
     with pg.expect_navigation(): pg.evaluate("window.name = 'acik'; document.dispatchEvent(new Event('visibilitychange'))")
     boot(); pg.wait_for_function("window.__w.left() === 0"); r = run(pg, "return [storeReadOnly, state.waterLiters, F.d()[0], F.left()];"); check(r == [False, 1.5, "0100 00 0 0", 0], "ekrana gelince asıl kayıt döner, bekleyen set işlenir: " + str(r))
     b.close()

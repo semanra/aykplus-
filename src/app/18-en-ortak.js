@@ -20,7 +20,7 @@ Object.assign(EN, {
   "Profil fotoğrafı kaldırıldı": "Profile photo removed",
   // depolama, kurtarma, yedek uyarıları
   "Bu verilerle devam ediliyor": "Continuing with this data",
-  "Bu verilerle devam": "Continue with this data",
+  "Bu verilerle devam": "Continue with this data", "Yeniden dene": "Try again",
   "Veriler kaydedilemedi! Hemen yedek al.": "Your data couldn't be saved. Back it up now.",
   "Kayıt deposu açılamadı. Verilerin güvende; uygulamayı tamamen kapatıp yeniden aç. Bu açılışta yapılan değişiklikler kaydedilmez.": "Couldn't open the storage. Your data is safe: fully close the app and reopen it. Changes made in this session won't be saved.",
   "Kayıtlı veriler okunamadı. Okunamayan hâli saklandı: Profil → Yedekleme'den indirebilir veya geri yüklemeyi deneyebilirsin.": "Your saved data couldn't be read. The unreadable copy was kept: you can download it or try restoring it from Profile → Backup.",

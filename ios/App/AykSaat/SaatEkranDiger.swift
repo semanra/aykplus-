@@ -403,7 +403,7 @@ struct DegerEkrani: View {
                 for _ in 0..<min(20, abs(fark)) { kg = model.yazi.adim(h, kg: kg, yon: fark > 0 ? 1 : -1, ince: ince) }
                 degisen.insert(0)
             case .tekrar:
-                tekrar = min(500, max(1, tekrar + Double(fark)))
+                tekrar = min(9999, max(1, tekrar + Double(fark)))
                 degisen.insert(1)
             case .sure:
                 let a: Double = h.kd == "cardio" || ince ? 1 : 5

@@ -415,7 +415,8 @@ function shareOpts(tpl) {
 function shareKey(tpl) { const s = shareSettings(); return [tpl, s.size, s.theme, JSON.stringify(s.stats), tpl === "photo" ? sharePhotoId : 0].join("|"); }
 function shareCanBlob(cv) { return new Promise(res => cv.toBlob(res, "image/png")); }
 
-async function openShareCard(logIdx) {
+async function openShareCard(logIdx, id) {   // id: pencere açıkken saatten kayıt gelip sıra kaymış olabilir
+  if (id && (state.workoutLogs[logIdx] || {}).id !== id) logIdx = state.workoutLogs.findIndex(l => l.id === id);
   const log = state.workoutLogs[logIdx];
   if (!log) return;
   shareClearPhoto();

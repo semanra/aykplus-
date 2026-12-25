@@ -23,13 +23,13 @@ function watchPlugin() { const p = isNative() ? capPlugin("AykWatch") : null; re
 // Set bilgisini temizler (saatten veya kayıttan); okunamayan için null. Değeri eksik / bozuksa vt = -1: işaret geçerli, değer değil.
 function watchItem(o) {
   if (!isObj(o) || !watchIdOk(o.s)) return null;
-  const kd = ["time", "cardio"].includes(o.kd) ? o.kd : "weight", ex = watchTxt(o.ex, 100);
+  const kd = ["time", "cardio"].includes(o.kd) ? o.kd : "weight", ex = watchTxt(o.ex, 500);   // telefonda ad uzunluğu sınırsız: kısaltılan ad setin yerini ve geçmişini koparır
   if (!ex) return null;
   const r = { s: o.s, ex, kd, at: watchTs(o.at), vt: watchTs(o.vt) || watchTs(o.at) }, lim = (v, a) => Math.min(a, Math.max(0, num(v, 0)));
   const ok = k => isFinite(num(o[k], NaN));
   if (watchIdOk(o.x)) r.x = o.x;
   if (kd === "weight") {
-    r.kg = lim(o.kg, 1000); r.reps = Math.round(lim(o.reps, 500));
+    r.kg = lim(o.kg, 9999); r.reps = Math.round(lim(o.reps, 9999));
     if (!ok("kg") || !ok("reps")) r.vt = -1;
     if (o.z === 1 && !r.kg) r.z = 1;
     if (SET_TYPES.includes(o.tp)) r.tp = o.tp;
@@ -278,6 +278,11 @@ function watchAdd(op, o) {   // saatte "+ Set" / "+ Isınma"
   if (warm) { s.tp = "w"; ex.sets.splice(ex.sets.filter(isWarmSet).length ? ex.sets.lastIndexOf(src) + 1 : 0, 0, s); } else ex.sets.push(s);
   syncTargetCount(ex);
 }
+// Saat km ve eğimi bilmez: kardiyo seti kayda giderken programdaki aynı setten alınır
+function watchCardio(it) {
+  const p = it.kd === "cardio" ? watchById(it.s) : null, s = p && p.ex.kind === "cardio" && exKey(p.ex.name) === exKey(it.ex) ? p.s : {};
+  return { km: num(it.km) || num(s.km), lvl: s.lvl || "" };
+}
 // Saatin set listesinden (programa dokunmadan) antrenman günü: aynı adlı hareketler birleşir. base: programın o günkü hareketleri
 function watchDayFrom(day, dn, list, base) {
   const exs = (base || []).map(ex => ({ ...ex, sets: ex.sets.slice() })), touched = new Set();
@@ -289,6 +294,7 @@ function watchDayFrom(day, dn, list, base) {
     }
     const s = { id: it.s, done: true, pr: false, vt: it.vt };
     ["kg", "reps", "sec", "min", "km", "tp", "e"].forEach(k => { if (it[k] !== undefined) s[k] = it[k]; });
+    if (it.kd === "cardio") Object.assign(s, watchCardio(it));
     ex.sets.push(s); touched.add(ex);
   });
   touched.forEach(ex => woPr(ex));
@@ -629,7 +635,7 @@ function watchBoxDay(b, o) {
 function watchBoxLog(b, D, logId) {
   const log = state.workoutLogs.find(l => l.id === logId), warm = b.kd === "weight" && b.tp === "w", lst = x => (warm ? (Array.isArray(x.warm) ? x.warm : []) : x.sets);
   if (!log) return false;
-  const key = exKey(b.ex), set = b.kd === "cardio" ? { min: num(b.min), km: num(b.km), lvl: "" } : b.kd === "time" ? { sec: num(b.sec) } : histSet(b);
+  const key = exKey(b.ex), set = b.kd === "cardio" ? { min: num(b.min), ...watchCardio(b) } : b.kd === "time" ? { sec: num(b.sec) } : histSet(b);
   const v = D && D.v && D.v.find(x => x[0] === b.s), all = (exHist(key) || []).filter(x => x.logId === log.id && (x.kind || "weight") === b.kd);
   let at = v ? v[3] : -1, ses = b.was ? all.find(x => lst(x)[at] && watchVal(b.kd, lst(x)[at]) === b.was) : all[0];
   if (b.was && !ses) return false;

@@ -129,6 +129,7 @@ async function liveTake() {
       if (!evs.length && !ws.length) break;
       liveMerge(evs, ws);
       any = true;
+      saveState();   // ekran çizilirken hata olduysa set yalnız bellekte kalmış olabilir: onaydan önce mutlaka yazılır
       if (!(await saveSettled())) throw new Error("kayıt yazılamadı");   // istek silinmez, sonra yeniden gelir
       if (evs.length) await L.ack({ upTo: Math.max(...evs.map(x => num(x.n))) });
       if (ws.length) { await w.ack({ list: watchAcks(ws) }); watchSoon(); }

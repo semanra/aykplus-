@@ -175,6 +175,12 @@ function storageBlind() {
   storeReadOnly = storeIsBlind = true;
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && storeReadOnly && storeIsBlind) location.reload(); });
 }
+// Kör açılışta kayıt boş görünür, asıl kayıt depodadır: önce yalnız "Yeniden dene". Yeniden deneyince de okunamazsa devam edilebilir.
+function storageReadOnlyAct() {
+  let tried = false; try { tried = sessionStorage.getItem("ayk_blind") === "1"; } catch (e) { tried = true; }
+  if (!storeIsBlind || tried) return { label: t("Bu verilerle devam"), fn: storageContinueReadOnly };
+  return { label: t("Yeniden dene"), fn: () => { try { sessionStorage.setItem("ayk_blind", "1"); } catch (e) {} location.reload(); } };
+}
 // Salt okunur açılışta kullanıcı "bu verilerle devam" derse: localStorage'daki hâl bundan sonra en yeni sayılır.
 function storageContinueReadOnly() {
   storeReadOnly = false;

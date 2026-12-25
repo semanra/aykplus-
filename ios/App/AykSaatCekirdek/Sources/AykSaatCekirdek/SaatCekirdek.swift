@@ -318,8 +318,8 @@ struct SaatCekirdek {
     mutating func degistir(_ set: String, _ yeni: SaatDeger, an: Double) -> [SaatYapilacak] {
         guard let b = bul(set) else { return [] }
         var d = yeni
-        d.kg = d.kg.map { Swift.min(1000, Swift.max(0, $0)) }
-        d.reps = d.reps.map { Swift.min(500, Swift.max(0, $0.rounded())) }
+        d.kg = d.kg.map { Swift.min(9999, Swift.max(0, $0)) }
+        d.reps = d.reps.map { Swift.min(9999, Swift.max(0, $0.rounded())) }
         d.sec = d.sec.map { Swift.min(36000, Swift.max(0, $0.rounded())) }
         d.min = d.min.map { Swift.min(1000, Swift.max(0, $0)) }
         let eskiKg = b.s.kg ?? 0, kgDegisti = b.h.kd == "weight" && d.kg != nil && d.kg != b.s.kg

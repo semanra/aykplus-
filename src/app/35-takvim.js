@@ -71,7 +71,7 @@ function renderCalendar() {
       const meta = [tn(num(l.sets), "{n} set"), num(l.volume) ? (isImperial() ? Math.round(wRaw(num(l.volume))).toLocaleString(locale()) : num(l.volume).toLocaleString(locale())) + " " + wUnit() : "", num(l.durationMin) ? fmtMinutes(num(l.durationMin)) : "", num(l.prs) ? tn(num(l.prs), "{n} rekor") : ""].filter(Boolean).join(" · ");
       return `<div class="rounded-2xl bg-[var(--t-elev0)] p-3 space-y-2" data-cal-log>
         <div class="flex items-start justify-between gap-2"><span class="flex flex-col"><span class="text-[15px] font-bold">${esc(l.dayName || t("Antrenman"))}</span><span class="text-xs t-muted">${esc(fmtDate(l.ts, true))} · ${meta}</span></span>
-          <button onclick="closeModal('calModal'); openShareCard(${i})" aria-label="${t("Paylaş")}" class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center t-muted">${svgI("share", 20)}</button></div>
+          <button onclick="closeModal('calModal'); openShareCard(${i}, ${esc(JSON.stringify(l.id || ""))})" aria-label="${t("Paylaş")}" class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center t-muted">${svgI("share", 20)}</button></div>
         ${lines ? `<ul class="text-[13px] space-y-1">${lines}</ul>` : ""}</div>`;
     }).join("");
     const mobN = (state.mobilityLog[calView.sel] || []).length;
