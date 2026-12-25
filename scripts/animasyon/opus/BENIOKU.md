@@ -12,3 +12,12 @@ Bütün ara dosyalar tek çalışma klasöründe durur; betikler oradan çalış
 6. `film.py önek açı kare_sayısı çıktı.mp4 dipte_bekle üstte_bekle` (ileri + geri döngü, 30 fps).
 
 Yeni hareket = yeni duruş betiği; `poz_doksan.py` içindeki iki kemik çözümü ve el / ayak yere basma ölçümü yeniden kullanılır. Bitmeden bak: `olc_d.py` ile kalça, el, ayak yerden kaç mm.
+
+## 2. tur (26 Aralık): anatomi ve yüzey
+
+Eski kabartma dokuları (`tx_*`, `tz_*`) kullanılmaz. Kas, kiriş ve sınır çizgileri Gemini'nin üç görünüşünden (`gemini-anatomy/heykel-apose-on|yan|arka.jpg`) gelir.
+
+1. `python govde2.py -.042 .998 .098 .020 gv4.npz .578`: kalça ve diz eklemi insandaki yerine alınır, popoya hacim eklenir (kalça y, z, x; hacim m; diz z).
+2. `python boya.py gv4.npz 2048` → `tb.npy` (renk, bölge maskesi, ana kas maskesi). Kas sınırları `boya.py` içinde resim pikseliyle yazılıdır; şu an yalnız squat kasları çizili.
+3. `B poz_squat3.py -- gv4.npz 9 38 87 30 12 pz4.npz` (kare, gövde eğimi, uyluk, kaval, bel payı), sonra `et.py`.
+4. `B ciz2.py -- …` (`gorunum2.py`), en son `python hale.py 0|1 kareler` (ışık halkası; 1 = mor).
