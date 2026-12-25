@@ -7,8 +7,8 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar. Ekrandaki yazı buradaki
 
 - [ ] 1.1 yayında (reddedildiyse düzeltme `main`'den çıkar, 1.2 bekler).
 - [ ] `yayin-denetcisi` "gönderilebilir" dedi; bütün testler geçti.
-- [ ] Sürüm numaraları: `src/markup.html` + `sw.js` v99, `project.pbxproj` MARKETING_VERSION 1.2 (sekiz yerde).
-- [ ] Kullanıcı aşağıdaki metinleri ve saat görüntülerini onayladı.
+- [x] Sürüm numaraları: `src/markup.html` + `sw.js` v99, `project.pbxproj` MARKETING_VERSION 1.2 (sekiz yerde).
+- [x] Kullanıcı aşağıdaki metinleri ve saat görüntülerini onayladı (25 Aralık; ekranlar, "Yenilikler", geçici mağaza görüntüleri).
 
 ## A. Apple Developer
 
@@ -30,7 +30,7 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar. Ekrandaki yazı buradaki
 9. Son onay → inceleme.
 10. Yayından sonra `docs/PLAN-watch.md` §10 listesi gerçek saatte denenir.
 
-## Metin taslakları (onay bekliyor)
+## Metinler ("Yenilikler" onaylandı; diğerleri gönderirken gösterilir)
 
 **Yenilikler, TR:** AYK+ artık Apple Watch'ta (watchOS 11 ve üstü). Antrenmanı saatten başlat, setini tek dokunuşla tamamla; dinlenme bitince bileğin titreşsin. Telefon yanında değilse setlerin saatte bekler, sonra kendiliğinden geçer. Dinlenirken sıradaki setin kilosunu değiştir. İzin verirsen nabzını görürsün ve antrenmanın Apple Sağlık'a yazılır. Sıradaki antrenmanın saat kadranında. Mobilite bölümünün rengi de yenilendi.
 **Yenilikler, EN:** AYK+ is now on Apple Watch (watchOS 11 or later). Start your workout from your wrist, complete a set with one tap and feel a tap when your rest ends. If your phone isn't nearby, your sets wait on the watch and transfer on their own later. Change the weight of your next set while you rest. If you allow it, you'll see your heart rate and your workouts are saved to Apple Health. Your next workout is on your watch face. The Mobility section also has a fresh new color.
