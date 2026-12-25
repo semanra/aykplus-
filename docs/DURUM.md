@@ -26,8 +26,14 @@ Son güncelleme: 25 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 4. **Onayla silinebilir:** `v98-derleme` dalı; Codemagic'teki geçersiz `ayk_appstore` ve `ayk_sayac` profilleri (geçerli olanlar `ayk_appstore_v98`, `ayk_sayac_v98`).
 5. **Abonelik (Pro):** plandan çıktı, fikir olarak duruyor; kullanıcı sayısı çok artarsa (kullanıcı kararı, 25 Aralık). Web sürümünün geleceği o zaman konuşulur.
 
-6. **Büyük cila (kullanıcı kararı, 25 Aralık):** bütün geliştirmeler bitince, çok sayıda ajanla (ultracode) eksikler, animasyonlar, pratiklik ve yaratıcı öneriler taranır. Önce liste ve örnekler, kullanıcı seçince kod.
-7. **Mağaza sayfası baştan:** ciladan sonra, bütün görüntüler (iPhone + saat).
+6. **1.4: "Yapay zekâna sor" (kullanıcı onayladı, 25 Aralık; 1.3 esneme sürümünden sonra).** Sunucu ve hesap yok: soru ve kullanıcının seçtiği veri, telefonundaki kendi yapay zekâ uygulamasına (ChatGPT, Claude, Gemini) gider; cevap yapıştırılır, önizlenir, onayla eklenir. Antrenman, beslenme, ilerleme ve mobilitede olacak. Örnekler masaüstünde `AYK+ Yapay zekâ örnekleri`; yeni sekmelerin örneği beğenilmeden kod yok.
+   - Açık karar: gelen program sona mı eklensin, eskisinin yerine mi geçsin (öneri: kullanıcı her seferinde seçsin).
+   - Fikir: Kestirmeler köprüsü (AYK+ eylemleri + "Ask ChatGPT" / "Ask Claude") kopyala-yapıştırı kaldırabilir; gerçek iPhone'da denenmedi.
+   - Tam bağlantı (Yol B: sunucu, hesap, KVKK) fikir olarak duruyor; sunucu gideri düşük (tahmini 100.000 kullanıcıda ayda 90–250 $), asıl yük güvenlik ve hukuk.
+   - Form takibi: kullanıcı hem hareket tekniğini hem vücut değişimini istiyor (25 Aralık); kapsamı ve sürümü konuşulacak.
+   - Video denemesi (kullanıcı istedi): Google Flow, Pro planındaki krediyle, 3 sn = 9 kredi; kareler `build/video-deneme/`. Gemini sohbeti üç istekte de video vermedi.
+7. **Büyük cila (kullanıcı kararı, 25 Aralık):** bütün geliştirmeler bitince, çok sayıda ajanla (ultracode) eksikler, animasyonlar, pratiklik ve yaratıcı öneriler taranır. Önce liste ve örnekler, kullanıcı seçince kod.
+8. **Mağaza sayfası baştan:** ciladan sonra, bütün görüntüler (iPhone + saat).
 
 Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden kullanılmıyor. Mac'i sahibi eline geçince söyleyecek (sorma).
 
