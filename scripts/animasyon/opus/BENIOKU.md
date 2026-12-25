@@ -21,6 +21,6 @@ Eski kabartma dokuları (`tx_*`, `tz_*`) kullanılmaz. Gövde, kol ve ayak çizi
 2. `python boya.py gv4.npz 2048` → `tb.npy`, `tb_p.npz`.
 3. `bash doku.sh` → `tb2.npy` (renk, birincil kas, ikincil kas, kabarıklık). Kaslar `kas_ciz.py` içindeki `K` tablosunda: (yükseklik, sol açı, sağ açı); 0 ön, 90 dış, 180 arka, 270 iç. `g=(birincil, ikincil)` renk gücüdür: başka hareket için yalnız bunlar değişir (üst gövde kasları henüz tabloda yok).
 4. `B poz_squat3.py -- gv4.npz 9 38 87 30 12 pz6.npz` (kare, gövde eğimi, uyluk, kaval, bel payı) → `python et.py gv4.npz pz6.npz e6.npz .018 7` → `python duzelt.py e6.npz e9d.npz` (uyluk altı, popo altı geçişi, diz kapağı) → `ara.py`.
-5. `bash uc.sh ar9.npz ar9.npz ÖNEK kareler açılar 800 14` (`ciz3.py` + `gorunum3.py`), sonra `python hale.py 0|1 kareler` (ışık halkası; 1 = mor), en son `film.py`.
+5. `bash uc.sh ar9.npz ar9.npz ÖNEK kareler açılar 800 14` (ÖNEK içinde klasör olmaz; video için başına `SEV=2`; 80 kare yaklaşık 8 dk; `ciz3.py` + `gorunum3.py`), sonra `python hale.py 0|1 kareler` (ışık halkası; 1 = mor), en son `film.py`.
 
 Puanlar (kör, bağımsız denetçiler): ilk hâl 4,8 ve kullanıcıdan 3,5; 2. tur ortası görsel 6,4, antrenman 7. Kullanıcı görmeden "tamam" sayılmaz.
