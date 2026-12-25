@@ -14,8 +14,10 @@ Son güncelleme: 25 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 
 1. **1.1'in sonucu:** Reddedilirse düzeltme `main`'den çıkar, bu yüzden `main` temiz tutulur. Ret kod değil bilgi isteği de olabilir: 1.0, 7 Aralık'ta 2.1 ile reddedildi (cihazda ekran kaydı + 7 cevap istendi); kullanıcı kayıt göndermemeyi seçti, cevaplar yazıyla verildi. Yine istenirse kullanıcıya sor. Yayına girince aşağıdaki telefon listesi denenir.
 2. **1.2: Apple Watch** (dal `v99-saat`). Plan ve kararlar `docs/PLAN-watch.md`, kod kuralları `.claude/rules/saat.md`.
-   - 1–5. adımlar bitti (Codemagic imzasız derleme 7 başarılı, Swift testleri 23/23).
-   - **6. adım, saat ekranları:** kod yazıldı (`ios/App/AykSaat/`), iPhone denetçisinin bulguları düzeltildi, **henüz derlenmedi ve GitHub'a gönderilmedi.** Sırada: dalı gönder → `ios-derleme-kontrol` → derleme hatalarını düzelt (`AykWatchBox.swift` uyarısı da gitmiş olmalı) → 31 ekranın benzetici görüntülerine büyük boyda bak → `ekran-denetcisi`. Sonra 7–10. adımlar.
+   - 1–7. adımlar bitti (derleme 10: çekirdek testleri 41/41, bütün ekranların görüntüsü çekildi, değişenlere bakıldı).
+   - **8. adım, kadran kısayolu + çift dokunma + karttan geçiş:** kod yazıldı, `iphone-denetcisi` baktı, bulguları düzeltildi; Swift tarafı derleme 11'de ilk kez derleniyor. Sırada: derleme hataları → `kadran`, `kadran-uzun`, `kadran-bos`, `saglik` (en) görüntüleri → 9. adım (son denetim).
+   - Yayın adımında (10, onayla): saat ve kadran için iki App ID + profil, App Group ikisinde, HealthKit yalnız saatte; `ios-testflight` akışına watchOS kurulum adımı da eklenir.
+   - Gerçek saatte denenecek: titreşim, nabız, Sağlık kaydı, kadranın üç biçimi (tek renkli kadranda da), saat yeniden başlayınca kadran, antrenman telefonda bitince kadranın ne zaman değiştiği, çift dokunma (yalnız set ekranında), karttan saatte açılma.
    - Dal, saat uygulamasının Apple profili Codemagic'e eklenmeden `main`'e girmez: `ios-testflight` imzada durur, acil iPhone düzeltmesi de çıkamaz.
    - Kararlar: tasarım A "Sayı önde", animasyonlu · esneme ekranları ve özetteki "Esneme · 8 dk" düğmesi 1.3'te, elektrik mor · öndeki hareket yarımken son hareket bitince dinlenme başlar · deneme yayından sonra sahibinin saatinde (watchOS 27.2.1).
    - 1.2 ile ayrıca: küçük animasyonlar, 90/90 Hip Switch görseli (190), Mobilite'de elektrik mor, telefondaki dört eski hatanın düzeltmesi.
@@ -34,7 +36,7 @@ Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden
 - Widget'a dokununca doğru sekme · cam menü (pencere, klavye, Profil, iki tema, iPad, ana ekran düğmeli iPhone, büyük yazıda basılı tutma) · Denetim Merkezi'nden su (açık, kapalı, kilitli) · Türkçe Siri cümleleri · Sağlık izni verilince ve reddedilince · iOS 17'li telefonda widget ve kart · yeni kurulumda bildirim izni ilk açılışta yalnız bir kez.
 - Genel: Profil'in en altında sürüm numarası · öğün ekleyip uygulamayı kapatıp açma · barkod ve etiket fotoğrafı · gerçek klavyede set, besin arama, Profil · parmakla set kaydırma · paylaşım kartı · iCloud yedeğinin tarihi · uçak modu.
 
-**1.2 telefonda denenecek:** telefon kilitliyken ve uygulama kapalıyken saatten set · telefonu yeniden başlatıp kilidi açmadan set · saat uygulamasını silip yeniden kurunca planın gelmesi · iPad'de açılış.
+**1.2 telefonda denenecek:** telefon kilitliyken ve uygulama kapalıyken saatten set · telefonu yeniden başlatıp kilidi açmadan set · saat uygulamasını silip yeniden kurunca planın gelmesi · iPad'de açılış. **Saatte (benzeticide denenemez):** dinlenme titreşimi, Sağlık izinli ve izinsiz, bilek aşağıda · bildirim izni ikinci kez soruluyor mu · nabız geliyor mu · antrenman Sağlık'ta tek ve doğru süreyle mi · AYK+ sürerken Apple Antrenman uygulamasını başlatınca setler sürüyor mu.
 
 ## Bilinen küçük eksikler
 

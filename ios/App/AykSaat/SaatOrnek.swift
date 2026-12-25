@@ -1,5 +1,6 @@
 #if targetEnvironment(simulator)
-import Foundation
+import SwiftUI
+import WidgetKit
 
 // Yalnız benzeticide derlenir: her ekranı ekran görüntüsü için hazır bir duruma getirir (scripts/ios/saat_goruntu.sh).
 //   simctl launch … com.aykplus.app.watchkitapp -ekran dinlenme -dil tr
@@ -117,6 +118,25 @@ enum SaatOrnek {
         model.ornekSaglik(soru: e == "saglik", nabiz: ["dinlenme", "dinlenme-uzun", "zorluk", "kisik-dinlenme"].contains(e) ? 128 : e == "kardiyo" ? 142 : nil)
         // çekim betiği bu dosyayı bekler: açılış ekranı fotoğraflanmasın
         try? Data(e.utf8).write(to: FileManager.default.temporaryDirectory.appendingPathComponent("ornek-hazir"))
+    }
+}
+
+/// Kadran kısayolunun biçimleri, kadrandaki yaklaşık ölçülerde: dikdörtgen (geniş ve alçak kadran), yuvarlak, köşe
+struct KadranOrnegi: View {
+    @ObservedObject var model: SaatModel
+    @Environment(\.olcu) private var o
+    var body: some View {
+        let g = model.c.siradakiGun, uzun = SaatOrnek.istenen == "kadran-uzun"
+        let b = SaatOrnek.istenen == "kadran-bos" ? nil : g.map { KadranBilgi(ad: uzun ? (model.m.en ? "Chest, Shoulders and Triceps" : "Göğüs, Omuz ve Arka Kol") : $0.dn, hareket: $0.ex.count, dk: SaatYazi.tahmin($0), en: model.m.en) }
+        VStack(spacing: 6) {
+            KadranGorunum(bilgi: b, aile: .accessoryRectangular).frame(width: o.en * 0.92, height: o.en * 0.42).border(Color.gray.opacity(0.4))
+            KadranGorunum(bilgi: b, aile: .accessoryRectangular).frame(width: o.en * 0.92, height: o.en * 0.29).border(Color.gray.opacity(0.4))
+            HStack(spacing: 20) {
+                KadranGorunum(bilgi: b, aile: .accessoryCircular).frame(width: o.en * 0.26, height: o.en * 0.26).background(Renk.kart).clipShape(Circle())
+                KadranGorunum(bilgi: b, aile: .accessoryCorner)
+            }
+        }
+        .padding(.top, 16)
     }
 }
 #endif

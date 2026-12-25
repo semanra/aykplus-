@@ -524,7 +524,7 @@ struct SaglikSorusu: View {
     private func soru(altyazi: Bool) -> some View {
         let m = model.m
         return VStack(alignment: .leading, spacing: 5) {
-            Text(m("Antrenmanlarını Apple Sağlık'a yaz ve nabzını göster?", "Save workouts to Apple Health and show your heart rate?"))
+            Text(m("Antrenmanlarını Apple Sağlık'a yaz ve nabzını göster?", "Save workouts to Apple Health and show heart rate?"))
                 .font(.system(size: o.ad, weight: .semibold)).lineLimit(4).fixedSize(horizontal: false, vertical: true)
             if altyazi {
                 Text(m("Sonra telefondan değiştirebilirsin.", "You can change this later on iPhone."))

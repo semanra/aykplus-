@@ -147,10 +147,10 @@ Bugün "antrenman sürüyor mu" yalnız ✓'lerden ve tek bir başlangıç saati
 
 - Apple her kayda hangi uygulamadan geldiğini kendisi yazar; bir uygulama yalnız KENDİ yazdığını silebilir. AYK+ başkasının kaydını bozamaz, Sağlık da AYK+ kaydına ulaşamaz.
 - Ayar isteğe bağlı: saatte ilk başlatmada "Antrenmanlarını Apple Sağlık'a yaz ve nabzını göster?" Reddeden, ya da Apple'ın Antrenman uygulamasını kullanan için oturumsuz çalışır (titreşim bildirimle gelir). Sonradan telefondan değiştirilir.
-- Tür: kuvvet veya karışık gün geleneksel kuvvet; bütün hareketler karınsa çekirdek; yalnız kardiyoysa hareketin türü, birden çoksa karışık kardiyo. Çalışma seti yoksa Sağlık'a yazılmaz.
+- Tür: kuvvet veya karışık gün geleneksel kuvvet; bütün hareketler karınsa çekirdek; yalnız kardiyoysa hareketin türü, birden çoksa (ve yüzmede: Apple havuz boyu ister) karışık kardiyo. Çalışma seti yoksa Sağlık'a yazılmaz.
 - Set akışı oturuma BAĞLI DEĞİL: oturum açılmaz, kesilir veya başka uygulama alırsa setler sürer. Çökerse oturum kurtarılır.
 - Nabız yalnız dinlenme ve kardiyo ekranında, küçük. **Yasak yazılar:** "toparlandın", "hazırsın", "nabzın düştü, başla", "güvenli nabız", yağ yakma bölgesi, azami nabız.
-- Kullanıcıya: "Süre dinlenmeleri de içerir. Kalori saatin tahminidir, kuvvet antrenmanında belirgin şaşabilir; AYK+ hedefini değiştirmez. AYK+'da sildiğin antrenman Sağlık'ta kalır." (EN: "Duration includes rest. Calories are your watch's estimate and can be well off for strength training; they don't change your AYK+ goal. Workouts you delete in AYK+ stay in Health.")
+- Kullanıcıya: "Süre dinlenmeleri de içerir. Kalori saatin tahminidir, kuvvet antrenmanında belirgin şaşabilir; AYK+ hedefini değiştirmez. AYK+'da sildiğin antrenman Sağlık'ta kalır." (EN: "Duration includes rest. Calories are your watch's estimate and can be well off for strength training; they don't change your AYK+ calorie target. Workouts you delete in AYK+ stay in Health.")
 - **Dürüst sınır:** aynı antrenman ayrıca Apple'ın Antrenman uygulamasıyla da kaydedilirse Sağlık'ta iki antrenman görünür. İki uygulama aynı anda oturum açamaz.
 - Değişecek yazılar: `Info.plist` ve iki `InfoPlist.strings`, `privacy.html`, Profil'deki not, mağaza metni, inceleme notu.
 
@@ -159,6 +159,8 @@ Bugün "antrenman sürüyor mu" yalnız ✓'lerden ve tek bir başlangıç saati
 - Set saatten geldiyse yalnız saat titrer; telefon bildirimi (7001) kurulmaz.
 - Set telefondan geldiyse 7001 kurulur; saat "ben titreteceğim" derse iptal edilir. Yanıt yoksa kalır: iki titreşim, hiç titrememekten iyidir.
 - Oturum varken saat kendisi titretir, 3 sn sonraya yedek bildirim kurar ve titreşince iptal eder. Oturum yokken yalnız bildirim.
+- **Söz geri alınabilir (25 Aralık):** saat titreyemeyecek olursa (oturum kesildi, izin kapandı) `buzz d: 0` yollar, telefon bildirimini kurar. Telefonda ±15'e basmak ve saatte "Antrenmandan çık" da sözü düşürür. Böylece en kötü ihtimalde ikisi de haber verir.
+- Kesilen Sağlık oturumu o antrenmanda yeniden açılmaz (başka uygulamanın antrenmanı yarıda kesilirdi); oturum yalnız uygulama ekrandayken açılır.
 - Kilit ekranı kartı saatten gelen setle ilerler (`AykLiveCore`'a seti kimliğiyle çıkaran yeni yol). Antrenman saatten başladıysa kart, telefon açılınca çıkar.
 
 ## 7. Teknik kararlar
@@ -209,9 +211,9 @@ Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca soru
 | 3 | **Çekirdeği ayırma** (davranış değişmez) | Kayıt JSON'u önce / sonra aynı |
 | 4 | **Saatten gelenleri işleme** (JS), kalıcı kimlikler, "Saatten gelenler" kartı. **Kodlandı (24 Aralık)** | `tests/test_v99_saat.py`: aşağıdaki 28 senaryo, iki motor; `bozuk_veri.py`, `html_enjeksiyon.py` genişledi; `veri-bekcisi` baktı |
 | 5 | **Swift çekirdek + telefon kutusu + `ios_proje.py`**. **Bitti (25 Aralık)** | `swift test` 23/23, imzasız derleme başarılı (Codemagic 7, 1 dk 51 sn) |
-| 6 | **Saat ekranları** | Benzetici görüntüleri; `ekran-denetcisi`, `iphone-denetcisi` |
-| 7 | **Sağlık oturumu, nabız, titreşim** | İzinli / izinsiz / kesilen oturum yolları |
-| 8 | **Kadran kısayolu, çift dokunma, karttan saate geçiş** | Derlendi, görüntülendi |
+| 6 | **Saat ekranları**. **Bitti (25 Aralık, derleme 9)** | Benzetici görüntüleri; `ekran-denetcisi`, `iphone-denetcisi` |
+| 7 | **Sağlık oturumu, nabız, titreşim**. **Bitti (25 Aralık, derleme 10)** | İzinli / izinsiz / kesilen oturum yolları |
+| 8 | **Kadran kısayolu, çift dokunma, karttan saate geçiş**. **Kodlandı (25 Aralık), derleme 11'de deneniyor** | Derlendi, görüntülendi |
 | 9 | **Son denetim:** bütün testler, simülasyonlar, bütün denetçiler, metinler, gizlilik, mağaza görüntüsü | `yayin-denetcisi` "gönderilebilir" |
 | 10 | **Yayın.** [ONAY: Apple kimlikleri ve profiller · `main` · yükleme · inceleme] | Yayında |
 
@@ -228,7 +230,7 @@ Her adımın sonunda ilgili testler ve denetçi. **[ONAY]** olanlar ayrıca soru
 
 ## 13. Doğrulanmayanlar
 
-`transferUserInfo`'nun telefonu uyandırması (tasarım buna dayanmaz) · saatin bildirim iznini telefondan devralması (ikinci soru çıkarsa "izin bir kez sorulur" kararıyla çelişir, kullanıcıya sorulur) · plan paketinin boyut sınırı · titreşim için "Audio" kipinin incelemede sorun çıkarması · kesilen oturumun kaydedilen kısmı · Sağlık toplamının çift saymadığı (belgeye göre saymaz, cihazda bakılacak) · süre ve dakika tahminleri.
+`transferUserInfo`'nun telefonu uyandırması (tasarım buna dayanmaz) · saatin bildirim iznini telefondan devralması (ikinci soru çıkarsa "izin bir kez sorulur" kararıyla çelişir, kullanıcıya sorulur) · plan paketinin boyut sınırı · titreşim için "Audio" kipinin incelemede sorun çıkarması (inceleme notuna gerekçesi yazılacak: Apple belgesi, antrenman oturumunda titreşim veren uygulamadan bunu istiyor) · Sağlık sorusunda Apple izninden önce kendi "Evet / Hayır"ımızın olması · geçmiş saatle bitirilen oturumun kabul edilmesi (20 dk boşta kalınca) · arka arkaya iki antrenmanın Sağlık'ta ayrı ve doğru görünmesi · kesilen oturumun kaydedilen kısmı · Sağlık toplamının çift saymadığı (belgeye göre saymaz, cihazda bakılacak) · süre ve dakika tahminleri.
 
 ## 14. Kaynaklar (24 Aralık 2026'da okundu)
 

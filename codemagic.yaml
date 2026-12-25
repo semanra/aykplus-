@@ -77,6 +77,7 @@ workflows:
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Release-iphoneos/App.app" -type d | head -1)
           lipo -info "$APP/Watch/AykSaat.app/AykSaat"
           for f in AYKDisplay.ttf AYKDisplayExt.ttf Assets.car PrivacyInfo.xcprivacy; do [ -e "$APP/Watch/AykSaat.app/$f" ] || { echo "HATA: saat paketinde $f yok"; exit 1; }; done
+          for f in AykSaatKadran AYKDisplay.ttf AYKDisplayExt.ttf Assets.car PrivacyInfo.xcprivacy tr.lproj/Localizable.strings; do [ -e "$APP/Watch/AykSaat.app/PlugIns/AykSaatKadran.appex/$f" ] || { echo "HATA: kadran paketinde $f yok"; exit 1; }; done
       # v98: iOS 15'te olmayan çerçeveler "weak" bağlanmış olmalı, yoksa uygulama eski iPhone'da hiç açılmaz
       - name: Eski iPhone'da açılış (zayıf bağlantı)
         script: |

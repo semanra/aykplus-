@@ -1,5 +1,6 @@
 import SwiftUI
 import WatchKit
+import WidgetKit
 
 // Ekranla kural çekirdeği arasındaki tek yer. Kural burada YOKTUR (SaatCekirdek); burası sırayı korur:
 // disk → ekran → titreşim → telefona gönderme. Diske yazılamayan işlem yapılmış sayılmaz.
@@ -88,6 +89,7 @@ final class SaatModel: ObservableObject {
         guard hazir else { return }
         dinlenmeKur()
         sayacKur()
+        kadranYaz()
         telefonaGonder(yeniden: true)
         unutulduMu()
         if bagli { bildirim.izneBak(); izniSoyle() }
@@ -159,7 +161,14 @@ final class SaatModel: ObservableObject {
             }
         }
         saglikEsitle()
+        kadranYaz()
         return true
+    }
+    /// Kadran kısayolundaki sıradaki gün; yalnız değişince yeniden çizilir
+    private func kadranYaz() {
+        guard bagli, hazir else { return }
+        let b = c.siradakiGun.map { KadranBilgi(ad: $0.dn, hareket: $0.ex.count, dk: SaatYazi.tahmin($0), en: m.en) }
+        if KadranBilgi.yaz(b) { WidgetCenter.shared.reloadTimelines(ofKind: KadranBilgi.tur) }
     }
     private func titret(_ t: SaatTitresim) {
         let d = WKInterfaceDevice.current()

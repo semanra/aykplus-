@@ -48,5 +48,7 @@
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
 	<string>com.aykplus.app</string>
+	<key>WKSupportsLiveActivityLaunchAttributeTypes</key>
+	<array/>
 </dict>
 </plist>

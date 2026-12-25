@@ -5,8 +5,8 @@
 set -uo pipefail
 CIKTI=/tmp/saat; KIMLIK=com.aykplus.app.watchkitapp
 mkdir -p "$CIKTI"
-EKRANLAR="saglik plansiz ana ana-bekliyor ana-telefonda gunler ilk uzun-ilk set asim uzun vucut isinma superset drop sureli hazirlik sayac kardiyo dinlenme dinlenme-uzun zorluk kilo duzelt liste setler bitir ozet ozet-bitti ozet-uzun kisik-set kisik-dinlenme"
-DOLU="saglik ana-bekliyor uzun-ilk set dinlenme-uzun zorluk duzelt bitir ozet-uzun"
+EKRANLAR="saglik plansiz ana ana-bekliyor ana-telefonda gunler ilk uzun-ilk set asim uzun vucut isinma superset drop sureli hazirlik sayac kardiyo dinlenme dinlenme-uzun zorluk kilo duzelt liste setler bitir ozet ozet-bitti ozet-uzun kisik-set kisik-dinlenme kadran kadran-uzun kadran-bos"
+DOLU="saglik ana-bekliyor uzun-ilk set dinlenme-uzun zorluk duzelt bitir ozet-uzun kadran kadran-uzun"
 
 # En yeni watchOS'un desteklediği saatlerden seçilir (adları Xcode sürümüyle değişir)
 sec() { xcrun simctl list runtimes -j | python3 -c '

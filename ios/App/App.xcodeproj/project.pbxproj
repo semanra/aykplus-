@@ -71,6 +71,19 @@
 		CE0000000000000000000013 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000012 /* PrivacyInfo.xcprivacy */; };
 		CE0000000000000000000015 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000014 /* Assets.xcassets */; };
 		CE0000000000000000000017 /* AykSaat.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000010 /* AykSaat.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CE0000000000000000000071 /* KadranBilgi.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000070 /* KadranBilgi.swift */; };
+		CE0000000000000000000072 /* KadranBilgi.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000070 /* KadranBilgi.swift */; };
+		CE0000000000000000000074 /* KadranGorunum.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000073 /* KadranGorunum.swift */; };
+		CE0000000000000000000075 /* KadranGorunum.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000073 /* KadranGorunum.swift */; };
+		CE0000000000000000000077 /* AykSaatKadran.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000076 /* AykSaatKadran.swift */; };
+		CE0000000000000000000078 /* AykStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000020 /* AykStyle.swift */; };
+		CE0000000000000000000079 /* AYKDisplay.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000026 /* AYKDisplay.ttf */; };
+		CE0000000000000000000080 /* AYKDisplayExt.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000028 /* AYKDisplayExt.ttf */; };
+		CE0000000000000000000082 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000081 /* PrivacyInfo.xcprivacy */; };
+		CE0000000000000000000088 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000085 /* Localizable.strings */; };
+		CE0000000000000000000089 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000085 /* Localizable.strings */; };
+		CE0000000000000000000090 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000014 /* Assets.xcassets */; };
+		CE0000000000000000000091 /* AykSaatKadran.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000066 /* AykSaatKadran.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -88,9 +101,27 @@
 			remoteGlobalIDString = CE0000000000000000000001;
 			remoteInfo = AykSaat;
 		};
+		CE0000000000000000000068 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CE0000000000000000000058;
+			remoteInfo = AykSaatKadran;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		CE0000000000000000000067 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				CE0000000000000000000091 /* AykSaatKadran.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BB0000000000000000000019 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -179,6 +210,15 @@
 		CE0000000000000000000043 /* SaatPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatPlan.swift; sourceTree = "<group>"; };
 		CE0000000000000000000045 /* SaatSira.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatSira.swift; sourceTree = "<group>"; };
 		CE0000000000000000000047 /* SaatYazi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatYazi.swift; sourceTree = "<group>"; };
+		CE0000000000000000000070 /* KadranBilgi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KadranBilgi.swift; sourceTree = "<group>"; };
+		CE0000000000000000000073 /* KadranGorunum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KadranGorunum.swift; sourceTree = "<group>"; };
+		CE0000000000000000000076 /* AykSaatKadran.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykSaatKadran.swift; sourceTree = "<group>"; };
+		CE0000000000000000000081 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		CE0000000000000000000083 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CE0000000000000000000084 /* AykSaatKadran.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AykSaatKadran.entitlements; sourceTree = "<group>"; };
+		CE0000000000000000000086 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CE0000000000000000000087 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CE0000000000000000000066 /* AykSaatKadran.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AykSaatKadran.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE0000000000000000000010 /* AykSaat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AykSaat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE0000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CE0000000000000000000012 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -202,6 +242,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		CE0000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE0000000000000000000060 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -240,6 +287,7 @@
 				BB0000000000000000000011 /* AykSayac */,
 				CE0000000000000000000008 /* AykSaat */,
 				CE0000000000000000000009 /* AykSaatCekirdek */,
+				CE0000000000000000000065 /* AykSaatKadran */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -250,6 +298,7 @@
 				504EC3041FED79650016851F /* App.app */,
 				BB0000000000000000000009 /* AykSayac.appex */,
 				CE0000000000000000000010 /* AykSaat.app */,
+				CE0000000000000000000066 /* AykSaatKadran.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -306,6 +355,20 @@
 				CE0000000000000000000012 /* PrivacyInfo.xcprivacy */,
 			);
 			path = AykSaat;
+			sourceTree = "<group>";
+		};
+		CE0000000000000000000065 /* AykSaatKadran */ = {
+			isa = PBXGroup;
+			children = (
+				CE0000000000000000000076 /* AykSaatKadran.swift */,
+				CE0000000000000000000073 /* KadranGorunum.swift */,
+				CE0000000000000000000070 /* KadranBilgi.swift */,
+				CE0000000000000000000085 /* Localizable.strings */,
+				CE0000000000000000000084 /* AykSaatKadran.entitlements */,
+				CE0000000000000000000083 /* Info.plist */,
+				CE0000000000000000000081 /* PrivacyInfo.xcprivacy */,
+			);
+			path = AykSaatKadran;
 			sourceTree = "<group>";
 		};
 		CE0000000000000000000009 /* AykSaatCekirdek */ = {
@@ -371,15 +434,34 @@
 				CE0000000000000000000002 /* Sources */,
 				CE0000000000000000000003 /* Frameworks */,
 				CE0000000000000000000004 /* Resources */,
+				CE0000000000000000000067 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				CE0000000000000000000069 /* PBXTargetDependency */,
 			);
 			name = AykSaat;
 			productName = AykSaat;
 			productReference = CE0000000000000000000010 /* AykSaat.app */;
 			productType = "com.apple.product-type.application";
+		};
+		CE0000000000000000000058 /* AykSaatKadran */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE0000000000000000000062 /* Build configuration list for PBXNativeTarget "AykSaatKadran" */;
+			buildPhases = (
+				CE0000000000000000000059 /* Sources */,
+				CE0000000000000000000060 /* Frameworks */,
+				CE0000000000000000000061 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AykSaatKadran;
+			productName = AykSaatKadran;
+			productReference = CE0000000000000000000066 /* AykSaatKadran.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -417,6 +499,7 @@
 				504EC3031FED79650016851F /* App */,
 				BB0000000000000000000012 /* AykSayac */,
 				CE0000000000000000000001 /* AykSaat */,
+				CE0000000000000000000058 /* AykSaatKadran */,
 			);
 		};
 /* End PBXProject section */
@@ -459,6 +542,19 @@
 				CE0000000000000000000022 /* AYKDisplayExt.ttf in Resources */,
 				CE0000000000000000000013 /* PrivacyInfo.xcprivacy in Resources */,
 				CE0000000000000000000054 /* InfoPlist.strings in Resources */,
+				CE0000000000000000000089 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE0000000000000000000061 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE0000000000000000000090 /* Assets.xcassets in Resources */,
+				CE0000000000000000000079 /* AYKDisplay.ttf in Resources */,
+				CE0000000000000000000080 /* AYKDisplayExt.ttf in Resources */,
+				CE0000000000000000000082 /* PrivacyInfo.xcprivacy in Resources */,
+				CE0000000000000000000088 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -519,12 +615,25 @@
 				CE0000000000000000000038 /* SaatOrnek.swift in Sources */,
 				CE0000000000000000000050 /* SaatSaglik.swift in Sources */,
 				CE0000000000000000000052 /* SaatBildirim.swift in Sources */,
+				CE0000000000000000000072 /* KadranBilgi.swift in Sources */,
+				CE0000000000000000000075 /* KadranGorunum.swift in Sources */,
 				CE0000000000000000000040 /* SaatCekirdek.swift in Sources */,
 				CE0000000000000000000042 /* SaatDepo.swift in Sources */,
 				CE0000000000000000000044 /* SaatPlan.swift in Sources */,
 				CE0000000000000000000046 /* SaatSira.swift in Sources */,
 				CE0000000000000000000048 /* SaatYazi.swift in Sources */,
 				CE0000000000000000000020 /* AykStyle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE0000000000000000000059 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE0000000000000000000077 /* AykSaatKadran.swift in Sources */,
+				CE0000000000000000000074 /* KadranGorunum.swift in Sources */,
+				CE0000000000000000000071 /* KadranBilgi.swift in Sources */,
+				CE0000000000000000000078 /* AykStyle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -541,9 +650,23 @@
 			target = CE0000000000000000000001 /* AykSaat */;
 			targetProxy = CE0000000000000000000018 /* PBXContainerItemProxy */;
 		};
+		CE0000000000000000000069 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CE0000000000000000000058 /* AykSaatKadran */;
+			targetProxy = CE0000000000000000000068 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		CE0000000000000000000085 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CE0000000000000000000086 /* en */,
+				CE0000000000000000000087 /* tr */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		CE0000000000000000000053 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -866,6 +989,56 @@
 			};
 			name = Release;
 		};
+		CE0000000000000000000063 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = AykSaatKadran/AykSaatKadran.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AykSaatKadran/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aykplus.app.watchkitapp.kadran;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		CE0000000000000000000064 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = AykSaatKadran/AykSaatKadran.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AykSaatKadran/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aykplus.app.watchkitapp.kadran;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -901,6 +1074,15 @@
 			buildConfigurations = (
 				CE0000000000000000000006 /* Debug */,
 				CE0000000000000000000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CE0000000000000000000062 /* Build configuration list for PBXNativeTarget "AykSaatKadran" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE0000000000000000000063 /* Debug */,
+				CE0000000000000000000064 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

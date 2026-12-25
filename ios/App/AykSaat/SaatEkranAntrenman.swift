@@ -37,6 +37,7 @@ struct SetEkrani: View {
                     }
                     .buttonStyle(SaatDugme())
                     .allowsHitTesting(!kare.bitti)
+                    .handGestureShortcut(.primaryAction, isEnabled: !kare.bitti && !model.diskHatasi)     // çift dokunma yalnız burada: Atla, Kaydet ve değer ekranında çalışmaz
                 }
             }
             .padding(.horizontal, o.kenar)

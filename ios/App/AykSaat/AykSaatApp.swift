@@ -44,11 +44,19 @@ struct KokEkran: View {
         return kisik
     }
 
+    @ViewBuilder private var kok: some View {
+        #if targetEnvironment(simulator)
+        if SaatOrnek.istenen?.hasPrefix("kadran") == true { KadranOrnegi(model: model) } else { Ekranlar(model: model) }
+        #else
+        Ekranlar(model: model)
+        #endif
+    }
+
     var body: some View {
         GeometryReader { g in
             let i = g.safeAreaInsets
             let o = Olcu(en: g.size.width + i.leading + i.trailing, boy: g.size.height + i.top + i.bottom, guvenliUst: i.top)
-            Ekranlar(model: model)
+            kok
                 .environment(\.olcu, o)
                 .environment(\.sakin, azalt || kisikMi)
                 .environment(\.isLuminanceReduced, kisikMi)
