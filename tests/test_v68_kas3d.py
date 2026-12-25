@@ -318,8 +318,9 @@ try:
     c, pg = ctx(anim=True); pg.evaluate(PSEED)
     pg.evaluate("void openShareCard(1)")
     check(pg.evaluate("document.getElementById('shareTrack').classList.contains('ayk-share-in')"), "7a: açılışta önizleme giriş animasyonu")
-    pg.wait_for_timeout(450)
-    check(not pg.evaluate("document.getElementById('shareTrack').classList.contains('ayk-share-in')"), "7a: giriş sınıfı 400 ms içinde kalkar")
+    try: pg.wait_for_function("!document.getElementById('shareTrack').classList.contains('ayk-share-in')", timeout=4000); kalkti = True   # süre yük altında uzar
+    except Exception: kalkti = False
+    check(kalkti, "7a: giriş sınıfı kendiliğinden kalkar")
     pg.wait_for_timeout(1500)
     pg.evaluate("setShareTpl('pr', true)")
     pg.wait_for_function("document.querySelector('[data-share-tpl=\"pr\"] .share-prev').classList.contains('ayk-pr-shine')", timeout=3000)

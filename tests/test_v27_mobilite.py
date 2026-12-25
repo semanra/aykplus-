@@ -38,7 +38,7 @@ LEGACY = {"activeTab": "mobility", "today": TODAY, "mobilityRoutine": {
 
 def seed(pg, data):
     pg.goto(URL); pg.wait_for_timeout(200)
-    pg.evaluate("s => localStorage.setItem('ayk_plus_v5_state', s)", json.dumps(data)); pg.reload(); pg.wait_for_timeout(300)
+    pg.evaluate("s => localStorage.setItem('ayk_plus_v5_state', s)", json.dumps(data)); pg.reload(); pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(300)
     # v39: mobilite ana ekranla açılır; bu test rutinin içinden (ilk rutin) yürür
     pg.evaluate("if (state.activeTab === 'mobility' && mobRoutines()[0]) mobOpenRoutine(mobRoutines()[0].id)"); pg.wait_for_timeout(80)
 
@@ -77,7 +77,7 @@ try:
     check(len(s["mobilityRoutine"]["dynamic"]) == 5 and len(s["mobilityRoutine"]["static"]) == 4, "eski listeler yedek olarak duruyor")
     check(s.get("mobilityLog") == {}, "mobilityLog boş başlıyor")
     # İkinci açılış: yeniden göç yapılmaz, değerler aynı
-    pg.reload(); pg.wait_for_timeout(250)
+    pg.reload(); pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(250)
     check([x["id"] for x in items(pg)] == [x["id"] for x in it], "ikinci açılışta göç tekrarlanmıyor, kimlikler aynı")
     # Bozuk items temizleniyor
     bad = json.loads(json.dumps(LEGACY)); bad["mobilityRoutine"]["items"] = [None, {"name": "  "}, {"name": "X", "sets": "abc", "sec": 9999, "mode": "zzz", "region": "kafa", "sides": 5}]
@@ -86,7 +86,7 @@ try:
     check(len(bi) == 1 and bi[0]["sets"] == 1 and bi[0]["sec"] == 600 and bi[0]["mode"] == "time" and bi[0]["region"] == "" and bi[0]["sides"] == 1,
           f"bozuk items: boşlar atıldı, sayılar sınırlandı ({bi})")
     # Yeni kullanıcı: varsayılan rutin de yeni modelde
-    pg.evaluate("(localStorage.clear(), void indexedDB.deleteDatabase('aykplus'))"); pg.reload(); pg.wait_for_timeout(300)
+    pg.evaluate("(localStorage.clear(), void indexedDB.deleteDatabase('aykplus'))"); pg.reload(); pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(300)
     ni = items(pg)
     check(len(ni) == 10 and ni[0]["region"] == "hip" and ni[5]["type"] == "static", f"yeni kullanıcı: 10 hareket yeni modelde ({len(ni)})")
     # Gün arşivi: yapılanlar mobilityLog'a, tikler sıfırlanır

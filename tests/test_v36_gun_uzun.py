@@ -23,7 +23,7 @@ try:
         ctx = b.new_context(locale="tr-TR", color_scheme="dark", viewport={"width": 390, "height": 844})
         ctx.add_init_script(TEST_INIT)
         pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.clock.install(time=T(t0)); pg.goto(URL); pg.wait_for_timeout(300)
+        pg.clock.install(time=T(t0)); pg.goto(URL); pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(300)
         return ctx, pg
 
     # ===== 1) TAM GÜN: sabah tikleri, öğlen bugüne özel değişiklik, akşam antrenman, gece yarısı uygulama AÇIK =====
@@ -111,11 +111,11 @@ try:
     # ===== 6) DİNLENME SAYACI: iOS uygulamayı kapatıp açınca kaldığı yerden sürer =====
     ctx, pg = page("2026-03-09T18:00:00")
     pg.evaluate("startTimer(120)"); pg.clock.run_for(30000)
-    pg.reload(); pg.wait_for_timeout(300)
+    pg.reload(); pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(300)
     check(pg.is_visible("#restPill") and pg.inner_text("#restPillTime") in ("1:30", "01:30", "1:29", "01:29", "1:28", "01:28"), f"yeniden açılınca sayaç sürüyor ({pg.inner_text('#restPillTime')})")   # 1:28: WebKit açılışı ~0,5 sn yavaş
-    pg.evaluate("stopTimer()"); pg.reload(); pg.wait_for_timeout(300)
+    pg.evaluate("stopTimer()"); pg.reload(); pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(300)
     check(not pg.is_visible("#restPill"), "durdurulan sayaç geri gelmiyor")
-    pg.evaluate("startTimer(60)"); pg.clock.set_system_time(T("2026-03-09T18:05:00")); pg.reload(); pg.wait_for_timeout(300)
+    pg.evaluate("startTimer(60)"); pg.clock.set_system_time(T("2026-03-09T18:05:00")); pg.reload(); pg.wait_for_function("window.aykBooted === true"); pg.wait_for_timeout(300)
     check(not pg.is_visible("#restPill"), "kapalıyken biten sayaç açılışta gösterilmiyor")
     ctx.close()
 
