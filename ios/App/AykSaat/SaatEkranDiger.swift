@@ -471,7 +471,6 @@ struct BitirEkrani: View {
                 Spacer(minLength: 0)
                 ViewThatFits(in: .vertical) {
                     soru(altyazi: true)
-                    soru(altyazi: true, tekSatir: true)     // kaç setin eksik olduğu görünsün: önce soru küçülür
                     soru(altyazi: false)
                 }
                 .layoutPriority(1)          // boşluklar yeri paylaşmasın, yoksa alt yazı sığdığı hâlde düşer
@@ -489,12 +488,12 @@ struct BitirEkrani: View {
             .padding(.bottom, o.alt)
         }
     }
-    private func soru(altyazi: Bool, tekSatir: Bool = false) -> some View {
+    private func soru(altyazi: Bool) -> some View {
         let m = model.m, s = model.c.sayim()
         return VStack(alignment: .leading, spacing: 5) {
             if model.unutuldu { Text(m("Antrenman sürüyor mu?", "Still working out?")).font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk) }
             Text(s.yapilan > 0 ? m.kaydedilsinMi(s.yapilan) : isinmaVar ? m("Yalnız ısınma yaptın", "Only warm-ups done") : m("Henüz set yapmadın", "No sets done yet"))
-                .font(.system(size: o.ad + (o.kucuk ? 1 : 3), weight: .semibold)).lineLimit(tekSatir ? 1 : 2).minimumScaleFactor(tekSatir ? 0.75 : 1).fixedSize(horizontal: false, vertical: true)
+                .font(.system(size: o.ad + (o.kucuk ? 1 : 3), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)      // "mi?" tek başına alt satıra düşmesin
             if altyazi {
                 Text(s.yapilan > 0 ? m.yapildi(s.yapilan, s.toplam) : m("Kaydedilecek çalışma seti yok.", "There are no working sets to save."))
                     .font(.system(size: o.bilgi)).foregroundStyle(Renk.soluk).lineLimit(2).fixedSize(horizontal: false, vertical: true)

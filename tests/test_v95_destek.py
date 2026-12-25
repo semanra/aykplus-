@@ -25,7 +25,7 @@ for l, yanlis, dogru in (
     ("en", ["iOS doesn't allow this", "from your Home Screen", "stays only on your device"], ["Open the App Store", "Settings → Notifications → AYK+", "Restore from iCloud"])):
     for x in yanlis: check(x not in bolum[l], f"{l}: eski cevap yok ({x})")
     for x in dogru: check(x in bolum[l], f"{l}: yeni cevap var ({x})")
-check(all(re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0).count("<details") == 14 for l in ("tr", "en")), "iki dilde 14'er soru")   # v98: kilit ekranı, widget/Siri, Sağlık; hatırlatma, program gönderme
+check(all(re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0).count("<details") == 15 for l in ("tr", "en")), "iki dilde 15'er soru")   # v98: kilit ekranı, widget/Siri, Sağlık; hatırlatma, program gönderme
 MAIL = "aykplusapp@gmail.com"
 for l in ("tr", "en"):
     h = re.search(rf'<section id="{l}".*?</section>', sayfa, re.S).group(0)
@@ -43,11 +43,11 @@ try:
         pg.goto(f"http://localhost:{PORT}/index.html"); pg.wait_for_function("window.aykBooted === true")
         if l == "en": pg.evaluate("setLang('en')")
         # ===== 2) Adı geçen ayarlar =====
-        adlar = pg.evaluate("""['Veri ve yedekleme', 'Antrenman ve mobilite', 'Dinlenme bildirimi ve kilit ekranı kartı', "iCloud'dan geri yükle", 'Yedek dosyası kaydet', 'Dosyadan geri yükle', 'Fabrika ayarlarına sıfırla', 'Aktif enerjiyi göster', 'Genel', 'İlerleme'].map(x => t(x))""")
+        adlar = pg.evaluate("""['Saatten gelenler', 'Veri ve yedekleme', 'Antrenman ve mobilite', 'Dinlenme bildirimi ve kilit ekranı kartı', "iCloud'dan geri yükle", 'Yedek dosyası kaydet', 'Dosyadan geri yükle', 'Fabrika ayarlarına sıfırla', 'Aktif enerjiyi göster', 'Genel', 'İlerleme'].map(x => t(x))""")
         for a in adlar: check(a in bolum[l], f"{l}: '{a}' uygulamadaki adıyla geçiyor")
         # ===== 3) Uygulama penceresi =====
         pg.evaluate("openProfile('about')"); pg.click("#pfSupportLink")
-        pg.wait_for_function("(() => { const d = document.getElementById('docFrame').contentDocument; return d && d.readyState === 'complete' && d.querySelectorAll('details').length === 28; })()")
+        pg.wait_for_function("(() => { const d = document.getElementById('docFrame').contentDocument; return d && d.readyState === 'complete' && d.querySelectorAll('details').length === 30; })()")
         fr = next(f for f in pg.frames if "support.html" in f.url)
         fr.evaluate(f"document.querySelector('#{l}').scrollIntoView()"); pg.screenshot(path=os.path.join(SHOTS, f"v95_eposta_{l}.png"))
         kutu = fr.evaluate(f"(() => {{ const r = document.querySelector('#{l} .cta').getBoundingClientRect(); return [r.height, r.right <= innerWidth]; }})()")

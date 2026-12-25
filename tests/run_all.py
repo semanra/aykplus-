@@ -42,6 +42,8 @@ def kos(isler, n):
             if r[1].poll() is not None:
                 acik.remove(r); ok, cikti = bitir(r); sonuc.append((r[0], ok, cikti))
                 print(("✓ " if ok else "✗ ") + ad(r[0]), flush=True)
+                if not ok:   # yükte düşüp tek başına geçen paketin nedeni kaybolmasın
+                    for x in [x for x in cikti.splitlines() if re.match(r"FAIL|✗|HATA|\S*Error", x)][-3:]: print("    " + x[:200], flush=True)
         dolu = set().union(*[r[0][2] for r in acik]) if acik else set()
         while len(acik) < n:
             s = next((x for x in kuyruk if not (x[2] & dolu)), None)

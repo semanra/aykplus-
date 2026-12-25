@@ -46,7 +46,7 @@ struct KadranGorunum: View {
             }
             if let b = bilgi {
                 Text(b.ad.uppercased(with: Locale(identifier: b.en ? "en_US" : "tr_TR")))
-                    .font(AykStyle.display(ad)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.45)
+                    .font(AykStyle.display(ad)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.36)      // 30 pt'den de 25 pt'deki kadar küçülebilsin
                 if alt { altSatir(b).font(.system(size: 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8) }
             } else {
                 Text("kadran.bos").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
