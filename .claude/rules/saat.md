@@ -28,3 +28,15 @@ Tasarım ve bütün kararlar: `docs/PLAN-watch.md`. Burada yalnız kod yazarken 
 - Kullanıcı Antrenman'da yazarken veya hareket penceresi açıkken istekler bekler (`watchBusy`); başka sekmede yazıyorsa ekran, kutudan çıkınca çizilir.
 - Test: `tests/test_v99_saat.py` sahte saatle konuşur (`window.__w`). Yeni kural = yeni senaryo. Akış değişince `npm run sim:saat` (`tests/sim/saat_rastgele.py`): benzersiz ağırlıklarla rastgele antrenman; kaybolan veya iki kez yazılan seti bulur. Hatalı denemeyi izlemek: `python tests/sim/saat_rastgele.py 1 <tohum> --iz`.
 - Sıra veya dinlenme kuralı (`nextSetPtr`, `ssPick`, `restAfterSet`) değişince `python scripts/ios/saat_ornekleri.py`: Swift testi aynı örnekleri bekler.
+
+## Saat uygulaması (`ios/App/AykSaat/`, 6. adım)
+
+- **Katmanlar:** kural `AykSaatCekirdek`'te (Codemagic'te `swift test`), ekranla kural arası `SaatModel`, ekranlar `SaatEkran*.swift`, ortak parçalar ve ölçüler `SaatStil.swift`. Ekran dosyasına kural yazma: sayı biçimi, adım, rekor, süre tahmini `SaatYazi` / `SaatCekirdek`'tedir ve testi vardır.
+- **Sıra (`SaatModel.yap`):** disk → ekran → titreşim → gönderme. Diske yazılamayan işlem ekranda da yapılmış görünmez. Disk okunamıyorsa (`hazir` false) hiçbir şey yazılmaz, gönderilmez.
+- **Animasyon kaydı bekletmez:** Tamamla'da set o anda kaydolur; yalnız eski set karesi (`gecis`) 0,4 sn daha görünür.
+- **Hangi ekran açık:** yalnız `Ekranlar` (`AykSaatApp.swift`) karar verir. NavigationStack yok; sağ üst köşe sistem saatinindir, başlık `Kalip` ile çizilir.
+- **Ölçü:** sabit sayı yazma, `@Environment(\.olcu)` kullan (40 / 45 / 49 mm arası orantılanır). Dokunma alanı 40 mm'de de 44 pt. Kısık ekranda (`isLuminanceReduced`) dolgu ve animasyon yok, saniye yazılmaz.
+- **Metin:** `m("Türkçe", "English")`; dil planla telefondan gelir. Büyük harf `m.buyuk()` ile (tr "İ").
+- **Zaman hep `Double` / `Int64`:** eski saatlerde `Int` 32 bittir. `ios_proje.py` saat dosyalarında milisaniyeyi `Int`'e çevirmeyi, `!`, `try!`, `as!`, `fatalError`'ı yakalar.
+- **Yeni dosya** `project.pbxproj`'da `AykSaat` hedefine eklenir; `python scripts/kontrol/ios_proje.py` eksikse söyler.
+- **Yeni ekran veya durum** `SaatOrnek.swift`'e ve `scripts/ios/saat_goruntu.sh` listesine eklenir: Codemagic `ios-derleme-kontrol` hepsinin görüntüsünü 40 ve 49 mm'de, iki dilde çeker (`saat-ekranlari.zip`).

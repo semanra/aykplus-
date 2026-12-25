@@ -374,6 +374,8 @@ try:
       const p = await F.sync(), [b, c, k, m] = p.days[0].ex, sq = p.days[1].ex[0], s = JSON.stringify(p);
       return [[b.nt, b.gl, b.st, b.sg, b.lv === undefined], b.sets.map(x => x.pv || ''), [c.lv.length, c.lv.includes(55), c.lv[0], c.st], [k.sets[0].pv, k.gl === undefined, k.st === undefined], [m.nt === undefined, sq.pv === undefined], ['weight\"', 'measure', 'waterLiters', 'calor'].filter(x => s.includes(x + ':'))];""")
     check(r[0] == ["koltuk 4", "8–12", 2.5, {"kg": 80, "reps": 8}, True] and r[1] == ["40 × 10", "77,5 × 12", "77,5 × 12", "77,5 × 12"] and r[2][1] and r[2][0] <= 40 and r[2][3] == 2.5 and r[3] == ["50 sn", True, True] and r[4] == [True, True] and r[5] == [], "61 plan: geçen seferki, hedef, not, adım, kademe ve öneri gider: " + str(r))
+    r = run(pg, "const e = (await F.sync()).days[0].ex, E = state.workoutDays[0].exercises, ad = E[1].name; E[1].name = 'Pull Up'; E[1].equip = 'bodyweight'; const v = (await F.sync()).days[0].ex[1]; E[1].name = ad; delete E[1].equip; return [e[0].e1, e[0].bw === undefined, e[1].e1 === undefined, v.bw, e[2].e1 === undefined];")
+    check(r == [108.5, True, True, 1, True], "saatin rekoru için geçmişteki en iyi, geçmişi olmayan harekette yok; vücut ağırlığı işareti gider: " + str(r))
     r = run(pg, "state.settings.units = 'imperial'; state.settings.lang = 'en'; const p = await F.sync(), b = p.days[0].ex[0], k = p.days[0].ex[2]; state.settings.units = 'metric'; state.settings.lang = 'tr'; return [b.st, b.sets[1].pv, b.sets[1].kg, k.sets[0].pv];")
     check(r == [5, "171 × 12", 77.5, "50 sec"], "lb ve İngilizcede metinler çevrilir, kayıt kg kalır: " + str(r))
 

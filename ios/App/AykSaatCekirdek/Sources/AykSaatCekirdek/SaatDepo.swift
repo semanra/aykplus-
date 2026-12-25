@@ -41,4 +41,17 @@ struct SaatZarf: Codable {
         guard let ilk = d.kuyruk.first else { return nil }
         w = d.w; first = ilk.n; ops = d.kuyruk
     }
+    private init(_ d: SaatDurum, _ ilk: Int64, _ ops: [SaatIslem]) { w = d.w; first = ilk; self.ops = ops }
+    /// Uzun süre telefonsuz kalındıysa kuyruk tek pakete sığmayabilir: sırayı bozmadan bölünür
+    static func parcalar(_ d: SaatDurum, boy: Int = 40_000) -> [SaatZarf] {
+        guard let ilk = d.kuyruk.first else { return [] }
+        var hepsi: [SaatZarf] = [], parca: [SaatIslem] = [], toplam = 0
+        for i in d.kuyruk {
+            let b = (try? JSONEncoder().encode(i).count) ?? 0
+            if !parca.isEmpty, toplam + b > boy { hepsi.append(SaatZarf(d, ilk.n, parca)); parca = []; toplam = 0 }
+            parca.append(i); toplam += b
+        }
+        hepsi.append(SaatZarf(d, ilk.n, parca))
+        return hepsi
+    }
 }

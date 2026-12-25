@@ -30,6 +30,8 @@ struct SaatHareket: Codable, Equatable {
     var st: Double?             // − / + adımı (kg; imperial'de lb)
     var lv: [Double]?           // makinenin kademeleri (kg), programdaki kilonun çevresi; dışına çıkınca st
     var sg: Oneri?              // koç önerisi
+    var bw: Int?                // 1 = vücut ağırlığıyla yapılabilir (0 kg "Vücut" yazılır)
+    var e1: Double?             // geçmişteki en iyi 1 tekrar tahmini; geçmişi olmayan harekette yok (rekor sayılmaz)
     var sets: [SaatSet] = []
 
     struct Oneri: Codable, Equatable { var kg: Double; var reps: Double }

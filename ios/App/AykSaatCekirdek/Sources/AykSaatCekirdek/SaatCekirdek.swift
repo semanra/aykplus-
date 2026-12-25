@@ -70,6 +70,10 @@ struct SaatOturum: Codable, Equatable {
     var son: String?            // "Yaptın 80 × 8" satırındaki set
     var kilit: Double = 0       // bu ana kadar "Tamamla" sayılmaz (üst üste basma)
     var sonAt: Double = 0       // son işlemin anı
+    var sayac: Sayac?           // süren süreli set veya kardiyo; uygulama kapanıp açılsa da sürer
+
+    /// bas = saymanın başladığı an (süreli sette hazırlıktan sonra, yani başta ileridedir)
+    struct Sayac: Codable, Equatable { var s: String; var bas: Double }
 }
 
 // Saatin diskteki kaydı. Buraya, SaatPlan'a ve içlerindekilere sonradan eklenen her alan İSTEĞE BAĞLI (?) olur:
@@ -148,7 +152,55 @@ struct SaatCekirdek {
     /// Telefonun henüz kayda geçirmediği işlem sayısı ("18 set telefonu bekliyor")
     var bekleyenSet: Int { Set(durum.kuyruk.compactMap { $0.k == "set" && $0.d == 1 ? $0.s : nil }).count }
 
-    private func bul(_ kimlik: String) -> (h: SaatHareket, s: SaatSet)? {
+    /// Kiloya dokunulmadıysa hareketin ilk çalışma setinden önce koçun önerisi ("82,5 dene")
+    func oneri() -> SaatHareket.Oneri? {
+        guard let y = siradaki() else { return nil }
+        let h = hareketler()[y.e], s = h.sets[y.s]
+        guard let g = h.sg, !SaatSira.isinma(h, s), s.tp != "d", !SaatSira.calisma(h).contains(where: { $0.d == 1 }),
+              durum.oturum?.kayit[s.s]?.vt ?? 0 == 0, abs((s.kg ?? 0) - g.kg) > 0.01 else { return nil }
+        return g
+    }
+    /// Zorluk sorulacak set: son yapılan set, hareketinin son çalışma setiyse ve cevap verilmediyse
+    func zorlukSorusu() -> String? {
+        guard let o = durum.oturum, let son = o.son, let b = bul(son), b.h.kd == "weight", b.s.d == 1, !SaatSira.isinma(b.h, b.s),
+              b.s.tp != "f", o.kayit[son]?.e == nil, !SaatSira.calisma(b.h).contains(where: { $0.d != 1 && o.kayit[$0.s]?.atla != true }) else { return nil }
+        return son
+    }
+    /// Bu antrenmanda kırılan rekorlar; kural telefondakiyle aynı (woPr): geçmişteki en iyi 1 tekrar tahminini geçen set
+    func rekorlar() -> [(h: SaatHareket, s: SaatSet)] {
+        hareketler().compactMap { h in
+            guard h.kd == "weight", var enIyi = h.e1 else { return nil }
+            var son: SaatSet?
+            for s in SaatSira.calisma(h) where s.d == 1 {
+                let v = Self.tekTekrar(s.kg ?? 0, s.reps ?? 0)
+                if v > enIyi + 0.01 { son = s; enIyi = v }
+            }
+            return son.map { (h, $0) }
+        }
+    }
+    static func tekTekrar(_ kg: Double, _ tekrar: Double) -> Double {
+        kg <= 0 || tekrar <= 0 ? 0 : tekrar == 1 ? kg : kg * (1 + tekrar / 30)
+    }
+    /// Antrenmanın dakikası. Son setten çok sonra bitirildiyse son sete kadar (telefonda: workoutEndTs)
+    func dakika(an: Double) -> Double {
+        guard let o = durum.oturum else { return 0 }
+        let yapilan = hareketler().flatMap { h in h.sets.filter { $0.d == 1 }.map { (h.kd, $0) } }
+        let son = yapilan.compactMap { $0.1.at }.max() ?? 0
+        let kardiyo: Double = yapilan.filter { $0.0 == "cardio" }.reduce(0) { $0 + ($1.1.min ?? 0) }
+        let bekle: Double = (20 + kardiyo) * 60_000
+        let bitis = son > o.st && an - son > bekle ? son : an
+        return Swift.max(0, (bitis - o.st) / 60_000)
+    }
+    func kardiyoDakikasi() -> Double {
+        hareketler().filter { $0.kd == "cardio" }.flatMap { $0.sets }.filter { $0.d == 1 }.reduce(0) { $0 + ($1.min ?? 0) }
+    }
+    /// Çalışan sayaç; yalnız sıradaki set hâlâ aynıysa geçerlidir
+    var sayac: SaatOturum.Sayac? {
+        guard let c = durum.oturum?.sayac, let y = siradaki(), hareketler()[y.e].sets[y.s].s == c.s else { return nil }
+        return c
+    }
+
+    func bul(_ kimlik: String) -> (h: SaatHareket, s: SaatSet)? {
         for h in hareketler() { if let s = h.sets.first(where: { $0.s == kimlik }) { return (h, s) } }
         return nil
     }
@@ -188,6 +240,7 @@ struct SaatCekirdek {
             yazDeger(s.s, d, an)
         }
         isaretle(s.s, 1, an)
+        durum.oturum?.sayac = nil
         let dinlenme = SaatSira.dinlenme(sira(), y)
         durum.oturum?.bitis = dinlenme > 0 ? an + dinlenme * 1000 : 0
         durum.oturum?.dinBas = dinlenme > 0 ? an : 0
@@ -197,10 +250,38 @@ struct SaatCekirdek {
         return [.kaydet, .titret(dinlenme > 0 ? .tamam : .siradaki), .gonder, .dinlenme(bitis: durum.oturum?.bitis ?? 0)]
     }
 
+    // MARK: Süreli set ve kardiyo
+
+    static let hazirlik: Double = 5000
+    /// Süreli sette 5 sn hazırlık, sonra sayar; kardiyo hemen sayar
+    mutating func sayacBaslat(an: Double) -> [SaatYapilacak] {
+        guard let o = durum.oturum, an >= o.kilit, let y = siradaki() else { return [] }
+        let h = hareketler()[y.e]
+        guard h.kd == "time" || h.kd == "cardio" else { return [] }
+        let bas = h.kd == "time" ? an + Self.hazirlik : an
+        durum.oturum?.sayac = .init(s: h.sets[y.s].s, bas: bas)
+        durum.oturum?.bitis = 0
+        durum.oturum?.kilit = bas + Self.basmaArasi / (h.kd == "time" ? 3 : 1)     // "Başlat" ile "Bitti" aynı yerde: üst üste basma sayılmaz
+        return [.kaydet, .titret(.dugme), .dinlenme(bitis: 0)]
+    }
+    mutating func sayacBirak() -> [SaatYapilacak] {
+        guard durum.oturum?.sayac != nil else { return [] }
+        durum.oturum?.sayac = nil
+        durum.oturum?.kilit = 0
+        return [.kaydet, .titret(.dugme)]
+    }
+    /// Seti ölçülen süreyle tamamlar
+    mutating func sayacBitir(an: Double) -> [SaatYapilacak] {
+        guard let c = sayac, an > c.bas, let y = siradaki() else { return [] }
+        let kardiyo = hareketler()[y.e].kd == "cardio"
+        return tamamla(an: an, olculen: kardiyo ? Swift.max(0.1, (an - c.bas) / 60_000) : Swift.max(1, (an - c.bas) / 1000))
+    }
+
     mutating func geriAl(_ set: String, an: Double) -> [SaatYapilacak] {
         guard let b = bul(set), b.s.d == 1 else { return [] }
         isaretle(set, 0, an)
         durum.oturum?.kayit[set]?.ma = b.s.at
+        durum.oturum?.sayac = nil
         durum.oturum?.bitis = 0
         durum.oturum?.son = nil
         durum.oturum?.kilit = an + Self.kisaAra
@@ -248,13 +329,21 @@ struct SaatCekirdek {
     mutating func atla(_ set: String, an: Double) -> [SaatYapilacak] {
         guard let b = bul(set), b.s.d != 1 else { return [] }
         durum.oturum?.kayit[set, default: SaatKayit()].atla = true
+        durum.oturum?.sayac = nil
         ekle("skip", an) { $0.s = set; $0.x = b.h.x; $0.ex = b.h.ex; $0.kd = b.h.kd }
         return [.kaydet, .titret(.dugme), .gonder]
+    }
+    /// Hareketin kalan bütün ısınma setlerini atlar
+    mutating func isinmayiGec(_ hareket: String, an: Double) -> [SaatYapilacak] {
+        guard let h = hareketler().first(where: { $0.x == hareket }) else { return [] }
+        let kalan = h.sets.filter { SaatSira.isinma(h, $0) && $0.d != 1 && durum.oturum?.kayit[$0.s]?.atla != true }
+        return kalan.reduce([]) { son, s in let y = atla(s.s, an: an); return y.isEmpty ? son : y }
     }
     /// Alet dolu: bu hareket bitene kadar burada kalınır, sonra programdaki ilk eksiğe dönülür. Atlanmış setleri de geri açar.
     mutating func gec(_ hareket: String) -> [SaatYapilacak] {
         guard let h = hareketler().first(where: { $0.x == hareket }) else { return [] }
         for s in h.sets { durum.oturum?.kayit[s.s]?.atla = nil }
+        durum.oturum?.sayac = nil
         durum.oturum?.kal = hareket
         return [.kaydet]
     }
@@ -329,7 +418,7 @@ struct SaatCekirdek {
             durum.oturum?.sid = a.sid        // iki yerde başlatılan antrenman birleşti
             durum.oturum?.st = Swift.min(o.st, a.st)
             // saatin gönderilmemiş işi yoksa ve telefonun bilgisi daha yeniyse dinlenmeyi telefon söyler
-            if durum.kuyruk.isEmpty, p.at > o.sonAt, let b = a.ends, b != o.bitis, b == 0 || b > an {
+            if durum.kuyruk.isEmpty, p.at > o.sonAt, let b = a.ends, b != o.bitis, b == 0 ? o.bitis > an : b > an {     // süresi dolmuş dinlenme silinmez: "+0:35" ondan sayılır
                 durum.oturum?.bitis = b
                 durum.oturum?.dinBas = b > 0 ? an : 0
                 return [.kaydet, .dinlenme(bitis: b)]

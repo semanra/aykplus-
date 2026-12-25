@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import CoreText
 
 // v98: kilit ekranı kartı ile widget'ın ortak renkleri ve yazı tipi. Renkler src/markup.html'deki değişkenlerle aynı.
 enum AykStyle {

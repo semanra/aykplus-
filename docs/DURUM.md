@@ -43,7 +43,8 @@ Her biri başlamadan önce kullanıcı onayı ister.
    - Biten (yerel kayıtlar): 1. görseller · 2. telefondaki dört hata · 3. çekirdek · 4. saatten gelenleri işleme ve kart (üç tur veri denetimi, 198/198 paket, 109 saat kontrolü, son koddan sonra 600 yeni rastgele antrenman temiz) · 5'in kod kısmı: Swift çekirdeği ve testleri, telefon kutusu, saate giden plan.
    - **5. adım bitti (25 Aralık):** `v99-saat` dalı GitHub'a gönderildi (69c3553), Codemagic imzasız derleme 7 ilk denemede başarılı (1 dk 51 sn); saat çekirdeğinin Swift testleri 23/23. Tek derleyici uyarısı (`AykWatchBox.swift`) düzeltildi, bir sonraki derlemede doğrulanacak.
    - **Kararlar (25 Aralık):** esneme ekranları onaylandı, **1.3'te** gelir; özetteki "Esneme · 8 dk" düğmesi de onunla. 190 numaralı görselin (90/90 Hip Switch) karnı onarıldı (`scripts/gorsel/onar_190.py`), kullanıcılara 1.2 ile gider.
-   - Sırada: 6. saat ekranları (`docs/PLAN-watch.md` §3, §11).
+   - **6. adım, saat ekranları: kod yazıldı (25 Aralık), henüz derlenmedi.** `ios/App/AykSaat/` (8 Swift dosyası), çekirdeğe süreli set, kardiyo, rekor, zorluk sorusu ve sayı biçimi (12 yeni Swift testi). iPhone denetçisi baktı; bulduğu 8 davranış hatası düzeltildi (çift basışın yeni ekranın düğmesine gitmesi, yersiz "Antrenman sürüyor mu?", oynamayan ✓, kaybolan "+0:35"…). Sırada: Codemagic'te derleme ve 31 ekranın benzetici görüntüleri [ONAY], sonra `ekran-denetcisi`.
+   - **Bu dal, saat uygulamasının Apple profili Codemagic'e eklenmeden `main`'e girmez:** `ios-testflight` imzada durur, acil iPhone düzeltmesi de çıkamaz (10. adım).
    - **1.2 telefonda denenecek:** telefon kilitliyken ve uygulama kapalıyken saatten set · telefonu yeniden başlatıp kilidi açmadan set · saat uygulamasını silip yeniden kurunca planın gelmesi · iPad'de açılış.
    - Kullanıcıdan beklenen: yok.
 6. App Store puan isteği ertelendi.

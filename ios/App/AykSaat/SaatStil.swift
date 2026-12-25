@@ -1,0 +1,312 @@
+import SwiftUI
+import WatchKit
+
+// Saat ekranlarının ölçüleri, renkleri ve ortak parçaları (tasarım A "Sayı önde", docs/PLAN-watch.md §3).
+// Ölçüler üç boyda çizildi (40 / 45 / 49 mm); aradaki boylar genişliğe göre orantılanır. Yazı tipi AykStyle.display.
+
+struct Olcu: Equatable {
+    var en: CGFloat = 198
+    var boy: CGFloat = 242
+    var ust: CGFloat = 36           // sistem saatinin durduğu üst şerit
+
+    private func ara(_ k: CGFloat, _ o: CGFloat, _ b: CGFloat) -> CGFloat {
+        if en <= 198 {
+            let t: CGFloat = max(0, en - 162) / 36
+            return k + (o - k) * t
+        }
+        let t: CGFloat = min(1, (en - 198) / 13)
+        return o + (b - o) * t
+    }
+    var kucuk: Bool { en < 170 }    // 40 mm
+    var kenar: CGFloat { ara(7, 9, 11) }
+    var baslikX: CGFloat { ara(14, 19, 23) }
+    var ic: CGFloat { baslikX - kenar - 4 }
+    var alt: CGFloat { ara(5, 8, 10) }
+    var baslikYazi: CGFloat { ara(14, 15.5, 16) }
+    var dugme: CGFloat { ara(44, 50, 52) }
+    var ad: CGFloat { ara(15, 17, 18) }
+    var bilgi: CGFloat { ara(12.5, 14, 14.5) }
+    var deger: CGFloat { ara(52, 66, 70) }
+    var sure: CGFloat { ara(72, 90, 96) }
+    var genis: CGFloat { en - 2 * kenar }
+
+    /// Güvenli alanın verdiği üst şerit; alışılmadık bir değer gelirse çizimdeki ölçü kullanılır
+    init(en: CGFloat, boy: CGFloat, guvenliUst: CGFloat) {
+        self.en = en
+        self.boy = boy
+        ust = guvenliUst >= 20 && guvenliUst <= 60 ? guvenliUst : ara(28, 36, 41)
+    }
+    init() {}
+}
+
+private struct OlcuAnahtar: EnvironmentKey { static let defaultValue = Olcu() }
+private struct AzaltAnahtar: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var olcu: Olcu { get { self[OlcuAnahtar.self] } set { self[OlcuAnahtar.self] = newValue } }
+    /// Hareketi Azalt açık ya da ekran kısık (bilek aşağıda): kayma, büyüme ve sayma yok
+    var sakin: Bool { get { self[AzaltAnahtar.self] } set { self[AzaltAnahtar.self] = newValue } }
+}
+
+enum Renk {
+    static let vurgu = AykStyle.accent, vurguUstu = AykStyle.onAccent
+    static let vurguKisik = AykStyle.hex(0x138A80), panel = AykStyle.hex(0x0B2624)
+    static let kart = AykStyle.hex(0x1B1B1E), satir = AykStyle.hex(0x17171A), koyu = AykStyle.elev, bos = AykStyle.hex(0x2E2E33)
+    static let soluk = AykStyle.muted, silik = AykStyle.hex(0x8B8B93), acik = AykStyle.hex(0xD4D4D8)
+    static let kisikYazi = AykStyle.hex(0xA9A9B1), kisikSilik = AykStyle.hex(0x7C7C84), kisikCizgi = AykStyle.hex(0x3A3A40)
+    static let zorluk = [AykStyle.hex(0x4ADE80), AykStyle.hex(0x1FD1C1), AykStyle.hex(0xFBBF24), AykStyle.hex(0xFF7A7F)]
+}
+
+enum Canli {
+    static let gecis = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.32)
+    static let alttan = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.42)
+    static let rakam = Animation.easeOut(duration: 0.26)
+    static let soluk = Animation.easeOut(duration: 0.24)
+}
+
+/// Sayı yazısıyla aynı açıda eğik kutu (14°)
+struct Egik: Shape {
+    var oran: CGFloat = 1
+    var animatableData: CGFloat { get { oran } set { oran = newValue } }
+    func path(in r: CGRect) -> Path {
+        let kay = r.height * 0.249, w = max(0, r.width - kay) * min(1, max(0, oran))
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + kay, y: r.minY))
+        p.addLine(to: CGPoint(x: r.minX + kay + w, y: r.minY))
+        p.addLine(to: CGPoint(x: r.minX + w, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Setlerin çizgisi: dolu = yapıldı, beyaz = sıradaki
+struct SetCizgisi: View {
+    enum Hal: Equatable { case yapildi, simdi, bos }
+    let haller: [Hal]
+    @Environment(\.olcu) private var o
+    @Environment(\.isLuminanceReduced) private var kisik
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(haller.indices, id: \.self) { i in
+                let h = haller[i]
+                if kisik {
+                    Egik().stroke(h == .yapildi ? Renk.vurguKisik : h == .simdi ? Renk.soluk : Renk.kisikCizgi, lineWidth: 1)
+                } else {
+                    Egik().fill(h == .simdi ? Color.white : Renk.bos)
+                        .overlay { Egik(oran: h == .yapildi ? 1 : 0).fill(Renk.vurgu) }
+                }
+            }
+        }
+        .frame(height: 5)
+        .padding(.horizontal, o.ic)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kalan (veya geçen) süre çubuğu
+struct SureCubugu: View {
+    let oran: Double
+    @Environment(\.olcu) private var o
+    @Environment(\.isLuminanceReduced) private var kisik
+    var body: some View {
+        ZStack {
+            if !kisik {
+                Egik().fill(Renk.bos)
+                Egik(oran: CGFloat(oran)).fill(Renk.vurgu)
+            }
+        }
+        .frame(height: 6)
+        .padding(.horizontal, o.ic)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Eğik büyük yazı. Satır yüksekliği harfin boyuna indirilir ki sayı ekranda gerçekten büyük kalsın.
+struct BuyukYazi: View {
+    let metin: String
+    let boy: CGFloat
+    var body: some View {
+        Text(metin)
+            .font(AykStyle.display(boy))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.45)
+            .offset(y: -boy * 0.05)
+            .frame(height: boy * 0.74)
+    }
+}
+
+// MARK: Düğmeler
+
+struct SaatDugme: ButtonStyle {
+    enum Tur { case ana, beyaz, koyu }
+    var tur: Tur = .ana
+    var yari = false            // yan yana iki düğmeden biri: yazı biraz küçük
+    func makeBody(configuration: Configuration) -> some View { Govde(tur: tur, yari: yari, yapi: configuration) }
+
+    private struct Govde: View {
+        let tur: Tur
+        let yari: Bool
+        let yapi: ButtonStyleConfiguration
+        @Environment(\.olcu) private var o
+        @Environment(\.isLuminanceReduced) private var kisik
+        @Environment(\.isEnabled) private var acik
+        var body: some View {
+            let zemin = tur == .ana ? Renk.vurgu : tur == .beyaz ? Color.white : Renk.koyu
+            let yazi = tur == .ana ? Renk.vurguUstu : tur == .beyaz ? Color.black : Color.white
+            yapi.label
+                .font(.system(size: yari ? o.ad - 0.5 : o.ad + 1, weight: tur == .koyu ? .semibold : .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity)
+                .frame(height: o.dugme)
+                .foregroundStyle(kisik ? Renk.kisikSilik : yazi)
+                .background {
+                    if kisik { Capsule().strokeBorder(Renk.kisikCizgi, lineWidth: 1) } else { Capsule().fill(zemin) }
+                }
+                .contentShape(Capsule())
+                .scaleEffect(yapi.isPressed ? 0.955 : 1)
+                .opacity(acik ? 1 : 0.45)
+                .animation(.easeOut(duration: 0.12), value: yapi.isPressed)
+        }
+    }
+}
+
+/// Liste satırı, "Yaptın 80 × 8" satırı, sayı kutusu: yalnız basınca küçülür
+struct SaatSatir: ButtonStyle {
+    var zemin = Renk.kart
+    var cerceve = false
+    var kose: CGFloat = 14
+    func makeBody(configuration: Configuration) -> some View { Govde(zemin: zemin, cerceve: cerceve, kose: kose, yapi: configuration) }
+
+    private struct Govde: View {
+        let zemin: Color
+        let cerceve: Bool
+        let kose: CGFloat
+        let yapi: ButtonStyleConfiguration
+        @Environment(\.isLuminanceReduced) private var kisik
+        var body: some View {
+            let sekil = RoundedRectangle(cornerRadius: kose, style: .continuous)
+            yapi.label
+                .background {
+                    if kisik { sekil.strokeBorder(Renk.kisikCizgi, lineWidth: 1) } else {
+                        sekil.fill(zemin).overlay { if cerceve { sekil.strokeBorder(Renk.vurgu, lineWidth: 1.5) } }
+                    }
+                }
+                .contentShape(sekil)
+                .scaleEffect(yapi.isPressed ? 0.955 : 1)
+                .animation(.easeOut(duration: 0.12), value: yapi.isPressed)
+        }
+    }
+}
+
+struct CizgisizDugme: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.contentShape(Rectangle()).opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+// MARK: Ekran kalıbı
+
+/// Üstte turkuaz başlık (sağ üst sistem saatinin), altta içerik. geri: başlığa dokununca yapılacak iş.
+struct Kalip<Icerik: View>: View {
+    var baslik: String
+    var ok = false                                  // başlığın solunda "‹"
+    var geri: (() -> Void)?
+    var geriAdi = ""
+    var arkada = false                              // içerik başlığın dokunma alanına giriyorsa içerik öndedir (değer kutuları)
+    @ViewBuilder var icerik: Icerik
+    @Environment(\.olcu) private var o
+    @Environment(\.isLuminanceReduced) private var kisik
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: o.ust).allowsHitTesting(false)
+                icerik.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .zIndex(arkada ? 2 : 0)
+            baslikGorunumu.zIndex(1)
+        }
+        .frame(width: o.en, height: o.boy)
+        .background(Color.black)
+    }
+    @ViewBuilder private var baslikGorunumu: some View {
+        let yazi = HStack(spacing: 3) {
+            if ok { Image(systemName: "chevron.left").font(.system(size: o.baslikYazi - 2.5, weight: .semibold)) }
+            Text(baslik).font(.system(size: o.baslikYazi, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                .contentTransition(.numericText())
+        }
+        .foregroundStyle(kisik ? Renk.vurguKisik : Renk.vurgu)
+        .padding(.leading, ok ? o.baslikX - 5 : o.baslikX)
+        .frame(width: o.en * 0.6, height: 20, alignment: .leading)
+        .padding(.top, o.ust * 0.56 - 10)
+        if let geri {
+            Button(action: geri) { yazi.frame(height: max(44, o.ust + 4), alignment: .top) }
+                .buttonStyle(CizgisizDugme())
+                .accessibilityLabel(geriAdi.isEmpty ? baslik : geriAdi)
+        } else {
+            yazi.accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+/// "Hedef 8–12": soluk etiket, beyaz değer
+struct Bilgi: View {
+    let etiket: String
+    let deger: String
+    @Environment(\.olcu) private var o
+    @Environment(\.isLuminanceReduced) private var kisik
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(etiket).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk)
+            Text(deger).fontWeight(.semibold).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
+        }
+        .font(.system(size: o.bilgi))
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Dokununca düzeltme ekranını açan "Yaptın 80 × 8 ›"
+struct YaptinSatiri: View {
+    let etiket: String
+    let deger: String
+    var dokunusAlti: CGFloat = 0        // dokunma alanı 44 pt'ye tamamlansın diye alttaki satıra taşan pay
+    let islem: () -> Void
+    @Environment(\.olcu) private var o
+    @Environment(\.isLuminanceReduced) private var kisik
+    var body: some View {
+        let boy: CGFloat = dokunusAlti > 0 ? 44 - dokunusAlti : 44
+        Button(action: islem) {
+            HStack(spacing: 6) {
+                Text(etiket).font(.system(size: o.bilgi)).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk)
+                Text(deger).font(.system(size: o.bilgi + 1, weight: .semibold)).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Renk.silik)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.leading, 11)
+            .padding(.trailing, 9)
+            .frame(maxWidth: .infinity)
+            .frame(height: boy)
+        }
+        .buttonStyle(SaatSatir(kose: 13))
+        // görünen satır alçak olabilir, basılan alan 44 pt'dir
+        .background(alignment: .top) {
+            if dokunusAlti > 0 { Color.clear.frame(height: 44).contentShape(Rectangle()).onTapGesture(perform: islem) }
+        }
+    }
+}
+
+/// 0'dan sayarak artan sayı (özet). Sakin ekranda doğrudan son değer.
+struct SayanYazi: View, Animatable {
+    var deger: Double
+    let boy: CGFloat
+    let yaz: (Double) -> String
+    var animatableData: Double { get { deger } set { deger = newValue } }
+    var body: some View { BuyukYazi(metin: yaz(deger), boy: boy) }
+}

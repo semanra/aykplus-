@@ -48,7 +48,7 @@ workflows:
   # Deneme dallarında (main dışı) yeni iPhone kodunu yayına almadan doğrulamak için elle başlatılır.
   ios-derleme-kontrol:
     name: AYK+ iOS derleme kontrolü (imzasız)
-    max_build_duration: 30
+    max_build_duration: 45
     instance_type: mac_mini_m2
     environment:
       node: 22
@@ -63,12 +63,20 @@ workflows:
         script: node scripts/native.mjs
       - name: iOS projesine kopyala
         script: npx cap sync ios
+      - name: watchOS kurulu mu
+        script: xcrun simctl list runtimes | grep watchOS || xcodebuild -downloadPlatform watchOS
       - name: Derle (imzasız)
         script: |
           set -o pipefail
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
-            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derle.log | grep -E "error:|/ios/App/(App|AykSayac)/.*warning:|BUILD (SUCCEEDED|FAILED)" | awk '!gorulen[$0]++' || true
+          # v99: "-sdk" verilmez; pakette saat uygulaması da var, o watchOS için derlenir
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/derle.log | grep -E "error:|/ios/App/(App|Ayk[A-Za-z]*)/.*warning:|BUILD (SUCCEEDED|FAILED)" | awk '!gorulen[$0]++' || true
           grep -q "BUILD SUCCEEDED" /tmp/derle.log
+      - name: Saat uygulaması pakette mi
+        script: |
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Release-iphoneos/App.app" -type d | head -1)
+          lipo -info "$APP/Watch/AykSaat.app/AykSaat"
+          for f in AYKDisplay.ttf AYKDisplayExt.ttf Assets.car PrivacyInfo.xcprivacy; do [ -e "$APP/Watch/AykSaat.app/$f" ] || { echo "HATA: saat paketinde $f yok"; exit 1; }; done
       # v98: iOS 15'te olmayan çerçeveler "weak" bağlanmış olmalı, yoksa uygulama eski iPhone'da hiç açılmaz
       - name: Eski iPhone'da açılış (zayıf bağlantı)
         script: |
@@ -77,5 +85,10 @@ workflows:
           if [ ! -s /tmp/zayif.txt ]; then echo "HATA: çerçeveler bulunamadı"; exit 1; fi
           if grep -v "weak" /tmp/zayif.txt; then echo "HATA: zayıf bağlanmamış çerçeve"; exit 1; fi
           if [ ! -d "${APP%/App}/Metadata.appintents" ]; then echo "HATA: Siri / Kısayollar verisi pakette yok"; exit 1; fi
+      # v99: bütün saat ekranları, en küçük ve en büyük saatte, iki dilde
+      - name: Saat ekranlarının görüntüleri
+        script: bash scripts/ios/saat_goruntu.sh
     artifacts:
       - /tmp/derle.log
+      - /tmp/saat/saat-ekranlari.zip
+      - /tmp/saat/*.log

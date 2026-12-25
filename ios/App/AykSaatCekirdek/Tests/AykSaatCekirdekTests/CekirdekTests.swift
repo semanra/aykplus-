@@ -281,4 +281,155 @@ final class CekirdekTests: XCTestCase {
         XCTAssertNil(SaatPlan.oku(Data("{\"v\":1}".utf8)))
         XCTAssertNil(SaatPlan.oku(Data("{\"v\":9,\"ep\":\"a\",\"at\":1,\"ack\":[],\"done\":[],\"days\":[]}".utf8)), "daha yeni biçim okunmaz")
     }
+
+    // MARK: Ekranların kullandıkları (6. adım)
+
+    func testSureliSet() {
+        var c = SaatCekirdek(SaatDurum(w: "saat1"))
+        _ = c.planGeldi(plan { $0.days[0].ex = [SaatHareket(x: "plank", ex: "Plank", kd: "time", rest: 60, sets: [{ var s = SaatSet(s: "p1"); s.sec = 45; return s }(), { var s = SaatSet(s: "p2"); s.sec = 45; return s }()])] }, an: t0 - 1000)
+        _ = c.basla("d1", an: t0)
+        XCTAssertEqual(c.sayacBitir(an: t0 + 1000), [], "başlamadan bitmez")
+        XCTAssertEqual(c.sayacBaslat(an: t0 + 1000), [.kaydet, .titret(.dugme), .dinlenme(bitis: 0)])
+        XCTAssertEqual(c.sayac?.bas, t0 + 6000, "5 sn hazırlık")
+        XCTAssertEqual(c.sayacBitir(an: t0 + 4000), [], "hazırlıkta bitmez")
+        XCTAssertEqual(c.sayacBitir(an: t0 + 6500), [], "üst üste basma sayılmaz")
+        _ = c.sayacBitir(an: t0 + 6000 + 47_400)
+        XCTAssertEqual(c.hareketler()[0].sets[0].sec, 47)
+        XCTAssertEqual(yapilan(c), ["p1"])
+        XCTAssertNil(c.sayac)
+        _ = c.sayacBaslat(an: t0 + 200_000)
+        XCTAssertEqual(c.sayacBirak(), [.kaydet, .titret(.dugme)])
+        XCTAssertEqual(yapilan(c), ["p1"], "vazgeçilen set yapılmış sayılmaz")
+        _ = c.sayacBaslat(an: t0 + 300_000)
+        let geri = try? JSONDecoder().decode(SaatDurum.self, from: JSONEncoder().encode(c.durum))
+        XCTAssertEqual(geri?.oturum?.sayac?.bas, t0 + 305_000, "uygulama kapansa da sürer")
+    }
+    func testKardiyo() {
+        var c = SaatCekirdek(SaatDurum(w: "saat1"))
+        _ = c.planGeldi(plan { $0.days[0].ex = [SaatHareket(x: "kosu", ex: "Koşu Bandı", kd: "cardio", rest: 90, sets: [{ var s = SaatSet(s: "k1"); s.min = 20; return s }()])] }, an: t0 - 1000)
+        _ = c.basla("d1", an: t0)
+        _ = c.sayacBaslat(an: t0)
+        XCTAssertEqual(c.sayacBitir(an: t0 + 2000), [])
+        XCTAssertEqual(c.sayacBitir(an: t0 + 760_000).last, .dinlenme(bitis: 0))
+        XCTAssertEqual(c.hareketler()[0].sets[0].min, 12.7)
+        XCTAssertEqual(c.kardiyoDakikasi(), 12.7)
+        XCTAssertEqual(c.dakika(an: t0 + 760_000), 760.0 / 60, accuracy: 0.001)
+        XCTAssertEqual(c.dakika(an: t0 + 4 * 3_600_000), 760.0 / 60, accuracy: 0.001, "geç kaydedilen antrenmanın süresi şişmez")
+    }
+    func testSayacBaskaSeteGecmez() {
+        var c = SaatCekirdek(SaatDurum(w: "saat1"))
+        _ = c.planGeldi(plan { p in
+            var a = SaatSet(s: "p1"); a.sec = 45
+            p.days[0].ex.insert(SaatHareket(x: "plank", ex: "Plank", kd: "time", rest: 60, sets: [a]), at: 0)
+        }, an: t0 - 1000)
+        _ = c.basla("d1", an: t0)
+        _ = c.sayacBaslat(an: t0)
+        _ = c.gec("row")
+        XCTAssertNil(c.sayac)
+        XCTAssertEqual(c.sayacBitir(an: t0 + 60_000), [])
+        XCTAssertEqual(yapilan(c), [])
+    }
+    func testOneri() {
+        var c = SaatCekirdek(SaatDurum(w: "saat1"))
+        _ = c.planGeldi(plan { $0.days[0].ex[0].sg = .init(kg: 82.5, reps: 8) }, an: t0 - 1000)
+        _ = c.basla("d1", an: t0)
+        XCTAssertNil(c.oneri(), "ısınmada sorulmaz")
+        _ = c.tamamla(an: t0 + 10_000)
+        XCTAssertEqual(c.oneri(), .init(kg: 82.5, reps: 8))
+        _ = c.degistir("b1", SaatDeger(kg: 82.5, reps: 8), an: t0 + 20_000)
+        XCTAssertNil(c.oneri(), "uygulanınca kalkar")
+        XCTAssertEqual(c.hareketler()[0].sets.map { $0.kg }, [40, 82.5, 82.5, 82.5])
+    }
+    func testZorlukSorusu() {
+        var c = yeni(), an = t0
+        for i in 0..<4 {
+            an += 100_000
+            XCTAssertNil(c.zorlukSorusu(), "set \(i)")
+            _ = c.tamamla(an: an)
+        }
+        XCTAssertEqual(c.zorlukSorusu(), "b3")
+        _ = c.zorluk("b3", 3, an: an + 1000)
+        XCTAssertNil(c.zorlukSorusu(), "cevaplanınca kalkar")
+    }
+    func testRekor() {
+        var c = SaatCekirdek(SaatDurum(w: "saat1"))
+        _ = c.planGeldi(plan { $0.days[0].ex[0].e1 = 80 * (1 + 8.0 / 30) }, an: t0 - 1000)
+        _ = c.basla("d1", an: t0)
+        _ = c.tamamla(an: t0 + 10_000)
+        _ = c.tamamla(an: t0 + 100_000)
+        XCTAssertEqual(c.rekorlar().count, 0, "eşit olan rekor değildir")
+        _ = c.degistir("b2", SaatDeger(kg: 82.5), an: t0 + 110_000)
+        _ = c.tamamla(an: t0 + 200_000)
+        XCTAssertEqual(c.rekorlar().map { $0.s.s }, ["b2"])
+        _ = c.degistir("b2", SaatDeger(kg: 70), an: t0 + 210_000)
+        XCTAssertEqual(c.rekorlar().count, 0, "düzeltilince kalkar")
+        XCTAssertEqual(SaatCekirdek.tekTekrar(100, 1), 100)
+        XCTAssertEqual(SaatCekirdek.tekTekrar(0, 12), 0)
+    }
+    func testBitenDinlenmeTelefonunPlaniylaSilinmez() {
+        var c = yeni()
+        let sid = c.durum.oturum?.sid ?? ""
+        _ = c.tamamla(an: t0 + 10_000)                                  // ısınma: 60 sn dinlenme, t0 + 70 sn'de biter
+        func gelen(_ at: Double) -> SaatPlan {
+            plan(at: at) { p in p.ack = [.init(w: "saat1", n: 9)]; p.open = .init(sid: sid, day: "d1", st: self.t0, ends: 0) }
+        }
+        _ = c.planGeldi(gelen(t0 + 100_000), an: t0 + 105_000)
+        XCTAssertEqual(c.durum.oturum?.bitis, t0 + 70_000, "aşım sayacı buradan sayar")
+        _ = c.tamamla(an: t0 + 110_000)
+        XCTAssertGreaterThan(c.durum.oturum?.bitis ?? 0, t0 + 115_000)
+        _ = c.planGeldi(gelen(t0 + 114_000), an: t0 + 115_000)
+        XCTAssertGreaterThan(c.durum.oturum?.bitis ?? 0, t0 + 115_000, "gönderilmemiş set varken telefonun sözü geçmez")
+        _ = c.planGeldi({ var p = gelen(t0 + 116_000); p.ack = [.init(w: "saat1", n: 99)]; return p }(), an: t0 + 117_000)
+        XCTAssertEqual(c.durum.oturum?.bitis, 0, "süren dinlenme telefonda atlandıysa saatte de biter")
+    }
+    func testIsinmayiGec() {
+        var c = SaatCekirdek(SaatDurum(w: "saat1"))
+        _ = c.planGeldi(plan { p in p.days[0].ex[0].sets.insert(self.set("b00", 20, 10, tp: "w"), at: 0) }, an: t0 - 1000)
+        _ = c.basla("d1", an: t0)
+        XCTAssertEqual(c.isinmayiGec("bench", an: t0 + 1000), [.kaydet, .titret(.dugme), .gonder])
+        XCTAssertEqual(c.siradaki(), .init(e: 0, s: 2))
+        XCTAssertEqual(c.durum.kuyruk.map { $0.k }, ["start", "skip", "skip"])
+        XCTAssertEqual(c.isinmayiGec("bench", an: t0 + 2000), [])
+    }
+    func testPaketBolme() throws {
+        var c = yeni(), an = t0
+        for _ in 0..<30 { an += 1000; _ = c.setEkle("row", isinma: false, an: an) }
+        let z = SaatZarf.parcalar(c.durum, boy: 2000)
+        XCTAssertGreaterThan(z.count, 2)
+        XCTAssertEqual(z.flatMap { $0.ops.map { $0.n } }, c.durum.kuyruk.map { $0.n }, "sıra bozulmaz, eksik kalmaz")
+        XCTAssertTrue(z.allSatisfy { $0.first == 1 && $0.w == "saat1" }, "her parça kuyruğun başını söyler")
+        XCTAssertEqual(SaatZarf.parcalar(c.durum).count, 1)
+        XCTAssertEqual(SaatZarf.parcalar(SaatDurum(w: "x")).count, 0)
+    }
+    func testYazi() {
+        let tr = SaatYazi(), en = SaatYazi(en: true, lb: true)
+        XCTAssertEqual([82.5, 80, 1.25, 0.05, 102.5].map(tr.sayi), ["82,5", "80", "1,25", "0,05", "102,5"])
+        XCTAssertEqual(SaatYazi(en: true).sayi(82.5), "82.5")
+        XCTAssertEqual([0, 999, 6240, 12_480, 1_000_000].map(tr.binlik), ["0", "999", "6.240", "12.480", "1.000.000"])
+        XCTAssertEqual(SaatYazi(en: true).binlik(6240), "6,240")
+        XCTAssertEqual([0, 84, 760, 3725].map(SaatYazi.sure), ["0:00", "1:24", "12:40", "1:02:05"])
+        for v in [45.0, 95, 135, 225, 2.5] { XCTAssertEqual(en.goster(en.kayit(v)), v, "lb gidiş dönüş") }
+        var h = SaatHareket(x: "a", ex: "Pull Up", kd: "weight"); h.bw = 1
+        XCTAssertEqual(tr.set(h, set("s", 0, 12)), "Vücut × 12")
+        XCTAssertEqual(en.set(h, set("s", 0, 12)), "BW × 12")
+        h.bw = nil
+        XCTAssertEqual(tr.set(h, set("s", 0, 12)), "0 × 12")
+    }
+    func testAdim() {
+        let tr = SaatYazi(), en = SaatYazi(en: true, lb: true)
+        var h = SaatHareket(x: "a", ex: "Lat Pulldown", kd: "weight")
+        XCTAssertEqual(tr.adim(h, kg: 80, yon: 1, ince: false), 82.5)
+        XCTAssertEqual(tr.adim(h, kg: 81, yon: -1, ince: false), 78.5, "eklenir, yuvarlanmaz")
+        XCTAssertEqual(tr.adim(h, kg: 80, yon: 1, ince: true), 80.5)
+        XCTAssertEqual(tr.adim(h, kg: 1, yon: -1, ince: false), 0)
+        XCTAssertEqual(en.goster(en.adim(h, kg: en.kayit(135), yon: 1, ince: false)), 140)
+        h.lv = [40, 47, 54]
+        XCTAssertEqual(tr.adim(h, kg: 47, yon: 1, ince: true), 54)
+        XCTAssertEqual(tr.adim(h, kg: 45, yon: -1, ince: false), 40)
+        XCTAssertEqual(tr.adim(h, kg: 54, yon: 1, ince: false), 56.5, "listenin dışında − / + adımı")
+    }
+    func testTahmin() {
+        XCTAssertEqual(SaatYazi.tahmin(plan().days[0]), 10)       // 90 + 3×130 + 2×115 sn = 11,8 dk
+        XCTAssertEqual(SaatYazi.tahmin(plan().days[1]), 5)
+    }
 }

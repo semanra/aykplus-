@@ -47,20 +47,41 @@ for tid, tg in O.items():
             check(ref in where, "gruba bağlı olmayan dosya " + O[bf]["fileRef"])
             for p in where.get(ref, []):
                 p = p.replace("\\", "/"); use.setdefault(p, set()).add(tg["name"])
-                if not p.endswith((".appex", "App/public", "App/config.xml", "App/capacitor.config.json")): check(os.path.exists(p), "dosya yok: " + p)
-for f in glob.glob("App/*.swift") + glob.glob("AykSayac/*.swift") + glob.glob("AykSayac/*.ttf") + glob.glob("*/*.lproj/*.strings") + glob.glob("*/*.xcprivacy"):
+                if not p.endswith((".appex", ".app", "App/public", "App/config.xml", "App/capacitor.config.json")): check(os.path.exists(p), "dosya yok: " + p)
+for f in glob.glob("App/*.swift") + glob.glob("AykSayac/*.swift") + glob.glob("AykSaat/*.swift") + glob.glob("AykSaat/*.xcassets") + glob.glob("AykSaatCekirdek/Sources/*/*.swift") + glob.glob("AykSayac/*.ttf") + glob.glob("*/*.lproj/*.strings") + glob.glob("*/*.xcprivacy"):
     f = f.replace("\\", "/"); check(f in use, "hiçbir hedefte değil: " + f)
 both = {"AykSayac/" + x for x in ("AykSayacAttributes.swift", "AykLiveIntents.swift", "AykAppIntents.swift", "AykShared.swift", "en.lproj/Localizable.strings", "tr.lproj/Localizable.strings")}
+ortak = {"AykSayac/" + x for x in ("AykStyle.swift", "AYKDisplay.ttf", "AYKDisplayExt.ttf")}   # yazı tipi ve renkler saatle ortak
 for f, tg in use.items():
-    want = {"App", "AykSayac"} if f in both else {"AykSayac"} if f.startswith("AykSayac/") else {"App"}
-    if not f.endswith(".appex"): check(tg == want, f"{f}: hedefler {sorted(tg)}, beklenen {sorted(want)}")
+    want = {"App", "AykSayac"} if f in both else {"AykSaat", "AykSayac"} if f in ortak else {"AykSayac"} if f.startswith("AykSayac/") else {"AykSaat"} if f.startswith(("AykSaat/", "AykSaatCekirdek/")) else {"App"}
+    if not f.endswith((".appex", ".app")): check(tg == want, f"{f}: hedefler {sorted(tg)}, beklenen {sorted(want)}")
 P = {}
 for f in glob.glob("*/*.plist") + glob.glob("*/*.entitlements") + glob.glob("*/*.xcprivacy"): P[f.replace("\\", "/")] = plistlib.load(open(f, "rb"))
 cfg = [o for o in O.values() if o.get("isa") == "XCBuildConfiguration"]
 ext = [c["buildSettings"] for c in cfg if c["buildSettings"].get("PRODUCT_BUNDLE_IDENTIFIER") == "com.aykplus.app.sayac"]; app = [c["buildSettings"] for c in cfg if c["buildSettings"].get("PRODUCT_BUNDLE_IDENTIFIER") == "com.aykplus.app"]
 check(len(ext) == 2 and all("AYK_EXTENSION" in e.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "") for e in ext), "AYK_EXTENSION uzantının iki yapılandırmasında da olmalı")
 check(all("AYK_EXTENSION" not in a.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "") for a in app), "AYK_EXTENSION uygulamada OLMAMALI")
-check(len({b["MARKETING_VERSION"] for b in ext + app}) == 1, "uygulama ve uzantı sürümü farklı")
+# v99: saat hedefi. Sürümü telefonunkiyle aynı olmalı, kimliği onunkinin altında; yoksa App Store paketi geri çevirir
+saat = [c["buildSettings"] for c in cfg if c["buildSettings"].get("PRODUCT_BUNDLE_IDENTIFIER") == "com.aykplus.app.watchkitapp"]
+check(len(saat) == 2 and all(b.get("SDKROOT") == "watchos" and b.get("TARGETED_DEVICE_FAMILY") == "4" and b.get("SKIP_INSTALL") == "YES" and b.get("WATCHOS_DEPLOYMENT_TARGET") == "11.0" for b in saat), "saat hedefinin ayarları eksik")
+check(len({b["MARKETING_VERSION"] for b in ext + app + saat}) == 1, "uygulama, uzantı ve saat sürümü farklı")
+check(P["AykSaat/Info.plist"].get("WKApplication") is True and P["AykSaat/Info.plist"].get("WKCompanionAppBundleIdentifier") == "com.aykplus.app", "saatin Info.plist'inde eşlik ettiği uygulama yok")
+check(P["AykSaat/Info.plist"].get("UIAppFonts") == P["AykSayac/Info.plist"].get("UIAppFonts"), "saatin yazı tipi listesi farklı")
+hedef = {o["name"]: o for o in O.values() if o.get("isa") == "PBXNativeTarget"}
+gomulu = {O[O[bf]["fileRef"]]["path"] for ph in hedef["App"]["buildPhases"] if O[ph]["isa"] == "PBXCopyFilesBuildPhase" for bf in O[ph]["files"]}
+bagli = {O[O[d]["target"]]["name"] for d in hedef["App"]["dependencies"]}
+check(gomulu == {"AykSayac.appex", "AykSaat.app"} and bagli == {"AykSayac", "AykSaat"}, f"uygulamaya gömülenler: {sorted(gomulu)}, bağlı hedefler: {sorted(bagli)}")
+# Saat uygulaması çökmemeli: zorla açma yok; Series 6–8 ve SE 2'de Int 32 bittir, milisaniye sığmaz (benzeticide görünmez)
+def cagri(s, ad):   # ad( … ) çağrılarının içi, ayraçlar sayılarak
+    for m in re.finditer(r"(?<![\w.])" + ad + r"\(", s):
+        d, j = 1, m.end()
+        while d and j < len(s): d += {"(": 1, ")": -1}.get(s[j], 0); j += 1
+        yield s[m.end():j - 1]
+for f in glob.glob("AykSaat/*.swift") + glob.glob("AykSaatCekirdek/Sources/*/*.swift"):
+    s = re.sub(r"//[^\n]*", "", open(f, encoding="utf-8").read()); duz = re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', s)
+    for ad, k in (("try!", r"\btry!"), ("as!", r"\bas!"), ("fatalError", r"\bfatalError\b|\bpreconditionFailure\b"), ("zorla açma (!)", r"[\w\)\]]!(?!=)")): check(not re.search(k, duz), f"{f}: {ad} kullanılmış")
+    for ic in cagri(s, "Int"): check(not re.search(r"timeIntervalSince1970|\b(an|at|vt|st|bas|bitis|sonAt|kilit)\b", ic) or "/" in ic, f"{f}: milisaniye Int'e çevriliyor: Int({ic})")
+    check(not re.search(r"\b(an|at|vt|st|bas|bitis|dinBas|sonAt|kilit|ends)\s*:\s*Int\b", duz), f"{f}: zaman alanı Int")
 group = re.search(r'group = "([^"]+)"', open("AykSayac/AykShared.swift", encoding="utf-8").read()).group(1)
 for e in ("App/App.entitlements", "AykSayac/AykSayac.entitlements"): check(group in P[e].get("com.apple.security.application-groups", []), "App Group yok: " + e)
 for b, w in [(x, "App/App.entitlements") for x in app] + [(x, "AykSayac/AykSayac.entitlements") for x in ext]: check(b.get("CODE_SIGN_ENTITLEMENTS") == w, "yetki dosyası bağlı değil: " + w)

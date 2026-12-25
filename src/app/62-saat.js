@@ -652,6 +652,8 @@ function watchExInfo(ex) {
     o.lv = lv.slice(i, i + 40);
   }
   if (sg && sg.type !== "hold" && sg.kg > 0) o.sg = { kg: sg.kg, reps: sg.reps };
+  if (canBodyweight(ex)) o.bw = 1;
+  if (historyFor(ex.name).length) o.e1 = round2(bestHistE1RM(ex.name));   // saatin özetindeki rekor (kural: woPr); geçmişi olmayan harekette rekor yok
   return o;
 }
 function watchPrev(ex, last, i) {   // geçen seferki, ekranda yazacağı gibi

@@ -1,6 +1,6 @@
 # Tasarım: AYK+ Apple Watch uygulaması (App Store 1.2, v99)
 
-24 Aralık 2026, son değişiklik 25 Aralık. Dal: `v99-saat` (GitHub'da ayrı dal). 1–5. adımlar bitti; Swift çekirdeği ve telefon kutusu Codemagic'te derlendi. Sırada saat ekranları (6).
+24 Aralık 2026, son değişiklik 25 Aralık. Dal: `v99-saat` (GitHub'da ayrı dal). 1–5. adımlar bitti; Swift çekirdeği ve telefon kutusu Codemagic'te derlendi. 6. adımın (saat ekranları) kodu yazıldı, derlenmeyi ve görüntüleri bekliyor.
 
 Bu belge dört uzmanın birbirinden habersiz hazırladığı raporlardan ve ana oturumun kararlarından oluşur: salon kullanıcısı, antrenman uzmanı, veri bekçisi, iPhone denetçisi. Beşinci bir göz belgeyi baştan okudu; bulduğu çelişkiler §4'te kapatıldı. "(denendi)" bugünkü telefon kodunda çalıştırılıp görüldü demektir.
 
@@ -60,7 +60,7 @@ Saatte hareket değiştirme sonraya kaldı: set yapılmış hareket ikiye bölü
 
    Tekrar 1; süre 5 sn; kardiyo 1 dk. Adım var olan değere EKLENİR, yuvarlanmaz. Yeni kilo telefondaki gibi sonraki aynı tür setlere geçer. Koçun artış adımı (`autoInc`, bacakta 5 kg) burada kullanılmaz.
 5. **Dinlenme:** büyük süre, "Yaptın 80 × 8" (dokun → düzelt veya geri al; sayaç sürer), "Sırada …", `+15`, `Atla`. Dinlenme 60 sn ve üstündeyse son 10 sn'de bir hafif dokunuş; bitince BİR güçlü titreşim, tekrar yok; "Dinlenme bitti" yazar ("Başla!" değil). Sonra set ekranı kendisi gelir ve nötr renkte "+0:35" sayar.
-6. **Zorluk:** hareketin son çalışma setinden sonraki dinlenmede dört seçenek; cevap beklemez, seçilmezse kaydedilmez. Ayar telefondaki zorluk ayarına uyar.
+6. **Zorluk:** hareketin son çalışma setinden sonraki dinlenmede dört seçenek; cevap beklemez, seçilmezse kaydedilmez. Telefonda bunun ayarı yoktur (soru orada da hep görünür), saatte de hep sorulur. Antrenmanın en son setinden sonra dinlenme olmadığı için orada sorulmaz.
 7. **Alet dolu:** listeden seçilen harekette, bitene kadar KALINIR; sonra programdaki ilk eksik harekete dönülür. "Seti atla" vardır.
 8. **Süperset:** tur içinde dinlenme yok, "Şimdi: Row" ve hafif dokunuş. **Drop:** sayaç yok, "Kiloyu düşür". **Isınma:** "Isınma 1/3", dinlenme en çok 60 sn, "Isınmayı geç".
 9. **Süreli set:** Başlat → 5 sn hazırlık → sayım; hedefte titreşim, sayım sürer; "Bitti" gerçek süreyi yazar. **Kardiyo:** geçen süre ve nabız; "Bitti" dakikayı yazar, km ve eğim telefonda.
