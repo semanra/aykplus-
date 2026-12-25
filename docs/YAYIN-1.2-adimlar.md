@@ -44,7 +44,7 @@ Eski inceleme notundaki "it only reads today's active energy" cümlesi "on iPhon
 
 **İnceleme notu, EN:** New in version 1.2: an Apple Watch app. The watch shows the program created on the iPhone, so please finish setup on the iPhone first (turn on the sample program in step 6), then open AYK+ on the watch and tap Start. On the first workout the watch explains why it uses Apple Health, then the system permission sheet appears. With permission it runs a HealthKit workout session, shows heart rate and saves one workout to Apple Health; without permission every other feature works the same, and the watch asks to send notifications instead so it can tell you when a rest ends. The Audio background mode is on because the watch gives haptic feedback at the end of a rest during a running workout session, as described in Apple's "Running workout sessions" documentation. Data goes only between the paired iPhone and watch.
 
-**Mağaza görüntüleri güncellemeler bitince tamamen baştan yapılacak (kullanıcı kararı, 25 Aralık).** Aşağıdaki set son hâl değil; 1.2'de geçici olarak kullanılıp kullanılmayacağı kullanıcıya sorulur.
+**Mağaza görüntüleri güncellemeler bitince tamamen baştan yapılacak (kullanıcı kararı, 25 Aralık).** Aşağıdaki set 1.2'ye geçici olarak konur (onaylandı); iPhone görüntülerine dokunulmaz.
 
 **Saat görüntüleri (geçici set):** 410 × 502 (Ultra / Ultra 2; Apple'ın kabul ettiği boylardan, 25 Aralık'ta bakıldı), saydamlıksız, TR ve EN altışar: ana, set, dinlenme, zorluk, liste, özet. Bütün dillerde aynı boy kullanılır. Yer: Masaüstü `AYK+ Saat örnekleri/Mağaza görüntüleri (1.2)`.
 
