@@ -1,5 +1,5 @@
 KLS=__import__('os').path.dirname(a[0]) or '.'
-TB=np.load(KLS+'/td.npy'); T_=TB.shape[0]; q_=np.ones((T_,T_,4),'f'); q_[...]=TB; IM=bpy.data.images.new('tb',T_,T_,float_buffer=True,alpha=True); IM.alpha_mode='CHANNEL_PACKED'; IM.colorspace_settings.name='Non-Color'; IM.pixels.foreach_set(q_.ravel()); IM.update()
+TB=np.load(KLS+'/'+__import__('os').environ.get('TDD','td.npy')); T_=TB.shape[0]; q_=np.ones((T_,T_,4),'f'); q_[...]=TB; IM=bpy.data.images.new('tb',T_,T_,float_buffer=True,alpha=True); IM.alpha_mode='CHANNEL_PACKED'; IM.colorspace_settings.name='Non-Color'; IM.pixels.foreach_set(q_.ravel()); IM.update()
 KB_=np.load(KLS+'/kabar.npy'); q2_=np.ones(KB_.shape+(4,),'f'); q2_[...,:3]=KB_[...,None]; IK=bpy.data.images.new('kb',KB_.shape[1],KB_.shape[0],float_buffer=True); IK.colorspace_settings.name='Non-Color'; IK.pixels.foreach_set(q2_.ravel()); IK.update()
 exec(open(KLS+'/boyun_uv.py',encoding='utf-8').read()); boyun_uv(o.data,np.load(KLS+'/kanon.npz')['V'])
 MOR=__import__('os').environ.get('MOR'); KM=[m for m in o.modifiers if m.type=='DISPLACE']; [o.modifiers.remove(m) for m in KM]

@@ -9,8 +9,8 @@ ze.hide_render=True; sc.render.film_transparent=True; sc.render.image_settings.c
 W_.node_tree.nodes['Background'].inputs[0].default_value=(1,1,1,1); W_.node_tree.nodes['Background'].inputs[1].default_value=.80
 F=d["F"]; X=V0_[F].mean(1)[:,0]; kf=kol[F].mean(1); bf=bac[F].mean(1); import bmesh
 def goster(k):
-    gz={"h":np.zeros(len(F),bool),"g":kf>.55,"l":~((kf>.30)&(X>0)),"b":~((V0_[F].mean(1)[:,2]<1.02)&(X>.004))}[k]
-    m=o.data.copy(); bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.faces[i] for i in np.where(gz)[0]],context='FACES'); bm.to_mesh(m); bm.free(); bas.hide_render=k in "lb"; return m
+    gz={"h":np.zeros(len(F),bool),"g":kf>.55,"l":~((kf>.30)&(X>0)),"e":~((kf>.30)&(X>0)),"d":~((V0_[F].mean(1)[:,2]<1.02)&(X>.004)),"b":~((V0_[F].mean(1)[:,2]<1.02)&(X>.004))}[k]
+    m=o.data.copy(); bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.faces[i] for i in np.where(gz)[0]],context='FACES'); bm.to_mesh(m); bm.free(); bas.hide_render=k in "lbed"; return m
 exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_kalip.py',encoding='utf-8').read()); exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_sekil.py',encoding='utf-8').read()); exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_doku.py',encoding='utf-8').read())
 asil=o.data
 for t in a[2].split(","):

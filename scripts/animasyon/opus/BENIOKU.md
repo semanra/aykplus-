@@ -48,3 +48,11 @@ Derinin rengi artık elle çizilmez. Figür standart duruşta düz (ortografik) 
 - **Gölgeler** `kar(maske, değer)` ile kenarsız karışır; büyük ağırlık ekleme yöntemi köşeli leke bırakıyordu.
 - **Yüz:** `bas_kalip.py` sonunda hafif kaş, burun, çene hattı (şiddet .72). Fazlası bulanık yüz gibi duruyor.
 - **Nabız:** ayaktayken güç .38 ile çarpılır, dipte tam.
+
+### 3. turun sonu (26 Aralık, 08:30) — en güncel hâl
+- **Duruş:** `B poz_squat4.py -- gv4.npz 9 33 87 33 11 pz13.npz` → `et.py gv4.npz pz13.npz e19h.npz .018 7` → `duzelt.py e19h.npz e19d.npz` → `son_duzelt.py e19d.npz e19.npz pz13.npz`. Kareler: `ara.py e19d.npz pz13.npz ar19h.npz 40` → `son_duzelt.py ar19h.npz ar19.npz ar19h.npz`. Kollar omuz genişliğinde paralel, parmaklar düz, ayaktayken başparmak ele yakın.
+- **`son_duzelt.py` (duruş verilince):** omuz–boyun eğimi, ense, topuk (içeri alınır, yuvarlanır) ve boynun üst halkası. Halka kafanın dışında kalırsa ensede "bone" çizgisi görünür.
+- **Boyama sırası:** `ek.sh` (dirsek, kalça, ayak, el, diz; ≈40 sn) → `kabar.py` → `kapa.py`. Ayak parmakları `fa25` önden boyamasından gelir; yandan boyamalar parmak bölgesinde kapalıdır (parmaklar kayıyordu). Boyama bulunmayan parmak araları düz gri kalır.
+- **Kas seçimi ayrı doku:** `TDD=td_h.npy` ile başka parlama haritası kullanılır (90/90: büyük ve yan kalça ana, iç uyluk yardımcı). `giydir.maske(O, ana, yar)`.
+- **Aynı anda tek Blender:** kare çizilirken ikinci çizim başlatılınca ikisi de duruyor gibi yavaşlıyor.
+- **Puanlar:** kör denetçiler 6,5 → 8 (uygulama resmi 8,5; "telefon boyunda yayınlardım"); Astra 6.3 7,2–7,4 (hedef ≈8,5). Kalan: önkol çizgileri halat gibi, eller sade, yüz yandan.

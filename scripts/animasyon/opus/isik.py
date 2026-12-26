@@ -14,8 +14,8 @@ def isik(im,ma,p=1.,mor=False,alt=.0):
     aydin=b(g*al,9)/np.maximum(b(al,9),.05); det=g-b(g,5)                     # form ışığı ve lif ayrıntısı ayrı
     cek=np.clip(ce,0,1); cek=cek*cek*(3-2*cek)                                 # kasın ortası: ışık buradan gelir
     x1=.10+.26*aydin+cek*(.14+.40*p)+det*(1.45+.35*p); x2=.17+.34*aydin+.16*cek*p+det*1.2
-    T1=ramp(np.clip(np.where(x1>.72,.72+.55*(x1-.72),x1),0,1),R); T2=ramp(np.clip(x2,0,1),R); q1=m1*np.clip(.46+.10*p+(.30+.14*p)*cek,0,1); q2=m2*(.24+.18*p+.22*cek)
-    r=f*(1-q2[...,None])+T2*q2[...,None]; r=r*(1-q1[...,None])+T1*q1[...,None]; y3=np.clip(b(np.clip(m1+.55*m2,0,1),11)*1.25,0,1)*(1-np.clip(m1+m2,0,1))*al*(.16+.26*p); T3=ramp(np.clip(.22+.62*g,0,1),R); r=r*(1-y3[...,None])+T3*y3[...,None]; ek=lambda r,x,c:r+(1-np.clip(r,0,1))*np.clip(x,0,1)[...,None]*c
+    T1=ramp(np.clip(np.where(x1>.72,.72+.55*(x1-.72),x1),0,1),R); T2=ramp(np.clip(x2,0,1),R); q1=m1*np.clip(.26+.30*p+(.20+.24*p)*cek,0,1); q2=m2*(.10+.32*p+(.08+.14*p)*cek)
+    r=f*(1-q2[...,None])+T2*q2[...,None]; r=r*(1-q1[...,None])+T1*q1[...,None]; y3=np.clip(b(np.clip(m1+.55*m2,0,1),11)*1.25,0,1)*(1-np.clip(m1+m2,0,1))*al*(.03+.39*p); T3=ramp(np.clip(.22+.62*g,0,1),R); r=r*(1-y3[...,None])+T3*y3[...,None]; ek=lambda r,x,c:r+(1-np.clip(r,0,1))*np.clip(x,0,1)[...,None]*c
     ic=(b(m1*cek,5)*.22+b(m1*cek,14)*.34+b(m1,30)*.12)*p*al*(.35+.65*np.clip(g*1.6,0,1)); r=ek(r,ic,C)   # çevresine sızan ışık, koyu çizgileri örtmez
     M=np.clip(m1+m2*.18,0,1)
     dis=1-al; h=(.70*b(M,3)+.65*b(M,10)+.75*b(M,30)+.5*b(M,70))*(.10+.90*p)
