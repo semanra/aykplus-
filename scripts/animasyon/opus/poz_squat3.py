@@ -12,7 +12,7 @@ sys.path.insert(0,A); src=open(A+"/squat.py",encoding="utf-8").read()
 for x,y in(("rad(-8*t)","rad(-24*t)"),("lean=rad(38*t",f"lean=rad({EG}*t"),("rad(2+83.5*p)",f"femur0+rad({UY}*p)"),("rad(1+30*(",f"rad(1+{KV}*(")): assert x in src,x; src=src.replace(x,y)
 src=src.replace("    root=rig.pose.bones['root']\n","    BEL_=rad(BEL)*sin(3.14159*min(1,p*.62+.0)) ; M=Matrix.Translation(hip)@Matrix.Rotation(lean-BEL_,4,'X')@Matrix.Translation(-H)\n    for n_ in ('spine05','spine04','spine03'):\n        b_=rig.pose.bones[n_]; b_.rotation_mode='QUATERNION'; r_=b_.bone.matrix_local.to_quaternion(); b_.rotation_quaternion=r_.inverted()@Quaternion((1,0,0),BEL_/3)@r_\n    root=rig.pose.bones['root']\n",1); assert 'BEL_' in src
 src=src.replace("beta=rad(18+78*k)","beta=rad(10+76*k)").replace("-sg*(.04+.31*k)","-sg*(-.06+.20*k)").replace("alpha=rad(4+72*k)","alpha=rad(2+76*k)"); g_extra=1
-for x_,y_ in (("(.14+.032*(i-2))","(.05+.018*(i-2))"),("rad((6+i*.6) if j==2 else 3)","rad((1.5+i*.5) if j==2 else 1)")): assert x_ in src; src=src.replace(x_,y_)
+for x_,y_ in (("(.14+.032*(i-2))","(.05+.018*(i-2))"),("rad((6+i*.6) if j==2 else 3)","rad((11+i*2.0) if j==2 else 8)")): assert x_ in src; src=src.replace(x_,y_)
 src=src.replace("aci=rad(18)","aci=rad(18); femur0=rad(2)")
 g={"BEL":BEL,"__file__":A+"/squat.py","__name__":"sq"}; exec(compile(src,"squat","exec"),g)
 g["temel"](); P=np.linspace(0,1,NP); out=[]; bones=[b.name for b in rig.data.bones]; R0=[b.matrix_local.inverted() for b in rig.data.bones]

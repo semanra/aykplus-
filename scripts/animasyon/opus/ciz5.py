@@ -12,7 +12,7 @@ DM=bpy.data.materials.new('Derinlik'); DM.use_nodes=True; nt=DM.node_tree; cd=nt
 VL=bpy.context.view_layer; IS=sc.render.image_settings
 def kip(m):   # 0 güzel resim, 1 kas maskesi, 2 derinlik
     sc.render.use_compositing=m==0
-    ze.hide_render=m>0; sc.render.film_transparent=m>0; sc.view_settings.view_transform='Raw' if m else 'Standard'; sc.cycles.samples=(orn,6,1)[m]; sc.cycles.use_denoising=m==0; VL.material_override=DM if m==2 else None
+    ze.hide_render=m>0; sc.render.film_transparent=m>0; sc.view_settings.view_transform='Raw' if m else 'Standard'; sc.cycles.samples=(orn,16,1)[m]; sc.cycles.use_denoising=m==0; VL.material_override=DM if m==2 else None
     [setattr(x.inputs[0],'default_value',1. if m==1 else 0.) for x in MODLAR]; IS.color_mode='RGBA' if m==1 else ('BW' if m==2 else 'RGB'); IS.color_depth='16' if m==2 else '8'
 for k in ks:
     o.data.vertices.foreach_set("co",d["V"][k].astype("f").ravel()); o.data.update()
