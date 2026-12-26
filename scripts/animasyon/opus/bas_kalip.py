@@ -1,0 +1,16 @@
+import math as _m
+_g=lambda x,m,s:_m.exp(-((x-m)/s)**2)
+def sekil_(p,kv):
+    x,y,z=p.x,p.y,p.z
+    if kv: # kulak: biraz küçük, başa yakın, geriye yatık
+        s=1 if x>0 else -1; p.x=s*(.064+(abs(x)-.064)*.62); p.y=-.040+(y+.040)*.86+(z-1.73)*.10+.004; p.z=1.733+(z-1.733)*.88
+    else:
+        on=sm_(-.02,-.13,-0+y) if False else sm_(.02,.13,-y); ar=sm_(-.03,.03,y); alt=1-sm_(1.655,1.735,z); ust=sm_(1.76,1.85,z)
+        # yüz: alın geriye, burun-elmacık hattı hafif öne, çene geri ve dar
+        p.y+=on*(.013*ust+.006*alt); p.y-=on*(.0050*_g(z,1.722,.034)*_g(x,0,.022)+.0015*_g(z,1.660,.02)*_g(x,0,.03))
+        p.y+=on*.016*(min(1,abs(x)/.07)**2)*(1-ust*.5)          # yanaklar geriye dönsün (düz maske olmasın)
+        p.x*=1-.12*alt*on-.02*alt; p.x*=1+.02*_g(z,1.80,.03)
+        # ense: kafatası altı boyna yumuşak insin
+        w=1-sm_(1.660,1.765,z); p.y-=.015*w*ar; p.x*=1-.05*w*ar; p.z-=.004*w*ar
+    # bütün kafa biraz küçük
+    p.x*=.955; p.y=-.045+(p.y+.045)*.945; p.z=1.690+(p.z-1.690)*.955
