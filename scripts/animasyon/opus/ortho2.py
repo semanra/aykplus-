@@ -11,7 +11,7 @@ F=d["F"]; X=V[F].mean(1)[:,0]; kf=kol[F].mean(1); bf=bac[F].mean(1); import bmes
 def goster(k):
     gz={"h":np.zeros(len(F),bool),"g":kf>.55,"l":~((kf>.30)&(X>0)),"b":~((V[F].mean(1)[:,2]<1.02)&(X>.004))}[k]
     m=o.data.copy(); bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.faces[i] for i in np.where(gz)[0]],context='FACES'); bm.to_mesh(m); bm.free(); bas.hide_render=k in "lb"; return m
-exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_kalip.py',encoding='utf-8').read()); exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_sekil.py',encoding='utf-8').read())
+exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_kalip.py',encoding='utf-8').read()); exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_sekil.py',encoding='utf-8').read()); exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_doku.py',encoding='utf-8').read())
 asil=o.data
 for t in a[2].split(","):
     ad,ac,k,cx,cz,boy=t.split(":"); ac,cx,cz,boy=map(float,(ac,cx,cz,boy)); o.data=asil; o.data=goster(k); r=math.radians(ac); yon=Vector((math.sin(r),-math.cos(r),0)); sag=Vector((math.cos(r),math.sin(r),0))

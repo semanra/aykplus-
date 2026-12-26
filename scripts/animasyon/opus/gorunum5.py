@@ -1,5 +1,7 @@
 KLS=__import__('os').path.dirname(a[0]) or '.'
 TB=np.load(KLS+'/td.npy'); T_=TB.shape[0]; q_=np.ones((T_,T_,4),'f'); q_[...]=TB; IM=bpy.data.images.new('tb',T_,T_,float_buffer=True,alpha=True); IM.alpha_mode='CHANNEL_PACKED'; IM.colorspace_settings.name='Non-Color'; IM.pixels.foreach_set(q_.ravel()); IM.update()
+KB_=np.load(KLS+'/kabar.npy'); q2_=np.ones(KB_.shape+(4,),'f'); q2_[...,:3]=KB_[...,None]; IK=bpy.data.images.new('kb',KB_.shape[1],KB_.shape[0],float_buffer=True); IK.colorspace_settings.name='Non-Color'; IK.pixels.foreach_set(q2_.ravel()); IK.update()
+exec(open(KLS+'/boyun_uv.py',encoding='utf-8').read()); boyun_uv(o.data,np.load(KLS+'/kanon.npz')['V'])
 MOR=__import__('os').environ.get('MOR'); KM=[m for m in o.modifiers if m.type=='DISPLACE']; [o.modifiers.remove(m) for m in KM]
 sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type=__import__('os').environ.get('CIH','CUDA'); pr.get_devices()
 for dv in pr.devices: dv.use=(dv.type=='CUDA')
@@ -23,7 +25,7 @@ def malzeme(m,ana):
     uvn=nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map='Lif'; tx=nt.nodes.new('ShaderNodeTexImage'); tx.image=IM; tx.interpolation='Cubic'; nt.links.new(uvn.outputs[0],tx.inputs[0])
     sp=nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(tx.outputs[0],sp.inputs[0]); L,An,Bo=sp.outputs
     ga=nt.nodes.new('ShaderNodeGamma'); ga.inputs[1].default_value=2.2; nt.links.new(L,ga.inputs[0]); nt.links.new(ga.outputs[0],s.inputs['Base Color'])
-    bu=nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.12; bu.inputs['Distance'].default_value=.002; nt.links.new(L,bu.inputs['Height']); b2=nt.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=.0; b2.inputs['Distance'].default_value=.010; nt.links.new(tx.outputs[1],b2.inputs['Height']); nt.links.new(b2.outputs[0],bu.inputs['Normal']); nt.links.new(bu.outputs[0],s.inputs['Normal'])
+    bu=nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.12; bu.inputs['Distance'].default_value=.002; nt.links.new(L,bu.inputs['Height']); b2=nt.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=1.; b2.inputs['Distance'].default_value=float(__import__('os').environ.get('KABAR','.006')); tk=nt.nodes.new('ShaderNodeTexImage'); tk.image=IK; tk.interpolation='Cubic'; nt.links.new(uvn.outputs[0],tk.inputs[0]); nt.links.new(tk.outputs[0],b2.inputs['Height']); nt.links.new(b2.outputs[0],bu.inputs['Normal']); nt.links.new(bu.outputs[0],s.inputs['Normal'])
 malzeme(bpy.data.materials['AYK_Sema'],True); malzeme(bpy.data.materials['Porselen mat'],False)
 MODLAR=[]
 for ad_ in ('AYK_Sema','Porselen mat'):   # ikinci çizim: kas maskesi (R ana, G yardımcı, B çekirdek)
@@ -36,8 +38,8 @@ W_=sc.world or bpy.data.worlds.new('W'); sc.world=W_; W_.use_nodes=True; W_.node
 bpy.data.objects.remove(bpy.data.objects['Temas zemini'])
 bpy.ops.mesh.primitive_plane_add(size=14,location=(0,0,0)); ze=bpy.context.object; zm=bpy.data.materials.new('Z'); zm.use_nodes=True; zs=zm.node_tree.nodes['Principled BSDF']; zs.inputs['Base Color'].default_value=(.012,.013,.015,1); zs.inputs['Roughness'].default_value=.55; ze.data.materials.append(zm)
 zt=zm.node_tree; ko=zt.nodes.new('ShaderNodeTexCoord'); uz=zt.nodes.new('ShaderNodeVectorMath'); uz.operation='LENGTH'; zt.links.new(ko.outputs['Object'],uz.inputs[0])
-rr=zt.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.interpolation='EASE'; rr.color_ramp.elements[0].position=.0; rr.color_ramp.elements[0].color=(.03,.031,.034,1); rr.color_ramp.elements[1].position=1; rr.color_ramp.elements[1].color=(0,0,0,1)
-bo=zt.nodes.new('ShaderNodeMath'); bo.operation='DIVIDE'; bo.inputs[1].default_value=1.7; zt.links.new(uz.outputs['Value'],bo.inputs[0]); zt.links.new(bo.outputs[0],rr.inputs[0]); zt.links.new(rr.outputs[0],zs.inputs['Base Color'])
+rr=zt.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.interpolation='EASE'; rr.color_ramp.elements[0].position=.0; rr.color_ramp.elements[0].color=(.016,.0165,.018,1); rr.color_ramp.elements[1].position=1; rr.color_ramp.elements[1].color=(0,0,0,1)
+bo=zt.nodes.new('ShaderNodeMath'); bo.operation='DIVIDE'; bo.inputs[1].default_value=.95; zt.links.new(uz.outputs['Value'],bo.inputs[0]); zt.links.new(bo.outputs[0],rr.inputs[0]); zt.links.new(rr.outputs[0],zs.inputs['Base Color'])
 zs.inputs['Specular IOR Level'].default_value=.0
 cam=bpy.data.objects['Kamera']; sc.camera=cam; cam.data.lens=82
 KOL=lambda *a,**k:None

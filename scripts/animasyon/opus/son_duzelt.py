@@ -1,0 +1,23 @@
+# her duruşa aynı son dokunuş: boyun kıvrımları yumuşar ve az kalınlaşır, parmaklar dolgunlaşır.  python son_duzelt.py girdi.npz çıktı.npz
+import numpy as np,sys,scipy.sparse as sp
+D=np.load("govde.npz",allow_pickle=True); F=D["faces"]; B=[str(b) for b in D["bones"]]; W=D["W"]/D["W"].sum(1,keepdims=True); V0=np.load("e9d.npz")["V0"]; n=len(V0)
+E=np.unique(np.sort(np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,3]],F[:,[3,0]]]),1),axis=0); K=sp.csr_matrix((np.ones(2*len(E)),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),shape=(n,n)); K=sp.diags(1/np.asarray(K.sum(1)).ravel())@K
+sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); T=np.vstack([F[:,[0,1,2]],F[:,[0,2,3]]])
+def nrm(P): f=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); N=np.zeros((n,3)); [np.add.at(N,T[:,k],f) for k in range(3)]; return N/(np.linalg.norm(N,axis=1,keepdims=True)+1e-12)
+if ((V0-V0.mean(0))*nrm(V0)).sum()<0: raise SystemExit("normal ters")
+boy=(sm(1.505,1.545,V0[:,2])*sm(.125,.075,abs(V0[:,0])))[:,None]
+par=np.zeros(n); ay=np.zeros(n)
+for k,b in enumerate(B):
+    if "finger" in b: par+=W[:,k]
+    if "toe" in b: ay+=W[:,k]
+kd=np.array([K[i].nnz for i in range(n)]); sinir=np.zeros(n,bool); say={}
+for a,b in np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,3]],F[:,[3,0]]]): e=(min(a,b),max(a,b)); say[e]=say.get(e,0)+1
+for (a,b),c in say.items():
+    if c==1: sinir[a]=sinir[b]=True
+def uygula(P):
+    P=P.copy()
+    for _ in range(26):   # Taubin: hacim koruyarak yumuşat
+        for l in(.6,-.62): Q=P+l*(K@P-P); Q[sinir]=P[sinir]; P=P*(1-boy)+Q*boy
+    m=boy[:,0]*sm(1.67,1.60,V0[:,2])*.0045+sm(.3,.9,par)*.0011+sm(.4,.95,ay)*.0010; m[sinir]=0; return P+nrm(P)*m[:,None]
+if __name__=="__main__":
+    d=dict(np.load(sys.argv[1])); V=d["V"]; d["V"]=(uygula(V.astype(float)) if V.ndim==2 else np.stack([uygula(v.astype(float)) for v in V])).astype(V.dtype); np.savez(sys.argv[2],**d); print(sys.argv[2],"en büyük değişim mm",(np.linalg.norm(d["V"]-V,axis=-1).max()*1000).round(1))

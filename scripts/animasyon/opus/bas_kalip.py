@@ -9,7 +9,11 @@ def sekil_(p,kv):
         # yüz: alın geriye, burun-elmacık hattı hafif öne, çene geri ve dar
         p.y+=on*(.013*ust+.006*alt); p.y-=on*(.0050*_g(z,1.722,.034)*_g(x,0,.022)+.0015*_g(z,1.660,.02)*_g(x,0,.03))
         p.y+=on*.016*(min(1,abs(x)/.07)**2)*(1-ust*.5)          # yanaklar geriye dönsün (düz maske olmasın)
-        p.x*=1-.12*alt*on-.02*alt; p.x*=1+.02*_g(z,1.80,.03)
+        p.x*=1-.06*alt*on-.02*alt; p.x*=1+.02*_g(z,1.80,.03)
+        p.z+=.016*on*(1-sm_(1.640,1.715,z)); p.y+=.004*on*(1-sm_(1.64,1.70,z))
+        # çene: öne ve geniş; alın ve tepe küçük
+        ce=on*_g(z,1.664,.026); p.y-=.013*ce*(1-.45*min(1,abs(x)/.05)); p.x*=1+.16*ce; p.x*=1+.05*_g(z,1.690,.03)*(1-on)
+        p.z-=.006*sm_(1.78,1.85,z); p.y-=.006*ar*sm_(1.72,1.80,z); p.y-=on*.0035*_g(z,1.762,.014)*_g(x,0,.05)
         # ense: kafatası altı boyna yumuşak insin
         w=1-sm_(1.660,1.765,z); p.y-=.015*w*ar; p.x*=1-.05*w*ar; p.z-=.004*w*ar
     # bütün kafa biraz küçük

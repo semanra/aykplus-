@@ -7,9 +7,16 @@ o.shape_key_clear(); o.modifiers.remove(o.modifiers["Armature"]); o.modifiers["D
 bones=[b.name for b in rig.data.bones]; hi=bones.index("head")
 bas=bpy.data.objects["AYK_Bas"]; bas.modifiers.remove(bas.modifiers["Armature"]); bas.parent=None; bas0=bas.matrix_world.copy()
 exec(open(sys.argv[sys.argv.index("--")-1].rsplit("/",1)[0]+"/gorunum5.py",encoding="utf-8").read())
-exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_kalip.py',encoding='utf-8').read()); exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_sekil.py',encoding='utf-8').read())
+exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_kalip.py',encoding='utf-8').read()); exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_sekil.py',encoding='utf-8').read()); exec(open(sys.argv[sys.argv.index('--')-1].rsplit('/',1)[0]+'/bas_doku.py',encoding='utf-8').read())
+DM=bpy.data.materials.new('Derinlik'); DM.use_nodes=True; nt=DM.node_tree; cd=nt.nodes.new('ShaderNodeCameraData'); mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=3.; mr.inputs[2].default_value=7.; em=nt.nodes.new('ShaderNodeEmission'); nt.links.new(cd.outputs['View Z Depth'],mr.inputs[0]); nt.links.new(mr.outputs[0],em.inputs[0]); nt.links.new(em.outputs[0],nt.nodes['Material Output'].inputs[0])
+VL=bpy.context.view_layer; IS=sc.render.image_settings
+def kip(m):   # 0 güzel resim, 1 kas maskesi, 2 derinlik
+    sc.render.use_compositing=m==0
+    ze.hide_render=m>0; sc.render.film_transparent=m>0; sc.view_settings.view_transform='Raw' if m else 'Standard'; sc.cycles.samples=(orn,6,1)[m]; sc.cycles.use_denoising=m==0; VL.material_override=DM if m==2 else None
+    [setattr(x.inputs[0],'default_value',1. if m==1 else 0.) for x in MODLAR]; IS.color_mode='RGBA' if m==1 else ('BW' if m==2 else 'RGB'); IS.color_depth='16' if m==2 else '8'
 for k in ks:
     o.data.vertices.foreach_set("co",d["V"][k].astype("f").ravel()); o.data.update()
     bas.matrix_world=Matrix(pz["M"][k][hi].tolist())@bas0
     for ac in acilar:
-        kamera(*ac); sc.render.filepath=f"{on}_{k:02d}_{int(ac[0])}.png"; bpy.ops.render.render(write_still=True); ze.hide_render=True; [setattr(m_.inputs[0],'default_value',1.) for m_ in MODLAR]; sc.view_settings.view_transform='Raw'; sc.render.film_transparent=True; sc.cycles.samples=6; sc.cycles.use_denoising=False; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=sc.render.filepath[:-4]+'_a.png'; bpy.ops.render.render(write_still=True); ze.hide_render=False; [setattr(m_.inputs[0],'default_value',0.) for m_ in MODLAR]; sc.view_settings.view_transform='Standard'; sc.render.film_transparent=False; sc.cycles.samples=orn; sc.cycles.use_denoising=True; sc.render.image_settings.color_mode='RGB'
+        kamera(*ac); y_=f"{on}_{k:02d}_{int(ac[0])}"
+        for m,ek in((0,""),(1,"_a"),(2,"_d")): kip(m); sc.render.filepath=y_+ek+".png"; bpy.ops.render.render(write_still=True)
