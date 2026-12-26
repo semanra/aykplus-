@@ -47,4 +47,4 @@ def kamera(ac,yuk=.95,uzak=4.6,hz=.88):
     r=math.radians(ac); p=Vector((math.sin(r)*uzak,-math.cos(r)*uzak,yuk)); p0=p; cam.location=p+Vector((0,-.07,0)); cam.rotation_euler=(Vector((0,-.05,hz))-p0).to_track_quat('-Z','Y').to_euler()
     for l in [x for x in bpy.data.objects if x.type=='LIGHT']: bpy.data.objects.remove(l)
     R=Matrix.Rotation(r,4,'Z'); f=lambda *v:tuple(R@Vector(v))
-    isik('Ana',f(-1.5,-2.8,2.9),(0,0,.95),150,1.6); isik('Kenar1',f(2.2,1.6,2.2),(0,0,1.0),45,.9); isik('Kenar2',f(-2.3,1.5,1.7),(0,0,1.0),45,.9); isik('Dolgu',f(1.9,-2.4,1.1),(0,0,.8),62,2.6)
+    isik('Ana',f(-1.6,-3.0,2.25),(0,0,.80),150,2.0); isik('Kenar1',f(2.2,1.6,2.2),(0,0,1.0),45,.9); isik('Kenar2',f(-2.3,1.5,1.7),(0,0,1.0),45,.9); isik('Dolgu',f(1.9,-2.5,.75),(0,0,.62),80,2.6)

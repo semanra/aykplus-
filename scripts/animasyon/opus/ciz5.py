@@ -16,7 +16,7 @@ def kip(m):   # 0 güzel resim, 1 kas maskesi, 2 derinlik
     [setattr(x.inputs[0],'default_value',1. if m==1 else 0.) for x in MODLAR]; IS.color_mode='RGBA' if m==1 else ('BW' if m==2 else 'RGB'); IS.color_depth='16' if m==2 else '8'
 for k in ks:
     o.data.vertices.foreach_set("co",d["V"][k].astype("f").ravel()); o.data.update()
-    bas.matrix_world=Matrix(pz["M"][k][hi].tolist())@bas0
+    bas.matrix_world=Matrix.Translation(Vector(d["BK"][k].tolist()) if "BK" in d else Vector((0,0,0)))@Matrix(pz["M"][k][hi].tolist())@bas0
     for ac in acilar:
         kamera(*ac); y_=f"{on}_{k:02d}_{int(ac[0])}"
         for m,ek in((0,""),(1,"_a"),(2,"_d")): kip(m); sc.render.filepath=y_+ek+".png"; bpy.ops.render.render(write_still=True)

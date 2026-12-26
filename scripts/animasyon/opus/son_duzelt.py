@@ -14,10 +14,18 @@ kd=np.array([K[i].nnz for i in range(n)]); sinir=np.zeros(n,bool); say={}
 for a,b in np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,3]],F[:,[3,0]]]): e=(min(a,b),max(a,b)); say[e]=say.get(e,0)+1
 for (a,b),c in say.items():
     if c==1: sinir[a]=sinir[b]=True
-def uygula(P):
+boyun=np.zeros(n)
+for k,b in enumerate(B):
+    if "neck" in b or b=="head": boyun+=W[:,k]
+KS=.017; kis=sm(1.500,1.640,V0[:,2])*sm(.150,.095,abs(V0[:,0])); hi=B.index("head"); ince_=sm(1.53,1.57,V0[:,2])*sm(1.68,1.63,V0[:,2])*sm(.10,.075,abs(V0[:,0]))
+BAL=.0075*np.exp(-((V0[:,2]-.355)/.055)**2)*sm(-.030,.030,V0[:,1])   # baldır dolgunluğu
+def uygula(P,R=None):   # R: başın dönüşü; verilirse boyun kısalır ve incelir (yalnız duruşlarda, ana modelde değil)
     P=P.copy()
     for _ in range(26):   # Taubin: hacim koruyarak yumuşat
         for l in(.6,-.62): Q=P+l*(K@P-P); Q[sinir]=P[sinir]; P=P*(1-boy)+Q*boy
-    m=boy[:,0]*sm(1.67,1.60,V0[:,2])*.0045+sm(.3,.9,par)*.0011+sm(.4,.95,ay)*.0010; m[sinir]=0; return P+nrm(P)*m[:,None]
+    m=boy[:,0]*sm(1.67,1.60,V0[:,2])*(.0045 if R is None else .0010)+sm(.3,.9,par)*.0011+sm(.4,.95,ay)*.0010+BAL*(R is not None); m[sinir]=0; P=P+nrm(P)*m[:,None]
+    return P if R is None else P-(kis[:,None]*KS)*(R@np.array([0,0,1.]))
 if __name__=="__main__":
-    d=dict(np.load(sys.argv[1])); V=d["V"]; d["V"]=(uygula(V.astype(float)) if V.ndim==2 else np.stack([uygula(v.astype(float)) for v in V])).astype(V.dtype); np.savez(sys.argv[2],**d); print(sys.argv[2],"en büyük değişim mm",(np.linalg.norm(d["V"]-V,axis=-1).max()*1000).round(1))
+    d=dict(np.load(sys.argv[1])); V=d["V"]; M=np.load(sys.argv[3])["M"] if len(sys.argv)>3 else None
+    if M is not None: d["BK"]=np.stack([-KS*(m[hi][:3,:3]@np.array([0,0,1.])) for m in M])
+    d["V"]=(uygula(V.astype(float)) if V.ndim==2 else np.stack([uygula(v.astype(float),None if M is None else M[i][hi][:3,:3]) for i,v in enumerate(V)])).astype(V.dtype); np.savez(sys.argv[2],**d); print(sys.argv[2],"en büyük değişim mm",(np.linalg.norm(d["V"]-V,axis=-1).max()*1000).round(1))

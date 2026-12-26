@@ -24,3 +24,27 @@ Eski kabartma dokuları (`tx_*`, `tz_*`) kullanılmaz. Gövde, kol ve ayak çizi
 5. `bash uc.sh ar9.npz ar9.npz ÖNEK kareler açılar 800 14` (ÖNEK içinde klasör olmaz; video için başına `SEV=2`; 80 kare yaklaşık 8 dk; `ciz3.py` + `gorunum3.py`), sonra `python hale.py 0|1 kareler` (ışık halkası; 1 = mor), en son `film.py`.
 
 Puanlar (kör, bağımsız denetçiler): ilk hâl 4,8 ve kullanıcıdan 3,5; 2. tur ortası görsel 6,4, antrenman 7. Kullanıcı görmeden "tamam" sayılmaz.
+
+## 3. tur (26 Aralık gecesi): "boya ve yansıt" — geçerli yöntem
+
+Derinin rengi artık elle çizilmez. Figür standart duruşta düz (ortografik) çizilir, Gemini (Neon) yalnız yüzeyi uygulama resimlerinin mürekkep tarzında yeniden boyar, sonuç aynı açıdan geri yansıtılır. 2. turun `boya.py`, `doku.sh`, `gorunum3.py`, `hale.py` dosyaları yalnız eski sürüm içindir. Ara dosyalar ve boyamalar (`gem/`) masaüstünde: `AYK-animasyon-deneme/opus/`.
+
+**Bir kez yapılır (deri boyaması, bütün hareketlerde ortak):**
+1. `python kanon.py` (standart duruş) → `python son_duzelt.py kanon.npz kanon.npz` (boyun, parmak) → `B ince_ag.py` → `python harita2.py`. `boyun_uv.py` boyna dokuda ayrı yer açar (asıl açılımda iki yarı üst üsteydi).
+2. `bash gor.sh ÖNEK "ad:açı:kısım:cx:cz:boy,…"` ile resim çiz → Gemini'ye "yalnız yüzeyi boya, dış çizgi birebir kalsın" → `birles.py` (ekran görüntüsünden birleştirme) → `al2.py` (dış çizgiye oturtma; resmin sol köşeleri gri değilse kullanma, ham resmi al).
+3. `bash giy.sh` bütün boyamaları `td.npy` dokusuna işler; `python kabar.py` çizgilerden kas kabarıklığı çıkarır; `kasla.py` renk kodlu haritadan kas maskesi (`kas.npy`) üretir. Kafa ayrı parçadır: `bas_yan.png` + `bas_doku.py`, biçimi `bas_kalip.py`.
+
+**Her hareket için:**
+1. Duruş (`poz_squat3.py` → `pz8.npz`; ayarlar `gv4.npz 9 30 87 36 11`) → `et.py` → `duzelt.py` → `ara.py` → `son_duzelt.py`.
+2. `SEV=2 bash bes.sh ar.npz ar.npz ÖNEK kareler açı:yükseklik:uzaklık:hedef,… 1000 14` → her kare için üç dosya: resim, kas maskesi (`_a`), derinlik (`_d`). Görüntü başına yaklaşık 9 sn.
+3. `python nabiz.py ÖNEK AÇI çıktı.mp4 [mor]` → kontur, parlama ve yanıp sönme. Parlama ayrı katman olduğu için yeniden çizim gerekmez (`isik.py`, güç 0–1).
+4. Çalışan kaslar `giydir.py` içindeki `maske(O, ana, yar)` ile seçilir: 0 ön uyluk, 1 büyük kalça, 2 yan kalça, 3 arka uyluk, 4 iç uyluk, 5 baldır. Kol ve gövde kaslarının haritası henüz yok.
+
+### 3. turun ikinci yarısı (26 Aralık sabahı)
+- **Duruş (`poz_squat3.py … 9 33 87 33 11 pz11.npz`):** gövde 33°, uyluk 87°, kaval 33°. Ayaktayken bacaklar dik, ayak arası geniş, bilekler düz, başparmak işaret parmağı yönünde. Ağırlık merkezi dipte ayak ortasında (y −0,099; ayak −0,227…0,055).
+- **`son_duzelt.py girdi çıktı duruş.npz`:** duruş verilirse boyun 17 mm kısalır (kafa `BK` ile birlikte iner), baldır 7,5 mm dolgunlaşır. Ana modele (kanon) uygulanmaz, yoksa boyalar kayar.
+- **Bükülü duruştan boyama:** diz (`dz*`) ve dirsek (`ek*`) dipteki duruşta çizilip boyatılır, `ince_p13/14.npz` (aynı ağın bükülü hâli) ile aynı dokuya geri yansıtılır. Düz duruşta boyanan diz bükülünce kıvrılıyordu.
+- **Önbellek:** `giy.sh` bütün resimleri işler (≈2 dk) ve `taban.npz` yazar; `ek.sh` yalnız dirsekleri ekler (≈30 sn). Sonra her zaman `kabar.py`, `kapa.py`.
+- **Gölgeler** `kar(maske, değer)` ile kenarsız karışır; büyük ağırlık ekleme yöntemi köşeli leke bırakıyordu.
+- **Yüz:** `bas_kalip.py` sonunda hafif kaş, burun, çene hattı (şiddet .72). Fazlası bulanık yüz gibi duruyor.
+- **Nabız:** ayaktayken güç .38 ile çarpılır, dipte tam.

@@ -3,7 +3,7 @@ import numpy as np,sys
 import acilim as A
 e=dict(np.load(sys.argv[1],allow_pickle=True)); p=np.load("tb_p.npz"); V0=p["V"]; F=p["F"]; a,z=A.ac(V0); g=(p["kolA"]<.3)
 sm=lambda a,c,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(c-a),0,1)); fark=lambda q:abs((a-q+180)%360-180)
-w=np.interp(z,[.74,.80,.85,.90,.94,.985,1.03,1.08],[0,.004,.013,.026,.036,.036,.018,0])*(1-sm(25,88,fark(178)))*g
+w=np.interp(z,[.74,.80,.85,.90,.94,.985,1.03,1.08],[0,.004,.012,.021,.026,.026,.014,0])*(1-sm(25,88,fark(178)))*g
 diz=np.zeros(len(V0)); G=lambda q,s,zc,sz:np.exp(-(fark(q)/s)**2-((z-zc)/sz)**2)*g
 diz+=.011*G(0,20,.605,.026)-.006*G(0,26,.668,.022)-.007*(G(48,17,.600,.03)+G(312,17,.600,.03))-.005*G(0,18,.562,.013)+.006*G(0,16,.530,.016)
 FT=np.vstack([F[:,[0,1,2]],F[:,[0,2,3]]]); Y=e["V"]; P=e["P"]
@@ -21,6 +21,10 @@ for i,k in enumerate(P):
     for _ in range(7): v=v+(duz(v)-v)*.5*kr
     k2=(np.exp(-((z-.99)/.055)**2)*(1-sm(35,75,fark(48)))*g*sm(.05,.5,k))[:,None]
     for _ in range(7): v=v+(duz(v)-v)*.55*k2
+    # dipte popo altı: köşe yerine yuvarlak geçiş (hacmi geri vererek yumuşat)
+    k3=(np.exp(-((z-.945)/.060)**2)*(1-sm(60,115,fark(178)))*g*sm(.35,1.,k))[:,None]
+    for _ in range(22):
+        for l_ in(.6,-.56): v=v+l_*(duz(v)-v)*k3
     Y[i]=v
 e["V"]=Y; np.savez(sys.argv[2],**e)
 if __name__=="__main__":

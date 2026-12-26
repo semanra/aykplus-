@@ -12,8 +12,16 @@ sys.path.insert(0,A); src=open(A+"/squat.py",encoding="utf-8").read()
 for x,y in(("rad(-8*t)","rad(-24*t)"),("lean=rad(38*t",f"lean=rad({EG}*t"),("rad(2+83.5*p)",f"femur0+rad({UY}*p)"),("rad(1+30*(",f"rad(1+{KV}*(")): assert x in src,x; src=src.replace(x,y)
 src=src.replace("    root=rig.pose.bones['root']\n","    BEL_=rad(BEL)*sin(3.14159*min(1,p*.62+.0)) ; M=Matrix.Translation(hip)@Matrix.Rotation(lean-BEL_,4,'X')@Matrix.Translation(-H)\n    for n_ in ('spine05','spine04','spine03'):\n        b_=rig.pose.bones[n_]; b_.rotation_mode='QUATERNION'; r_=b_.bone.matrix_local.to_quaternion(); b_.rotation_quaternion=r_.inverted()@Quaternion((1,0,0),BEL_/3)@r_\n    root=rig.pose.bones['root']\n",1); assert 'BEL_' in src
 src=src.replace("beta=rad(18+78*k)","beta=rad(10+76*k)").replace("-sg*(.04+.31*k)","-sg*(-.06+.20*k)").replace("alpha=rad(4+72*k)","alpha=rad(2+76*k)"); g_extra=1
-for x_,y_ in (("(.14+.032*(i-2))","(.05+.018*(i-2))"),("rad((6+i*.6) if j==2 else 3)","rad((11+i*2.0) if j==2 else 8)")): assert x_ in src; src=src.replace(x_,y_)
-src=src.replace("aci=rad(18)","aci=rad(18); femur0=rad(2)")
+for x_,y_ in (("(.14+.032*(i-2))","(.07+.030*(i-2))"),("rad((6+i*.6) if j==2 else 3)","rad((4+i*.8) if j==2 else 2)")): assert x_ in src; src=src.replace(x_,y_)
+src=src.replace("aci=rad(18)","aci=rad(15); femur0=rad(2)")
+for x_,y_ in (("Vector((.205,-.012","Vector((.228,-.012"),("knee=ank+Vector((sin(aci)*sin(shin),-cos(aci)*sin(shin),cos(shin)))*B","knee=ank+Vector((sin(aci)*sin(shin)-.150*(1-ease(p/.75)),-cos(aci)*sin(shin),cos(shin))).normalized()*B"),("D=Vector((-sg*(.05+.24*k),-sin(beta),-cos(beta))).normalized()","D=Vector((-sg*(-.06+.22*k),-sin(beta+.14*k),-cos(beta+.14*k))).normalized()"),("U=Vector((0,-cos(beta),sin(beta)))","U=Vector((0,-cos(beta+.14*k),sin(beta+.14*k)))")): assert x_ in src,x_; src=src.replace(x_,y_)
+x_="        for j in [1,2,3]:\n            pb=rig.pose.bones['finger1-%d.'%j+s]\n"; assert x_ in src
+src=src.replace(x_,"""        u1=fark('finger1-2','finger1-1',s).normalized(); v1=fark('finger3-1','wrist',s).normalized()
+        hedef('finger1-1.'+s,q@u1.rotation_difference(u1*(1-.55*k)+v1*.55*k))
+        bpy.context.view_layer.update(); u2=fark('finger1-3','finger1-2',s).normalized(); hedef('finger1-2.'+s,q@u2.rotation_difference(u2*(1-.45*k)+v1*.45*k))
+        for j in [3]:
+            pb=rig.pose.bones['finger1-%d.'%j+s]
+""")
 g={"BEL":BEL,"__file__":A+"/squat.py","__name__":"sq"}; exec(compile(src,"squat","exec"),g)
 g["temel"](); P=np.linspace(0,1,NP); out=[]; bones=[b.name for b in rig.data.bones]; R0=[b.matrix_local.inverted() for b in rig.data.bones]
 for p in P:

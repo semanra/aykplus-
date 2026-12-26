@@ -11,7 +11,7 @@ def yer(i):
     i-=DIP
     return 1-yum(i/CIKIS) if i<CIKIS else 0.
 def kare(i):
-    n=f"{on}_{round(yer(i)*son):02d}_{ac}"; p=.12+.88*(.5-.5*np.cos(2*np.pi*2*i/TOP)); im=cv2.imread(n+".png"); return isik(kontur(im,cv2.imread(n+"_d.png",-1)),cv2.imread(n+"_a.png",-1),p,mor)
+    n=f"{on}_{round(yer(i)*son):02d}_{ac}"; p=(.10+.90*(.5-.5*np.cos(2*np.pi*2*i/TOP)))*(.38+.62*min(1,yer(i)*1.5)); im=cv2.imread(n+".png"); return isik(kontur(im,cv2.imread(n+"_d.png",-1)),cv2.imread(n+"_a.png",-1),p,mor)
 if __name__=="__main__":
     ilk=cv2.imread(f"{on}_00_{ac}.png"); H,W=ilk.shape[:2]
     import imageio_ffmpeg; c=[imageio_ffmpeg.get_ffmpeg_exe(),"-y","-loglevel","error","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-vf","noise=alls=2:allf=t","-c:v","libx264","-crf","14","-preset","slow","-pix_fmt","yuv420p","-movflags","+faststart",cik]
