@@ -56,3 +56,4 @@ Derinin rengi artık elle çizilmez. Figür standart duruşta düz (ortografik) 
 - **Kas seçimi ayrı doku:** `TDD=td_h.npy` ile başka parlama haritası kullanılır (90/90: büyük ve yan kalça ana, iç uyluk yardımcı). `giydir.maske(O, ana, yar)`.
 - **Aynı anda tek Blender:** kare çizilirken ikinci çizim başlatılınca ikisi de duruyor gibi yavaşlıyor.
 - **Puanlar:** kör denetçiler 6,5 → 8 (uygulama resmi 8,5; "telefon boyunda yayınlardım"); Astra 6.3 7,2–7,4 (hedef ≈8,5). Kalan: önkol çizgileri halat gibi, eller sade, yüz yandan.
+- **90/90 aynı figürle:** `d90/b60.py` (60 kare) → `son_duzelt.py d90h60.npz d90t.npz d90h60.npz` → `TDD=td_h.npy SEV=2 bash bes.sh d90t.npz d90t.npz h2 0…59 0:1.25:3.35:.30,35:1.25:3.85:.30 1080 14` → `nabiz.py h2 35 çıktı.mp4 mor esit` (`esit`: iki ucu aynı olan hareket). `taban_ayak.py td.npy td_h.npy` ayak tabanını düz deri yapar; `ek.sh` sonrası yeniden çalıştırılır.
