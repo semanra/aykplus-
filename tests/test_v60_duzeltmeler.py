@@ -118,8 +118,9 @@ try:
     pg.evaluate("openProfile()"); pg.wait_for_timeout(150)
     pg.fill("#pfSearch", "güncel kilo"); pg.wait_for_timeout(150)
     pg.locator("[data-pf-hit]").first.click(); pg.wait_for_timeout(250)
-    fl = pg.evaluate("""() => { const e = document.querySelector('.pf-flash'); if (!e) return null; const cs = getComputedStyle(e); return [cs.animationName, cs.borderRadius]; }""")
-    check(fl is not None and fl[0] == "pfFlash", "arama sonucu satırı vurgulanıyor: %s" % fl)
+    fl = pg.evaluate("""() => { const e = document.querySelector('.pf-flash'); if (!e) return null; const cs = getComputedStyle(e); return [cs.animationName, cs.borderRadius, cs.backgroundColor]; }""")
+    check(fl is not None and fl[0] == "none" and fl[2] != "rgba(0, 0, 0, 0)"   # animasyon kapalı: hareketsiz vurgu
+         , "arama sonucu satırı vurgulanıyor: %s" % fl)
     css = pg.evaluate("[...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } }).filter(r => r.name === 'pfFlash').map(r => r.cssText).join(' ')")
     check("2px" not in css and "rgba" in css, "vurgu sert 2 px çizgi değil, yumuşak zemin: " + css[:160])
     pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(SHOTS, "v60_arama_vurgu.png"))

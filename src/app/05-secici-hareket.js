@@ -447,19 +447,21 @@ function selectWorkoutDay(idx) {
 function updateSetData(exIdx, sIdx, field, val) {
   const s = activeDay().exercises[exIdx].sets[sIdx];
   if (!s) return;
-  const oldKg = s.kg, was = s[field];
+  const oldKg = s.kg, was = s[field], exNow = activeDay().exercises[exIdx], fills = field === "kg" ? repsFillAll(exNow) : null, hadFill = field === "reps" && setRepsFill(exNow, sIdx) > 0;
   if (field === "lvl") s.lvl = String(val).trim();
   else if (field === "km") s.km = String(val).trim() === "" ? "" : Math.max(0, Math.round(num(val) * 100) / 100);
   else if (field === "reps" || field === "sec") s[field] = Math.max(0, Math.round(num(val)));
   else if (field === "kg") s.kg = Math.max(0, exKgIn(val, s.kg, 0));   // v53: lb girişi; gösterilen değer yeniden yazılınca kayıt kaymaz
   else s[field] = Math.max(0, round1(num(val)));
-  if (s[field] !== was) s.vt = Date.now();   // v99: değer anı (saatle aynı sete yazılırsa yeni olan kalır)
+  if (s[field] !== was || hadFill) s.vt = Date.now();   // hadFill: silik önerinin üstüne programdaki sayının aynısı yazıldı, yine de elle yazılmıştır
+  if (hadFill) repsBoxSync(exIdx, sIdx);   // v99: değer anı (saatle aynı sete yazılırsa yeni olan kalır)
   if (field === "kg") {   // v96
     const xs = activeDay().exercises[exIdx].sets;
     if (num(s.kg) > 0 || !String(val).trim()) delete s.z;
     else { s.z = 1; xs.forEach((o, j) => { if (j > sIdx && !o.done && !(num(o.kg) > 0) && isWarmSet(o) === isWarmSet(s) && !o.z) { o.z = 1; kgBoxSync(exIdx, j); } }); }   // bilerek 0 yazdı
     carrySetKg(exIdx, sIdx, oldKg);   // yeni kilo sonraki setlere
     kgBoxSync(exIdx, sIdx);
+    repsFillKeep(exNow, fills).forEach(j => repsBoxSync(exIdx, j));   // v103: ekranda görünen tekrar kayda geçer
   }
   const ex = activeDay().exercises[exIdx];
   if (s.done && (field === "kg" || field === "reps")) prRefresh(ex);

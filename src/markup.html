@@ -197,7 +197,8 @@
     @keyframes popIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
     /* v103: Profil → Animasyonlar kapalıyken CSS geçişleri de durur (bildirim girişi 38-cila-anim.js'te) */
     html:not(.anim-on) :is(.t-sw, .n-sw, .n-pill, .n-pill-check, #suppCard, .ob-dot), html:not(.anim-on) :is(.t-sw, .n-sw)::after { transition: none !important; }
-    html:not(.anim-on) :is(.ob-step, .pf-flash) { animation: none !important; }
+    html:not(.anim-on) .ob-step { animation: none !important; }
+    html:not(.anim-on) .pf-flash { animation: none !important; background-color: rgba(var(--t-acc-rgb), .14); box-shadow: 0 0 0 10px rgba(var(--t-acc-rgb), .14); }   /* hareketsiz vurgu */
     .gym-subnav { margin-top: -8px; }   /* alt sekme satırı Beslenme ve İlerleme ile aynı yükseklikte */
     :is(.ft-page, #ftCard, #ftSheet) img[data-ft]:not([src]) { visibility: hidden; }
     #onboard .ob-scroll { overflow-x: hidden; }
@@ -1506,7 +1507,7 @@
   <!-- ÖZEL BESİN MODALI -->
   <div id="customFoodModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
     <div class="card p-5 max-w-md w-full space-y-3.5">
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center gap-2">
         <h3 id="cfTitle" class="font-bold text-base text-[var(--w-acc)]">Kendi özel besinini tanımla</h3>
         <button onclick="closeModal('customFoodModal')" class="modal-x" aria-label="Kapat" data-t-aria="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
@@ -1910,7 +1911,7 @@
   <div id="chartModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
     <div class="card p-5 max-w-lg w-full space-y-3 overflow-y-auto" style="max-height: 90vh;">
       <div class="flex justify-between items-center gap-2">
-        <h3 id="chartTitle" class="font-bold text-base text-[var(--w-acc)] truncate" data-t="İlerleme">İlerleme</h3>
+        <h3 id="chartTitle" class="font-bold text-base text-[var(--w-acc)] min-w-0 leading-tight line-clamp-2" data-t="İlerleme">İlerleme</h3>
         <button onclick="closeModal('chartModal')" class="modal-x" aria-label="Kapat" data-t-aria="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <div id="chartBody"></div>
@@ -2356,7 +2357,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v102</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v103</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>

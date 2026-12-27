@@ -317,6 +317,7 @@ function setEffort(exIdx, sIdx, v) {
   const s = ex && ex.sets[sIdx];
   if (!s || !s.done || !EFFORT_LABELS[v]) return;
   if (s.e === v) delete s.e; else s.e = v;
+  tapGuardArm();   // soru kapanınca aynı yere "Atla" geliyor; çift dokunuş dinlenmeyi kapatmasın
   renderAll();
   animEffLabel(exIdx, sIdx);   // v103 ANİM
 }

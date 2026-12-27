@@ -605,7 +605,7 @@ function undoStale() {
 function undoKeep(fn) { const same = !!undoBase && undoSig() === undoBase; fn(); if (same) undoBase = undoSig(); }
 // v99: saatten / kilit ekranından set geldi: daha eski kopyaya dönmek o seti silerdi. Kopya bırakılır, düğme kalkar.
 function undoForget() { undoSnap = null; dropUndo("state"); }
-function offerUndo(msg, fn, note) { dropUndo(); if (!fn && !undoSnap) { toast(msg); return; } if (!fn) undoArm(); toast(msg, "ok", { undo: fn ? "own" : "state", note, label: t("Geri al"), fn: fn || doUndo }); }
+function offerUndo(msg, fn, note) { tapGuardArm(); dropUndo(); if (!fn && !undoSnap) { toast(msg); return; } if (!fn) undoArm(); toast(msg, "ok", { undo: fn ? "own" : "state", note, label: t("Geri al"), fn: fn || doUndo }); }
 function dropUndo(kind) { document.querySelectorAll("#toastWrap [data-undo]").forEach(x => { if (!kind || x.dataset.undo === kind) x.remove(); }); }
 function doUndo() {
   if (!undoSnap) return;

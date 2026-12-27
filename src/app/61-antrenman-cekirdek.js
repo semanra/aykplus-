@@ -39,12 +39,14 @@ function woSetDone(day, ex, i, done, at) {
 function woCarry(ex, i, oldKg, skip) {
   const s = ex.sets[i], grp = x => (x.tp === "w" || x.tp === "d" ? x.tp : ""), changed = [];
   if (ex.kind !== "weight" || num(oldKg) === num(s.kg)) return changed;
+  const fills = repsFillAll(ex);
   ex.sets.forEach((o, j) => {
     if (j <= i || o.done || skip.includes(o) || grp(o) !== grp(s) || num(o.kg) !== num(oldKg)) return;
     o.kg = s.kg;
     if (s.z) o.z = 1; else delete o.z;
     changed.push(j);
   });
+  repsFillKeep(ex, fills);   // v103: kilosu dolan setin silik tekrar önerisi kayda geçer
   return changed;
 }
 

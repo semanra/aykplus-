@@ -444,7 +444,7 @@ function renderNutriHistory() {
     const hc = r.live ? (kc > tg + Math.max(50, tg * 0.05) ? "far" : "ok") : intake ? hitClass(kc, tg) : "none";
     const color = hc === "far" ? "var(--n-over)" : hc === "near" ? "var(--n-k)" : "var(--n-accent)";
     const bits = [];
-    if (r.eatenP != null) bits.push(`${t("Protein")} <strong>${fmtInt(r.eatenP)}</strong>${r.proTarget ? " / " + fmtInt(r.proTarget) : ""} g`);
+    if (r.eatenP != null) bits.push(`${t("Protein")} <strong>${fmtInt(intake ? intake.p : r.eatenP)}</strong>${r.proTarget ? " / " + fmtInt(r.proTarget) : ""} g`);
     if (r.water != null) bits.push(`${t("Su")} <strong>${fmtKg(num(r.water))}</strong> L`);
     if (r.mealsTotal) bits.push(`${t("Öğün")} <strong>${num(r.mealsDone)}/${num(r.mealsTotal)}</strong>`);
     if (r.supps != null) bits.push(`${t("Takviye")} <strong>${num(r.supps)}</strong>`);

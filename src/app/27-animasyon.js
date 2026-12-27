@@ -352,7 +352,8 @@ function sheetTouchStart(e) {
   const sheet = tg && tg.closest(".sheet");
   const ov = sheet && sheet.parentElement;
   if (!sheet || !ov || !ov.id || !sheetIsOpen(ov)) return;
-  if (SHEET_NOSWIPE.has(ov.id) || ov.hasAttribute("data-noswipe")) return;   // v57 inceleme: yazılmış ama kaydedilmemiş form kaybolmasın
+  if (SHEET_NOSWIPE.has(ov.id) || ov.hasAttribute("data-noswipe") || (ov.id === "pickerModal" && picker && picker.sel && picker.sel.length)) return;   // v103: seçilmiş hareketler de kaybolmasın
+    // v57 inceleme: yazılmış ama kaydedilmemiş form kaybolmasın
   if (tg.closest("input, textarea, select, [contenteditable], .drag-handle")) return;
   if (sheet.getBoundingClientRect().bottom < innerHeight - 2) return;   // ortada duran (geniş ekran) pencere
   if (sheetScrolled(tg, sheet)) return;
@@ -408,7 +409,9 @@ function sheetTouchEnd() {
   const anim = animOK();
   if (!close) { sheetSnapBack(sheet, anim); return; }
   let sc = null;
-  const done = () => { sheetCloseVia(ov); if (sc) sc.cancel(); if (sheetIsOpen(ov)) sheetSnapBack(sheet, anim); else sheetReset(sheet); };
+  sheetDrag.gone = ov;
+  const done = () => { if (sheetDrag.gone !== ov) { if (sc) sc.cancel(); sheetReset(sheet); return; } sheetDrag.gone = null;   // inerken yeniden açıldı: kapatma
+    sheetCloseVia(ov); if (sc) sc.cancel(); if (sheetIsOpen(ov)) sheetSnapBack(sheet, anim); else sheetReset(sheet); };
   if (!anim) { done(); return; }
   const H = sheet.offsetHeight + 40, ms = Math.round(Math.max(140, Math.min(220, (H - dy) / Math.max(v, 1.5))));   // v103: fiskenin hızıyla sürer
   sheet.style.transition = `transform ${ms}ms ${SHEET_EASE}`;

@@ -46,7 +46,7 @@ try:
     check(pg.evaluate("state.settings.textSize") == "system", "eski kayıtta yazı boyutu varsayılanı: Sistem")
     check(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fs').trim()") == "1", "Sistem (Chromium, iPhone ayarı yok) → çarpan 1")
     html = open(os.path.join(REPO, "index.html"), encoding="utf8").read()
-    check("font-size: calc(13px * var(--fs, 1))" in html and "font-size:calc(1.5rem * var(--fs-d, 1))" in html, "derleme: font-size değerleri --fs / --fs-d ile çarpılıyor")
+    check("font-size: calc(13px * var(--fs, 1))" in html and re.search(r"font-size:calc\((1\.5|1\.875|2|2\.25)rem \* var\(--fs-d, 1\)\)|font-size:calc\(\d\dpx \* var\(--fs-d, 1\)\)", html), "derleme: font-size değerleri --fs / --fs-d ile çarpılıyor")
     base = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#tabTitle')).fontSize)")
     body = pg.evaluate("() => { const e = [...document.querySelectorAll('#tabNutrition p, #tabNutrition span')].find(x => Math.round(parseFloat(getComputedStyle(x).fontSize)) === 13 && x.offsetParent); e && e.setAttribute('data-probe', '1'); return !!e; }")
     pg.evaluate("setTextSize('xlarge')"); pg.wait_for_timeout(100)

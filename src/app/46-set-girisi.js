@@ -38,6 +38,21 @@ function setRepsFill(ex, i) {
   const h = historyFor(ex.name), p = prevSetOf(ex, h[h.length - 1], i);
   return p ? Math.max(0, Math.round(num(p.reps))) : 0;
 }
+// Silik tekrar önerisi kilo yazılınca düşer; ekranda görünen sayı kayda geçsin diye önce okunur (repsFillAll), sonra yazılır.
+function repsFillAll(ex) { return ex.kind === "weight" ? ex.sets.map((_, j) => setRepsFill(ex, j)) : []; }
+function repsFillKeep(ex, was) {   // önerisi düşen setlerin sırası döner
+  const out = [];
+  was.forEach((r, j) => { const s = ex.sets[j]; if (r > 0 && !s.done && !(setRepsFill(ex, j) > 0)) { s.reps = r; out.push(j); } });
+  return out;
+}
+function repsBoxSync(exIdx, i) {
+  const el = document.querySelector(`#gymRoot [data-fk="w-${exIdx}-${i}-reps"]`), ex = activeDay().exercises[exIdx], f = setRepsFill(ex, i);
+  if (!el) return;
+  el.classList.toggle("kg-son", f > 0);
+  const v = f ? "" : String(num(ex.sets[i].reps));
+  if (ghost.el === el) { ghost.old = v; ghost.ph = f ? String(f) : null; if (document.activeElement === el && !ghost.typed) { el.placeholder = v || f; return; } }
+  el.value = v; el.placeholder = f || "";
+}
 function kgBox(ex, i) {
   const s = ex.sets[i];
   if (num(s.kg) > 0) return { v: fmtWNum(num(s.kg)), ph: "", cls: "" };

@@ -128,6 +128,30 @@ with sync_playwright() as p:
     g = pg.locator(".ayk-segbg").count(); pg.wait_for_timeout(320)
     check(g == 1 and pg.evaluate(LEFT)[2] == 0, "10) seçili zemin kaydı, artık yok")
 
+    # 10b) kutuda görünen tekrar kaydedilir (geçen sefer 110×8, programda 6)
+    KUR = """() => { state.gymActive = false; switchTab('gym'); const ex = state.workoutDays[0].exercises[0]; state.activeWorkoutDayIdx = 0; ex.kind = 'weight'; delete ex.ss; delete ex.levels;
+      ex.sets = [0, 1, 2].map(i => ({ id: 'rs' + i, kg: 0, reps: 6, done: false, target: '6-8' }));
+      state.exerciseHistory[exKey(ex.name)] = [{ ts: Date.now() - 5 * 864e5, name: ex.name, kind: 'weight', sets: [{ kg: 110, reps: 8 }, { kg: 110, reps: 8 }, { kg: 110, reps: 7 }] }]; startWorkout(); }"""
+    GOR = "[0, 1, 2].map(i => { const e = document.querySelector(`#gymRoot [data-fk=\"w-0-${i}-reps\"]`); return +(e.value || e.placeholder); })"
+    KAY = "activeDay().exercises[0].sets.map(s => s.reps)"
+    def yaz(f, v): pg.fill(f'#gymRoot [data-fk="w-0-0-{f}"]', v); pg.evaluate("document.activeElement.blur()")
+    pg.evaluate(KUR); check(pg.evaluate(GOR) == [8, 8, 7], "10b) silik tekrarlar geçen seferden")
+    yaz("kg", "112,5"); g = pg.evaluate(GOR); pg.evaluate("toggleSetDone(0, 0); toggleSetDone(0, 1); toggleSetDone(0, 2)")
+    check(g == [8, 8, 7] and pg.evaluate(KAY) == g, f"10b) kilo yazılınca görünen tekrar kaydedildi ({g} → {pg.evaluate(KAY)})")
+    pg.evaluate(KUR); yaz("reps", "6"); g = pg.evaluate(GOR); pg.evaluate("toggleSetDone(0, 0)")
+    check(g[0] == 6 and pg.evaluate(KAY)[0] == 6 and pg.evaluate("activeDay().exercises[0].sets[0].kg") == 110, "10b) elle yazılan 6, programdakiyle aynı olsa da kalır")
+    pg.evaluate(KUR); yaz("kg", "0"); g = pg.evaluate(GOR); pg.evaluate("toggleSetDone(0, 0)")
+    check(pg.evaluate(KAY)[0] == g[0], f"10b) elle 0 kg yazılınca da görünen kaydedildi ({g[0]})")
+    pg.evaluate("stopTimer(); effAskClose(); exitActiveWorkout()"); pg.wait_for_timeout(300)
+
+    # 10c) silme düğmesine çift dokunuş yalnız bir kayıt siler
+    pg.evaluate("switchTab('nutrition'); state.dayPlan = null; setNutriView('today')")
+    i = pg.evaluate("(() => { const i = dayMeals().findIndex(m => m.items.length > 2); openEditMeals.add(dayMeals()[i].id); renderAll(); const b = document.querySelector(`[data-today-meal=\"${i}\"] button[onclick^=dayRemoveItem]`); scrollBy(0, b.getBoundingClientRect().top - 400); return i; })()"); pg.wait_for_timeout(500)
+    n = pg.evaluate(f"dayMeals()[{i}].items.length"); x, y = center(pg, f'[data-today-meal="{i}"] button[onclick^=dayRemoveItem]')
+    pg.mouse.click(x, y); pg.wait_for_timeout(110); pg.mouse.click(x, y); pg.wait_for_timeout(60)
+    check(pg.evaluate(f"dayMeals()[{i}].items.length") == n - 1, "10c) çift dokunuş tek besin sildi")
+    pg.evaluate("doUndo()"); check(pg.evaluate(f"dayMeals()[{i}].items.length") == n, "10c) Geri al hepsini getirdi"); pg.wait_for_timeout(400)
+
     # 11) "Menü / Yenen" değişince hedef parlaması oynamaz; yenen hedefe ulaşınca oynar
     r = pg.evaluate("""() => { const dur = () => document.getElementById('proBar').getAnimations().map(a => a.effect.getTiming().duration);
       state.settings.macroView = 'eaten'; animMacroBar('pro', 10, 150); state.settings.macroView = 'plan'; animMacroBar('pro', 160, 150); const a = dur().includes(900);

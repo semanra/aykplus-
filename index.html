@@ -197,7 +197,8 @@
     @keyframes popIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
     /* v103: Profil → Animasyonlar kapalıyken CSS geçişleri de durur (bildirim girişi 38-cila-anim.js'te) */
     html:not(.anim-on) :is(.t-sw, .n-sw, .n-pill, .n-pill-check, #suppCard, .ob-dot), html:not(.anim-on) :is(.t-sw, .n-sw)::after { transition: none !important; }
-    html:not(.anim-on) :is(.ob-step, .pf-flash) { animation: none !important; }
+    html:not(.anim-on) .ob-step { animation: none !important; }
+    html:not(.anim-on) .pf-flash { animation: none !important; background-color: rgba(var(--t-acc-rgb), .14); box-shadow: 0 0 0 10px rgba(var(--t-acc-rgb), .14); }   /* hareketsiz vurgu */
     .gym-subnav { margin-top: -8px; }   /* alt sekme satırı Beslenme ve İlerleme ile aynı yükseklikte */
     :is(.ft-page, #ftCard, #ftSheet) img[data-ft]:not([src]) { visibility: hidden; }
     #onboard .ob-scroll { overflow-x: hidden; }
@@ -1506,7 +1507,7 @@
   <!-- ÖZEL BESİN MODALI -->
   <div id="customFoodModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
     <div class="card p-5 max-w-md w-full space-y-3.5">
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center gap-2">
         <h3 id="cfTitle" class="font-bold text-base text-[var(--w-acc)]">Kendi özel besinini tanımla</h3>
         <button onclick="closeModal('customFoodModal')" class="modal-x" aria-label="Kapat" data-t-aria="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
@@ -1910,7 +1911,7 @@
   <div id="chartModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
     <div class="card p-5 max-w-lg w-full space-y-3 overflow-y-auto" style="max-height: 90vh;">
       <div class="flex justify-between items-center gap-2">
-        <h3 id="chartTitle" class="font-bold text-base text-[var(--w-acc)] truncate" data-t="İlerleme">İlerleme</h3>
+        <h3 id="chartTitle" class="font-bold text-base text-[var(--w-acc)] min-w-0 leading-tight line-clamp-2" data-t="İlerleme">İlerleme</h3>
         <button onclick="closeModal('chartModal')" class="modal-x" aria-label="Kapat" data-t-aria="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <div id="chartBody"></div>
@@ -2356,7 +2357,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v102</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v103</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>
@@ -6291,7 +6292,7 @@ function renderNutriHistory() {
     const hc = r.live ? (kc > tg + Math.max(50, tg * 0.05) ? "far" : "ok") : intake ? hitClass(kc, tg) : "none";
     const color = hc === "far" ? "var(--n-over)" : hc === "near" ? "var(--n-k)" : "var(--n-accent)";
     const bits = [];
-    if (r.eatenP != null) bits.push(`${t("Protein")} <strong>${fmtInt(r.eatenP)}</strong>${r.proTarget ? " / " + fmtInt(r.proTarget) : ""} g`);
+    if (r.eatenP != null) bits.push(`${t("Protein")} <strong>${fmtInt(intake ? intake.p : r.eatenP)}</strong>${r.proTarget ? " / " + fmtInt(r.proTarget) : ""} g`);
     if (r.water != null) bits.push(`${t("Su")} <strong>${fmtKg(num(r.water))}</strong> L`);
     if (r.mealsTotal) bits.push(`${t("Öğün")} <strong>${num(r.mealsDone)}/${num(r.mealsTotal)}</strong>`);
     if (r.supps != null) bits.push(`${t("Takviye")} <strong>${num(r.supps)}</strong>`);
@@ -7201,19 +7202,21 @@ function selectWorkoutDay(idx) {
 function updateSetData(exIdx, sIdx, field, val) {
   const s = activeDay().exercises[exIdx].sets[sIdx];
   if (!s) return;
-  const oldKg = s.kg, was = s[field];
+  const oldKg = s.kg, was = s[field], exNow = activeDay().exercises[exIdx], fills = field === "kg" ? repsFillAll(exNow) : null, hadFill = field === "reps" && setRepsFill(exNow, sIdx) > 0;
   if (field === "lvl") s.lvl = String(val).trim();
   else if (field === "km") s.km = String(val).trim() === "" ? "" : Math.max(0, Math.round(num(val) * 100) / 100);
   else if (field === "reps" || field === "sec") s[field] = Math.max(0, Math.round(num(val)));
   else if (field === "kg") s.kg = Math.max(0, exKgIn(val, s.kg, 0));   // v53: lb girişi; gösterilen değer yeniden yazılınca kayıt kaymaz
   else s[field] = Math.max(0, round1(num(val)));
-  if (s[field] !== was) s.vt = Date.now();   // v99: değer anı (saatle aynı sete yazılırsa yeni olan kalır)
+  if (s[field] !== was || hadFill) s.vt = Date.now();   // hadFill: silik önerinin üstüne programdaki sayının aynısı yazıldı, yine de elle yazılmıştır
+  if (hadFill) repsBoxSync(exIdx, sIdx);   // v99: değer anı (saatle aynı sete yazılırsa yeni olan kalır)
   if (field === "kg") {   // v96
     const xs = activeDay().exercises[exIdx].sets;
     if (num(s.kg) > 0 || !String(val).trim()) delete s.z;
     else { s.z = 1; xs.forEach((o, j) => { if (j > sIdx && !o.done && !(num(o.kg) > 0) && isWarmSet(o) === isWarmSet(s) && !o.z) { o.z = 1; kgBoxSync(exIdx, j); } }); }   // bilerek 0 yazdı
     carrySetKg(exIdx, sIdx, oldKg);   // yeni kilo sonraki setlere
     kgBoxSync(exIdx, sIdx);
+    repsFillKeep(exNow, fills).forEach(j => repsBoxSync(exIdx, j));   // v103: ekranda görünen tekrar kayda geçer
   }
   const ex = activeDay().exercises[exIdx];
   if (s.done && (field === "kg" || field === "reps")) prRefresh(ex);
@@ -10189,7 +10192,7 @@ function undoStale() {
 function undoKeep(fn) { const same = !!undoBase && undoSig() === undoBase; fn(); if (same) undoBase = undoSig(); }
 // v99: saatten / kilit ekranından set geldi: daha eski kopyaya dönmek o seti silerdi. Kopya bırakılır, düğme kalkar.
 function undoForget() { undoSnap = null; dropUndo("state"); }
-function offerUndo(msg, fn, note) { dropUndo(); if (!fn && !undoSnap) { toast(msg); return; } if (!fn) undoArm(); toast(msg, "ok", { undo: fn ? "own" : "state", note, label: t("Geri al"), fn: fn || doUndo }); }
+function offerUndo(msg, fn, note) { tapGuardArm(); dropUndo(); if (!fn && !undoSnap) { toast(msg); return; } if (!fn) undoArm(); toast(msg, "ok", { undo: fn ? "own" : "state", note, label: t("Geri al"), fn: fn || doUndo }); }
 function dropUndo(kind) { document.querySelectorAll("#toastWrap [data-undo]").forEach(x => { if (!kind || x.dataset.undo === kind) x.remove(); }); }
 function doUndo() {
   if (!undoSnap) return;
@@ -10908,6 +10911,7 @@ function setEffort(exIdx, sIdx, v) {
   const s = ex && ex.sets[sIdx];
   if (!s || !s.done || !EFFORT_LABELS[v]) return;
   if (s.e === v) delete s.e; else s.e = v;
+  tapGuardArm();   // soru kapanınca aynı yere "Atla" geliyor; çift dokunuş dinlenmeyi kapatmasın
   renderAll();
   animEffLabel(exIdx, sIdx);   // v103 ANİM
 }
@@ -16823,7 +16827,8 @@ function sheetTouchStart(e) {
   const sheet = tg && tg.closest(".sheet");
   const ov = sheet && sheet.parentElement;
   if (!sheet || !ov || !ov.id || !sheetIsOpen(ov)) return;
-  if (SHEET_NOSWIPE.has(ov.id) || ov.hasAttribute("data-noswipe")) return;   // v57 inceleme: yazılmış ama kaydedilmemiş form kaybolmasın
+  if (SHEET_NOSWIPE.has(ov.id) || ov.hasAttribute("data-noswipe") || (ov.id === "pickerModal" && picker && picker.sel && picker.sel.length)) return;   // v103: seçilmiş hareketler de kaybolmasın
+    // v57 inceleme: yazılmış ama kaydedilmemiş form kaybolmasın
   if (tg.closest("input, textarea, select, [contenteditable], .drag-handle")) return;
   if (sheet.getBoundingClientRect().bottom < innerHeight - 2) return;   // ortada duran (geniş ekran) pencere
   if (sheetScrolled(tg, sheet)) return;
@@ -16879,7 +16884,9 @@ function sheetTouchEnd() {
   const anim = animOK();
   if (!close) { sheetSnapBack(sheet, anim); return; }
   let sc = null;
-  const done = () => { sheetCloseVia(ov); if (sc) sc.cancel(); if (sheetIsOpen(ov)) sheetSnapBack(sheet, anim); else sheetReset(sheet); };
+  sheetDrag.gone = ov;
+  const done = () => { if (sheetDrag.gone !== ov) { if (sc) sc.cancel(); sheetReset(sheet); return; } sheetDrag.gone = null;   // inerken yeniden açıldı: kapatma
+    sheetCloseVia(ov); if (sc) sc.cancel(); if (sheetIsOpen(ov)) sheetSnapBack(sheet, anim); else sheetReset(sheet); };
   if (!anim) { done(); return; }
   const H = sheet.offsetHeight + 40, ms = Math.round(Math.max(140, Math.min(220, (H - dy) / Math.max(v, 1.5))));   // v103: fiskenin hızıyla sürer
   sheet.style.transition = `transform ${ms}ms ${SHEET_EASE}`;
@@ -19412,7 +19419,7 @@ window.addEventListener("click", e => {
   tapLast.x = e.clientX; tapLast.y = e.clientY;
 }, true);
 // Alttan açılan pencere aşağı iner, ortadaki kart hafif küçülerek solar
-function overlayShow(m) { animOutEnd(m); m.classList.remove("hidden"); m.classList.add("flex"); }
+function overlayShow(m) { if (sheetDrag.gone === m) { sheetDrag.gone = null; sheetReset(m.firstElementChild); } animOutEnd(m); m.classList.remove("hidden"); m.classList.add("flex"); }
 function overlayHide(m) {
   const was = !m.classList.contains("hidden"), box = m.firstElementChild;
   animOutEnd(m);
@@ -20760,6 +20767,21 @@ function setRepsFill(ex, i) {
   if (!(setKgFill(ex, i) > 0) || s.vt) return 0;
   const h = historyFor(ex.name), p = prevSetOf(ex, h[h.length - 1], i);
   return p ? Math.max(0, Math.round(num(p.reps))) : 0;
+}
+// Silik tekrar önerisi kilo yazılınca düşer; ekranda görünen sayı kayda geçsin diye önce okunur (repsFillAll), sonra yazılır.
+function repsFillAll(ex) { return ex.kind === "weight" ? ex.sets.map((_, j) => setRepsFill(ex, j)) : []; }
+function repsFillKeep(ex, was) {   // önerisi düşen setlerin sırası döner
+  const out = [];
+  was.forEach((r, j) => { const s = ex.sets[j]; if (r > 0 && !s.done && !(setRepsFill(ex, j) > 0)) { s.reps = r; out.push(j); } });
+  return out;
+}
+function repsBoxSync(exIdx, i) {
+  const el = document.querySelector(`#gymRoot [data-fk="w-${exIdx}-${i}-reps"]`), ex = activeDay().exercises[exIdx], f = setRepsFill(ex, i);
+  if (!el) return;
+  el.classList.toggle("kg-son", f > 0);
+  const v = f ? "" : String(num(ex.sets[i].reps));
+  if (ghost.el === el) { ghost.old = v; ghost.ph = f ? String(f) : null; if (document.activeElement === el && !ghost.typed) { el.placeholder = v || f; return; } }
+  el.value = v; el.placeholder = f || "";
 }
 function kgBox(ex, i) {
   const s = ex.sets[i];
@@ -23356,12 +23378,14 @@ function woSetDone(day, ex, i, done, at) {
 function woCarry(ex, i, oldKg, skip) {
   const s = ex.sets[i], grp = x => (x.tp === "w" || x.tp === "d" ? x.tp : ""), changed = [];
   if (ex.kind !== "weight" || num(oldKg) === num(s.kg)) return changed;
+  const fills = repsFillAll(ex);
   ex.sets.forEach((o, j) => {
     if (j <= i || o.done || skip.includes(o) || grp(o) !== grp(s) || num(o.kg) !== num(oldKg)) return;
     o.kg = s.kg;
     if (s.z) o.z = 1; else delete o.z;
     changed.push(j);
   });
+  repsFillKeep(ex, fills);   // v103: kilosu dolan setin silik tekrar önerisi kayda geçer
   return changed;
 }
 

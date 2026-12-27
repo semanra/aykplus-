@@ -33,7 +33,7 @@ window.addEventListener("click", e => {
   tapLast.x = e.clientX; tapLast.y = e.clientY;
 }, true);
 // Alttan açılan pencere aşağı iner, ortadaki kart hafif küçülerek solar
-function overlayShow(m) { animOutEnd(m); m.classList.remove("hidden"); m.classList.add("flex"); }
+function overlayShow(m) { if (sheetDrag.gone === m) { sheetDrag.gone = null; sheetReset(m.firstElementChild); } animOutEnd(m); m.classList.remove("hidden"); m.classList.add("flex"); }
 function overlayHide(m) {
   const was = !m.classList.contains("hidden"), box = m.firstElementChild;
   animOutEnd(m);

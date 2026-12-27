@@ -1,6 +1,6 @@
 # AYK+ — Güncel durum
 
-Son güncelleme: 27 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır, her işin sonunda güncellenir. Biten iş buradan çıkar, `docs/SURUM-GECMISI.md`'ye yazılır.
+Son güncelleme: 28 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır, her işin sonunda güncellenir. Biten iş buradan çıkar, `docs/SURUM-GECMISI.md`'ye yazılır.
 
 ## Yayında
 
@@ -24,7 +24,7 @@ Son güncelleme: 27 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
    - 1.2 ile ayrıca: küçük animasyonlar, 90/90 Hip Switch görseli (190), Mobilite'de elektrik mor, telefondaki dört eski hatanın düzeltmesi.
    - **1.3 = v100 + v101 + v102 (dal `v100-esneme`, 27 Aralık):** saatte rehberli esneme, kurulumda "Atla", etiket okuma, uygulamada arama, **Yapay zekâna sor (1.4)**, **değişim fotoğrafları (1.5)** ve 55 maddelik cila kodlandı; ayrıntı `docs/SURUM-GECMISI.md`. Üçünün tek App Store sürümü (1.3) olması önerildi, sürüm numarası dalda 1.3 / v102; **kullanıcı onaylamadı, sorulacak.** 1.2'den önce çıkmaz. Kodda "1.4 / 1.5" geçen yerler bu planın adım adlarıdır.
    - 1.3 gerçek saatte denenecek: bilek aşağıdayken taraf ve son titreşim · antrenmanı kaydedip hemen "Esneme" · esnerken başka uygulamada antrenman başlatmak · Digital Crown ile çıkıp dönmek · 1 saatlik sınır · VoiceOver ile tam seans.
-3. **Kodu gizleme:** 1.1 birkaç gün sorunsuz çalışınca, onayla. Depo gizli olur; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` durur, adresler aynı kalır. Yeni depoya `index.html` konmaz: telefondaki eski web uygulaması onu açar ve verilere ulaşılamaz. Adımlar `docs/YOL-HARITASI-appstore.md`. Sahibin web verisi yedekli.
+3. **Kodu gizleme (kullanıcı kararı, 28 Aralık: mağazaya gönderilip Apple onayladıktan sonra; web sürümünü kullanan yok, gerek kalmadı):** 1.1 birkaç gün sorunsuz çalışınca, onayla. Depo gizli olur; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` durur, adresler aynı kalır. Yeni depoya `index.html` konmaz: telefondaki eski web uygulaması onu açar ve verilere ulaşılamaz. Adımlar `docs/YOL-HARITASI-appstore.md`. Sahibin web verisi yedekli.
 4. **Onayla silinebilir:** `v98-derleme` dalı; Codemagic'teki geçersiz `ayk_appstore` ve `ayk_sayac` profilleri (geçerli olanlar `ayk_appstore_v98`, `ayk_sayac_v98`).
 5. **Abonelik (Pro):** plandan çıktı, fikir olarak duruyor; kullanıcı sayısı çok artarsa (kullanıcı kararı, 25 Aralık). Web sürümünün geleceği o zaman konuşulur.
 
@@ -43,8 +43,8 @@ Son güncelleme: 27 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
    - **Kestirmeler: kapandı (26 Aralık, kullanıcı kararı).** 1.4 yalnız kopyala-yapıştırla yapılacak. Neden: iPhone 13 Pro'da (iOS 27.2.1) "Ask ChatGPT" eyleminin mesaj alanı yok ve cevabı geri vermiyor; "Use Model" çıkmıyor. "Ask Claude" denenmedi.
 7. **Büyük cila (kullanıcı kararı, 25 Aralık):** bütün geliştirmeler bitince, çok sayıda ajanla (ultracode) eksikler, animasyonlar, pratiklik ve yaratıcı öneriler taranır. Önce liste ve örnekler, kullanıcı seçince kod.
    - **Hata taraması bitti (27 Aralık):** 55+ küçük düzeltme v102'de. Derleme 16 başarılı (saat çekirdeği, iPhone, 230 saat görüntüsü). `test:hepsi` (iki motor), `kontrol`, 100 kullanıcı simülasyonu geçti. Derleme 16'dan sonra yalnız saatin özet düğmesi değişti (40 mm İngilizcede "Stretch 8 min"), derlenmedi: sonraki Swift işiyle birlikte. Codemagic Aralık: 180 / 250 dk kullanıldı (bir kontrol derlemesi artık ~26 dk); 1.2 yayını için dakika ayır.
-   - **Kullanıcının seçmesi beklenen 5 görsel öneri** (`tasarimlar/cila/`, masaüstünde "AYK+ Onay bekleyen örnekler/Cila (5 öneri)"): öğünler makro kartının altına · yalnız sıradaki öğün açık · boş antrenman ekranı · "Set nasıl geçti?" dinlenme çubuğunda · çoklu hareket ekleme.
-   - **Örneksiz küçük düzen önerileri (onay bekliyor):** besin ekleyince eklenen öğüne kaydırma · ilk öğünde boş ad kutusu ve doğrudan besin arama · geçmişten gelen kiloyla tekrarın da gelmesi · rekor bildiriminin bitiş penceresinde kalkması · küçük iPhone'da esneme resminin büyümesi.
+   - **Görsel cila kodlandı (28 Aralık, v103):** kullanıcı 5 önerinin 4'ünü ve küçük düzen önerilerini seçti; su ve takviye öğünlerin üstünde kalıyor. Hareket, dokunma ve görünüm maddeleri `docs/SURUM-GECMISI.md`'de.
+   - **Sorulacak üç küçük seçim:** esnemede daireye dokununca duraklatma · Geçmiş'te kaydı olan günde büyük "Yediğini ekle" yerine küçük "+" · açık sekmeye yeniden dokununca sayfanın başa dönmesi.
 8. **Mağaza sayfası baştan:** ciladan sonra, bütün görüntüler (iPhone + saat).
 
 Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden kullanılmıyor. Mac'i sahibi eline geçince söyleyecek (sorma).
