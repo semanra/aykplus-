@@ -14,5 +14,5 @@ def kare(i):
 if __name__=="__main__":
     ilk=cv2.imread(f"{on}_00_{ac}.png"); H,W=ilk.shape[:2]
     import imageio_ffmpeg; c=[imageio_ffmpeg.get_ffmpeg_exe(),"-y","-loglevel","error","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-vf","noise=alls=2:allf=t","-c:v","libx264","-crf","14","-preset","slow","-pix_fmt","yuv420p","-movflags","+faststart",cik]
-    with Pool(6) as h: K=h.map(kare,range(TOP),chunksize=4)
+    with Pool(3) as h: K=h.map(kare,range(TOP),chunksize=4)
     p=subprocess.Popen(c,stdin=subprocess.PIPE); [p.stdin.write(k.tobytes()) for _ in range(3) for k in K]; p.stdin.close(); sys.exit(p.wait())

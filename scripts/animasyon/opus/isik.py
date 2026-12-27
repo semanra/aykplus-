@@ -1,4 +1,4 @@
-﻿# parlama katmanı: python isik.py GÜÇ(0-1) kareler...  (kare.png + kare_a.png -> kare_i.png)   maske: R ana kas, G yardımcı kas, B dolgunluk, A beden
+# parlama katmanı: python isik.py GÜÇ(0-1) kareler...  (kare.png + kare_a.png -> kare_i.png)   maske: R ana kas, G yardımcı kas, B dolgunluk, A beden
 import cv2,numpy as np,sys
 def ramp(x,R): k=np.array([r[0] for r in R]); c=np.array([[int(r[1][i:i+2],16) for i in(4,2,0)] for r in R],float)/255; return np.stack([np.interp(x,k,c[:,j]) for j in range(3)],-1)
 TUR=[(0,"00201f"),(.20,"045f59"),(.42,"0fa99d"),(.62,"2fe0d0"),(.80,"8ff7ec"),(.93,"d8fffb"),(1.,"ffffff")]
@@ -30,11 +30,12 @@ def isik(im,ma,p=1.,mor=False,alt=.0,et=1.):
     belly=blur(fullness,2.7)*np.sqrt(blur(main,7))
     # Helper masks can already carry reduced strength.
     soft=blur(helper,7)
-    tone=.095+.56*g+1.03*detail
-    core=(.17+.17*p)*belly**1.65
+    fine=g-blur(g*alpha,2.6)/np.maximum(blur(alpha,2.6),.04)
+    tone=.150+.40*g+.80*detail+.95*fine
+    core=(.10+.13*p)*belly**1.65
     # Roll off bright fibres without flattening the centre.
     t=tone+core+.045*p
-    t=np.clip(t-.69*np.maximum(t-.70,0),0,.90)
+    t=np.clip(t-.60*np.maximum(t-.66,0),0,.86)
     u=np.clip(.13+.49*g+.75*detail+(.09+.05*p)*soft,0,.68)
     palette=MOR2 if mor else TUR2
     def tint(base,value,weight):
@@ -43,7 +44,7 @@ def isik(im,ma,p=1.,mor=False,alt=.0,et=1.):
     r=tint(f,u,feather(helper)*(.98 if mor else .56))
     r=tint(r,t,feather(main)*(.91+.05*p))
     source=main+.22*helper
-    halo=(.86*blur(source,2.5)+.19*blur(source,5))*(.4+.6*p)*(1-alpha)
+    halo=(.50*blur(source,2.2)+.16*blur(source,6))*(.4+.6*p)*(1-alpha)
     hue=np.array((1,.54,.73) if mor else (.88,.98,.35),'f')
     r+=(1-r)*halo[...,None]*hue
     out[roi]=np.rint(255*(f+et*(r-f))).clip(0,255).astype('u1')

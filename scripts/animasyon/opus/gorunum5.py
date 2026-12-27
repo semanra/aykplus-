@@ -38,8 +38,9 @@ W_=sc.world or bpy.data.worlds.new('W'); sc.world=W_; W_.use_nodes=True; W_.node
 bpy.data.objects.remove(bpy.data.objects['Temas zemini'])
 bpy.ops.mesh.primitive_plane_add(size=14,location=(0,0,0)); ze=bpy.context.object; zm=bpy.data.materials.new('Z'); zm.use_nodes=True; zs=zm.node_tree.nodes['Principled BSDF']; zs.inputs['Base Color'].default_value=(.034,.036,.039,1); zs.inputs['Roughness'].default_value=.55; ze.data.materials.append(zm)
 zt=zm.node_tree; ko=zt.nodes.new('ShaderNodeTexCoord'); uz=zt.nodes.new('ShaderNodeVectorMath'); uz.operation='LENGTH'; zt.links.new(ko.outputs['Object'],uz.inputs[0])
-rr=zt.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.interpolation='EASE'; rr.color_ramp.elements[0].position=.0; rr.color_ramp.elements[0].color=(.016,.0165,.018,1); rr.color_ramp.elements[1].position=1; rr.color_ramp.elements[1].color=(0,0,0,1)
-bo=zt.nodes.new('ShaderNodeMath'); bo.operation='DIVIDE'; bo.inputs[1].default_value=.95; zt.links.new(uz.outputs['Value'],bo.inputs[0]); zt.links.new(bo.outputs[0],rr.inputs[0]); zt.links.new(rr.outputs[0],zs.inputs['Base Color'])
+rr=zt.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.interpolation='EASE'; rr.color_ramp.elements[0].position=.0; rr.color_ramp.elements[0].color=(.040,.0415,.044,1); rr.color_ramp.elements[1].position=1; rr.color_ramp.elements[1].color=(0,0,0,1)
+bo=zt.nodes.new('ShaderNodeMath'); bo.operation='DIVIDE'; bo.inputs[1].default_value=1.05; zt.links.new(uz.outputs['Value'],bo.inputs[0]); zt.links.new(bo.outputs[0],rr.inputs[0]); ao=zt.nodes.new('ShaderNodeAmbientOcclusion'); ao.samples=12; ao.inputs['Distance'].default_value=.16; zt.links.new(rr.outputs[0],ao.inputs['Color'])   # temas gölgesi: beden yere değdiği yerde zemin koyulaşır
+us=zt.nodes.new('ShaderNodeMath'); us.operation='POWER'; us.inputs[1].default_value=1.7; zt.links.new(ao.outputs['AO'],us.inputs[0]); cz=zt.nodes.new('ShaderNodeVectorMath'); cz.operation='SCALE'; zt.links.new(rr.outputs[0],cz.inputs[0]); zt.links.new(us.outputs[0],cz.inputs['Scale']); zt.links.new(cz.outputs[0],zs.inputs['Base Color'])
 zs.inputs['Specular IOR Level'].default_value=.0
 cam=bpy.data.objects['Kamera']; sc.camera=cam; cam.data.lens=float(__import__('os').environ.get('LENS','82'))
 KOL=lambda *a,**k:None
