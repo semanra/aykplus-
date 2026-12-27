@@ -17,7 +17,7 @@ def rampa(nt,giris,dur):
     for p_,c_ in dur[1:-1]: x_=e.new(p_); x_.color=c_
     nt.links.new(giris,r.inputs[0]); return r.outputs[0]
 def malzeme(m,ana):
-    nt=m.node_tree; s=nt.nodes.get('Principled BSDF'); s.inputs['Roughness'].default_value=.9; s.inputs['Specular IOR Level'].default_value=.06
+    nt=m.node_tree; s=nt.nodes.get('Principled BSDF'); s.inputs['Roughness'].default_value=float(__import__('os').environ.get('PURUZ','.50')); s.inputs['Specular IOR Level'].default_value=float(__import__('os').environ.get('PARLAK','.13'))
     if not ana: s.inputs['Base Color'].default_value=renk('b6b6b3'); return
     for sk in ('Base Color','Normal'):
         for l in list(s.inputs[sk].links): nt.links.remove(l)
@@ -25,7 +25,7 @@ def malzeme(m,ana):
     uvn=nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map='Lif'; tx=nt.nodes.new('ShaderNodeTexImage'); tx.image=IM; tx.interpolation='Cubic'; nt.links.new(uvn.outputs[0],tx.inputs[0])
     sp=nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(tx.outputs[0],sp.inputs[0]); L,An,Bo=sp.outputs
     ga=nt.nodes.new('ShaderNodeGamma'); ga.inputs[1].default_value=2.2; nt.links.new(L,ga.inputs[0]); nt.links.new(ga.outputs[0],s.inputs['Base Color'])
-    bu=nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.12; bu.inputs['Distance'].default_value=.002; nt.links.new(L,bu.inputs['Height']); b2=nt.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=1.; b2.inputs['Distance'].default_value=float(__import__('os').environ.get('KABAR','.0045')); tk=nt.nodes.new('ShaderNodeTexImage'); tk.image=IK; tk.interpolation='Cubic'; nt.links.new(uvn.outputs[0],tk.inputs[0]); nt.links.new(tk.outputs[0],b2.inputs['Height']); nt.links.new(b2.outputs[0],bu.inputs['Normal']); nt.links.new(bu.outputs[0],s.inputs['Normal'])
+    bu=nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.12; bu.inputs['Distance'].default_value=.002; nt.links.new(L,bu.inputs['Height']); b2=nt.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=1.; b2.inputs['Distance'].default_value=float(__import__('os').environ.get('KABAR','.0031')); tk=nt.nodes.new('ShaderNodeTexImage'); tk.image=IK; tk.interpolation='Cubic'; nt.links.new(uvn.outputs[0],tk.inputs[0]); nt.links.new(tk.outputs[0],b2.inputs['Height']); nt.links.new(b2.outputs[0],bu.inputs['Normal']); nt.links.new(bu.outputs[0],s.inputs['Normal'])
 malzeme(bpy.data.materials['AYK_Sema'],True); malzeme(bpy.data.materials['Porselen mat'],False)
 MODLAR=[]
 for ad_ in ('AYK_Sema','Porselen mat'):   # ikinci çizim: kas maskesi (R ana, G yardımcı, B çekirdek)
@@ -36,15 +36,15 @@ for ad_ in ('AYK_Sema','Porselen mat'):   # ikinci çizim: kas maskesi (R ana, G
 
 W_=sc.world or bpy.data.worlds.new('W'); sc.world=W_; W_.use_nodes=True; W_.node_tree.nodes['Background'].inputs[0].default_value=(.0,.0,.0,1); W_.node_tree.nodes['Background'].inputs[1].default_value=.6
 bpy.data.objects.remove(bpy.data.objects['Temas zemini'])
-bpy.ops.mesh.primitive_plane_add(size=14,location=(0,0,0)); ze=bpy.context.object; zm=bpy.data.materials.new('Z'); zm.use_nodes=True; zs=zm.node_tree.nodes['Principled BSDF']; zs.inputs['Base Color'].default_value=(.012,.013,.015,1); zs.inputs['Roughness'].default_value=.55; ze.data.materials.append(zm)
+bpy.ops.mesh.primitive_plane_add(size=14,location=(0,0,0)); ze=bpy.context.object; zm=bpy.data.materials.new('Z'); zm.use_nodes=True; zs=zm.node_tree.nodes['Principled BSDF']; zs.inputs['Base Color'].default_value=(.034,.036,.039,1); zs.inputs['Roughness'].default_value=.55; ze.data.materials.append(zm)
 zt=zm.node_tree; ko=zt.nodes.new('ShaderNodeTexCoord'); uz=zt.nodes.new('ShaderNodeVectorMath'); uz.operation='LENGTH'; zt.links.new(ko.outputs['Object'],uz.inputs[0])
 rr=zt.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.interpolation='EASE'; rr.color_ramp.elements[0].position=.0; rr.color_ramp.elements[0].color=(.016,.0165,.018,1); rr.color_ramp.elements[1].position=1; rr.color_ramp.elements[1].color=(0,0,0,1)
 bo=zt.nodes.new('ShaderNodeMath'); bo.operation='DIVIDE'; bo.inputs[1].default_value=.95; zt.links.new(uz.outputs['Value'],bo.inputs[0]); zt.links.new(bo.outputs[0],rr.inputs[0]); zt.links.new(rr.outputs[0],zs.inputs['Base Color'])
 zs.inputs['Specular IOR Level'].default_value=.0
-cam=bpy.data.objects['Kamera']; sc.camera=cam; cam.data.lens=82
+cam=bpy.data.objects['Kamera']; sc.camera=cam; cam.data.lens=float(__import__('os').environ.get('LENS','82'))
 KOL=lambda *a,**k:None
 def kamera(ac,yuk=.95,uzak=4.6,hz=.88):
     r=math.radians(ac); p=Vector((math.sin(r)*uzak,-math.cos(r)*uzak,yuk)); p0=p; cam.location=p+Vector((0,-.07,0)); cam.rotation_euler=(Vector((0,-.05,hz))-p0).to_track_quat('-Z','Y').to_euler()
     for l in [x for x in bpy.data.objects if x.type=='LIGHT']: bpy.data.objects.remove(l)
     R=Matrix.Rotation(r,4,'Z'); f=lambda *v:tuple(R@Vector(v))
-    isik('Ana',f(-1.6,-3.0,2.25),(0,0,.80),150,2.0); isik('Kenar1',f(2.2,1.6,2.2),(0,0,1.0),45,.9); isik('Kenar2',f(-2.3,1.5,1.7),(0,0,1.0),45,.9); isik('Dolgu',f(1.9,-2.5,.75),(0,0,.62),80,2.6)
+    isik('Ana',f(-1.6,-3.0,2.25),(0,0,.80),134,2.0); isik('Kenar1',f(2.2,1.6,2.2),(0,0,1.0),45,.9); isik('Kenar2',f(-2.3,1.5,1.7),(0,0,1.0),45,.9); isik('Dolgu',f(1.9,-2.5,.75),(0,0,.62),80,2.6)

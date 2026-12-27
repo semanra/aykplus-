@@ -57,3 +57,17 @@ Derinin rengi artık elle çizilmez. Figür standart duruşta düz (ortografik) 
 - **Aynı anda tek Blender:** kare çizilirken ikinci çizim başlatılınca ikisi de duruyor gibi yavaşlıyor.
 - **Puanlar:** kör denetçiler 6,5 → 8 (uygulama resmi 8,5; "telefon boyunda yayınlardım"); Astra 6.3 7,2–7,4 (hedef ≈8,5). Kalan: önkol çizgileri halat gibi, eller sade, yüz yandan.
 - **90/90 aynı figürle:** `d90/b60.py` (60 kare) → `son_duzelt.py d90h60.npz d90t.npz d90h60.npz` → `TDD=td_h.npy SEV=2 bash bes.sh d90t.npz d90t.npz h2 0…59 0:1.25:3.35:.30,35:1.25:3.85:.30 1080 14` → `nabiz.py h2 35 çıktı.mp4 mor esit` (`esit`: iki ucu aynı olan hareket). `taban_ayak.py td.npy td_h.npy` ayak tabanını düz deri yapar; `ek.sh` sonrası yeniden çalıştırılır.
+
+## 4. tur (27 Aralık gecesi) — geçerli yöntem
+
+Kullanıcı 3. tura 6,9 verdi: popo sivri, renk göz yorucu, lifler ve el/ayak gerçek değil. Bu turda dokunun üstüne yeni bir katman zinciri geldi.
+
+- **Doku zinciri:** `bash doku.sh` (hepsi, ≈70 sn) veya `lif.py` değişmediyse `bash doku2.sh` (≈45 sn; bir adım hata verirse durur). Sıra: `lif.py` (bütün vücutta ince lif) → `dikis.py` (doku parçaları arasındaki ton basamağı) → `taban_ayak.py` → `ayakb.py` (bilek; tonu 3B konumdan hesaplar, yoksa parça sınırı "çorap çizgisi" olur) → `el.py` (kiriş, boğum) → `maske.py` (renk yalnız bütün kasta) → `kabar4.py`.
+- **Squat duruşu:** `uzat.py pz13.npz pz14.npz` (kol ×1,14, el ×1,05, parmaklar düz) → `et.py gv4.npz pz14.npz e21h.npz .018 7` → `duzelt.py` → `son_duzelt.py … pz14.npz`. Video: `ara.py e21d.npz pz14.npz ar79h.npz 79` → `son_duzelt.py ar79h.npz ar79.npz ar79h.npz` (79 kare, 50 fps; her kare tam bir kez, yoksa takılır).
+- **90/90:** `d91/` içinde `. ayar.sh`; `poz_d2.py` → `et.py … .018 7 1` (sondaki 1 = yer teması; ikiye bölme, 25 mm sıçrama yapıyor) → `b61.py et.npz poz.npz d61h.npz 72` = 142 karelik tam döngü. `eris2.py` elin yere değip değmediğini ve bilek açısını ölçer. `dz.npz` (oturuş yüksekliği) masaüstü yedeğinde.
+- **`son_duzelt.py` insan oranları:** popo, uyluk, topuk, kemer; ayak 30,2 → 28,1 cm ve 12,6 → 10,3 cm (1,85 m boya göre; "kürek gibi ayak" bundanmış). El, diz ve ayak ayrıntısını (`detail`) Astra yazdı, ölçüyle doğrulandı.
+- **`isik.py`:** Astra'nın sürümü; kas ortası parlak, hale dar. `et` = renk gücü.
+- **`nabiz4.py ÖNEK AÇI çıktı.mp4 [mor] [dongu]`:** ışık harekete bağlı. Squat'ta ayakta sönük, dipte tam; `dongu` 90/90'ın tam döngüsü, iki uçta kısa bekleme.
+- **Açılar:** squat `60:1.6:4.7:.90`, `90:1.4:…`, `140:1.4:…` (`LENS=82`); 90/90 `40:2.9:5.2:.36`, `8:3.0:5.2:.36` (`LENS=108`, `TDD=td_h.npy`). Yüksek kamera kolları ayırır ve kaldırılan uyluğun "kesik" görünmesini önler.
+- **Astra'yı yapımda kullanma:** ayrı kopya klasör + `codex exec --sandbox workspace-write -C klasör`; ağ ve Blender yok, ölçülebilir sınırlar verilir, sonuç önce ölçülür sonra yan yana çizilir.
+- **Puanlama:** `kare4.sh NO` tam kadraj sayfa üretir. Resimle ve resimsiz iki kez puanlat.
