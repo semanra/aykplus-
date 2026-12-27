@@ -573,7 +573,7 @@ struct OzetEkrani: View {
                     if let r = kare.esneme {
                         HStack(spacing: 6) {
                             Button { model.ozetiKapat() } label: { Text(m("Tamam", "Done")) }.buttonStyle(SaatDugme(tur: .koyu, yari: true)).frame(width: o.genis * 0.36)
-                            Button { model.ozettenEsneme(r) } label: { Text(m("Esneme · \(r.dk) dk", "Stretch · \(r.dk) min")) }.buttonStyle(SaatDugme(yari: true)).environment(\.palet, .esneme)
+                            Button { model.ozettenEsneme(r) } label: { Text(m("Esneme · \(r.dk) dk", o.kucuk ? "Stretch \(r.dk) min" : "Stretch · \(r.dk) min")) }.buttonStyle(SaatDugme(yari: true)).environment(\.palet, .esneme)
                         }
                     } else {
                         Button { model.ozetiKapat() } label: { Text(m("Tamam", "Done")) }.buttonStyle(SaatDugme(tur: .koyu))
