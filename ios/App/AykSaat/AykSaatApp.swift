@@ -102,12 +102,18 @@ struct Ekranlar: View {
         }
     }
     @ViewBuilder private var disarida: some View {
-        if let o = model.ozet {
+        if let e = model.c.durum.esneme {
+            EsnemeEkrani(model: model, e: e).transition(belir)
+        } else if let k = model.esnemeOzeti {
+            EsnemeOzetEkrani(model: model, kare: k).transition(gecis(.bottom))
+        } else if let o = model.ozet {
             OzetEkrani(model: model, kare: o).transition(gecis(.bottom))
         } else if model.c.durum.plan == nil || model.c.durum.plan?.days.isEmpty == true {
             PlansizEkran(m: model.m).transition(.opacity)
         } else if model.yer == .gunler {
             GunlerEkrani(model: model).transition(gecis(.trailing))
+        } else if model.yer == .rutinler {
+            RutinlerEkrani(model: model).transition(gecis(.trailing))
         } else {
             AnaEkran(model: model).transition(gecis(.leading))
         }
@@ -118,7 +124,7 @@ struct Ekranlar: View {
         case .setler(let x): SetlerEkrani(model: model, hareket: x).transition(gecis(.trailing))
         case .deger(let s, let alan): DegerEkrani(model: model, set: s, alan: alan).id(s).transition(gecis(.trailing))
         case .bitir: BitirEkrani(model: model).transition(gecis(.trailing))
-        case .akis, .gunler: akis
+        case .akis, .gunler, .rutinler: akis
         }
     }
     @ViewBuilder private var akis: some View {

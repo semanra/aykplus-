@@ -43,6 +43,7 @@ struct SaatGun: Codable, Equatable {
     var id: String
     var dn: String
     var ex: [SaatHareket] = []
+    var es: SaatRutin?          // bu günün kaslarına göre esneme önerisi (v100)
 }
 
 struct SaatPlan: Codable, Equatable {
@@ -67,6 +68,8 @@ struct SaatPlan: Codable, Equatable {
     var open: Acik?
     var done: [[String]] = []   // telefonda kaydedilmiş antrenmanların kimlikleri
     var days: [SaatGun] = []
+    var mob: [SaatRutin]?       // esneme rutinleri; öneri varsa ilk sırada (v100)
+    var mh: SaatEsnemeHafta?
 
     static let enYeniSurum = 1
     /// Okunamayan ya da daha yeni biçimdeki plan nil döner; eldeki plan kullanılmaya devam eder.

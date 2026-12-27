@@ -9,7 +9,7 @@ final class SaatModel: ObservableObject {
     static let ortak = SaatModel()
 
     enum Alan: Equatable { case kilo, tekrar, sure }
-    enum Yer: Equatable { case akis, liste, setler(String), deger(String, Alan), bitir, gunler }
+    enum Yer: Equatable { case akis, liste, setler(String), deger(String, Alan), bitir, gunler, rutinler }
 
     @Published private(set) var c: SaatCekirdek
     @Published private(set) var hazir = false           // disk okundu mu (saat kilitliyken okunamaz)
@@ -18,6 +18,7 @@ final class SaatModel: ObservableObject {
     @Published private(set) var bittiYazisi = false     // dinlenme biter bitmez kısa süre "Dinlenme bitti"
     @Published private(set) var gecis: SetKare?         // Tamamla'dan hemen sonra: ✓ ve dolan çizgi görünürken eski set ekranı
     @Published private(set) var ozet: OzetKare?         // kaydedilen antrenmanın özeti
+    @Published private(set) var esnemeOzeti: SaatEsnemeOzeti?
     @Published private(set) var diskHatasi = false
     @Published var secilenGun: String?
     @Published var sakin = false                        // Hareketi Azalt veya kısık ekran
@@ -28,11 +29,13 @@ final class SaatModel: ObservableObject {
     private let baglanti = SaatBaglanti()
     private let saglik = SaatSaglik()
     private let bildirim = SaatBildirim()
+    private let uzatma = SaatUzatma()
     private var bagli = false                           // basla() çağrıldı; ekran görüntüsü örneklerinde Sağlık ve bildirim hiç çalışmaz
     private var nabizIsi: Task<Void, Never>?
     private var bosIsi: Task<Void, Never>?
     private var dinlenmeIsi: Task<Void, Never>?
     private var sayacIsi: Task<Void, Never>?
+    private var esnemeIsi: Task<Void, Never>?
     private var yaziIsi: Task<Void, Never>?
     private var gecisIsi: Task<Void, Never>?
     private var sorulan: Double = -1                    // "Antrenman sürüyor mu?" bu son işlem için soruldu
@@ -89,6 +92,7 @@ final class SaatModel: ObservableObject {
         guard hazir else { return }
         dinlenmeKur()
         sayacKur()
+        esnemeTazele()
         kadranYaz()
         telefonaGonder(yeniden: true)
         unutulduMu()
@@ -151,6 +155,7 @@ final class SaatModel: ObservableObject {
             saglikSorusu = false
             saglik.bitir(an: onceki.bitisAni(an: an), kaydet: onceki.sayim().yapilan > 0)
         }
+        if c.durum.esneme != onceki.durum.esneme { esnemeKur() }
         if c.sayac != eskiSayac { sayacKur() }      // biten, atlanan veya telefonda kapanan sayaç sonradan titremesin
         for i in isler {
             switch i {
@@ -159,6 +164,7 @@ final class SaatModel: ObservableObject {
             case .gonder: telefonaGonder()
             case .dinlenme: dinlenmeKur(canli)
             case .telefondaBitti: telefondaBitti = true
+            case .esnemeBitti(let o): withAnimation(sakin ? Canli.soluk : Canli.alttan) { esnemeOzeti = o }
             }
         }
         saglikEsitle()
@@ -178,6 +184,8 @@ final class SaatModel: ObservableObject {
         case .dugme: d.play(.click)
         case .siradaki: d.play(.directionUp)
         case .hata: d.play(.failure)
+        case .taraf: d.play(.notification)
+        case .basla: d.play(.start)
         }
     }
     func diskUyarisiniKapat() { diskHatasi = false }
@@ -275,6 +283,55 @@ final class SaatModel: ObservableObject {
     }
     func ozetiKapat() { if !korumada { koru(); ozetiSil() } }
     private func ozetiSil() { withAnimation(sakin ? Canli.soluk : Canli.gecis) { ozet = nil } }
+
+    // MARK: Esneme
+
+    func esnemeBaslat(_ r: SaatRutin) {
+        guard !korumada, yap({ $0.esnemeBaslat(r, an: self.an) }) else { return }
+        koru()
+        ozet = nil
+        esnemeOzeti = nil
+        yer = .akis
+    }
+    /// Kaydedilmiş antrenmanın özetinden: o günün kaslarına göre esneme
+    func ozettenEsneme(_ r: SaatRutin) { esnemeBaslat(r) }
+    private func esnemeYap(_ islem: @escaping (inout SaatEsneme, Double) -> [SaatEsneme.Olay]) {
+        guard !korumada else { return }
+        let simdi = an
+        if yap(canli: Canli.alttan, { $0.esnemeYap(an: simdi) { islem(&$0, simdi) } }) { koru(500) }      // düğmeler ekran değişince aynı yerde durur
+    }
+    func esnemeBitti() { esnemeYap { $0.bitti(an: $1) } }
+    func esnemeAtla() { esnemeYap { $0.atla(an: $1) } }
+    func esnemeHemen() { esnemeYap { $0.hemen(an: $1) } }
+    func esnemeUzat() { esnemeYap { $0.uzat(an: $1) } }
+    func esnemeDuraklat() { esnemeYap { $0.duraklat(an: $1) } }
+    func esnemeSurdur() { esnemeYap { $0.surdur(an: $1) } }
+    func esnemeOnceki() { esnemeYap { $0.onceki(an: $1) } }
+    func esnemeBitir() { if !korumada, yap({ $0.esnemeBitir(an: self.an) }) { koru() } }
+    func esnemeOzetiKapat() { if !korumada { koru(); withAnimation(sakin ? Canli.soluk : Canli.gecis) { esnemeOzeti = nil } } }
+
+    private func esnemeIlerle() {
+        let simdi = an
+        if yap(canli: Canli.alttan, { $0.esnemeYap(an: simdi) { $0.ilerle(an: simdi) } }) { koru(500) } else { esnemeKur() }
+    }
+    /// Uygulama ekrana gelince: süre arada dolmuş olabilir
+    private func esnemeTazele() {
+        guard c.durum.esneme != nil else { return }
+        if !yap({ $0.esnemeUnutulduysaKapat(an: self.an) }) { esnemeIlerle() }
+    }
+    /// Süren bölümün sonuna kurulur; bilek aşağıdayken saymayı SaatUzatma ayakta tutar
+    private func esnemeKur() {
+        esnemeIsi?.cancel()
+        let e = c.durum.esneme
+        if bagli { uzatma.esitle(e != nil) }
+        guard let e, !e.duruyor, e.bitis > 0 else { return }
+        let bekle = Int64(max(0, e.bitis - an)) + 5
+        esnemeIsi = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(bekle))
+            guard !Task.isCancelled else { return }
+            self?.esnemeIlerle()
+        }
+    }
 
     // MARK: Apple Sağlık ve haber verme
 
@@ -483,6 +540,7 @@ struct OzetKare: Equatable {
     var rekor: [Rekor]
     var kaydedildi: Bool
     var telefonda = false
+    var esneme: SaatRutin?              // o günün kaslarına göre öneri
 }
 struct SatirKare: Equatable, Identifiable {
     var id: String
@@ -561,7 +619,8 @@ extension SaatModel {
         let s = c.sayim(), yz = yazi, t = c.tonaj(), sure = c.dakika(an: an)
         return OzetKare(gun: o.dn, set: s.yapilan, toplam: s.toplam, dakika: Int(sure.rounded()),
                         tonaj: yz.lb ? t / SaatYazi.lbKg : t, birim: yz.birim, kardiyo: c.kardiyoDakikasi().rounded(),
-                        rekor: c.rekorlar().map { .init(ad: $0.h.ad, deger: yz.set($0.h, $0.s)) }, kaydedildi: kaydedildi)
+                        rekor: c.rekorlar().map { .init(ad: $0.h.ad, deger: yz.set($0.h, $0.s)) }, kaydedildi: kaydedildi,
+                        esneme: c.durum.plan?.gun(o.gun)?.es.flatMap { $0.hr.isEmpty ? nil : $0 })
     }
 }
 
@@ -576,7 +635,9 @@ extension SaatModel {
         yer = y
         dinlenmeKur()
         sayacKur()
+        esnemeKur()
     }
+    func ornekEsnemeOzeti(_ o: SaatEsnemeOzeti) { esnemeOzeti = o }
     func ornekBitti() { bittiYazisi = true }
     func ornekSaglik(soru: Bool, nabiz n: Int?) { saglikSorusu = soru; nabiz = n }
 }

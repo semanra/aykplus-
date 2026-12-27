@@ -56,6 +56,8 @@
 		CE0000000000000000000032 /* SaatStil.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000031 /* SaatStil.swift */; };
 		CE0000000000000000000034 /* SaatEkranAntrenman.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000033 /* SaatEkranAntrenman.swift */; };
 		CE0000000000000000000036 /* SaatEkranDiger.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000035 /* SaatEkranDiger.swift */; };
+		CE0000000000000000000095 /* SaatUzatma.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000094 /* SaatUzatma.swift */; };
+		CE0000000000000000000093 /* SaatEkranEsneme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000092 /* SaatEkranEsneme.swift */; };
 		CE0000000000000000000038 /* SaatOrnek.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000037 /* SaatOrnek.swift */; };
 		CE0000000000000000000050 /* SaatSaglik.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000049 /* SaatSaglik.swift */; };
 		CE0000000000000000000052 /* SaatBildirim.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000051 /* SaatBildirim.swift */; };
@@ -65,6 +67,7 @@
 		CE0000000000000000000044 /* SaatPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000043 /* SaatPlan.swift */; };
 		CE0000000000000000000046 /* SaatSira.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000045 /* SaatSira.swift */; };
 		CE0000000000000000000048 /* SaatYazi.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000047 /* SaatYazi.swift */; };
+		CE0000000000000000000097 /* SaatEsneme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0000000000000000000096 /* SaatEsneme.swift */; };
 		CE0000000000000000000020 /* AykStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000020 /* AykStyle.swift */; };
 		CE0000000000000000000021 /* AYKDisplay.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000026 /* AYKDisplay.ttf */; };
 		CE0000000000000000000022 /* AYKDisplayExt.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000028 /* AYKDisplayExt.ttf */; };
@@ -199,6 +202,8 @@
 		CE0000000000000000000031 /* SaatStil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatStil.swift; sourceTree = "<group>"; };
 		CE0000000000000000000033 /* SaatEkranAntrenman.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatEkranAntrenman.swift; sourceTree = "<group>"; };
 		CE0000000000000000000035 /* SaatEkranDiger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatEkranDiger.swift; sourceTree = "<group>"; };
+		CE0000000000000000000094 /* SaatUzatma.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatUzatma.swift; sourceTree = "<group>"; };
+		CE0000000000000000000092 /* SaatEkranEsneme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatEkranEsneme.swift; sourceTree = "<group>"; };
 		CE0000000000000000000037 /* SaatOrnek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatOrnek.swift; sourceTree = "<group>"; };
 		CE0000000000000000000049 /* SaatSaglik.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatSaglik.swift; sourceTree = "<group>"; };
 		CE0000000000000000000051 /* SaatBildirim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatBildirim.swift; sourceTree = "<group>"; };
@@ -210,6 +215,7 @@
 		CE0000000000000000000043 /* SaatPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatPlan.swift; sourceTree = "<group>"; };
 		CE0000000000000000000045 /* SaatSira.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatSira.swift; sourceTree = "<group>"; };
 		CE0000000000000000000047 /* SaatYazi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatYazi.swift; sourceTree = "<group>"; };
+		CE0000000000000000000096 /* SaatEsneme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaatEsneme.swift; sourceTree = "<group>"; };
 		CE0000000000000000000070 /* KadranBilgi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KadranBilgi.swift; sourceTree = "<group>"; };
 		CE0000000000000000000073 /* KadranGorunum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KadranGorunum.swift; sourceTree = "<group>"; };
 		CE0000000000000000000076 /* AykSaatKadran.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AykSaatKadran.swift; sourceTree = "<group>"; };
@@ -345,6 +351,8 @@
 				CE0000000000000000000031 /* SaatStil.swift */,
 				CE0000000000000000000033 /* SaatEkranAntrenman.swift */,
 				CE0000000000000000000035 /* SaatEkranDiger.swift */,
+				CE0000000000000000000094 /* SaatUzatma.swift */,
+				CE0000000000000000000092 /* SaatEkranEsneme.swift */,
 				CE0000000000000000000049 /* SaatSaglik.swift */,
 				CE0000000000000000000051 /* SaatBildirim.swift */,
 				CE0000000000000000000037 /* SaatOrnek.swift */,
@@ -379,6 +387,7 @@
 				CE0000000000000000000043 /* SaatPlan.swift */,
 				CE0000000000000000000045 /* SaatSira.swift */,
 				CE0000000000000000000047 /* SaatYazi.swift */,
+				CE0000000000000000000096 /* SaatEsneme.swift */,
 			);
 			path = AykSaatCekirdek/Sources/AykSaatCekirdek;
 			sourceTree = "<group>";
@@ -612,6 +621,8 @@
 				CE0000000000000000000032 /* SaatStil.swift in Sources */,
 				CE0000000000000000000034 /* SaatEkranAntrenman.swift in Sources */,
 				CE0000000000000000000036 /* SaatEkranDiger.swift in Sources */,
+				CE0000000000000000000095 /* SaatUzatma.swift in Sources */,
+				CE0000000000000000000093 /* SaatEkranEsneme.swift in Sources */,
 				CE0000000000000000000038 /* SaatOrnek.swift in Sources */,
 				CE0000000000000000000050 /* SaatSaglik.swift in Sources */,
 				CE0000000000000000000052 /* SaatBildirim.swift in Sources */,
@@ -622,6 +633,7 @@
 				CE0000000000000000000044 /* SaatPlan.swift in Sources */,
 				CE0000000000000000000046 /* SaatSira.swift in Sources */,
 				CE0000000000000000000048 /* SaatYazi.swift in Sources */,
+				CE0000000000000000000097 /* SaatEsneme.swift in Sources */,
 				CE0000000000000000000020 /* AykStyle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

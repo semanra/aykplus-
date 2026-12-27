@@ -759,9 +759,9 @@ function mobWarmupHide() {
 const MOB_SUGGEST_MAX = 6, MOB_SUGGEST_HOURS = 48;
 let mobSuggestItems = [];
 // → null (kapalı / son 48 saatte antrenman yok) | { muscles: [[kas, set]], counts: {kas: set}, libs: [mobLibAll öğesi] }
-function mobSuggestData() {
+function mobSuggestData(ofDay) {   // ofDay: { kas: set } verilirse son günler yerine o antrenmanın kasları (v100, saat)
   if (!state.settings.mobSuggest) return null;
-  const counts = weeklyMuscleSets(Date.now() - MOB_SUGGEST_HOURS * 3600 * 1000);
+  const counts = ofDay || weeklyMuscleSets(Date.now() - MOB_SUGGEST_HOURS * 3600 * 1000);
   const muscles = MUSCLES.map(m => [m, counts[m] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || MUSCLES.indexOf(a[0]) - MUSCLES.indexOf(b[0]));
   if (!muscles.length) return null;
   const lib = {}; mobLibAll().forEach(x => { lib[mobNorm(x.m.name).trim()] = x; });

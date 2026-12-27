@@ -93,10 +93,10 @@ for b, w in [(x, "App/App.entitlements") for x in app] + [(x, "AykSayac/AykSayac
 info = P["App/Info.plist"]
 if P["App/App.entitlements"].get("com.apple.developer.healthkit"): check("NSHealthShareUsageDescription" in info and "NSHealthUpdateUsageDescription" in info, "HealthKit var, izin metni yok")
 for x in ("en", "tr"): d = {k for k in open(f"App/{x}.lproj/InfoPlist.strings", encoding="utf-8").read().split('"')[1::4]}; check(d == {k for k in info if k.endswith("UsageDescription")}, f"InfoPlist.strings ({x}) izin metinleri farklı: " + str(d ^ {k for k in info if k.endswith("UsageDescription")}))
-# v99: saatin Sağlık yetkisi, izin metinleri ve arka plan kipleri. "audio" yalnız titreşim içindir (Apple: antrenman oturumunda titreşim veren uygulama bunu da ekler)
+# v99: saatin Sağlık yetkisi, izin metinleri ve arka plan kipleri. "audio" yalnız titreşim içindir (Apple: antrenman oturumunda titreşim veren uygulama bunu da ekler). "physical-therapy" esnemede bilek aşağıdayken saymak içindir (SaatUzatma)
 si = P["AykSaat/Info.plist"]; sk = {k for k in si if k.endswith("UsageDescription")}
 check(set(P["AykSaat/AykSaat.entitlements"]) == {"com.apple.developer.healthkit", "com.apple.security.application-groups"} and "com.apple.developer.healthkit" not in P["AykSaatKadran/AykSaatKadran.entitlements"] and all(b.get("CODE_SIGN_ENTITLEMENTS") == "AykSaat/AykSaat.entitlements" for b in saat), "saatin Sağlık yetkisi bağlı değil")
-check(sk == {"NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"} and si.get("WKBackgroundModes") == ["workout-processing"] and si.get("UIBackgroundModes") == ["audio"], "saatin Info.plist'inde Sağlık metni veya arka plan kipi eksik")
+check(sk == {"NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"} and si.get("WKBackgroundModes") == ["workout-processing", "physical-therapy"] and si.get("UIBackgroundModes") == ["audio"], "saatin Info.plist'inde Sağlık metni veya arka plan kipi eksik")
 for x in ("en", "tr"): check({k for k in open(f"AykSaat/{x}.lproj/InfoPlist.strings", encoding="utf-8").read().split('"')[1::4]} == sk, f"saatin InfoPlist.strings ({x}) izin metinleri farklı")
 for x in P["AykSayac/Info.plist"].get("UIAppFonts", []): check(os.path.exists("AykSayac/" + x), "yazı tipi yok: " + x)
 def strings(f): return {k.replace('\\"', '"'): v for k, v in re.findall(r'^"((?:[^"\\]|\\.)*)" = "((?:[^"\\]|\\.)*)";', open(f, encoding="utf-8").read(), re.M)}

@@ -113,19 +113,27 @@ struct AnaEkran: View {
             .font(.system(size: o.bilgi - 0.5, weight: .medium)).foregroundStyle(Renk.soluk).lineLimit(1).minimumScaleFactor(0.75)
     }
     @ViewBuilder private func altta(_ plan: SaatPlan) -> some View {
-        let m = model.m
-        if plan.days.count > 1 {
-            Button { model.git(.gunler) } label: {
-                HStack(spacing: 5) {
-                    Text(m("Başka gün", "Another day")).font(.system(size: o.bilgi + 0.5, weight: .semibold))
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                }
-                .foregroundStyle(kisik ? Renk.kisikSilik : Color.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
+        let m = model.m, esneme = !model.c.rutinler.isEmpty
+        HStack(spacing: 6) {
+            if plan.days.count > 1 {
+                Button { model.git(.gunler) } label: { altDugme(m("Başka gün", esneme ? "Other day" : "Another day"), ok: !esneme, renk: Color.white) }
+                    .buttonStyle(SaatSatir(zemin: Renk.koyu, kose: 22))
             }
-            .buttonStyle(SaatSatir(zemin: Renk.koyu, kose: 22))
+            if esneme {
+                Button { model.git(.rutinler) } label: { altDugme(m("Esneme", "Stretch"), ok: plan.days.count < 2, renk: AykStyle.hex(0xB98AFF)) }
+                    .buttonStyle(SaatSatir(zemin: AykStyle.hex(0x22153A), kose: 22))
+            }
         }
+    }
+    private func altDugme(_ ad: String, ok: Bool, renk: Color) -> some View {
+        HStack(spacing: 5) {
+            Text(ad).font(.system(size: o.bilgi + 0.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+            if ok { Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)) }
+        }
+        .foregroundStyle(kisik ? Renk.kisikSilik : renk)
+        .padding(.horizontal, 5)
+        .frame(maxWidth: .infinity)
+        .frame(height: 44)
     }
 
     private func govde(etiket: String, gun: SaatGun, alt: Text, dugme: String, plan: SaatPlan) -> some View {
@@ -562,7 +570,14 @@ struct OzetEkrani: View {
                 }
                 .frame(maxHeight: .infinity)
                 if kare.kaydedildi {
-                    Button { model.ozetiKapat() } label: { Text(m("Tamam", "Done")) }.buttonStyle(SaatDugme(tur: .koyu))
+                    if let r = kare.esneme {
+                        HStack(spacing: 6) {
+                            Button { model.ozetiKapat() } label: { Text(m("Tamam", "Done")) }.buttonStyle(SaatDugme(tur: .koyu, yari: true)).frame(width: o.genis * 0.36)
+                            Button { model.ozettenEsneme(r) } label: { Text(m("Esneme · \(r.dk) dk", "Stretch · \(r.dk) min")) }.buttonStyle(SaatDugme(yari: true)).environment(\.palet, .esneme)
+                        }
+                    } else {
+                        Button { model.ozetiKapat() } label: { Text(m("Tamam", "Done")) }.buttonStyle(SaatDugme(tur: .koyu))
+                    }
                 } else {
                     Button { model.bitir() } label: { Text(m("Kaydet", "Save")) }.buttonStyle(SaatDugme())
                 }

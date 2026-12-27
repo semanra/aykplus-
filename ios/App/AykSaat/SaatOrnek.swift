@@ -40,13 +40,38 @@ enum SaatOrnek {
             SaatGun(id: "alt", dn: en ? "Lower Body" : "Alt Vücut", ex: [agirlik("sq", "Squat", 100, 5, n: 5, rest: 150)]),
             SaatGun(id: "kol", dn: en ? "Arms and Shoulders" : "Kol ve Omuz", ex: [agirlik("curl", "Biceps Curl", 14, 12, n: 4)])
         ]
+        func esn(_ ex: String, sn: Double? = nil, tekrar: Double? = nil, set: Int = 2, taraf: Int = 2) -> SaatEsnemeHareketi { SaatEsnemeHareketi(i: ex, ex: ex, l: nil, sec: sn, reps: tekrar, sets: set, sides: taraf) }
+        let uzunAd = e.hasSuffix("uzun")
+        let hareketler = [esn("Pigeon Pose", sn: 30), esn(uzunAd ? "Upper Trap & Levator Scapulae Neck Stretch" : "Couch Stretch", sn: 45), esn(uzunAd ? "Towel/Band Shoulder Dislocates" : "90/90 Hip Switch", tekrar: 10, taraf: 1), esn("Cat Cow", tekrar: 12, set: 1, taraf: 1)]
+        let oneri = SaatRutin(id: "", ad: en ? "Stretch suggestion" : "Esneme önerisi", dk: 8, og: 1, hr: hareketler)
+        p.mob = [oneri, SaatRutin(id: "a", ad: en ? "My routine" : "Rutinim", dk: 12, og: nil, hr: hareketler + hareketler), SaatRutin(id: "b", ad: en ? "Morning" : "Sabah", dk: 6, og: nil, hr: hareketler), SaatRutin(id: "c", ad: en ? "Hips and lower back" : "Kalça ve bel", dk: 9, og: nil, hr: hareketler)]
+        p.mh = SaatEsnemeHafta(n: 2, sr: 3, bu: 0, son: an + 3_600_000)
+        for i in p.days.indices { p.days[i].es = oneri }
         var c = SaatCekirdek(SaatDurum(w: "ornek")), yer: SaatModel.Yer = .akis, ozetli = false
         func basla(_ once: Double = 1_450_000) { _ = c.planGeldi(p, an: an - once - 1000); _ = c.basla("ust", an: an - once) }
         /// n set yap; sonuncusu "son" ms önce
         func yap(_ n: Int, son: Double) { for i in 0..<n { _ = c.tamamla(an: an - son - Double(n - 1 - i) * 100_000) } }
 
+        /// Rutinin n. hareketinde, bölümün başından "gecen" ms sonra
+        func esneme(_ n: Int, bolum: Int, gecen: Double) {
+            _ = c.planGeldi(p, an: an - 1_000_000)
+            _ = c.esnemeBaslat(p.mob?[1] ?? oneri, an: an - 900_000)
+            for _ in 0..<n { _ = c.esnemeYap(an: an - 800_000) { $0.atla(an: an - 800_000) } }
+            guard let ilk = c.durum.esneme, ilk.bitis > 0 else { return }
+            _ = c.esnemeYap(an: an) { s in s.bitis = an + 5000 - gecen; return [] }
+            for _ in 0..<bolum { _ = c.esnemeYap(an: an) { s in s.bitis = an; return s.ilerle(an: an) } }
+            if bolum > 0 { _ = c.esnemeYap(an: an) { s in s.bitis -= gecen; return [] } }
+        }
+
         switch e {
         case "plansiz": break
+        case "rutinler": _ = c.planGeldi(p, an: an); yer = .rutinler
+        case "esneme", "esneme-uzun", "kisik-esneme": esneme(1, bolum: 1, gecen: 20_000)
+        case "esneme-gecis", "esneme-gecis-uzun": esneme(1, bolum: 2, gecen: 0)
+        case "esneme-hazirlik", "esneme-hazirlik-uzun": esneme(1, bolum: 0, gecen: 0)
+        case "esneme-tekrar", "esneme-tekrar-uzun": esneme(2, bolum: 0, gecen: 0)
+        case "esneme-dur": esneme(1, bolum: 1, gecen: 20_000); _ = c.esnemeYap(an: an) { $0.duraklat(an: an) }
+        case "esneme-ozet": _ = c.planGeldi(p, an: an)
         case "ana": _ = c.planGeldi(p, an: an)
         case "ana-bekliyor":
             basla(); yap(4, son: 200_000); _ = c.bitir(an: an - 100_000)
@@ -116,6 +141,7 @@ enum SaatOrnek {
         }
         model.ornekYukle(c.durum, yer: yer, ozetli: ozetli)
         if e == "asim" { model.ornekBitti() }
+        if e == "esneme-ozet" { model.ornekEsnemeOzeti(SaatEsnemeOzeti(ad: en ? "My routine" : "Rutinim", hareket: 8, dakika: 12, hepsi: true, hafta: 3, seri: 4)) }
         model.ornekSaglik(soru: e == "saglik", nabiz: ["dinlenme", "dinlenme-uzun", "zorluk", "kisik-dinlenme"].contains(e) ? 128 : e == "kardiyo" ? 142 : nil)
         // çekim betiği bu dosyayı bekler: açılış ekranı fotoğraflanmasın
         try? Data(e.utf8).write(to: FileManager.default.temporaryDirectory.appendingPathComponent("ornek-hazir"))

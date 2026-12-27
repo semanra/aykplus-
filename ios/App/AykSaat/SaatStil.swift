@@ -43,10 +43,20 @@ struct Olcu: Equatable {
 
 private struct OlcuAnahtar: EnvironmentKey { static let defaultValue = Olcu() }
 private struct AzaltAnahtar: EnvironmentKey { static let defaultValue = false }
+private struct PaletAnahtar: EnvironmentKey { static let defaultValue = Palet.antrenman }
 extension EnvironmentValues {
     var olcu: Olcu { get { self[OlcuAnahtar.self] } set { self[OlcuAnahtar.self] = newValue } }
     /// Hareketi Azalt açık ya da ekran kısık (bilek aşağıda): kayma, büyüme ve sayma yok
     var sakin: Bool { get { self[AzaltAnahtar.self] } set { self[AzaltAnahtar.self] = newValue } }
+    /// Ortak parçaların (başlık, çizgi, çubuk, düğme) rengi: antrenmanda turkuaz, esnemede elektrik mor
+    var palet: Palet { get { self[PaletAnahtar.self] } set { self[PaletAnahtar.self] = newValue } }
+}
+
+struct Palet: Equatable, Sendable {
+    var vurgu: Color, ustu: Color, kisik: Color, koyu: Color, bos: Color, kart: Color
+    static let antrenman = Palet(vurgu: Renk.vurgu, ustu: Renk.vurguUstu, kisik: Renk.vurguKisik, koyu: Renk.koyu, bos: Renk.bos, kart: Renk.kart)
+    /// Telefondaki Mobilite'nin renkleri (body.theme-mob)
+    static let esneme = Palet(vurgu: AykStyle.hex(0xA364FF), ustu: AykStyle.hex(0x17062E), kisik: AykStyle.hex(0x8455CC), koyu: AykStyle.hex(0x2A2738), bos: AykStyle.hex(0x2E2A40), kart: AykStyle.hex(0x171522))
 }
 
 enum Renk {
@@ -87,16 +97,17 @@ struct SetCizgisi: View {
     enum Hal: Equatable { case yapildi, simdi, bos }
     let haller: [Hal]
     @Environment(\.olcu) private var o
+    @Environment(\.palet) private var palet
     @Environment(\.isLuminanceReduced) private var kisik
     var body: some View {
         HStack(spacing: 2) {
             ForEach(haller.indices, id: \.self) { i in
                 let h = haller[i]
                 if kisik {
-                    Egik().stroke(h == .yapildi ? Renk.vurguKisik : h == .simdi ? Renk.soluk : Renk.kisikCizgi, lineWidth: 1)
+                    Egik().stroke(h == .yapildi ? palet.kisik : h == .simdi ? Renk.soluk : Renk.kisikCizgi, lineWidth: 1)
                 } else {
-                    Egik().fill(h == .simdi ? Color.white : Renk.bos)
-                        .overlay { Egik(oran: h == .yapildi ? 1 : 0).fill(Renk.vurgu) }
+                    Egik().fill(h == .simdi ? Color.white : palet.bos)
+                        .overlay { Egik(oran: h == .yapildi ? 1 : 0).fill(palet.vurgu) }
                 }
             }
         }
@@ -110,12 +121,13 @@ struct SetCizgisi: View {
 struct SureCubugu: View {
     let oran: Double
     @Environment(\.olcu) private var o
+    @Environment(\.palet) private var palet
     @Environment(\.isLuminanceReduced) private var kisik
     var body: some View {
         ZStack {
             if !kisik {
-                Egik().fill(Renk.bos)
-                Egik(oran: CGFloat(oran)).fill(Renk.vurgu)
+                Egik().fill(palet.bos)
+                Egik(oran: CGFloat(oran)).fill(palet.vurgu)
             }
         }
         .frame(height: 6)
@@ -155,9 +167,10 @@ struct SaatDugme: ButtonStyle {
         @Environment(\.olcu) private var o
         @Environment(\.isLuminanceReduced) private var kisik
         @Environment(\.isEnabled) private var acik
+        @Environment(\.palet) private var palet
         var body: some View {
-            let zemin = tur == .ana ? Renk.vurgu : tur == .beyaz ? Color.white : Renk.koyu
-            let yazi = tur == .ana ? Renk.vurguUstu : tur == .beyaz ? Color.black : Color.white
+            let zemin = tur == .ana ? palet.vurgu : tur == .beyaz ? Color.white : palet.koyu
+            let yazi = tur == .ana ? palet.ustu : tur == .beyaz ? Color.black : Color.white
             yapi.label
                 .font(.system(size: yari ? o.ad - 0.5 : o.ad + 1, weight: tur == .koyu ? .semibold : .bold))
                 .lineLimit(1)
@@ -222,6 +235,7 @@ struct Kalip<Icerik: View>: View {
     var arkada = false                              // içerik başlığın dokunma alanına giriyorsa içerik öndedir (değer kutuları)
     @ViewBuilder var icerik: Icerik
     @Environment(\.olcu) private var o
+    @Environment(\.palet) private var palet
     @Environment(\.isLuminanceReduced) private var kisik
 
     var body: some View {
@@ -242,7 +256,7 @@ struct Kalip<Icerik: View>: View {
             Text(baslik).font(.system(size: o.baslikYazi, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 .contentTransition(.numericText())
         }
-        .foregroundStyle(kisik ? Renk.vurguKisik : Renk.vurgu)
+        .foregroundStyle(kisik ? palet.kisik : palet.vurgu)
         .padding(.leading, ok ? o.baslikX - 5 : o.baslikX)
         .frame(width: o.en * 0.6, height: 20, alignment: .leading)
         .padding(.top, o.saatY - 10)

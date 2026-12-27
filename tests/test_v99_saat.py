@@ -61,7 +61,7 @@ try:
     r = run(pg, "await F.seed(); delete state.watch; state.workoutDays.forEach(d => d.exercises.forEach(e => { delete e.id; e.sets.forEach(s => delete s.id); })); const a = JSON.stringify(state); return [a === JSON.stringify(normalizeState(JSON.parse(a))), a.includes('watch')];")
     check(r == [True, False], "1 eski kayıt açılırken değişmez, saat alanı eklenmez: " + str(r))
     r = run(pg, "await F.seed(); const ids = F.plan.days.flatMap(d => d.ex.flatMap(e => [e.x, ...e.sets.map(s => s.s)])); state.workoutDays[0].exercises[0].sets.push(clone(state.workoutDays[0].exercises[0].sets[1])); woIds(); const all = state.workoutDays.flatMap(d => d.exercises.flatMap(e => [e.id, ...e.sets.map(s => s.id)])); return [new Set(ids).size === ids.length, new Set(all).size === all.length, ids.every(x => all.includes(x)), Object.keys(F.plan).sort().join()];")
-    check(r[:3] == [True, True, True] and r[3] == "ack,at,days,done,ep,lang,lb,next,open,v", "kimlikler tek; kopyalanan set yeni kimlik alır, eskisi değişmez; planda yalnız antrenman var: " + str(r))
+    check(r[:3] == [True, True, True] and r[3] == "ack,at,days,done,ep,lang,lb,mh,mob,next,open,v", "kimlikler tek; kopyalanan set yeni kimlik alır, eskisi değişmez; planda yalnız antrenman ve esneme var: " + str(r))
 
     # 3 aynı istek iki kez · dinlenme sayacı · sekme bozulmaz
     yeni(); at("2026-03-09T18:05:00")
@@ -437,6 +437,31 @@ try:
       state.exerciseHistory[exKey(a)] = [{ ts: T, logId: 'w1', kind: 'weight', name: a, sets: Array.from({ length: 5 }, () => ({ kg: 60, reps: 12 })) }]; return { name: a, kind: 'weight', equip: 'stack', levels: { mode: 'step', start: 2.5, step: 2.5, addon: 1.25 }, targetInfo: '5x 8–12', rest: 90, sets: Array.from({ length: 5 }, () => ({ kg: 70, reps: 8, target: '8–12', done: false })) }; }) }));
       state = normalizeState(state); const p = await F.sync(), boy = new TextEncoder().encode(JSON.stringify(p)).length, i = p.days.findIndex(d => d.id === p.next), b = p.days[i].ex[0], c = p.days[(i + 1) % 7].ex[0]; return [boy < 50000 || boy, p.days.every(d => d.ex.length === 12 && d.ex.every(x => x.sets.length === 5 && x.sets.every(s => s.s && s.kg === 70))), !!(b.lv && b.nt && b.sets[0].pv), !!(c.lv || c.nt || c.sets[0].pv), c.gl];""")
     check(r == [True, True, True, False, "8–12"], "çok büyük programda plan 50 KB altında kalır, bütün setler gider: " + str(r))
+
+    # ---- v100: saatte esneme ----
+    ESN = """state.today = logicalToday(); state.settings.mobSuggest = false; state.mobilityLog = {}; state.mobilityRoutineLog = {}; state.mobilityRoutine.routines = [{ id: 'mr_a', name: 'Rutinim', items: [{ id: 'i1', name: 'Couch Stretch', type: 'static', region: 'hip', sets: 2, mode: 'time', sec: 30, sides: 2, note: 'gizli not' },
+      { id: 'i2', name: '90/90 Hip Switch', type: 'dynamic', region: 'hip', sets: 2, mode: 'reps', reps: 10, sides: 1 }] }, { id: 'mr_b', name: 'Boş rutin', items: [] }]; state = normalizeState(state); await F.sync();
+      const mob = (id, o) => { const i = state.mobilityRoutine.routines[0].items.find(x => x.id === id); F.op('mob', { sid: 'e1', day: '', dn: 'Rutinim', st: Date.now() - 60000, s: id, x: 'mr_a', ex: i ? i.name : id, ...(o || {}) }); }, tik = () => state.mobilityRoutine.routines[0].items.map(i => i.done ? 1 : 0).join(''); """
+    yeni(); r = run(pg, ESN + "const p = F.plan; return [p.mob, p.mh, JSON.stringify(p).includes('gizli not'), p.days.some(d => d.es)];")
+    check(r == [[{"id": "mr_a", "ad": "Rutinim", "dk": 4, "hr": [{"i": "i1", "ex": "Couch Stretch", "sec": 30, "sets": 2, "sides": 2}, {"i": "i2", "ex": "90/90 Hip Switch", "reps": 10, "sets": 2, "sides": 1}]}], {"n": 0, "sr": 0, "bu": 0, "son": 1773090000000}, False, False], "100 rutin saate gider: boş rutin, not ve kapalı öneri gitmez: " + str(r))
+    r = run(pg, ESN + "undoSnap = JSON.stringify(state); offerUndo('eski iş'); mob('i1'); await F.send(); const a = [tik(), F.left(), state.mobilityLog, undoSnap, state.workoutStartedAt, F.d()[0]]; await F.sync(); return [a, F.plan.mh.n, F.plan.mh.sr, F.plan.mh.bu];")
+    check(r == [["10", 0, {}, None, 0, "0000 00 0 0"], 1, 1, 1], "101 biten hareket telefonda tiklenir; antrenman açılmaz, eski Geri al bunu silemez: " + str(r))
+    r = run(pg, ESN + "mob('i1'); mob('i1'); mob('i2', { ex: 'Eski ad' }); mob('sg', { s: '', x: '', ex: 'Pigeon Pose' }); mob('sg', { s: '', x: '', ex: 'Pigeon Pose' }); await F.send(); return [tik(), F.left(), state.mobilityLog, state.mobilityRoutineLog];")
+    check(r == ["10", 0, {"2026-03-09": ["Eski ad", "Pigeon Pose"]}, {"2026-03-09": ["mr_a"]}], "102 aynı hareket günde bir kez; adı değişen ve öneri hareketi günlüğe adıyla yazılır, başka hareket tiklenmez: " + str(r))
+    # gece: saatte dün yapılan bugün gelir; telefon gece açık kalmış olabilir
+    yeni("2026-03-09T23:50:00"); run(pg, ESN + "mob('i1');"); at("2026-03-10T00:20:00"); run(pg, "const i = state.mobilityRoutine.routines[0].items[1]; F.op('mob', { sid: 'e1', day: '', dn: 'Rutinim', st: Date.now(), s: 'i2', x: 'mr_a', ex: i.name });")
+    r = run(pg, "await F.send(); return [state.today, state.mobilityRoutine.routines[0].items.map(i => i.done ? 1 : 0).join(''), state.mobilityLog, state.mobilityRoutineLog];")
+    check(r == ["2026-03-10", "01", {"2026-03-09": ["Couch Stretch"]}, {"2026-03-09": ["mr_a"]}], "103 gece yarısından önce biten düne, sonra biten bugüne yazılır: " + str(r))
+    yeni("2026-03-10T01:30:00"); r = run(pg, "state.settings.dayStartHour = 3; state.today = logicalToday(); " + ESN + "mob('i1'); await F.send(); const s = F.plan.mh.son; const x = [state.today, tik(), state.mobilityLog, s === new Date('2026-03-10T03:00:00').getTime()]; state.settings.dayStartHour = 0; state.today = logicalToday(); return x;")
+    check(r == ["2026-03-09", "10", {}, True], "104 gün geçişi saati 03 iken 01.30 önceki gündür: " + str(r))
+    yeni(); r = run(pg, ESN + "F.op('mob', { sid: 'e1' }); F.op('mob', { sid: 'e1', ex: { a: 1 }, s: 5, x: [] }); F.op('mob', { sid: 'e1', ex: '<img src=x>', at: 'x' }); mob('i2'); await F.send(); return [F.left(), tik(), state.mobilityLog];")
+    check(r == [0, "01", {}], "105 bozuk esneme isteği kuyruğu kilitlemez, hiçbir şey yazmaz: " + str(r))
+    # öneri: her gün kendi kaslarına göre; sıfırlayınca esneme de boşalır
+    yeni(); r = run(pg, ESN + "state.settings.mobSuggest = true; const p = await F.sync(), q = await F.sync(), [a, b] = p.days; return [p.mob.length, a.es.og, a.es.id, a.es.hr.length > 2 && a.es.hr.length <= 6, a.es.hr.every(h => h.ex && h.i === '' && (h.sec > 0) !== (h.reps > 0) && h.sets > 0 && [1, 2].includes(h.sides)), JSON.stringify(a.es) !== JSON.stringify(b.es), JSON.stringify({ ...p, at: 0 }) === JSON.stringify({ ...q, at: 0 }), a.es.dk > 0];")
+    check(r == [1, 1, "", True, True, True, True, True], "106 her günün esnemesi kendi kaslarına göre; plan durduk yerde değişmez: " + str(r))
+    r = run(pg, "const T = Date.now() - 36e5; state.exerciseHistory[exKey('Squat')] = [{ ts: T, logId: 'w1', kind: 'weight', name: 'Squat', sets: [{ kg: 100, reps: 5 }] }]; state.settings.lang = 'en'; const p = await F.sync(); state.settings.lang = 'tr'; return [p.mob[0].og, p.mob[0].ad, p.mob.length, JSON.stringify(p.mob[0].hr) === JSON.stringify(p.days[1].es.hr)];")
+    check(r == [1, "Stretch suggestion", 2, True], "107 son çalışan kasların önerisi ilk satırda, telefonun dilinde: " + str(r))
+    yeni(); run(pg, ESN)
 
     # yeniden açılış: kart ve kimlikler durur
     yeni(); run(pg, "F.op('set', { sid: 'sC', ...F.f(0, 0, 1), s: 'olmayan', d: 1 }); await F.send(); await F.sync(); window.__ids = JSON.stringify(state.workoutDays); sessionStorage.setItem('ids', window.__ids);")

@@ -9,7 +9,7 @@ import Foundation
 /// Telefona giden işlem. Alan adları src/app/62-saat.js ile birebir aynıdır.
 struct SaatIslem: Codable, Equatable {
     var n: Int64
-    var k: String               // start | set | add | skip | effort | rest | finish | leave | buzz | health
+    var k: String               // start | set | add | skip | effort | rest | finish | leave | buzz | health | mob (esneme: s hareketin, x rutinin kimliği)
     var ep: String
     var sid: String
     var day: String
@@ -90,17 +90,20 @@ struct SaatDurum: Codable, Equatable {
     var oturum: SaatOturum?
     var biten: [String] = []    // saatte bitirilen antrenmanlar
     var birakilan: SaatOturum?  // "bırak" denen antrenman: aynı güne dönülürse kaldığı yerden sürer
+    var esneme: SaatEsneme?     // süren esneme (v100); antrenmanla aynı anda olmaz
     var saglik: Bool?           // antrenman Apple Sağlık'a yazılsın mı; yok = sorulmadı. Asıl kayıt telefonda (plan.hw)
 }
 
-enum SaatTitresim: Equatable { case tamam, dugme, siradaki, hata }
+enum SaatTitresim: Equatable { case tamam, dugme, siradaki, hata, taraf, basla }     // taraf: esnemede taraf değişti (bakmadan anlaşılsın) · basla: sayım başladı
 enum SaatYapilacak: Equatable {
     case kaydet
     case titret(SaatTitresim)
     case gonder
     case dinlenme(bitis: Double)        // 0 = sayacı ve kurulu bildirimi kaldır
     case telefondaBitti
+    case esnemeBitti(SaatEsnemeOzeti)
 }
+struct SaatEsnemeOzeti: Equatable { var ad: String; var hareket: Int; var dakika: Int; var hepsi: Bool; var hafta: Int?; var seri: Int? }
 struct SaatDeger: Equatable { var kg: Double?; var reps: Double?; var sec: Double?; var min: Double? }
 
 struct SaatCekirdek {
@@ -234,7 +237,7 @@ struct SaatCekirdek {
 
     /// Telefonda aynı gün süren antrenman varsa ona katılır, yoksa yeni başlatır
     mutating func basla(_ gunId: String, an: Double) -> [SaatYapilacak] {
-        guard durum.oturum == nil, let plan = durum.plan, let gun = plan.gun(gunId) else { return [] }
+        guard durum.oturum == nil, durum.esneme == nil, let plan = durum.plan, let gun = plan.gun(gunId) else { return [] }
         // bırakılan antrenmana dönüş: telefon henüz işlememiş olabilir, saat kendi yaptığını (ve geri aldığını) unutmaz
         if var b = durum.birakilan, b.gun == gunId, abs(an - b.st) < Self.enUzun, !plan.bitti(b.sid), !durum.biten.contains(b.sid) {
             if let a = plan.open, a.day == gunId, a.ayni(b.sid) { b.sid = a.sid; b.st = Swift.min(b.st, a.st) }
@@ -434,6 +437,61 @@ struct SaatCekirdek {
         guard let o = durum.oturum, o.kesildi != true else { return [] }
         durum.oturum?.kesildi = true
         return [.kaydet]
+    }
+
+    // MARK: Esneme (kurallar: SaatEsneme.swift)
+
+    var rutinler: [SaatRutin] { (durum.plan?.mob ?? []).filter { !$0.hr.isEmpty } }
+
+    mutating func esnemeBaslat(_ r: SaatRutin, an: Double) -> [SaatYapilacak] {
+        guard durum.oturum == nil, durum.esneme == nil, durum.plan != nil, !r.hr.isEmpty else { return [] }
+        durum.esneme = SaatEsneme(sid: Self.kimlik(), rutin: r, an: an)
+        return [.kaydet, .titret(.dugme)]
+    }
+    /// Seansın bir işlemi: biten hareket kuyruğa girer, son hareketten sonra seans kapanır
+    mutating func esnemeYap(an: Double, _ islem: (inout SaatEsneme) -> [SaatEsneme.Olay]) -> [SaatYapilacak] {
+        guard var e = durum.esneme else { return [] }
+        let olaylar = islem(&e)
+        guard !olaylar.isEmpty || e != durum.esneme else { return [] }
+        durum.esneme = e
+        var isler: [SaatYapilacak] = [.kaydet], son: [SaatYapilacak] = [], gonder = false
+        for o in olaylar {
+            switch o {
+            case .titret(let t): isler.append(.titret(t))
+            case .yapildi(let h, let at): ekleEsneme(e, h, at); gonder = true
+            case .son(let at): son = esnemeKapat(an: at)
+            }
+        }
+        if gonder { isler.append(.gonder) }
+        return isler + son
+    }
+    /// Yarıda bırakma: biten hareketler yazılmış durur
+    mutating func esnemeBitir(an: Double) -> [SaatYapilacak] {
+        guard durum.esneme != nil else { return [] }
+        return [.kaydet, .titret(.dugme)] + esnemeKapat(an: an)
+    }
+    mutating func esnemeUnutulduysaKapat(an: Double) -> [SaatYapilacak] {
+        guard durum.esneme?.unutuldu(an: an) == true else { return [] }
+        durum.esneme = nil
+        return [.kaydet]
+    }
+    private mutating func esnemeKapat(an: Double) -> [SaatYapilacak] {
+        guard let e = durum.esneme else { return [] }
+        durum.esneme = nil
+        guard !e.yapilan.isEmpty else { return [] }
+        let dakika: Double = Swift.max(1, ((an - e.st) / 60_000).rounded())
+        var o = SaatEsnemeOzeti(ad: e.rutin.ad, hareket: e.yapilan.count, dakika: Int(dakika), hepsi: e.yapilan.count == e.rutin.hr.count)
+        if let h = durum.plan?.mh, an < h.son {      // eski planın haftası yarın yanlış sayı göstermesin
+            o.hafta = h.n + (h.bu == 1 ? 0 : 1)
+            o.seri = h.sr + (h.bu == 1 ? 0 : 1)
+        }
+        return [.esnemeBitti(o)]
+    }
+    private mutating func ekleEsneme(_ e: SaatEsneme, _ h: SaatEsnemeHareketi, _ at: Double) {
+        durum.n += 1
+        var i = SaatIslem(n: durum.n, k: "mob", ep: durum.plan?.ep ?? "", sid: e.sid, day: "", dn: e.rutin.ad, st: e.st, at: at)
+        i.s = h.i; i.x = e.rutin.id; i.ex = h.ex
+        durum.kuyruk.append(i)
     }
 
     // MARK: Bitirme

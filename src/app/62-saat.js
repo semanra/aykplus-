@@ -483,6 +483,7 @@ function watchApply(list) {
     if (quiet) undoKeep(() => { q.n = n; if (when > num(W.last)) W.last = when; if (e.k === "health") watchHealthOp(e); }); else { undoForget(); q.n = n; if (when > num(W.last)) W.last = when; }
     any = true;
     if (e.k === "health") return;
+    if (e.k === "mob") { try { watchMob(e); } catch (err) { diagLog("saat", err); } return; }   // v100: antrenman değildir, antrenman açmaz
     if (e.k === "buzz") { hush = e.d !== 0; buzz = hush ? num(e.ends, 0) : 0; return; }
     const at = watchTs(e.at) || Date.now(), op = { ...e, k: String(e.k), at, st: Math.min(watchTs(e.st) || at, at), day: watchTxt(e.day, 80), dn: watchTxt(e.dn, 60) };
     if (!watchIdOk(op.sid)) return;
@@ -513,6 +514,44 @@ function watchApply(list) {
   const log = li >= 0 && state.workoutLogs[li];
   if (log) toast(t("Saatte yaptığın antrenman kaydedildi: {x}", { x: dayNameOnly(log.dayName) + " · " + tn(num(log.sets), "{n} set") }));
   else if (W.box.length + W.wait.filter(x => x.old).length > box0) toast(t("Saatten gelen bir setin yeri bulunamadı. Antrenman sekmesinde seni bekliyor."));
+}
+// ---- v100: saatte yapılan esneme -------------------------------------------
+// { k: "mob", ex: hareketin kayıttaki adı, s: rutindeki kimliği (öneride ""), x: rutin, at: bittiği an }. Yalnız "bu hareket o gün yapıldı"
+// yazılır; mobilityLog her adı günde bir kez tutar, çift gelse de değişmez. Gün, bitiş anının mantıksal günüdür (telefon sonradan açılsa da).
+function watchMob(op) {
+  const ex = watchTxt(op.ex, 80), at = watchTs(op.at);
+  if (!ex || !at) { diagLog("saat", new Error("okunamayan esneme isteği")); return; }
+  const d = new Date(at), h = dayStartHour();
+  if (h && d.getHours() < h) d.setDate(d.getDate() - 1);
+  const key = todayStr(d), r = mobRoutine(String(op.x || ""));
+  if (state.today && key > state.today) checkNewDay();   // uygulama gece açık kaldı: tik eski güne yazılmasın
+  const it = r && r.items.find(i => i.id === op.s && mobNorm(i.name) === mobNorm(ex));
+  if (it && key === state.today) { it.done = true; return; }   // gece arşivi günlüğe kendisi yazar
+  const cur = Array.isArray(state.mobilityLog[key]) ? state.mobilityLog[key] : [];
+  if (!cur.includes(ex)) state.mobilityLog[key] = [...cur, ex];
+  if (!r) return;
+  const rl = Array.isArray(state.mobilityRoutineLog[key]) ? state.mobilityRoutineLog[key] : [];
+  if (!rl.includes(r.id)) state.mobilityRoutineLog[key] = [...rl, r.id];
+}
+// Saate giden esneme bilgisi: hareket adı, süre / tekrar, set, taraf. Not, bölge ve anlatım gitmez (düzenleme telefonda).
+function watchMobItem(it, id) {
+  const l = mobNameL(it.name);
+  return { i: id, ex: it.name, ...(l !== it.name ? { l } : {}), ...(it.mode === "time" ? { sec: it.sec } : { reps: it.reps }), sets: it.sets, sides: it.sides };
+}
+function watchSuggest(d) {   // kaslara göre öneri; kimliği yoktur, biten hareket günlüğe adıyla yazılır
+  if (!d) return null;
+  return { id: "", ad: t("Esneme önerisi"), dk: mobSuggestMin(d), og: 1, hr: d.libs.map(x => watchMobItem(mobSuggestNewItem(x), "")) };
+}
+function watchMobPlan() {
+  const g = watchSuggest(mobSuggestData());
+  const rs = mobRoutines().filter(r => r.items.length).slice(0, 20).map(r => ({ id: r.id, ad: r.name.slice(0, 60), dk: mobRoutineMin(r), hr: r.items.slice(0, 60).map(i => watchMobItem(i, i.id)) }));
+  return g ? [g, ...rs] : rs;
+}
+// "Bu hafta 3. gün · 4 gün üst üste": son = bu sayıların geçerli olduğu mantıksal günün bitişi (eski plan yarın yanlış sayı göstermesin)
+function watchMobWeek() {
+  const w = mobWeekStats(), e = logicalNow();
+  e.setDate(e.getDate() + 1); e.setHours(dayStartHour(), 0, 0, 0);
+  return { n: w.count, sr: w.streak, bu: w.days[w.dow] ? 1 : 0, son: e.getTime() };
 }
 // Yazılan kutu bozulmaz: kullanıcı yazarken ekran çizilmez, kutudan çıkınca çizilir
 function watchTyping() { const a = document.activeElement; return document.visibilityState === "visible" && !!a && a.matches && a.matches("input:not([type=checkbox]), textarea"); }
@@ -676,7 +715,7 @@ function watchHealthUI() {
 }
 
 // ---- köprü: saate giden plan -----------------------------------------------
-// Bütün günler gider ki telefonsuz ikinci antrenman da yapılabilsin. Besin, vücut kilosu, ölçü ve Sağlık bilgisi GİTMEZ;
+// Bütün günler ve esneme rutinleri gider ki telefonsuz da yapılabilsin. Besin, vücut kilosu, ölçü ve Sağlık bilgisi GİTMEZ;
 // geçmişten yalnız her setin bir önceki değeri gider. Boş alan yazılmaz (saatte hepsi isteğe bağlıdır, SaatPlan.swift).
 // Apple Sağlık'taki antrenman türü (saat karar verir: SaatCekirdek.saglikTuru). Bilinmeyen kardiyo boş kalır, "karışık kardiyo" olur
 const WATCH_CARDIO = [["walk", /walk|yürüyüş|yürüme/], ["bike", /bike|bisiklet|cycl|spinning/], ["row", /\brow|kürek/], ["elliptical", /ellipt|eliptik/], ["stairs", /stair|merdiven|step ?mill/], ["rope", /\brope|ip atlama/], ["run", /run|koşu|treadmill|jog/]];
@@ -709,6 +748,12 @@ function watchPrev(ex, last, i) {   // geçen seferki, ekranda yazacağı gibi
   const p = Array.isArray(last.sets) ? last.sets[i] : null;
   return !isObj(p) ? "" : ex.kind === "time" ? (num(p.sec) > 0 ? targetL(num(p.sec) + " sn") : "") : num(p.min) > 0 ? targetL(fmtNum(num(p.min)) + " dk") : "";
 }
+function watchDaySuggest(d) {   // antrenman biter bitmez, telefon yanında olmasa da saatte "Esneme" düğmesi çıksın
+  const counts = {};
+  d.exercises.forEach(ex => { if (ex.kind !== "cardio") addMuscleSets(counts, muscleOf(ex), ex.name, workSets(ex).length); });
+  const es = watchSuggest(mobSuggestData(counts));
+  return es ? { es } : {};
+}
 function watchPlan() {
   woIds();
   undoKeep(() => { watchSt(); watchOpenEnsure(); });
@@ -718,14 +763,17 @@ function watchPlan() {
     next: String((state.workoutDays[next == null ? state.activeWorkoutDayIdx : next] || {}).id || ""),
     open: o ? { sid: o.sid, al: o.al, day: o.day, st: o.st, ends: timer.running && String(timer.label).startsWith("Dinlenme") ? timer.endAt : 0 } : null,
     done: W.done.slice(-20).map(d => [d.sid, ...d.al]),
-    days: state.workoutDays.map(d => ({ id: String(d.id), dn: d.name.slice(0, 60), ex: d.exercises.map(ex => { const last = historyFor(ex.name).slice(-1)[0]; return {
+    mob: watchMobPlan(), mh: watchMobWeek(),
+    days: state.workoutDays.map(d => ({ id: String(d.id), dn: d.name.slice(0, 60), ...watchDaySuggest(d), ex: d.exercises.map(ex => { const last = historyFor(ex.name).slice(-1)[0]; return {
       x: ex.id, ex: ex.name, l: exNameL(ex.name), kd: ex.kind, rest: num(ex.rest ?? state.settings.restSec, 90), ...(ex.ss ? { ss: ex.ss } : {}), ...watchExInfo(ex),
       sets: ex.sets.map((s, i) => { const pv = watchPrev(ex, last, i); return { s: s.id, d: s.done ? 1 : 0, ...(pv ? { pv } : {}), ...(s.at ? { at: s.at } : {}), ...(s.vt ? { vt: s.vt } : {}), ...(s.tp ? { tp: s.tp } : {}), ...(ex.kind === "weight" ? { kg: num(s.kg) || setKgFill(ex, i), reps: num(s.reps), ...(s.z ? { z: 1 } : {}) } : ex.kind === "time" ? { sec: num(s.sec) } : { min: num(s.min) }) }; })
     }; }) }))
   };
   // Saate giden paketin boyu sınırlı: çok büyük programda, sırada veya sürmekte olmayan günlerin yalnız ek bilgileri çıkar; setler hep gider
   if (JSON.stringify(p).length > 40000) p.days.forEach(d => {
-    if (d.id !== p.next && !(o && d.id === o.day)) d.ex.forEach(x => { delete x.lv; delete x.nt; x.sets.forEach(s => { delete s.pv; }); });
+    if (d.id === p.next || (o && d.id === o.day)) return;
+    delete d.es;
+    d.ex.forEach(x => { delete x.lv; delete x.nt; x.sets.forEach(s => { delete s.pv; }); });
   });
   return p;
 }
@@ -743,7 +791,7 @@ async function watchSend() {
 async function watchWipe() {
   const P = watchPlugin();
   if (!P || !P.plan || !watchOn || storeReadOnly) return;
-  try { if (!(await saveSettled())) return; await P.plan({ json: JSON.stringify({ ...watchPlan(), next: "", open: null, done: [], days: [] }) }); watchSig = ""; } catch (e) { diagLog("saat-plan", e); }
+  try { if (!(await saveSettled())) return; await P.plan({ json: JSON.stringify({ ...watchPlan(), next: "", open: null, done: [], days: [], mob: [], mh: undefined }) }); watchSig = ""; } catch (e) { diagLog("saat-plan", e); }
 }
 // liveTake çağırır: bekleyen işlemler ([] = yok ya da telefonda bir şey yazılıyor, birazdan yeniden bakılır)
 async function watchPull() {
