@@ -268,11 +268,11 @@ def run_user(browser, u):
                             x = u.r.random()
                             if x < 0.3: tap("#restPill button[onclick='adjustTimer(15)']", "dinlenme +15")
                             elif x < 0.5: tap("#restPill button[onclick='adjustTimer(-15)']", "dinlenme −15")
-                            elif x < 0.8: tap("#restPill button[onclick='stopTimer()']", "dinlenme Atla")
+                            elif x < 0.8: tap("#restPill button[onclick='restSkip()']", "dinlenme Atla")
                         else: note("SONUÇ", "set tamamlandı ama dinlenme sayacı görünmedi", key="restpill")
         if not did: return
         where[0] = "Antrenman / bitir"
-        if pg.is_visible("#restPill"): tap("#restPill button[onclick='stopTimer()']", "dinlenme Atla")
+        if pg.is_visible("#restPill"): tap("#restPill button[onclick='restSkip()']", "dinlenme Atla")
         if not tap("#gymRoot button[onclick='finishAndLogWorkout()']", "Bitir"): return
         pg.wait_for_timeout(200)
         if not tap("#uiDlgOk", "Kaydet (onay)"): return

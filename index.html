@@ -16540,7 +16540,7 @@ function countTo(el, from, to, fmt) {
   const t0 = performance.now(), dur = 450;
   const step = now => {
     const node = document.getElementById(id);
-    const k = Math.min(1, (now - t0) / dur);
+    const k = Math.max(0, Math.min(1, (now - t0) / dur));   // ilk karenin saati t0'dan geride olabilir: eksi sayı görünmesin
     if (!node) { st.raf = 0; st.cur = to; return; }
     if (k >= 1) { st.raf = 0; st.cur = to; if (node.textContent !== st.final) node.textContent = st.final; return; }
     const e = 1 - Math.pow(1 - k, 3);
@@ -19411,12 +19411,15 @@ function animOutAll(but) { let n = 0; [...animOuts.keys()].forEach(el => { if (e
 // Karartma pencerenin ::before katmanıdır (markup.html); böylece pencereden bağımsız solar ve parmakla çekerken açılır (--scrim-o)
 function animScrim(m, from, to, ms) { return animPlay(m, [{ opacity: from }, { opacity: to }], { duration: ms, easing: OUT_EASE, fill: to ? "none" : "forwards", pseudoElement: "::before" }); }
 // Kapanan pencerenin üstüne yapılan ikinci hızlı dokunuş alttaki düğmeye geçmesin (aynı yer, 300 ms)
-const tapLast = { x: 0, y: 0 }, tapGuard = { x: 0, y: 0, until: 0 };
+// Yerinde duran aç / kapa anahtarı korunmaz: hemen geri açmak isteyenin dokunuşu boşa düşmesin (sw = dokunulan anahtar)
+const tapLast = { x: 0, y: 0, sw: null }, tapGuard = { x: 0, y: 0, sw: null, until: 0 };
+function tapSwitch(el) { const l = el.closest && el.closest("label"), c = l && l.control; return c && c.getAttribute("role") === "switch" ? c : null; }
 function tapGuardArm() { Object.assign(tapGuard, tapLast, { until: Date.now() + 300 }); }
 window.addEventListener("click", e => {
   if (!e.isTrusted || window.AYK_NO_ANIM === true) return;
-  if (Date.now() < tapGuard.until && Math.hypot(e.clientX - tapGuard.x, e.clientY - tapGuard.y) < 24) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-  tapLast.x = e.clientX; tapLast.y = e.clientY;
+  const sw = tapSwitch(e.target);
+  if (Date.now() < tapGuard.until && !(sw && sw === tapGuard.sw) && Math.hypot(e.clientX - tapGuard.x, e.clientY - tapGuard.y) < 24) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  tapLast.x = e.clientX; tapLast.y = e.clientY; tapLast.sw = sw;
 }, true);
 // Alttan açılan pencere aşağı iner, ortadaki kart hafif küçülerek solar
 function overlayShow(m) { if (sheetDrag.gone === m) { sheetDrag.gone = null; sheetReset(m.firstElementChild); } animOutEnd(m); m.classList.remove("hidden"); m.classList.add("flex"); }
@@ -19623,7 +19626,7 @@ function animRecapIn() {
     const t0 = performance.now(), dur = 520;
     const step = now => {
       if (!el.isConnected) return;
-      const p = Math.min(1, (now - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      const p = Math.max(0, Math.min(1, (now - t0) / dur)), v = Math.round(to * (1 - Math.pow(1 - p, 3)));
       el.textContent = String(v);
       if (p < 1) requestAnimationFrame(step); else el.textContent = String(to);
     };

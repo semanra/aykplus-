@@ -144,6 +144,20 @@ with sync_playwright() as p:
     check(pg.evaluate(KAY)[0] == g[0], f"10b) elle 0 kg yazılınca da görünen kaydedildi ({g[0]})")
     pg.evaluate("stopTimer(); effAskClose(); exitActiveWorkout()"); pg.wait_for_timeout(300)
 
+    # 10b2) ayar anahtarı: hemen ikinci dokunuş geri açar (koruma yalnız yer değiştiren düğmeler için), yazısına dokununca da
+    pg.evaluate("openProfile()"); pg.wait_for_timeout(400)
+    for sel, ad in (("#setAnim", "anahtar"), ("label:has(#setSplash) span span", "anahtarın yazısı")):
+        pg.locator(sel).first.scroll_into_view_if_needed(); pg.wait_for_timeout(100); x, y = center(pg, sel)
+        key = "anim" if sel == "#setAnim" else "splash"
+        pg.mouse.click(x, y); pg.wait_for_timeout(90); off = pg.evaluate(f"state.settings.{key}")
+        pg.mouse.click(x, y); pg.wait_for_timeout(90); on = pg.evaluate(f"state.settings.{key}")
+        check(off is False and on is True, f"10b2) {ad}: hızlı kapat / aç ({off}, {on})")
+    pg.evaluate("closeProfile()"); pg.wait_for_timeout(400)
+    # 10b3) sayı sayarken ilk karenin saati geride olsa da eksiye düşmez (ana ekran ve ay özeti aynı hesap)
+    neg = pg.evaluate("""() => { const d = document.createElement('div'); d.id = '__say'; d.textContent = '1412'; document.body.append(d); const o = window.requestAnimationFrame, q = []; window.requestAnimationFrame = f => q.push(f);
+      countTo(d, 0, 1412, v => String(Math.round(v))); const n = performance.now(); q.shift()(n - 25); const a = d.textContent; window.requestAnimationFrame = o; cancelAnimationFrame(animNums.__say.raf); delete animNums.__say; d.remove(); return a; }""")
+    check(neg == "0", f"10b3) sayı eksiden başlamaz ({neg})")
+
     # 10c) silme düğmesine çift dokunuş yalnız bir kayıt siler
     pg.evaluate("switchTab('nutrition'); state.dayPlan = null; setNutriView('today')")
     i = pg.evaluate("(() => { const i = dayMeals().findIndex(m => m.items.length > 2); openEditMeals.add(dayMeals()[i].id); renderAll(); const b = document.querySelector(`[data-today-meal=\"${i}\"] button[onclick^=dayRemoveItem]`); scrollBy(0, b.getBoundingClientRect().top - 400); return i; })()"); pg.wait_for_timeout(500)

@@ -65,7 +65,7 @@ function countTo(el, from, to, fmt) {
   const t0 = performance.now(), dur = 450;
   const step = now => {
     const node = document.getElementById(id);
-    const k = Math.min(1, (now - t0) / dur);
+    const k = Math.max(0, Math.min(1, (now - t0) / dur));   // ilk karenin saati t0'dan geride olabilir: eksi sayı görünmesin
     if (!node) { st.raf = 0; st.cur = to; return; }
     if (k >= 1) { st.raf = 0; st.cur = to; if (node.textContent !== st.final) node.textContent = st.final; return; }
     const e = 1 - Math.pow(1 - k, 3);
