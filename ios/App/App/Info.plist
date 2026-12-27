@@ -87,7 +87,7 @@
 		</dict>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used to scan food barcodes and nutrition labels. Photos are not saved or sent.</string>
+	<string>Use the camera to scan food barcodes and nutrition labels or take progress photos. AYK+ never sends progress photos anywhere.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Used to show today's active energy in Progress. Read only; it is not saved and does not change your calorie target.</string>
 	<key>NSHealthUpdateUsageDescription</key>
@@ -95,7 +95,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Used to save your workout share cards to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Used to pick a photo for your profile or a workout share card. Photos stay on your device.</string>
+	<string>Choose photos for your profile, workout share cards or progress tracking. AYK+ never sends progress photos anywhere.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSUbiquitousContainers</key>

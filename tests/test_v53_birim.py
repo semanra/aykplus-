@@ -388,7 +388,7 @@ try:
         pg.evaluate("setNutriView('history')"); pg.wait_for_timeout(60); out["week"] = pg.inner_text("#weightAvgRow")
         pg.evaluate("switchTab('progress'); setProgressView('genel')"); pg.wait_for_timeout(80); out["genel"] = pg.inner_text("#progressContent")
         out["coach"] = pg.evaluate("(() => { const d = document.querySelector('#pCoach details'); if (d) d.open = true; return document.querySelector('#pCoach') ? pCoach.innerText : ''; })()")
-        pg.evaluate("setProgressView('kilo')"); pg.wait_for_timeout(80); out["kilo"] = pg.inner_text("#progressContent")
+        pg.evaluate("setProgressView('kilo')"); pg.wait_for_function("!ft.loading"); pg.wait_for_timeout(80); out["kilo"] = pg.inner_text("#progressContent")
         out["axis"] = pg.evaluate("[...document.querySelectorAll('#pWeight .p-vl')].map(e => e.textContent)")
         pg.evaluate("openProfile()"); pg.wait_for_timeout(80)
         out["pf"] = pg.evaluate("pfWeightBox.innerText + '|' + pfMeasureBox.innerText + '|' + ['setHeight','pfWeight','setTarget'].map(i => document.getElementById(i).value).join(',')")
@@ -433,7 +433,7 @@ try:
     pf_set(pg, "#setHeightIn", "14")
     check(st(pg)["settings"]["height"] == 175.3 and pg.input_value("#setHeightIn") == "9" and "in 0 ile 11" in pg.inner_text(".toast-wrap"), "3: geçersiz inç (14) kaydedilmez, kutu eski değere döner, uyarı")
     pf_set(pg, "#pfWeight", "50")
-    check(st(pg)["weight"] == 79.832 and "66,1 lb" in pg.inner_text(".toast-wrap"), "3: 50 lb (< 30 kg) kaydedilmez, sınır lb ile yazılır")
+    check(st(pg)["weight"] == 79.832 and "66,2 lb" in pg.inner_text(".toast-wrap"), "3: 50 lb (< 30 kg) kaydedilmez, sınır lb ile yazılır")
     pf_set(pg, "#pfWeight", "176")
     pg.evaluate("closeProfile()"); pg.wait_for_timeout(60)
     # metrikte kayıtlı 175,3 boy Profil'de başka alan değişince yuvarlanmaz

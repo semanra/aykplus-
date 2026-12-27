@@ -10,7 +10,8 @@ function logExerciseLines(log) {
     if (sess.logId !== log.id) return;
     if (!Array.isArray(sess.sets) || !sess.sets.length) return;   // v67: seti olmayan oturum satır üretmez
     let txt;
-    if (sess.kind === "cardio") { const ct = cardioTotals(sess.sets, false); txt = t("{m} dk", { m: ct.min }) + (ct.km > 0 ? ` • ${fmtNum(ct.km)} km` : ""); }
+    if (sess.kind === "cardio") { const ct = cardioTotals(sess.sets, false); txt = t("{m} dk", { m: ct.min }) + (ct.km > 0 ? ` • ${fmtKg(ct.km)} km` : ""); }
+    else if (sess.kind === "time" && sess.sets.some(s => num(s.sec) !== num(sess.sets[0].sec))) txt = tn(sess.sets.length, "{n} set • en uzun {s} sn", { s: String(Math.max(...sess.sets.map(s => num(s.sec)))) });
     else if (sess.kind === "time") txt = t("{c} × {s} sn|kart", { c: String(sess.sets.length), s: String(Math.max(...sess.sets.map(s => num(s.sec)))) });
     else {
       const best = sess.sets.reduce((b, s) => (e1rm(s.kg, s.reps) > e1rm(b.kg, b.reps) ? s : b), sess.sets[0]);
@@ -451,7 +452,7 @@ async function openShareCard(logIdx, id) {   // id: pencere açıkken saatten ka
     <input id="sharePhotoInput" type="file" accept="image/*" class="hidden" onchange="sharePickPhoto(this)" />
     <div class="flex gap-2.5 mt-4">
       <button id="shareGo" onclick="shareGo()" class="w-btn flex-1 h-[52px] rounded-2xl text-[15px] disabled:opacity-40">${t("Paylaş")}</button>
-      <button id="shareCopy" onclick="shareCopy()" class="hidden h-[52px] px-5 rounded-2xl bg-[var(--w-elev)] text-[var(--w-text)] text-[15px] font-bold">${t("Kopyala")}</button>
+      <button id="shareCopy" onclick="shareCopy()" class="hidden h-[52px] px-5 rounded-2xl bg-[var(--w-elev)] text-[var(--w-text)] text-[15px] font-bold">${t("Kopyala|metin")}</button>
     </div>`;
   openModal("shareModal");
   shareSyncUi();

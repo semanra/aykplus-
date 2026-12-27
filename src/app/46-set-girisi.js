@@ -19,7 +19,7 @@ function histSet(s) {
 //  - ağırlıksız yapılabilen harekette (şınav, barfiks, split squat, lunge…) 0 → kutuda "Vücut"
 //  - yapılamayanda kutu boşsa geçen seferki kilo silik görünür, ✓'ye basınca o yazılır; elle 0 yazılırsa (s.z) 0 kalır
 const BW_NO = /machine|makine|smith|cable|kablo|assisted|leg press|seated calf|belt squat/;
-const BW_YES = /split squat|lunge|step-?up|cossack|sissy|pistol|bodyweight|vücut ağırlığı|single-leg (romanian|dumbbell calf)|calf raise|topuk|tibialis|glute bridge|köprü|crunch|mekik|sit-?up|leg raise|knee raise|russian twist|glute-ham|ab wheel|bench dips|air squat/;
+const BW_YES = /split squat|lunge|step-?up|cossack|sissy|pistol|bodyweight|vücut a[ğg][ıi]rl[ıi][ğg][ıi]|single-leg (romanian|dumbbell calf)|calf raise|topuk|tibialis|glute bridge|köprü|crunch|mekik|sit-?up|leg raise|knee raise|russian twist|glute-ham|ab wheel|bench dips|air squat/;
 function bwName(name) { const k = exKey(name); return !BW_NO.test(k) && (autoEquip(name) === "bodyweight" || BW_YES.test(k)); }
 function canBodyweight(ex) { return ex.kind === "weight" && (ex.equip === "bodyweight" || bwName(ex.name)); }
 function kgTxt(kg, bw) { return bw && !(num(kg) > 0) ? t("Vücut") : fmtWNum(num(kg)); }

@@ -4,7 +4,7 @@
 # 3) Makine kademesi sorusu yalnızca sıradaki (ya da başlanmış) harekette
 # 4) Koç: aynı güne düşen birden fazla tartı tek nokta sayılır
 # 5) Beslenme: birim yazısı ("porsiyon") dar kutuda kesilmez
-# 6) Profil → Kilom: son 4 tartı listesi yerine "Tüm tartı geçmişi" → İlerleme / Kilo
+# 6) Profil → Kilom: son 4 tartı listesi yerine "Tartılar ve kilo grafiği" → İlerleme / Kilo
 # 7) Ayar arama vurgusu: sert çizgi yok, yumuşak zemin
 # 8) Hakkında → kaynaklar tıklanabilir bağlantı; Whittaker ve Wu konusu düzeltildi
 # 9) Depolama: profil fotoğrafı ayrı parça; eski depo (fotoğraf core içinde) kayıpsız geçer; dokunuşta fotoğraf yeniden yazılmaz
@@ -109,7 +109,7 @@ try:
     c, pg = ctx(pf_flat=False)
     pg.evaluate("openProfile('body')"); pg.wait_for_timeout(150)
     box = pg.inner_text("#pfWeightBox")
-    check(pg.is_visible("[data-pf-weight-hist]") and "Tüm tartı geçmişi" in box, "Kilom: 'Tüm tartı geçmişi' bağlantısı")
+    check(pg.is_visible("[data-pf-weight-hist]") and "Tartılar ve kilo grafiği" in box, "Kilom: 'Tartılar ve kilo grafiği' bağlantısı")
     h = pg.evaluate("$('pfWeightBox').querySelector('[data-pf-weight-hist]').getBoundingClientRect().height")
     check(h >= 44, "bağlantı dokunma alanı ≥ 44 px (%s)" % h)
     pg.screenshot(path=os.path.join(SHOTS, "v60_kilom.png"))

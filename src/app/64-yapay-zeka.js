@@ -47,7 +47,7 @@ function yzQuestions(tab) {
 // ---- Gidecek veri. Her satır: { ad, alt (pencerede görünen kısa özet), text } ; text boşsa kayıt yok demektir ve satır kapalı durur.
 function yzExLine(ex) {
   const o = progPack([{ name: "x", exercises: [ex], swaps: [] }]).days[0].ex[0];
-  return exNameL(o.n) + " | " + (o.k === "cardio" ? t("{n} dk|yz", { n: fmtNum(o.min) }) + (o.km ? " | " + fmtNum(o.km) + " km" : "") : tn(o.s, "{n} set") + (o.k === "time" ? " | " + tn(o.sec, "{n} sn") : o.t ? " | " + t("{n} tekrar|yz", { n: o.t }) : ""));
+  return exNameL(o.n) + " | " + (o.k === "cardio" ? t("{n} dk|yz", { n: fmtNum(o.min) }) + (o.km ? " | " + fmtKg(o.km) + " km" : "") : tn(o.s, "{n} set") + (o.k === "time" ? " | " + t("{n} sn", { n: String(o.sec) }) : o.t ? " | " + t("{n} tekrar|yz", { n: o.t }) : ""));
 }
 function yzDayText(d) {
   const cp = clone({ exercises: d.exercises, swaps: d.swaps || [] }); swapSettle(cp, []);
@@ -59,8 +59,8 @@ function yzItemsText(m) {
 }
 function yzMac(x) { return t("{k} kcal, {p} g protein, {c} g karbonhidrat, {f} g yağ", { k: fmtInt(x.cal), p: fmtInt(x.p), c: fmtInt(x.c), f: fmtInt(x.f) }); }
 function yzSetText(ex) {
-  if (ex.kind === "cardio") return (ex.sets || []).map(s => t("{n} dk|yz", { n: fmtNum(num(s.min)) }) + (num(s.km) > 0 ? " " + fmtNum(num(s.km)) + " km" : "")).join(", ");
-  if (ex.kind === "time") return (ex.sets || []).map(s => tn(num(s.sec), "{n} sn")).join(", ");
+  if (ex.kind === "cardio") return (ex.sets || []).map(s => t("{n} dk|yz", { n: fmtNum(num(s.min)) }) + (num(s.km) > 0 ? " " + fmtKg(num(s.km)) + " km" : "")).join(", ");
+  if (ex.kind === "time") return (ex.sets || []).map(s => t("{n} sn", { n: String(num(s.sec)) })).join(", ");
   return (ex.sets || []).map(s => (num(s.kg) > 0 ? fmtW(num(s.kg)) + " × " : "× ") + num(s.reps)).join(", ");
 }
 function yzSessions(from) {   // logId → antrenmanın hareketleri (yeniden eskiye)
@@ -106,7 +106,7 @@ const YZ_DATA = {
   months() { const has = p => { const r = recapData(p); return r.n || r.mob || r.nut; };
     return { i: "cal", ad: t("Bu ay ve geçen ay"), alt: t("Antrenman, beslenme, mobilite."), text: has("month") || has("lastMonth") ? yzMonthText("month") + "\n" + yzMonthText("lastMonth") : "" }; },
   routines() { const r = mobRoutines().filter(x => x.items.length);
-    return { i: "list", ad: t("Rutinlerim"), alt: tn(r.length, "{n} rutin|yz") + ", " + tn(r.reduce((a, x) => a + x.items.length, 0), "{n} hareket"), text: r.map(x => "# " + x.name + "\n" + x.items.map(i => mobNameL(i.name) + " | " + tn(i.sets, "{n} set") + " | " + (i.mode === "time" ? tn(i.sec, "{n} sn") : tn(i.reps, "{n} tekrar")) + (i.sides === 2 ? " | " + t("iki taraf") : "")).join("\n")).join("\n\n") }; },
+    return { i: "list", ad: t("Rutinlerim"), alt: tn(r.length, "{n} rutin|yz") + ", " + tn(r.reduce((a, x) => a + x.items.length, 0), "{n} hareket"), text: r.map(x => "# " + x.name + "\n" + x.items.map(i => mobNameL(i.name) + " | " + tn(i.sets, "{n} set") + " | " + (i.mode === "time" ? t("{n} sn", { n: String(i.sec) }) : tn(i.reps, "{n} tekrar")) + (i.sides === 2 ? " | " + t("iki taraf") : "")).join("\n")).join("\n\n") }; },
   mob() { const l = mobRegionLast(), a = MOB_REGIONS.filter(([k]) => l[k] != null).map(([k]) => mobRegionL(k) + ": " + mobAgoText(l[k]));
     return { i: "cal", ad: t("Son çalışmalarım"), alt: t("Bölgeler ve günler"), text: a.join("\n") }; }
 };
@@ -188,7 +188,7 @@ function yzHasSets(h) { const l = Array.isArray(h) && h[h.length - 1]; return is
 function yzExSheet() {
   const form = yz.q === "form", n = form ? libAllNames().filter(x => libSectionOf(x) !== "cardio").length : Object.values(state.exerciseHistory || {}).filter(yzHasSets).length, head = yzHead(t("Hangi hareket?"), t("Soru: {s}", { s: yzQ().ad }), `yzOpen('${yz.tab}')`);
   if (!n) { yzSheet(head + `<div class="flex flex-col items-center text-center px-5 pt-6 pb-8"><span class="yz-ic">${svgI("chart", 24)}</span><b class="text-[17px] mt-4">${t("Henüz antrenman kaydın yok")}</b><p class="text-[14px] t-muted leading-snug mt-1.5">${t("Bir hareketi en az 4 antrenmanda kaydedince, takılıp takılmadığı burada görünür.")}</p></div>`, yzBtns("", "", t("Antrenmana git"), "closeModal('yzModal'); switchTab('gym')", "dumbbell")); return; }
-  yzSheet(head + `<label class="yz-find">${svgI("search", 18)}<input type="text" id="yzFind" data-kb-search enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="${esc(yz.find)}" oninput="yz.find=this.value; $('yzExs').innerHTML=yzExList2()" class="t-search flex-1 min-w-0 min-h-[44px]" placeholder="${tn(n, "{n} hareket içinde ara")}" aria-label="${t("Hareket ara")}"></label><div id="yzExs" class="space-y-2 pt-2">${yzExList2()}</div>`,
+  yzSheet(head + `<label class="yz-find">${svgI("search", 18)}<input type="text" id="yzFind" data-kb-search enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="${esc(yz.find)}" oninput="yz.find=this.value; $('yzExs').innerHTML=yzExList2()" class="t-search flex-1 min-w-0 min-h-[44px]" placeholder="${t("{n} hareket içinde ara", { n: String(n) })}" aria-label="${t("Hareket ara")}"></label><div id="yzExs" class="space-y-2 pt-2">${yzExList2()}</div>`,
     `<p class="text-[13px] t-muted px-1 pb-1 leading-snug">${form ? t("Sıradaki antrenmanının hareketleri. Başkasını arayabilirsin.") : t("En iyi seti 4 antrenmandır artmayanlar üstte görünür.")}</p>`);
 }
 function yzExGo(n) {

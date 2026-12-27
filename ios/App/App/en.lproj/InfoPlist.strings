@@ -1,5 +1,5 @@
-"NSCameraUsageDescription" = "The camera is used to scan food barcodes and nutrition labels. Photos are not saved or sent.";
+"NSCameraUsageDescription" = "Use the camera to scan food barcodes and nutrition labels or take progress photos. AYK+ never sends progress photos anywhere.";
 "NSPhotoLibraryAddUsageDescription" = "Used to save your workout share cards to your photo library.";
-"NSPhotoLibraryUsageDescription" = "Used to pick a photo for your profile or a workout share card. Photos stay on your device.";
+"NSPhotoLibraryUsageDescription" = "Choose photos for your profile, workout share cards or progress tracking. AYK+ never sends progress photos anywhere.";
 "NSHealthShareUsageDescription" = "Used to show today's active energy in Progress. Read only; it is not saved and does not change your calorie target.";
 "NSHealthUpdateUsageDescription" = "The iPhone app does not write to Apple Health. If you turn it on, the Apple Watch app saves your workouts.";

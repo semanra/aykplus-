@@ -144,7 +144,7 @@ function renderRecipe() {
     return `<div class="flex items-center gap-1.5 py-1.5" data-rc-item="${i}">
         <div class="flex-1 min-w-0"><div class="text-[14px] font-semibold truncate">${esc(foodNameL(fd))}</div><div id="rcK${i}" class="text-[12px] n-muted tabular-nums">${Math.round(kcalPerUnit(fd) * num(it.amount))} kcal</div></div>
         <input type="text" inputmode="decimal" data-ghost data-fk="rc-${i}" value="${esc(fmtNum(it.amount))}" oninput="rcAmount(${i}, this.value)" class="n-amt shrink-0" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(fd) }))}" />
-        <span class="text-[12px] n-muted min-w-[40px] max-w-[76px] shrink-0 truncate">${esc(unitL(2, fd.unit))}</span>
+        <span id="rcU${i}" class="text-[12px] n-muted min-w-[40px] max-w-[76px] shrink-0 truncate">${esc(unitL(it.amount, fd.unit))}</span>
         <button onclick="rcRemove(${i})" class="w-11 h-11 shrink-0 rounded-full flex items-center justify-center n-over" aria-label="${esc(t("{ad} çıkar", { ad: foodNameL(fd) }))}">${svgI("x", 18, 2.2)}</button>
       </div>`;
   }).join("") || `<p class="text-[13px] n-dim py-2">${t("Henüz malzeme yok. Aşağıdan ekle.")}</p>`;
@@ -156,6 +156,7 @@ function rcAmount(i, v) {
   it.amount = Math.max(0, num(v, 0));
   const fd = getFoodDB()[it.foodId];
   if (fd && $("rcK" + i)) $("rcK" + i).textContent = `${Math.round(kcalPerUnit(fd) * it.amount)} kcal`;
+  if (fd && $("rcU" + i)) $("rcU" + i).textContent = unitL(it.amount, fd.unit);
   updateRecipeSummary();
 }
 function rcRemove(i) { rcp.items.splice(i, 1); renderRecipe(); }
@@ -199,7 +200,7 @@ function rcAddIngredient() {
 function saveRecipe() {
   const name = $("rcName").value.trim().slice(0, 50);
   if (!name) { sayAlert(t("Ad eksik"), t("Lütfen tarifin adını yaz.")); return; }
-  if (!rcp.items.length) { sayAlert(t("Malzeme yok"), t("En az bir malzeme ekle.")); return; }
+  if (!rcp.items.some(i => num(i.amount) > 0)) { sayAlert(t("Malzeme yok"), t("En az bir malzeme ekle.")); return; }
   const cooked = num($("rcCooked").value, 0);
   if (!(cooked > 0) || cooked > 30000) { sayAlert(t("Pişmiş ağırlık eksik"), t("Pişmiş toplam ağırlığı gram olarak yaz (tencereyi tartıp boş tencerenin ağırlığını düş).")); return; }
   const rt = recipeTotals();
@@ -611,7 +612,7 @@ function weekCardHtml() {
         <div class="flex justify-between gap-2 text-[14px]"><span class="n-muted">${t("Haftalık hedef")}</span><strong class="tabular-nums">${fmtInt(w.total)} kcal</strong></div>
         <div class="flex justify-between gap-2 text-[14px]"><span class="n-muted">${t("Şu ana kadar alınan")}</span><strong class="tabular-nums">${fmtInt(w.taken)} kcal</strong></div>
         <div class="flex justify-between gap-2 text-[14px]"><span class="n-muted">${t("Kalan")}</span><strong class="tabular-nums ${w.left < 0 ? "n-over" : "n-accent"}">${fmtInt(w.left)} kcal</strong></div>
-        ${w.daysLeft > 0 ? `<p class="text-[12px] n-dim">${tn(w.daysLeft, "Kalan {n} günde (bugün dahil) günde ortalama ~{k} kcal. Geçmiş günlerde öğün tiki yoksa planlanan kalori sayılır.", { k: fmtInt(perDay) })}</p>` : ""}
+        ${w.left < 0 ? `<p class="text-[12px] n-dim">${t("Bu haftanın kalori hedefi {k} kcal aşıldı.", { k: fmtInt(-w.left) })}</p>` : w.daysLeft > 0 ? `<p class="text-[12px] n-dim">${tn(w.daysLeft, "Kalan {n} günde (bugün dahil) günde ortalama ~{k} kcal. Geçmiş günlerde öğün tiki yoksa planlanan kalori sayılır.", { k: fmtInt(perDay) })}</p>` : ""}
       </div>
       <div class="pt-3 n-bt flex items-center justify-between gap-2 text-[14px]" id="weightAvgRow">
         <span class="n-muted">${t("Kilo")}${last ? t(" · son tartı {w}", { w: `<strong class="n-text">${fmtW(last, { body: true })}</strong>` }) : ""}</span>

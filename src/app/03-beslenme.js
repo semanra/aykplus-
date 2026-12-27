@@ -60,7 +60,7 @@ function bodyComp(weight, bf) {
 }
 function fillTargetFromBf(v) {
   $("setTarget").value = fmtNum(num(bodyKgToDisp(v)));   // v53: v kg; kutu gösterim biriminde
-  toast(wTxt(t("Hedef kilo {w} kg olarak dolduruldu, kaydetmeyi unutma", { w: fmtWNum(v, { body: true }) })));
+  applyProfileFields("setTarget");   // kendiliğinden kaydedilir ("Kaydedildi · Geri al")
 }
 function updateBfHint() {
   const bf = validBf($("setBf").value);
@@ -455,7 +455,8 @@ function renderTodayMeals() {
     return;
   }
   const changed = dayChangedIds();
-  const savable = meals.some(m => changed.has(m.id) && !mealHasEst(m));
+  const inMenu = m => curMeals().some(x => x.id === m.id), whole = meals.some(m => String(m.id).startsWith("meal_ym")) || !meals.some(inMenu);
+  const savable = meals.some(m => changed.has(m.id) && !mealHasEst(m) && (whole || inMenu(m) || String(m.id).startsWith("meal_yd")));   // menüden silinmiş öğün kaydedilemez
   let banner = "";
   if (dayCopy() && changed.size) {
     const tg = getTargets().calTarget;
@@ -694,6 +695,10 @@ function saveDayToMenu() {
     mm.items = clone(m.items);
     n++;
   });
+  if (!skipped && !dayChangedIds().size) {   // bugün artık menüyle aynı: ayrı kopya kalırsa menüye sonradan eklenen öğün Bugün'de görünmezdi
+    c.forEach(m => { const mm = menu.find(x => x.id === m.id); if (mm) mm.done = !!m.done; });
+    if (menu.length === c.length) state.dayPlan[dayKind()] = null;
+  }
   renderAll();
   offerUndo(tn(n, "{n} öğün menüye kaydedildi") + (skipped ? tn(skipped, " · dışarıda yenen {n} öğün menüye yazılmadı") : ""));
 }
@@ -713,19 +718,23 @@ function revertDayToMenu() {
 // ---------------------------------------------------------------------------
 // v14 — DIŞARIDA YEDİM (tahmini giriş) ve GÜNÜ DENGELE
 // ---------------------------------------------------------------------------
-let fmIdx = -1;
+let fmIdx = -1, fmKey = "";   // fmKey: formun açıldığı gün ve öğün (gece yarısı açık kalırsa yeni güne yazılmasın)
+function fmKeyOf(m) { return dayKey() + "|" + dayKind() + "|" + m.id; }
 function openFreeMeal(mIdx) {
   const m = dayMeals()[mIdx];
   if (!m) return;
-  fmIdx = mIdx;
+  fmIdx = mIdx; fmKey = fmKeyOf(m);
   $("fmMeal").textContent = m.title;
+  fmFillMeals();
   // v85: öğün seçici (Bugün ekranındaki tek dokunuşluk düğmeden açılınca sıradaki öğün seçili gelir)
-  $("fmMealSel").innerHTML = dayMeals().map((x, i) => `<option value="${i}"${i === mIdx ? " selected" : ""}>${esc((x.time ? x.time + " · " : "") + x.title)}${x.done ? " ✓" : ""}</option>`).join("");
   ["fmName", "fmKcal", "fmP", "fmC", "fmF"].forEach(id => { $(id).value = ""; });
   $("fmReplace").checked = true;
   $("fmBalance").checked = false;
   updateFreeMealHint();
   openModal("freeMealModal");
+}
+function fmFillMeals() {
+  $("fmMealSel").innerHTML = dayMeals().map((x, i) => `<option value="${i}"${i === fmIdx ? " selected" : ""}>${esc((x.time ? x.time + " · " : "") + x.title)}${x.done ? " ✓" : ""}</option>`).join("");
 }
 // v85: Bugün → "Dışarıda yedim" tek dokunuş: sıradaki yenmemiş öğün (hepsi yendiyse sonuncusu)
 function openFreeMealQuick() {
@@ -737,7 +746,7 @@ function openFreeMealQuick() {
 function fmPickMeal(v) {
   const i = parseInt(v, 10), m = dayMeals()[i];
   if (!m) return;
-  fmIdx = i;
+  fmIdx = i; fmKey = fmKeyOf(m);
   $("fmMeal").textContent = m.title;
   updateFreeMealHint();
 }
@@ -757,6 +766,7 @@ function updateFreeMealHint() {
   const tot = `<strong>${fmtInt(pv.total)} kcal</strong>`;
   $("fmHint").innerHTML = pv.over > 0
     ? t("Bu girişle bugün {total} olur; hedefi {over} aşar.", { total: tot, over: `<strong class="n-over">${fmtInt(pv.over)} kcal</strong>` })
+    : pv.over === 0 ? t("Bu girişle bugün {total} olur; tam hedefindesin.", { total: tot })
     : t("Bu girişle bugün {total} olur; hedefin ({target} kcal) altında kalırsın.", { total: tot, target: fmtInt(pv.target) });
   const can = pv.over > tol;
   $("fmBalance").disabled = !can;
@@ -770,10 +780,16 @@ function saveFreeMeal() {
   if (!isFinite(p) || p < 0 || p * 4 > kcal * 1.2) { sayAlert(t("Protein eksik"), t("Lütfen tahmini proteini gram olarak yaz (bilmiyorsan 0 yazabilirsin). Protein, kaloriden fazla olamaz.")); return; }
   const cv = num($("fmC").value, NaN), fv = num($("fmF").value, NaN);
   if ((isFinite(cv) && cv < 0) || (isFinite(fv) && fv < 0)) { sayAlert(t("Değer hatalı"), t("Karb ve yağ negatif olamaz.")); return; }
+  const cur = dayMeals()[fmIdx];
+  if (!cur || fmKeyOf(cur) !== fmKey) {
+    const n = dayMeals().findIndex(x => !x.done);
+    if (!dayMeals().length) { closeModal("freeMealModal"); return; }
+    fmIdx = n >= 0 ? n : dayMeals().length - 1; fmKey = fmKeyOf(dayMeals()[fmIdx]); fmFillMeals(); $("fmMeal").textContent = dayMeals()[fmIdx].title; updateFreeMealHint();
+    sayAlert(t("Gün değişti"), t("Bu pencere açıkken yeni güne geçildi. Öğünü kontrol edip yeniden kaydet.")); return;
+  }
   snapshot();
   const c = ensureDayCopy();
   const m = c[fmIdx];
-  if (!m) return;
   const est = { name: $("fmName").value.trim().slice(0, 50) || t("Dışarıda yemek"), cal: Math.round(kcal), p: round1(p), c: isFinite(cv) ? round1(cv) : 0, f: isFinite(fv) ? round1(fv) : 0 };
   const it = { foodId: "_est", amount: 1, est };
   if ($("fmReplace").checked) m.items = [it]; else m.items.push(it);
@@ -822,7 +838,8 @@ function balanceDay(skipIdx) {
     const eff = effAmount(c.it);
     let ne = eff * k;
     ne = isScalable(c.f) ? Math.round(ne / 5) * 5 : Math.round(ne * 2) / 2;
-    ne = Math.max(ne, isScalable(c.f) ? 5 : 0.5, 0);
+    const min = eff * (1 - BALANCE_MAX_CUT);   // yuvarlama da dörtte birin altına indirmesin
+    ne = Math.max(ne, isScalable(c.f) ? Math.max(5, Math.ceil(min)) : Math.max(0.5, Math.ceil(min * 2) / 2));
     if (ne < eff) c.it.amount = rawFromEff(c.f, ne);
   });
   const parts = [];

@@ -24,7 +24,7 @@ function remSumText(key) {
   const r = remR(key);
   if (!r.on) return REM_ROWS[key].sub ? REM_ROWS[key].sub() : remListText(remSupps(key).map(s => s.name)) || t("Takviye seçilmedi");
   if (REM_SUPP_KEYS.includes(key) && !remSupps(key).length) return t("Takviye seçilmedi");
-  return remDaysText(r.days) + " · " + (key === "water" ? t("günde {n} kez", { n: String(remTimes("water").length) }) : r.at);
+  return remDaysText(r.days) + " · " + (key === "water" ? tn(remTimes("water").length, "günde {n} kez") : r.at);
 }
 function remDayName(i) { return fmtDay(new Date(2026, 0, 5 + i, 12), { weekday: "long" }); }
 function remPanelHtml(key) {

@@ -164,7 +164,12 @@ Object.assign(EN, {
   "Yağsız kütlen: {lean} • Yağ kütlen: {fat}": "Lean body mass: {lean} • Fat mass: {fat}",
   "Kas kütleni koruyarak %{tbf} yağ oranına inersen tahmini kilon: {w}": "If you reach {tbf}% body fat while keeping your muscle, you'd weigh about {w}",
   "Bunu hedef kilom yap": "Use as my goal weight",
-  "Hedef kilo {w} kg olarak dolduruldu, kaydetmeyi unutma": "Goal weight set to {w} kg. Remember to save",
+  "Varsayılan miktar sıfırdan büyük olmalı.": "The default amount must be greater than zero.",
+  "Birim değiştirilemez": "Unit can't be changed", "Bu besin menünde veya bir tarifte kayıtlı; birimi değişirse oradaki miktarlar yanlış olur. Yeni birimle ayrı bir besin olarak ekle.": "This food is used in your plan or in a recipe; changing its unit would make those amounts wrong. Add it as a separate food with the new unit.",
+  "Bu öğün menüde zaten aynı": "This meal is already the same in your plan",
+  "Gün değişti": "It's a new day", "Bu pencere açıkken yeni güne geçildi. Öğünü kontrol edip yeniden kaydet.": "A new day started while this window was open. Check the meal and save again.",
+  "Bu girişle bugün {total} olur; tam hedefindesin.": "This brings today to {total}, exactly on target.",
+  "Bu haftanın kalori hedefi {k} kcal aşıldı.": "You're {k} kcal over this week's target.",
   "Yağ oranı girildiği için kalori hesabı yağsız kütleye göre yapılıyor. Ölçüm değiştikçe (ayda bir gibi) güncelle.": "Because you've entered a body fat percentage, your calories are calculated from lean body mass. Update it as your measurements change (about once a month).",
 
   // --- kiloya göre gramaj bildirimleri

@@ -237,10 +237,10 @@ function readExLevels() {
 function readExModal() {
   return {
     name: $("exName").value.trim(),
-    count: Math.max(1, Math.min(12, Math.round(num($("exSetCount").value, 3)))),
+    count: Math.max(1, Math.min(Math.max(12, exModal.orig ? num(exModal.orig.count) : 0), Math.round(num($("exSetCount").value, 3)))),   // 12'den çok seti olan hareket, adı düzeltilince set kaybetmez
     target: $("exRepRange").value.trim().replace(/-/g, "–") || "8–12",
     kg: Math.max(0, exKgIn($("exStartKg").value, exModal.orig ? exModal.orig.kg : (exModal.prefKg || null), 0)),
-    tcount: Math.max(1, Math.min(12, Math.round(num($("exTimeSetCount").value, 3)))),
+    tcount: Math.max(1, Math.min(Math.max(12, exModal.orig ? num(exModal.orig.tcount) : 0), Math.round(num($("exTimeSetCount").value, 3)))),
     sec: Math.max(5, Math.round(num($("exTimeSec").value, 45))),
     min: Math.max(0, round1(num($("exCardioMin").value, 30))),
     km: $("exCardioKm").value.trim() === "" ? "" : Math.max(0, Math.round(num($("exCardioKm").value, 0) * 100) / 100),
@@ -271,7 +271,7 @@ function applyExExtras(ex, v) {
 function targetInfoFor(kind, v, ex) {
   if (kind === "weight") return `${ex ? Math.max(1, workSets(ex).length) : v.count}x${v.target}`;
   if (kind === "time") return `${ex ? ex.sets.length : v.tcount}x${v.sec} sn`;
-  return `${fmtNumTr(v.min)} dk` + (v.km !== "" && v.km > 0 ? ` • ${fmtNumTr(v.km)} km` : "");
+  return `${fmtNumTr(v.min)} dk` + (v.km !== "" && v.km > 0 ? ` • ${String(round2(v.km)).replace(".", ",")} km` : "");
 }
 
 function buildSets(kind, v) {
@@ -328,7 +328,7 @@ function saveExerciseModal() {
     ex.sets = buildSets(kind, v);
   } else if (kind === "weight") {
     resizeWorkSets(ex, v.count, last => ({ kg: last ? last.kg : v.kg, reps: last ? last.reps : 10, target: v.target, done: false }));
-    ex.sets.forEach(s => { s.target = v.target; if (v.kg !== o.kg && s.tp !== "w" && s.tp !== "d") { s.kg = v.kg; s.vt = Date.now(); } });
+    ex.sets.forEach(s => { s.target = v.target; if (v.kg !== o.kg && s.tp !== "w" && s.tp !== "d") { s.kg = v.kg; s.vt = Date.now(); if (v.kg > 0) delete s.z; else s.z = 1; } });   // z: bilerek 0 yazıldı
   } else if (kind === "time") {
     resize(ex.sets, v.tcount, last => ({ sec: last ? last.sec : v.sec, target: v.sec + " sn", done: false }));
     if (v.sec !== o.sec) ex.sets.forEach(s => { s.sec = v.sec; s.target = v.sec + " sn"; s.vt = Date.now(); });
@@ -340,7 +340,7 @@ function saveExerciseModal() {
   }
   if (kind !== "cardio") ex.rest = v.rest; else delete ex.rest;
   applyExExtras(ex, v);
-  ex.targetInfo = targetInfoFor(kind, v, kind === "cardio" ? null : ex);
+  if (!(kind === "cardio" && kind === o.kind && v.min === o.min && String(v.km) === String(o.km) && ex.targetInfo)) ex.targetInfo = targetInfoFor(kind, v, kind === "cardio" ? null : ex);   // kutularda son yapılan değer var: dokunulmadıysa hedef değişmez
   prRefresh(ex);   // v99
   closeModal("exerciseModal");
   toast(t("Hareket güncellendi"));
@@ -388,7 +388,7 @@ function sessionSummary(sess, bw = bwName(sess.name || "")) {
   const sets = sess.sets || [];
   if (sess.kind === "cardio") {
     const ct = cardioTotals(sets, false);
-    return t("{n} dk", { n: ct.min }) + (ct.km > 0 ? ` • ${fmtNum(ct.km)} km` : "");
+    return t("{n} dk", { n: ct.min }) + (ct.km > 0 ? ` • ${fmtKg(ct.km)} km` : "");
   }
   if (sess.kind === "time") return sets.map(s => t("{n} sn", { n: String(num(s.sec)) })).join(" · ");
   return sets.map(s => `${kgTxt(s.kg, bw)}×${num(s.reps)}`).join(" · ");
@@ -582,7 +582,7 @@ async function deleteWorkoutDay() {
 }
 function uncheckAllSets() {
   dropUndo();   // v96: silinen ✓'li set, sıfırladıktan sonra geri gelmesin
-  activeDay().exercises.forEach(ex => { watchForget(ex.sets); ex.sets.forEach(s => { if (s.done) s.at = Date.now(); s.done = false; s.pr = false; }); });
+  activeDay().exercises.forEach(ex => { watchForget(ex.sets); ex.sets.forEach(s => { if (s.done) s.at = Date.now(); s.done = false; s.pr = false; delete s.e; }); });
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   renderAll();
 }

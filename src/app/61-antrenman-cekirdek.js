@@ -29,6 +29,8 @@ function woSetDone(day, ex, i, done, at) {
   if (!done) delete s.e; else if (s.tp === "f") s.e = 4;   // v96: tükeniş seti
   // v98: günün son seti ne zaman yapıldı (workoutEndTs). Geciken istek saati geriye almaz.
   if (done) { lastAtPrev = { s, at: num(day.lastAt, 0) }; day.lastAt = Math.round(Math.min(Math.max(lastAtPrev.at, num(at, 0) || Date.now()), Date.now())); }
+  else if (day.exercises.some(e => e.sets.some(x => x.done)) && day.exercises.every(e => e.sets.every(x => !x.done || num(x.at, 0) > 0)))   // kalan işaretlerin en sonuncusu (art arda iki yanlış ✓ de geri alınabilir)
+    { day.lastAt = Math.max(...day.exercises.flatMap(e => e.sets.filter(x => x.done).map(x => num(x.at)))); lastAtPrev = null; }
   else if (lastAtPrev && lastAtPrev.s === s) { if (lastAtPrev.at) day.lastAt = lastAtPrev.at; else delete day.lastAt; lastAtPrev = null; }
 }
 
@@ -81,7 +83,8 @@ function woFinish(day, { ts, startedAt, keep, o, rec = day }) {
   const li = pushByTs(state.workoutLogs, {
     id: logId, ts, date: fmtDateStore(ts, true), dayId: day.id, dayName: day.name, sets: tot.sets,
     durationMin: durMin >= 1 && durMin <= MAX_WORKOUT_MIN ? durMin : 0,
-    volume: Math.round(tot.vol), cardioMin: round1(tot.cMin), cardioKm: Math.round(tot.cKm * 100) / 100, prs: tot.prs,
+    volume: isImperial() ? round2(tot.vol) : Math.round(tot.vol),   // lb'de kg'a yuvarlanınca 1.000 lb, 1.001 görünüyordu
+    cardioMin: round1(tot.cMin), cardioKm: Math.round(tot.cKm * 100) / 100, prs: tot.prs,
     summary: `${day.exercises.length} Hareket`
   }, "workoutLogs");   // v36: hiç silinmez (Profil → Yedekleme'de kayıt alanı göstergesi)
   // v57: özet penceresi için rekor hareketleri (her hareketin en iyi rekor seti; kayda yazılmaz)

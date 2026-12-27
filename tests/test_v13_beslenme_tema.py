@@ -236,7 +236,7 @@ try:
     h = pg.inner_text("#nutriHistory")
     check("Bugün" in h and "devam ediyor" in h, "geçmişte bugün (devam ediyor) var")
     d2 = pg.inner_text('[data-history-day="2026-10-02"]')
-    check("2.300" in d2 and "Dinlenme" in d2 and "3,3" in d2 and "3/4" in d2, f"gün özeti doğru: {d2!r}")
+    check("2.300" in d2 and "Dinlenme" in d2 and "3,25" in d2 and "3/4" in d2, f"gün özeti doğru: {d2!r}")
     pg.screenshot(path=SHOTS + "/v13_history.png")
 
     # ---------- Gündüz teması

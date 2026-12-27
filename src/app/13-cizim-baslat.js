@@ -33,6 +33,7 @@ function renderAll() {
   else if (tab === "gym") renderGym();
   else if (tab === "mobility") renderMobility();
   else if (tab === "progress") renderProgress();
+  if (tab !== "progress") ftLeave();   // v102
   if (profileIsOpen()) renderProfile();
   renderBanner();
   syncOnboarding();   // v44: kurulum ekranı kayda göre açılır/kapanır

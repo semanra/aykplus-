@@ -38,7 +38,7 @@ function renderManualNote(bad) {
   let s = t("Geçerli hedef: {k} kcal · protein {p} g · karb {c} g · yağ {f} g", { k: fmtInt(tg.calTarget), p: String(tg.proTarget), c: String(tg.carbTarget), f: String(tg.fatTarget) });
   const sum = tg.proTarget * 4 + tg.carbTarget * 4 + tg.fatTarget * 9;
   if (m.c > 0 && m.f > 0 && Math.abs(sum - tg.calTarget) > tg.calTarget * 0.1) s += " · " + t("Makroların toplamı {n} kcal ediyor; kalori hedefinle uyuşmuyor.", { n: fmtInt(sum) });
-  else if (tg.macroOver > 0) s += " · " + t("Protein ve yağ kalorinin tamamını dolduruyor; karbonhidrata yer kalmadı.");
+  else if (tg.macroOver > 0 && tg.carbTarget === 0) s += " · " + t("Protein ve yağ kalorinin tamamını dolduruyor; karbonhidrata yer kalmadı.");
   if (tg.belowFloor) s += " · " + t("Bu kalori önerilen alt sınırın ({n} kcal) altında; bir uzmanın verdiği hedef değilse dikkat et.", { n: fmtInt(tg.floor) });
   el.textContent = s;
 }

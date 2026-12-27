@@ -12,8 +12,8 @@ const EQUIP_SHORT = { plates: "Plakalı", stack: "Makine", dumbbell: "Dambıl", 
 
 function autoEquip(name) {
   const k = exKey(name);
-  if (/dumbbell|dambıl|\bdb\b/.test(k)) return "dumbbell";
-  if (/pull-?up|chin-?up|barfiks|push-?up|şınav|\bdips?\b|hanging|inverted row|nordic|sissy|back extension|hyperextension/.test(k)) return "bodyweight";
+  if (/dumbbell|damb[ıi]l|\bdb\b/.test(k)) return "dumbbell";
+  if (/pull-?up|chin-?up|barfiks|push-?up|ş[ıi]nav|\bdips?\b|hanging|inverted row|nordic|sissy|back extension|hyperextension/.test(k)) return "bodyweight";
   if (/cable|kablo|pulldown|pushdown|pec deck|leg extension|leg curl|crossover|machine|makine|chest press|abduction|adduction|crunch machine|seated row|face pull|assisted|rope/.test(k)) return "stack";
   return "plates";
 }
@@ -78,6 +78,8 @@ function prevLevel(ex, kg) {
   if (isImperial()) return Math.max(0, dispToKg(num(kgToDisp(kg)) - incDisp(incOf(ex))));
   return Math.max(0, round2(kg - incOf(ex)));
 }
+// Kullanıcının yazdığı kademe listesinin dışında kilo önerilmez
+function levelAtEnd(ex, kg, up) { const l = isObj(ex.levels) && ex.levels.mode === "list" ? levelListOf(ex) : null; return !!l && l.length > 0 && !l.some(v => up ? v > kg + 0.01 : v < kg - 0.01); }
 function nearestLevelBelow(list, kg) {
   const p = list.filter(v => v <= kg + 0.01).pop();
   return p != null ? p : list[0];
@@ -207,6 +209,7 @@ function setGymView(v) {
 function startWorkout() {
   state.gymActive = true;
   state.gymView = "today";
+  { const i = state.workoutDays.indexOf(workoutDay()); if (workoutInProgress() && i >= 0) state.activeWorkoutDayIdx = i; }   // Programım'da başka gün seçilmişse de süren antrenman açılır
   // v98: başlatılıp hiç set yapılmadan bırakılmış eski antrenmanın saati kalmasın (süre "26:10:00" görünüyordu)
   if (!state.workoutStartedAt || (!workoutInProgress() && Date.now() - state.workoutStartedAt > MAX_WORKOUT_MIN * 60000)) state.workoutStartedAt = Date.now();
   window.scrollTo(0, 0);
@@ -225,13 +228,13 @@ function estimateMinutes(day) {
   let sec = 0;
   day.exercises.forEach(ex => {
     if (ex.kind === "cardio") ex.sets.forEach(r => { sec += num(r.min) * 60; });
-    else ex.sets.forEach(s => { const r = num(ex.rest ?? state.settings.restSec, 90); sec += isWarmSet(s) ? 30 + Math.min(r, 60) : 40 + r; });
+    else ex.sets.forEach(s => { const r = num(ex.rest ?? state.settings.restSec, 90); sec += isWarmSet(s) ? 30 + Math.min(r, 60) : (ex.kind === "time" ? num(s.sec, 40) : 40) + r; });
   });
   return Math.max(5, Math.round(sec / 60 / 5) * 5);
 }
 
 function gymTodayHtml() {
-  const day = activeDay();
+  const day = workoutInProgress() ? workoutDay() : activeDay();
   const nIdx = nextDayIdx();
   const ws = weekStart();
   const tKey = todayStr();
@@ -309,13 +312,13 @@ function setRowHtml(ex, exIdx, s, i, ptr, prev) {
   const isNext = ptr && ptr.e === exIdx && ptr.s === i;
   const swipe = html => swipeRowHtml(ex, exIdx, i, html);   // v96: sola kaydırınca Sil
   const rowCls = s.done ? "bg-[var(--t-panel)]" : isNext ? "bg-[var(--t-elev0)] ring-[1.5px] ring-[var(--t-acc-text)] ring-inset" : "";
-  const check = `<button onclick="toggleSetDone(${exIdx}, ${i})" aria-label="${t("Seti tamamla")}" class="w-11 h-11 rounded-xl flex items-center justify-center ${s.done ? "bg-[var(--t-acc)] text-[var(--t-on-acc)]" : "border-[1.5px] border-[var(--t-faint)] t-muted"}">${svgI("check", 22, 2.6)}</button>`;
+  const check = `<button onclick="toggleSetDone(${exIdx}, ${i})" aria-pressed="${!!s.done}" aria-label="${t("Seti tamamla")}" class="w-11 h-11 rounded-xl flex items-center justify-center ${s.done ? "bg-[var(--t-acc)] text-[var(--t-on-acc)]" : "border-[1.5px] border-[var(--t-faint)] t-muted"}">${svgI("check", 22, 2.6)}</button>`;
   if (ex.kind === "cardio") {
     return swipe(`<div class="sw-row rounded-2xl p-2.5 space-y-2 ${rowCls}">
       <div class="flex items-center justify-between"><span class="text-xs font-bold t-muted">${ex.sets.length > 1 ? t("{n}. BÖLÜM", { n: i + 1 }) : t("KARDİYO")}</span>${check}</div>
       <div class="grid grid-cols-3 gap-2">
         <label class="block"><span class="block text-[12px] t-muted mb-1">${t("Süre (dk)")}</span><input type="text" inputmode="decimal" data-ghost data-fk="c-${exIdx}-${i}-min" value="${esc(s.min === "" ? "" : fmtNum(num(s.min)))}" onchange="updateSetData(${exIdx}, ${i}, 'min', this.value)" class="t-input w-full" /></label>
-        <label class="block"><span class="block text-[12px] t-muted mb-1">${t("Mesafe (km)")}</span><input type="text" inputmode="decimal" placeholder="—" data-fk="c-${exIdx}-${i}-km" value="${esc(s.km === "" || s.km == null ? "" : fmtNum(num(s.km)))}" onchange="updateSetData(${exIdx}, ${i}, 'km', this.value)" class="t-input w-full" /></label>
+        <label class="block"><span class="block text-[12px] t-muted mb-1">${t("Mesafe (km)")}</span><input type="text" inputmode="decimal" placeholder="—" data-fk="c-${exIdx}-${i}-km" value="${esc(s.km === "" || s.km == null ? "" : fmtKg(num(s.km)))}" onchange="updateSetData(${exIdx}, ${i}, 'km', this.value)" class="t-input w-full" /></label>
         <label class="block"><span class="block text-[12px] t-muted mb-1">${t("Eğim/Seviye")}</span><input type="text" placeholder="—" data-fk="c-${exIdx}-${i}-lvl" value="${esc(s.lvl || "")}" onchange="updateSetData(${exIdx}, ${i}, 'lvl', this.value)" class="t-input w-full" /></label>
       </div>
     </div>`);
@@ -323,7 +326,7 @@ function setRowHtml(ex, exIdx, s, i, ptr, prev) {
   if (ex.kind === "time") {
     return swipe(`<div class="sw-row grid items-center gap-2 h-14 px-1 rounded-2xl ${rowCls}" style="grid-template-columns: 40px minmax(0,1fr) 84px 44px">
       <span class="t-display text-[22px] text-center ${s.done || isNext ? "text-[var(--t-text)]" : "t-dim"}">${i + 1}</span>
-      <span class="flex items-center gap-1.5"><input type="text" inputmode="numeric" data-ghost data-fk="t-${exIdx}-${i}" value="${num(s.sec)}" onchange="updateSetData(${exIdx}, ${i}, 'sec', this.value)" class="t-input w-20" /><span class="text-xs t-muted">${t("sn")}</span></span>
+      <span class="flex items-center gap-1.5"><input type="text" inputmode="numeric" data-ghost data-fk="t-${exIdx}-${i}" aria-label="${esc(t("Set {n}", { n: String(i + 1) }) + ", " + t("sn"))}" value="${num(s.sec)}" onchange="updateSetData(${exIdx}, ${i}, 'sec', this.value)" class="t-input w-20" /><span class="text-xs t-muted">${t("sn")}</span></span>
       <button onclick="startSetTimer(${exIdx}, ${i})" class="t-btn-ghost h-11 rounded-xl text-[13px] flex items-center justify-center gap-1">${svgI("play", 14)}${t("Başlat")}</button>
       ${check}
     </div>`);
@@ -408,7 +411,7 @@ function exRightText(ex) {
   if (ex.kind === "cardio") {
     const ct = cardioTotals(ex.sets, false);
     const pace = paceText(ct.min, ct.km);
-    return `${t("Toplam {n} dk", { n: ct.min })}${ct.km > 0 ? " · " + fmtNum(ct.km) + " km" : ""}${pace ? " · " + pace : ""}`;
+    return `${t("Toplam {n} dk", { n: ct.min })}${ct.km > 0 ? " · " + fmtKg(ct.km) + " km" : ""}${pace ? " · " + pace : ""}`;
   }
   if (ex.kind === "time") return `${t("Toplam {n} sn", { n: String(ex.sets.reduce((a, s) => a + num(s.sec), 0)) })}${ex.rest ? " · " + t("dinlenme {n} sn", { n: String(ex.rest) }) : ""}`;
   let vol = 0, best = 0;
@@ -606,7 +609,7 @@ function gymHistoryHtml() {
       <div class="flex-1 min-w-0">
         <div class="text-xs t-muted">${esc(l.ts ? fmtDate(l.ts, true) : l.date)}</div>
         <div class="text-[15px] font-semibold truncate">${esc(l.dayName)}</div>
-        <div class="text-xs t-muted mt-0.5">${tn(num(l.sets), "{n} set")} · ${isImperial() ? Math.round(wRaw(num(l.volume))).toLocaleString(locale()) : num(l.volume).toLocaleString(locale())} ${wUnit()}${num(l.durationMin) ? " · " + fmtMinutes(num(l.durationMin)) : ""}${num(l.cardioMin) ? " · " + t("{n} dk kardiyo", { n: num(l.cardioMin) }) : ""}${num(l.prs) ? ` · <span class="text-[var(--t-warn-mid)]">${tn(num(l.prs), "{n} rekor")}</span>` : ""}</div>
+        <div class="text-xs t-muted mt-0.5">${tn(num(l.sets), "{n} set")} · ${isImperial() ? Math.round(wRaw(num(l.volume))).toLocaleString(locale()) : Math.round(num(l.volume)).toLocaleString(locale())} ${wUnit()}${num(l.durationMin) ? " · " + fmtMinutes(num(l.durationMin)) : ""}${num(l.cardioMin) ? " · " + t("{n} dk kardiyo", { n: num(l.cardioMin) }) : ""}${num(l.prs) ? ` · <span class="text-[var(--t-warn-mid)]">${tn(num(l.prs), "{n} rekor")}</span>` : ""}</div>
       </div>
       <button onclick="openEditLog(${i})" data-edit-log aria-label="${t("Düzelt")}" class="w-11 h-11 rounded-xl flex items-center justify-center t-muted">${svgI("edit", 19)}</button>
       <button onclick="openShareCard(${i})" aria-label="${t("Paylaş")}" class="w-11 h-11 rounded-xl flex items-center justify-center t-muted">${svgI("share", 20)}</button>

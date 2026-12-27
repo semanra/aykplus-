@@ -1,5 +1,5 @@
-"NSCameraUsageDescription" = "Kamera, besin barkodlarını ve besin değeri etiketlerini okumak için kullanılır. Fotoğraflar kaydedilmez, gönderilmez.";
+"NSCameraUsageDescription" = "Kamerayla besin barkodlarını ve besin değeri etiketlerini okutabilir, değişim fotoğrafı çekebilirsin. AYK+ değişim fotoğraflarını hiçbir yere göndermez.";
 "NSPhotoLibraryAddUsageDescription" = "Antrenman paylaşım kartlarını fotoğraflarına kaydetmek için kullanılır.";
-"NSPhotoLibraryUsageDescription" = "Profil fotoğrafı veya antrenman paylaşım kartı için fotoğraf seçmeye kullanılır. Fotoğraflar telefonunda kalır.";
+"NSPhotoLibraryUsageDescription" = "Profilin, antrenman paylaşım kartların ve değişimini takip etmek için fotoğraf seçebilirsin. AYK+ değişim fotoğraflarını hiçbir yere göndermez.";
 "NSHealthShareUsageDescription" = "Bugünkü aktif enerjini İlerleme'de göstermek için kullanılır. Yalnız okunur, kaydedilmez, kalori hedefini değiştirmez.";
 "NSHealthUpdateUsageDescription" = "iPhone uygulaması Apple Sağlık'a bir şey yazmaz. Antrenmanlarını, sen açarsan, Apple Watch uygulaması yazar.";

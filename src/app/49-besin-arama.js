@@ -16,7 +16,8 @@ function foodQuickIds(limit = 12) {
 }
 function foodQuickAmt(id, f) {
   const last = state.foodAmts && Object.prototype.hasOwnProperty.call(state.foodAmts, id) ? num(state.foodAmts[id], 0) : 0;
-  return last > 0 ? round1(last) : round1(num(f.def, 1));
+  const def = round1(num(f.def, 1));
+  return last > 0 ? round1(last) : def > 0 ? def : isScalable(f) ? 100 : 1;
 }
 function foodSearchMode() {
   const v = $("nvFoods");

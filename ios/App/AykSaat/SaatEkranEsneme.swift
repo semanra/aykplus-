@@ -1,3 +1,4 @@
+import Accessibility
 import SwiftUI
 
 // Esneme ekranları (görsel 8, kullanıcı 25 Aralık'ta onayladı): antrenmanla aynı düzen, elektrik mor. Kurallar SaatEsneme.swift'te.

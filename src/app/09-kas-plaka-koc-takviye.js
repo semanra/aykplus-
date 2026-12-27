@@ -63,15 +63,15 @@ const MUSCLE_RULES = [
   ["İç Bacak", /adduct|iç bacak|copenhagen/],
   ["Ön Kol", /wrist|bilek|forearm|farmer|ön kol|reverse (barbell |cable |ez-bar )?curl/],
   ["Boyun", /neck|boyun/],
-  ["Karın", /crunch|leg raise|knee raise|plank|ab wheel|rollout|sit-?up|russian twist|pallof|woodchop|deadbug|dead bug|bird-?dog|vacuum|karın|mekik/],
-  ["Kalf", /calf|kalf|baldır/],
+  ["Karın", /crunch|leg raise|knee raise|plank|ab wheel|rollout|sit-?up|russian twist|pallof|woodchop|deadbug|dead bug|bird-?dog|vacuum|kar[ıi]n|mekik/],
+  ["Kalf", /calf|kalf|bald[ıi]r/],
   ["Arka Bacak & Kalça", /leg curl|hamstring|nordic|\brdl\b|romanian|stiff|hip thrust|glute|abduct|pull-?through|kalça|good morning/],
   ["Ön Bacak", /squat|leg press|lunge|leg extension|step-?up|hack|sissy|ön bacak/],
   ["Omuz", /shoulder|military|overhead press|arnold|lateral raise|front raise|rear delt|reverse pec|reverse fly|face pull|upright row|shrug|landmine (shoulder )?press|omuz/],
   ["Triceps", /tricep|overhead.*extension|pushdown|skull|jm press|close-?grip (barbell )?bench|bench dips|dip machine|kickback|diamond|arka kol/],
   ["Biceps", /curl|bicep/],
-  ["Sırt", /pull-?up|chin-?up|pulldown|row|deadlift|rack pull|pullover|hyperextension|back extension|\blat\b|barfiks|sırt/],
-  ["Göğüs", /bench|chest|pec|fly|crossover|push-?up|dip|svend|şınav|göğüs|\bpress\b/]
+  ["Sırt", /pull-?up|chin-?up|pulldown|row|deadlift|rack pull|pullover|hyperextension|back extension|\blat\b|barfiks|s[ıi]rt/],
+  ["Göğüs", /bench|chest|pec|fly|crossover|push-?up|dip|svend|ş[ıi]nav|göğüs|\bpress\b/]
 ];
 
 function autoMuscle(name) {
@@ -88,7 +88,7 @@ function muscleOf(ex) {
 // Varsayılan kilo artış adımı
 function autoInc(name) {
   const k = exKey(name);
-  if (/dumbbell|dambıl|\bdb\b/.test(k)) return 2;
+  if (/dumbbell|damb[ıi]l|\bdb\b/.test(k)) return 2;
   if (/squat|deadlift|leg press|hip thrust|hack|rack pull|calf|glute drive|pendulum|belt squat/.test(k)) return 5;
   return 2.5;
 }
@@ -151,7 +151,7 @@ function overloadSuggestion(ex) {
     };
   }
   if (allHit) {
-    if (curMax > maxKg) return null; // zaten artırılmış
+    if (curMax > maxKg || levelAtEnd(ex, maxKg, true)) return null; // zaten artırılmış ya da makinenin son kademesi
     const next = nextLevel(ex, maxKg);
     return {
       type: "up", ts: last.ts, kg: next, reps: range.lo,
@@ -161,7 +161,7 @@ function overloadSuggestion(ex) {
     };
   }
   if (maxKg > 0 && misses * 2 >= sets.length) {
-    if (curMax < maxKg) return null; // zaten düşürülmüş
+    if (curMax < maxKg || levelAtEnd(ex, maxKg, false)) return null; // zaten düşürülmüş ya da en düşük kademe
     const next = prevLevel(ex, maxKg);
     return {
       type: "down", ts: last.ts, kg: next, reps: range.lo,
@@ -415,7 +415,7 @@ function renderLevelTool() {
     <div class="bg-[var(--w-elev0)] border border-[var(--w-line)] rounded-xl p-3">
       <div class="text-[12px] text-[var(--w-muted)] mb-1.5">${t("Bu kiloya yakın kademeler:")}</div>
       <div class="flex flex-wrap gap-1.5">${chips}</div>
-      ${exact ? "" : `<div class="text-[12px] text-[var(--w-warn-text)] mt-2">${wTxt(t("{kg} kg bu makinede yok; en yakın alt kademe <b>{near} kg</b>.", { kg: fmtKg(W), near: fmtKg(near) }))}</div>`}
+      ${exact ? "" : `<div class="text-[12px] text-[var(--w-warn-text)] mt-2">${wTxt(t(W < near ? "{kg} kg bu makinede yok; en düşük kademe <b>{near} kg</b>." : "{kg} kg bu makinede yok; en yakın alt kademe <b>{near} kg</b>.", { kg: fmtKg(W), near: fmtKg(near) }))}</div>`}
     </div>
     <div>
       <div class="text-[12px] font-bold text-[var(--w-dim)] tracking-wide mb-1.5">${t("ISINMA SETLERİ")}</div>
@@ -443,7 +443,7 @@ function renderPlateTool() {
       html += `<div class="bg-[var(--w-elev0)] border border-[var(--w-line)] rounded-xl p-3">
         <div class="text-[12px] text-[var(--w-muted)] mb-1.5">${wTxt(t("Barın HER İKİ tarafına takılacak plakalar ({n} kg / taraf):", { n: fmtKg(r.perSide) }))}</div>
         <div class="flex flex-wrap gap-1.5">${plateChips(r.list)}</div>
-        ${r.ok ? "" : `<div class="text-[12px] text-[var(--w-warn-text)] mt-2">${wTxt(t("Elindeki plakalarla tam {kg} kg yapılamıyor; en yakın: <b>{n} kg</b>", { kg: fmtKg(W), n: fmtKg(r.achieved) }))}</div>`}
+        ${r.ok ? "" : `<div class="text-[12px] text-[var(--w-warn-text)] mt-2">${wTxt(t("Elindeki plakalarla tam {kg} kg yapılamıyor; altındaki en yakın: <b>{n} kg</b>", { kg: fmtKg(W), n: fmtKg(r.achieved) }))}</div>`}
       </div>`;
     }
   }
@@ -667,6 +667,7 @@ function fmtDuration(ms) {
 }
 function fmtMinutes(min) {
   min = Math.round(min);
+  if (min >= 60 && min % 60 === 0) return t("{h} sa", { h: min / 60 });
   return min >= 60 ? t("{h} sa {m} dk", { h: Math.floor(min / 60), m: min % 60 }) : t("{m} dk", { m: min });
 }
 

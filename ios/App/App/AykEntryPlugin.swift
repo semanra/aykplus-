@@ -9,6 +9,7 @@ import Capacitor
 //       water = [{ id, at }]: v98, Siri / Kısayollar / Denetim Merkezi'nden eklenen 250 ml'lik sular; ackWater({ ids }) siler
 //       program = dosyanın metni; dosya okunamadıysa veya çok büyükse "!" (JS nazikçe söyler)
 //   openSettings()   iPhone Ayarlar'da AYK+ bildirim sayfasını açar (bildirim izni kapalıyken, kullanıcı dokununca)
+//   setPrivate({ on })   v102: ekranda açık (bulanık olmayan) değişim fotoğrafı var mı; SceneDelegate perdesi buna bakar
 //   "entry" olayı: yeni istek geldi (veri taşımaz, JS take() çağırır)
 // İstek burada saklandığı için uygulama kapalıyken gelen kısayol, sayfa hazır olunca işlenir ve bir kez işlenir.
 @objc(AykEntryPlugin)
@@ -19,18 +20,29 @@ public class AykEntryPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setItems", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ackWater", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setPrivate", returnType: CAPPluginReturnPromise)
     ]
 
     // Yalnız ana iş parçacığında okunur ve yazılır.
     private static var pendingType: String?
     private static var pendingProgram: String?
     private static weak var live: AykEntryPlugin?
+    static var photosVisible = false
     private static let known: Set<String> = ["workout", "food", "water"]
     private static let tabs: Set<String> = ["nutrition", "gym", "finish"]   // v98: widget / kilit ekranı kartı (aykplus://gym)
 
+    @objc func setPrivate(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            AykEntryPlugin.photosVisible = on
+            call.resolve()
+        }
+    }
+
     override public func load() {
         AykEntryPlugin.live = self
+        AykEntryPlugin.photosVisible = false   // sayfa yeniden yüklendi
         NotificationCenter.default.addObserver(forName: AykShared.waterAdded, object: nil, queue: .main) { _ in AykEntryPlugin.poke() }
     }
 

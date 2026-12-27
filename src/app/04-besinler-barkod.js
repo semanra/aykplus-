@@ -254,7 +254,7 @@ function foodRowHtml(id, f, tIdx) {   // v65: renderFoodList'ten ayrıldı (grup
           <button onclick="foodStep(-1)" class="w-12 h-12 rounded-full n-card flex items-center justify-center" aria-label="${esc(t("Azalt"))}">${svgI("minus", 20, 2.4)}</button>
           <div class="flex items-baseline justify-center gap-1 min-w-0">
             <input id="foodAmt" data-ghost data-kb-with="foodAddBtn" type="text" inputmode="decimal" data-fk="food-amt" value="${esc(fmtNum(foodUI.amt))}" oninput="foodAmtInput(this.value)" class="n-amt big t-display" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(f) }))}" />
-            <span class="text-[14px] font-semibold n-muted">${esc(unitL(2, f.unit))}</span>
+            <span id="foodAmtU" class="text-[14px] font-semibold n-muted">${esc(unitL(foodUI.amt, f.unit))}</span>
           </div>
           <button onclick="foodStep(1)" class="w-12 h-12 rounded-full n-card flex items-center justify-center" aria-label="${esc(t("Artır"))}">${svgI("plus", 20, 2.4)}</button>
         </div>
@@ -296,6 +296,7 @@ function updateFoodSelUI() {
     $("foodAddBtn").disabled = tIdx < 0 || !(s.a > 0);
     document.querySelectorAll("#foodSelCard [data-preset]").forEach(b => b.classList.toggle("on", num(b.dataset.preset) === round1(s.a)));
     const f = getFoodDB()[foodUI.sel];
+    if ($("foodAmtU")) $("foodAmtU").textContent = unitL(s.a, f.unit);
     const u = naturalUnit(f);
     if (u && $("foodUnitCount")) $("foodUnitCount").textContent = `${fmtNum(round1(s.a / u.g))} × ${u.label}`;
     const mi = microOf(f, s.a);
@@ -408,6 +409,8 @@ function addSelectedFood() {
 function addToMenuById(mealId, foodId, amount) {
   const mi = curMeals().findIndex(m => m.id === mealId);
   if (mi < 0) { toast(t("Bu öğün menüde bulunamadı"), "error"); return; }
+  const dm = dayMeals().find(m => m.id === mealId);
+  if (!dayCopy() || dm && itemsSig(dm.items) === itemsSig(curMeals()[mi].items)) { toast(t("Bu öğün menüde zaten aynı")); return; }   // "Menüye de kaydet" bir kez yapıldıysa ikinci kez eklenmez
   quickAdd(mi, foodId, amount, curMeals());
   toast(t("Menüdeki \"{m}\" öğününe de eklendi", { m: curMeals()[mi].title }));
 }
@@ -440,7 +443,7 @@ function renderNutriHistory() {
     const over = tg > 0 && kc > tg;
     const bits = [];
     if (r.eatenP != null) bits.push(`${t("Protein")} <strong>${fmtInt(r.eatenP)}</strong>${r.proTarget ? " / " + fmtInt(r.proTarget) : ""} g`);
-    if (r.water != null) bits.push(`${t("Su")} <strong>${fmtNum(num(r.water))}</strong> L`);
+    if (r.water != null) bits.push(`${t("Su")} <strong>${fmtKg(num(r.water))}</strong> L`);
     if (r.mealsTotal) bits.push(`${t("Öğün")} <strong>${num(r.mealsDone)}/${num(r.mealsTotal)}</strong>`);
     if (r.supps != null) bits.push(`${t("Takviye")} <strong>${num(r.supps)}</strong>`);
     return `<div class="n-card rounded-[20px] p-4 space-y-2.5" data-history-day="${esc(r.key)}">
@@ -726,8 +729,8 @@ function setGainPace(p) {
   renderAll();
 }
 function adjustWeight(d) {
-  if (isImperial()) state.weight = Math.max(30, bodyDispToKg(round1(num(bodyKgToDisp(state.weight)) + d)));   // v53: ±0,1 lb
-  else state.weight = Math.max(30, round1(state.weight + d));
+  if (isImperial()) state.weight = Math.max(30, Math.min(300, bodyDispToKg(round1(num(bodyKgToDisp(state.weight)) + d))));   // v53: ±0,1 lb
+  else state.weight = Math.max(30, Math.min(300, round1(state.weight + d)));
   renderAll();
 }
 
@@ -844,6 +847,12 @@ function openLabelForm(code, name) {
   $("cfName").value = name || "";
   ["cfK", "cfP", "cfC", "cfF"].forEach(id => { $(id).value = ""; });
 }
+// Kullanıcı birimi değiştirince dokunulmamış hazır miktar da yeni birime geçer (100 adet hazır gelmesin); porsiyonun gramı boş bırakılır, uydurulmaz
+function cfUnitPicked() {
+  const m = $("cfUnit").value, v = $("cfDef").value.trim(), std = cfKind === "drink" ? "250" : "100";
+  if (["", "1", "100", "250"].includes(v)) $("cfDef").value = m === "1adet" ? "1" : m === "serv" ? "" : std;
+  cfUnitChanged();
+}
 function cfUnitChanged() {
   const m = $("cfUnit").value;
   const dr = cfKind === "drink";   // v66
@@ -853,18 +862,22 @@ async function saveCustomFood() {
   const name = $("cfName").value.trim();
   if (!name) { sayAlert(t("Ad eksik"), t("Lütfen besin adını gir.")); return; }
   const unitMode = $("cfUnit").value;
-  const def = num($("cfDef").value, 100) || 100;
+  const def = num($("cfDef").value, NaN);
   const p = num($("cfP").value), c = num($("cfC").value), f = num($("cfF").value);
   const kRaw = $("cfK").value.trim();
   const k = kRaw === "" ? null : num(kRaw, NaN);
   if ([p, c, f].some(x => x < 0) || (k != null && !(k >= 0))) { sayAlert(t("Değer hatalı"), t("Değerler negatif olamaz; kaloriyi rakamla yaz.")); return; }
   if (unitMode === "serv" && !(def > 0 && def <= 2000)) { sayAlert(t("Porsiyon eksik"), t("Lütfen 1 porsiyonun kaç gram olduğunu yaz (etikette yazar, örn: 30).")); return; }
+  if (!(def > 0 && def <= 5000)) { sayAlert(t("Değer hatalı"), t("Varsayılan miktar sıfırdan büyük olmalı.")); return; }
+  // Öğünlerde "100 g" yazan besin adede çevrilirse "100 adet" olurdu
+  { const old = cfEditId && state.customFoods[cfEditId];
+    if (old && (old.unit === "adet") !== (unitMode === "1adet") && (customFoodUses(cfEditId) > 0 || Object.values(state.customFoods).some(x => x.recipe && x.recipe.items.some(i => i.foodId === cfEditId)))) { sayAlert(t("Birim değiştirilemez"), t("Bu besin menünde veya bir tarifte kayıtlı; birimi değişirse oradaki miktarlar yanlış olur. Yeni birimle ayrı bir besin olarak ekle.")); return; } }
   // v21: etiket tutarlılık kontrolü (100 g / 1 porsiyon; adet modunda yalnızca kalori sağlaması)
   const lc = labelCheck(k, p, c, f, unitMode === "1adet" ? 0 : unitMode === "serv" ? def : 100);
   if (lc.length && !(await askConfirm(t("Değerler tutarsız görünüyor"), lc.join(" ") + " " + t("Etiketle karşılaştır; doğruysa yine de kaydedebilirsin."), t("Yine de kaydet")))) return;
   const editing = cfEditId && state.customFoods[cfEditId];
   const prev = editing ? state.customFoods[cfEditId] : null;
-  const barcode = prev && prev.barcode ? prev.barcode : cfPendingBarcode;
+  const barcode = prev ? prev.barcode : cfPendingBarcode;   // düzenlenen besine, yarıda bırakılmış taramanın barkodu yazılmaz
   const id = editing ? cfEditId : barcode ? "custom_bc_" + barcode : "custom_" + Date.now();
   cfEditId = null;
   cfPendingBarcode = null;
@@ -877,6 +890,7 @@ async function saveCustomFood() {
   if (k != null) food.kcal = k / base;
   if (barcode) food.barcode = barcode;
   if (cfKind === "drink") food.drink = true;   // v66
+  if (prev && (prev.unit === "adet") !== (food.unit === "adet") && state.foodAmts) delete state.foodAmts[id];   // son miktar eski birimdeydi
   state.customFoods[id] = food;
   invalidateFoodDB();
   closeModal("customFoodModal");

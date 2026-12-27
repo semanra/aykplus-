@@ -484,6 +484,8 @@ function normalizeStateInner(raw) {
   if (s.restMeals.length) delete s.restMealsEmptyOk;
   else if (s.restMealsEmptyOk !== true) { delete s.restMealsEmptyOk; s.restMeals = clone(s.meals).map(mm => ({ ...mm, id: (mm.id || "meal") + "_rest", done: false })); }
   s.settings.separatePlans = true;
+  s.settings.photosShow = s.settings.photosShow !== false;   // v102: değişim fotoğrafları (resimler state'te değil)
+  s.settings.photosHideTip = s.settings.photosHideTip === true;
   // v101: yapay zekânın menüsü yerine konunca saklanan önceki menü (gün türü başına en çok 3)
   s.oldMenus = ["train", "rest"].flatMap(k => (Array.isArray(s.oldMenus) ? s.oldMenus : []).filter(x => isObj(x) && x.kind === k && Array.isArray(x.meals)).slice(0, 3))
     .map(x => ({ ts: num(x.ts, 0) > 0 ? num(x.ts) : Date.now(), kind: x.kind, meals: normMealList(x.meals) })).filter(x => x.meals.some(m => m.items.length));

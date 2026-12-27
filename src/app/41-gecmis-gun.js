@@ -48,13 +48,13 @@ function renderPastDay() {
   }).join("") : "";
   const sel = pdUI.sel && db[pdUI.sel];
   if (sel) {
-    const m = calcItemMacros({ foodId: pdUI.sel, amount: pdUI.amt });
+    const m = pdMacros(sel, pdUI.amt);
     $("pdSel").innerHTML = `<div class="n-elev rounded-2xl px-3.5 py-3 space-y-2.5" data-pd-sel>
         <div class="flex items-start justify-between gap-2"><div class="text-[15px] font-bold leading-snug min-w-0 break-words">${esc(foodNameL(sel))}</div>
           <button onclick="pdPickFood()" class="n-btn-ghost h-11 px-3 rounded-full text-[13px] shrink-0">${t("Değiştir")}</button></div>
         <div class="flex items-center gap-2">
           <input id="pdAmt" data-ghost type="text" inputmode="decimal" value="${esc(fmtNum(pdUI.amt))}" oninput="pdAmtInput(this.value)" class="n-amt shrink-0" aria-label="${esc(t("{ad} miktarı", { ad: foodNameL(sel) }))}" />
-          <span class="text-[13px] n-muted">${esc(unitL(2, sel.unit))}</span>
+          <span id="pdAmtU" class="text-[13px] n-muted">${esc(unitL(pdUI.amt, sel.unit))}</span>
           <span id="pdSelK" class="ml-auto text-[14px] font-bold tabular-nums">${fmtInt(m.cal)} kcal · ${Math.round(m.p)} g P</span>
         </div>
         <button onclick="pdAddFood()" class="n-btn w-full h-12 rounded-full text-[15px]">${t("Bu güne ekle")}</button>
@@ -64,6 +64,8 @@ function renderPastDay() {
   }
 }
 
+// Geçmiş güne yazılan miktar olduğu gibi hesaplanır (kiloya göre gramaj yalnız bugünün menüsü içindir)
+function pdMacros(f, a) { return { p: f.p * a, c: f.c * a, f: f.f * a, cal: kcalPerUnit(f) * a }; }
 function pdPickFood() {
   const db = getFoodDB();
   const cats = Object.create(null);
@@ -85,7 +87,9 @@ function pdPickFood() {
 }
 function pdAmtInput(v) {
   pdUI.amt = Math.max(0, num(v, 0));
-  const m = calcItemMacros({ foodId: pdUI.sel, amount: pdUI.amt });
+  const f = getFoodDB()[pdUI.sel]; if (!f) return;
+  const m = pdMacros(f, pdUI.amt);
+  if ($("pdAmtU")) $("pdAmtU").textContent = unitL(pdUI.amt, f.unit);
   if ($("pdSelK")) $("pdSelK").textContent = `${fmtInt(m.cal)} kcal · ${Math.round(m.p)} g P`;
 }
 function pdPush(e) {
@@ -105,7 +109,7 @@ function pdAddFood() {
   if (!f) return;
   const a = num(pdUI.amt, 0);
   if (!(a > 0) || a > 5000) { sayAlert(t("Miktar eksik"), t("Lütfen yediğin miktarı yaz.")); return; }
-  const m = calcItemMacros({ foodId: pdUI.sel, amount: a });
+  const m = pdMacros(f, a);
   pdPush({ n: String(f.name || "").slice(0, 80), id: pdUI.sel, a: round1(a), k: Math.round(m.cal), p: round1(m.p), c: round1(m.c), f: round1(m.f) });
   pdUI.sel = null;
   renderPastDay();

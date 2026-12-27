@@ -83,6 +83,7 @@ function obTargets(dayType) {
   });
   try {
     const tg = getTargets();
+    if (tg.manual) return Object.assign(tg, { floored: false });   // kendi hedefini yazmış: alt sınır uygulanmaz
     tg.floor = d.sex === "female" ? 1400 : 1750;
     tg.floored = tg.tdee + tg.goalDelta < tg.floor;   // güvenli alt sınır hedefi yukarı çekti
     return tg;
@@ -101,7 +102,7 @@ function obCheck(step) {
         if (!(Number.isInteger(f) && f >= 0 && i >= 0 && i < 12)) return t("Boyda ft tam sayı, in 0 ile 11 arasında olmalı."); }
       if (!(v.height >= 120 && v.height <= 230)) return t("Boy {a} ile {b} arasında olmalı.", { a: fmtHeight(48 * IN_CM), b: fmtHeight(90 * IN_CM) });   // 4'0" = 121,9 cm, 7'6" = 228,6 cm
       if (isNaN(v.weight)) return t("Kilonu yaz.");
-      if (!(v.weight >= 30 && v.weight <= 300)) return t("Kilo {a} ile {b} arasında olmalı.", { a: fmtW(30, { body: true }), b: fmtW(300, { body: true }) });
+      if (!(v.weight >= 30 && v.weight <= 300)) return t("Kilo {a} ile {b} arasında olmalı.", { a: fmtWMin(30), b: fmtWMax(300) });
       return "";
     }
     if (isNaN(v.height)) return t("Boyunu santimetre olarak yaz.");
@@ -112,12 +113,12 @@ function obCheck(step) {
   if (step === 3 && imp) {   // v53: aynı kurallar, lb ile
     const bw = x => fmtW(x, { body: true }), wTyped = fmtNum(round1(num(d.weight))) + " lb";   // şu anki kilo yazıldığı gibi
     if (!d.goal) return t("Bir hedef seç.");
-    if (d.goal === "keep" && v.weight > 250) return t('Hedef kilo en çok {max} olabilir. Bu kilo için "Kilo vermek" hedefini seç.', { max: bw(250) });
+    if (d.goal === "keep" && v.weight > 250) return t('Hedef kilo en çok {max} olabilir. Bu kilo için "Kilo vermek" hedefini seç.', { max: fmtWMax(250) });
     if (d.goal === "lose" || d.goal === "gain") {
       if (isNaN(v.target)) return t("Hedef kilonu yaz.");
-      if (!(v.target >= 30 && v.target <= 250)) return t("Hedef kilo {a} ile {b} arasında olmalı.", { a: bw(30), b: bw(250) });
+      if (!(v.target >= 30 && v.target <= 250)) return t("Hedef kilo {a} ile {b} arasında olmalı.", { a: fmtWMin(30), b: fmtWMax(250) });
       if (d.goal === "lose" && !(v.target >= 30 && v.target < v.weight)) return t("Kilo vermek için hedef kilo şu anki kilondan ({w}) az olmalı.", { w: wTyped });
-      if (d.goal === "gain" && !(v.target > v.weight && v.target <= 250)) return t("Kilo almak için hedef kilo şu anki kilondan ({w}) fazla olmalı (en çok {max}).", { w: wTyped, max: bw(250) });
+      if (d.goal === "gain" && !(v.target > v.weight && v.target <= 250)) return t("Kilo almak için hedef kilo şu anki kilondan ({w}) fazla olmalı (en çok {max}).", { w: wTyped, max: fmtWMax(250) });
     }
   }
   else if (step === 3) {
@@ -171,8 +172,8 @@ function obPickUnits(u) {   // v53: yazılmış kilo / boy / hedef yeni birime �
   if (!isNaN(v.weight)) d.weight = fmtNum(bodyKgToDisp(v.weight));
   if (!isNaN(v.target)) d.target = fmtNum(bodyKgToDisp(v.target));
   if (!isNaN(v.height)) {
-    if (u === "imperial") { const [f, i] = cmToFtIn(v.height); d.heightFt = String(f); d.heightIn = String(i); }
-    else d.height = String(Math.round(v.height));
+    if (u === "imperial") { const [f, i] = cmToFtIn(v.height); d.heightWas = [Math.round(v.height), f, i]; d.heightFt = String(f); d.heightIn = String(i); }
+    else { const h = d.heightWas; d.height = String(h && num(d.heightFt) === h[1] && num(d.heightIn) === h[2] ? h[0] : Math.round(v.height)); }   // dokunulmadıysa 174 cm, 175 olmaz
   }
   obSetErr("");
   obRender(true);
@@ -408,6 +409,11 @@ function obSkipNow() {
     if (okA) st.age = Math.round(v.age);
     if (okH) st.height = obHeightCm(v);
     if (okW) { obWriteWeight(v.weight, true); st.targetWeight = Math.min(250, v.weight); }
+    if (okW && d.goal && !obCheck(3)) {   // seçilmiş ve geçerli hedef de boşa gitmez
+      st.goal = d.goal; if (d.goal !== "keep") st.targetWeight = v.target;
+      if (d.goal === "gain") st.gainPace = d.pace;
+      state.deficit = d.goal === "lose" ? OB_LOSE_PACE[d.pace] : 0;
+    }
     if (d.act) st.activity = d.act;
     st.setupSkipped = true;
     st.setupMiss = [["sex", d.sex], ["age", okA], ["height", okH], ["weight", okW]].filter(x => !x[1]).map(x => x[0]);

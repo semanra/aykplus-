@@ -177,7 +177,7 @@ function icloudRefresh() {
 }
 async function icloudNow(opts = {}) {
   const r = await icloudSync(true, opts);
-  if (r === "written") toast(t("iCloud'a yedeklendi"));
+  if (r === "written") { const m = icloudMeta(); toast(num(m.up, 0) >= num(m.at, 0) ? t("iCloud'a yedeklendi") : t("Yedek hazır, iCloud'a yükleniyor")); }
   else if (r === "conflict") toast(t("iCloud'da başka bir yedek var; önce karar ver."), "error");
   else if (r === "skip") toast(t("Şu an yedeklenemiyor."), "error");
   else if (r !== "same") toast(r === "full" ? t("iCloud dolu; yedek alınamadı.") : r === "unavailable" ? t("iCloud Drive kapalı; yedek alınamadı.") : t("iCloud yedeği alınamadı."), "error");

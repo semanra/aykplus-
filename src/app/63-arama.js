@@ -26,7 +26,7 @@ function araFlash(el) {
 function araTo(el) {   // kutuyu başlığın hemen altına getirir
   requestAnimationFrame(() => { if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - document.querySelector(".sticky-bar").getBoundingClientRect().height - 12)); });
 }
-function araSet(el) { const i = pfRows().indexOf(el && el.closest("[data-pf-row]")); openProfile(); if (i >= 0) pfGo(i); }
+function araSet(el) { openProfile(); const i = pfRows().indexOf(el && el.closest("[data-pf-row]")); if (i >= 0) pfGo(i); }
 function araRem(key) { openProfile(); pfOpen("rem"); araFlash(document.querySelector(`#remBox [data-rem="${key}"]`)); }
 function araPlate() {
   const day = workoutDay(), ok = day ? day.exercises.map((e, i) => [e, i]).filter(([e]) => e.kind === "weight" && equipOf(e) !== "bodyweight") : [];
@@ -70,6 +70,7 @@ function araFeats() {
     f("mob", "mob", "stretch", t("Esneme rutinleri"), M, "esneme mobilite ısınma esneklik germe yoga bel ağrısı stretching mobility flexibility warm-up", () => switchTab("mobility")),
     f("mnew", "mob", "plus", t("Yeni esneme rutini"), M, "rutin oluştur esneme ekle new routine create stretch", () => { switchTab("mobility"); mobNewRoutine(); }),
     f("weight", "pf", "scale", t("Kilo grafiği ve tartı"), yer(I, t("Kilo")), "kilo tartı tartıldım grafik zayıflama weight weigh-in scale chart", () => araProg("kilo")),
+    f("foto", "pf", "ftCamera", t("Değişim fotoğrafları"), yer(I, t("Kilo")), "vücut resim fotoğraf karşılaştır kamera progress photos pictures compare body camera", ftSearch, !state.settings.photosShow),
     f("strength", "pf", "chart", t("Güç grafikleri"), yer(I, t("Güç")), "güç rekor 1rm maksimum gelişim strength personal record pr", () => araProg("guc")),
     f("measure", "pf", "ruler", t("Ölçü ekle"), yer(I, t("Kilo")), "ölçü bel kalça kol göğüs mezura santim measurements waist hips tape", () => { araProg("kilo"); openMeasureModal(); }),
     f("recap", "pf", "star", t("Aylık ve yıllık özet"), yer(I, t("Genel")), "özet ay yıl rapor istatistik recap monthly yearly summary", () => { araProg("genel"); openRecap(); }),

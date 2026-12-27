@@ -251,6 +251,7 @@ function profileUnitUI() {
   });
 }
 function renderProfile() {
+  $("setPhotosShow").checked = state.settings.photosShow;   // v102
   pfApplyView();   // v59
   remRender();   // v97
   renderProfileSummary();
@@ -267,18 +268,18 @@ function renderProfile() {
   const wl = state.weightLogs.filter(l => num(l.weight) > 0);
   const lastW = wl[wl.length - 1], firstW = wl[0];
   const tW = num(state.settings.targetWeight, 0);
-  const left = round1(num(state.weight) - tW);
+  const left = round1(num(bodyKgToDisp(num(state.weight))) - num(bodyKgToDisp(tW)));
   let wh = "";
   if (wl.length) {
-    const d = round1(num(lastW.weight) - num(firstW.weight));
+    const d = round1(num(bodyKgToDisp(num(lastW.weight))) - num(bodyKgToDisp(num(firstW.weight))));   // gösterim biriminde: 0,1 lb kaybolmasın
     wh += `<div class="grid grid-cols-3 gap-2">
       <div class="bg-[var(--t-elev)] rounded-2xl px-3 py-2.5"><div class="text-[12px] t-muted">${t("Son tartı")}</div><div class="t-display text-[22px]">${fmtWNum(num(lastW.weight), { body: true })}<span class="t-dim text-sm"> ${wUnit()}</span></div><div class="text-[12px] t-dim">${esc(lastW.ts ? fmtDate(lastW.ts) : logDateLabel(lastW.date || ""))}</div></div>
-      <div class="bg-[var(--t-elev)] rounded-2xl px-3 py-2.5"><div class="text-[12px] t-muted">${t("Değişim")}</div><div class="t-display text-[22px] ${d < 0 ? "t-accent" : ""}">${d > 0 ? "+" : ""}${fmtWNum(d, { body: true })}<span class="t-dim text-sm"> ${wUnit()}</span></div><div class="text-[12px] t-dim">${tn(wl.length, "{n} kayıt")}</div></div>
-      <div class="bg-[var(--t-elev)] rounded-2xl px-3 py-2.5"><div class="text-[12px] t-muted">${t("Hedefe")}</div><div class="t-display text-[22px]">${tW ? fmtWNum(Math.abs(left), { body: true }) : "—"}<span class="t-dim text-sm"> ${wUnit()}</span></div><div class="text-[12px] t-dim">${!tW ? t("hedef yok") : left > 0 ? t("verilecek") : left < 0 ? t("alınacak") : t("hedeftesin")}</div></div>
+      <div class="bg-[var(--t-elev)] rounded-2xl px-3 py-2.5"><div class="text-[12px] t-muted">${t("Değişim")}</div><div class="t-display text-[22px] ${d < 0 ? "t-accent" : ""}">${d > 0 ? "+" : ""}${fmtNum(d)}<span class="t-dim text-sm"> ${wUnit()}</span></div><div class="text-[12px] t-dim">${tn(wl.length, "{n} kayıt")}</div></div>
+      <div class="bg-[var(--t-elev)] rounded-2xl px-3 py-2.5"><div class="text-[12px] t-muted">${t("Hedefe")}</div><div class="t-display text-[22px]">${tW ? fmtNum(Math.abs(left)) : "—"}<span class="t-dim text-sm"> ${wUnit()}</span></div><div class="text-[12px] t-dim">${!tW ? t("hedef yok") : left > 0 ? t("verilecek") : left < 0 ? t("alınacak") : t("hedeftesin")}</div></div>
     </div>`;
     // v60: son 4 tartı listesi yerine İlerleme → Kilo bağlantısı (bütün geçmiş ve grafik orada)
     wh += `<button type="button" onclick="pfGoWeightHistory()" data-pf-weight-hist class="mt-2 w-full min-h-[44px] flex items-center justify-between gap-2 px-1 text-[14px] text-left">
-      <span class="font-semibold">${t("Tüm tartı geçmişi")}</span>
+      <span class="font-semibold">${t("Tartılar ve kilo grafiği")}</span>
       <span class="flex items-center gap-1 t-muted">${t("İlerleme")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
     </button>`;
   } else {
@@ -340,7 +341,7 @@ function readProfileWeight() {
 }
 function profileLogWeight() {
   const w = readProfileWeight();
-  if (!w) { uiAlert(t("Kilo geçersiz"), isImperial() ? t("Kilonu {a} ile {b} arasında yaz (örn: {ex}).", { a: fmtW(30, { body: true }), b: fmtW(300, { body: true }), ex: fmtNum(216.9) }) : t("Kilonu 30 ile 300 kg arasında yaz (örn: 98,4).")); return; }
+  if (!w) { uiAlert(t("Kilo geçersiz"), isImperial() ? t("Kilonu {a} ile {b} arasında yaz (örn: {ex}).", { a: fmtWMin(30), b: fmtWMax(300), ex: fmtNum(216.9) }) : t("Kilonu 30 ile 300 kg arasında yaz (örn: 98,4).")); return; }
   state.weight = w;
   logCurrentWeight();
   $("pfWeight").value = fmtNum(num(bodyKgToDisp(w)));
@@ -388,9 +389,9 @@ function applyProfileFields(changedId, opts = {}) {
     return false;
   }
   const wRaw = $("pfWeight").value.trim(), w = readProfileWeight();
-  if (wRaw && !w) {
+  if (wRaw && !w && (!changedId || changedId === "pfWeight")) {   // başka bir ayar, kilo kutusundaki hata yüzünden kaydedilmeden kalmasın
     if (live) return false;   // kutu olduğu gibi kalır ("Tartıyı kaydet" de bu değeri reddeder); kayıtlı kilo değişmez
-    toast(isImperial() ? t("Kilo {a} ile {b} arasında olmalı; kaydedilmedi.", { a: fmtW(30, { body: true }), b: fmtW(300, { body: true }) }) : t("Kilo 30 ile 300 kg arasında olmalı; kaydedilmedi."), "error");
+    toast(isImperial() ? t("Kilo {a} ile {b} arasında olmalı; kaydedilmedi.", { a: fmtWMin(30), b: fmtWMax(300) }) : t("Kilo 30 ile 300 kg arasında olmalı; kaydedilmedi."), "error");
     return false;
   }
   // v53: imperial boy iki kutu (ft tam sayı, in 0–11; boş in = 0). Biçim bozuksa kaydedilmez, kutular eski boya döner.
@@ -452,7 +453,7 @@ function applyProfileFields(changedId, opts = {}) {
     if (!live && pfLiveSaved) { pfLiveSaved = ""; offerUndo(t("Kaydedildi")); }   // yazarken sessizce kaydedilmişti: kutudan çıkınca bildir
     return true;
   }
-  if (!(live && pfLiveSaved)) undoSnap = undo;   // Geri al bu alana yazmaya başlamadan önceki hâle döner
+  if (!(pfLiveSaved && (live || pfLiveSaved === changedId))) undoSnap = undo;   // Geri al bu alana yazmaya başlamadan önceki hâle döner
   if (!timer.running) resetTimerUI();
   renderAll();
   fillProfileFields(live ? changedId : undefined);   // sınırlanan değerler kutuda düzgün görünsün (yazılan kutu hariç)
@@ -561,11 +562,14 @@ async function aykSnapRestore(key) {
   if (!(await askConfirm(t("Bu hâle dönülsün mü?"), t("Bütün verilerin bu yedekteki hâline döner. İstersen hemen ardından Geri al ile vazgeçebilirsin."), t("Bu hâle dön"), true))) return;
   await storageSnapshotNow();   // dönmeden önceki hâl de iç yedekte kalsın
   snapshot();
+  if (!state.settings.photosShow) next.settings.photosShow = false;   // v102: yedek, gizlenen fotoğrafları görünür yapmasın
   state = next;
   watchNewEpoch();   // v99: saatteki eski işlemler bu kayda kendiliğinden yazılmaz
   checkNewDay();
   renderAll();
   loadFoodsEn();   // v52: dil İngilizceyse besin adları dosyası
+  clearTimeout(pfLiveTimer); pfLiveTimer = 0; pfLiveSaved = "";
+  if (profileIsOpen()) { fillProfileFields(); renderAbout(); }   // eski kutular yedekten gelen değerlerin üstüne yazılmasın
   renderSnapList();
   offerUndo(t("Yedekteki hâle dönüldü"));
 }
@@ -607,6 +611,8 @@ async function restoreFromText(text, opts = {}) {
   // v41: geri yüklemeden önceki hâl iç yedekte. v82: yazılamazsa sessizce sürmez; kullanıcı açıkça onaylarsa devam
   if (!(await storageSnapshotNow()) && !opts.onboarding
     && !(await askConfirm(t("Önceki hâl yedeklenemedi"), t("Şu anki verilerin iç yedeğe kaydedilemedi. Geri yüklersen önceki hâle dönemezsin. Önce Yedekle ile dosya alman önerilir. Yine de devam edilsin mi?"), t("Yine de geri yükle"), true))) return false;
+  const hid = state.settings.photosShow && !next.settings.photosShow && !opts.onboarding;   // fotoğraflar silindi sanılmasın
+  if (!state.settings.photosShow) next.settings.photosShow = false;   // v102
   next.settings.onboarded = true;   // v44: yedekten dönen kullanıcı kurulumu görmez (renderAll → syncOnboarding kapatır)
   state = next;
   watchNewEpoch();   // v99: saatteki eski işlemler bu kayda kendiliğinden yazılmaz
@@ -616,7 +622,7 @@ async function restoreFromText(text, opts = {}) {
   renderAll();
   loadFoodsEn();   // v52: dil İngilizceyse besin adları dosyası
   slimOldPhoto();   // v37: eski yedekteki küçültülmemiş fotoğraf
-  toast(t("Yedek başarıyla geri yüklendi"));
+  toast(hid ? t("Yedek geri yüklendi. Değişim fotoğrafların gizli; silinmedi: Profil → Görünüm ve dil") : t("Yedek başarıyla geri yüklendi"));
   return true;
 }
 
@@ -647,12 +653,13 @@ async function copyBackup() {
 function restoreBackupFromText() { restoreFromText($("backupText").value); }
 
 async function resetToDefaults() {
-  if (!(await askConfirm(t("Fabrika ayarlarına sıfırla"), t("TÜM veriler silinip başlangıç ayarlarına dönülecek. Emin misin?"), t("Devam et"), true))) return;
+  if (!(await askConfirm(t("Fabrika ayarlarına sıfırla"), t("TÜM veriler (değişim fotoğrafları dahil) silinip başlangıç ayarlarına dönülecek. Emin misin?"), t("Devam et"), true))) return;
   if (!(await askConfirm(t("Son onay"), t("Bu işlem geri alınamaz. Önce yedek almanı öneririm. Sıfırlansın mı?"), t("Sıfırla|tüm veri"), true))) return;
   // v41: sıfırlamadan önceki hâl iç yedekte (Profil → Otomatik iç yedekler). v82: yazılamazsa açık onay
   if (!(await storageSnapshotNow())
     && !(await askConfirm(t("Önceki hâl yedeklenemedi"), t("Şu anki verilerin iç yedeğe kaydedilemedi. Sıfırlarsan önceki hâle dönemezsin. Önce Yedekle ile dosya alman önerilir. Yine de devam edilsin mi?"), t("Yine de sıfırla"), true))) return;
   if (typeof icloudForget === "function") icloudForget();   // v87: iCloud'daki eski yedeğin üzerine sormadan yazılmasın
+  const fotoOk = await ftWipe();   // v102: fotoğraflar state dışında, ayrı silinir
   const saatli = !!state.watch;
   state = freshState();   // v44: kurulum ekranı yeniden açılır
   if (saatli) watchSt().rst = Date.now();   // v100
@@ -662,7 +669,7 @@ async function resetToDefaults() {
   renderAll();
   loadFoodsEn();   // v52: dil İngilizceyse besin adları dosyası
   watchWipe();     // v99: saatteki eski program
-  toast(t("Uygulama sıfırlandı"));
+  if (fotoOk) toast(t("Uygulama sıfırlandı")); else sayAlert(t("Fotoğraflar silinemedi"), t("Öbür verilerin sıfırlandı. Fotoğrafları İlerleme → Kilo bölümünden tek tek silebilirsin."));
 }
 
 function hasMeaningfulData() {

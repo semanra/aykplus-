@@ -651,6 +651,7 @@
     .n-heat-dot.ok { color: #04130A; } .n-heat-dot.near { color: #1F1503; } .n-heat-dot.far { color: #2A0710; } body.nutri-light .n-heat-dot { color: #fff; }
     .n-heat .n-heat-sym { color: inherit; }
     /* Dar ekranda İkame düğmesi yalnızca simge (ad 2 satıra iner) */
+    @media (max-width: 359px) { .bottom-nav { padding-inline: 2px; } .bottom-nav .nav-btn span { letter-spacing: -.02em; } }   /* v102: en büyük yazıda "Beslenme" ile "Antrenman" değmesin */
     @media (max-width: 359px) { .swap-txt { display: none; } .n-chip.swap { min-width: 44px; padding: 0 10px; } .m-st .v b { font-size: 32px; } }
     /* Ölçü ölçeği: kart köşeleri ve ana düğme yüksekliği tek */
     .m-card, .m-st { border-radius: 20px; }
@@ -987,6 +988,152 @@
     /* Dar iPhone'da antrenman sürerken 4 düğme başlığı kesiyor: güneş/ay düğmesi yerini büyütece bırakır */
     @media (max-width: 374px) { #gymTimerBtn:not(.hidden) ~ #nutriThemeBtn { display: none !important; } }
     .share-checker { background: repeating-conic-gradient(#3a3a3f 0 25%, #2a2a2e 0 50%) 0 0 / 20px 20px; }
+    .ft-ph{position:relative;overflow:hidden;border-radius:16px;background:var(--t-elev);display:block;width:100%;text-align:left}
+    .ft-ph>img{display:block;width:100%;height:100%;object-fit:cover}
+    .ft-tag{position:absolute;left:8px;bottom:8px;border-radius:10px;padding:4px 9px;background:var(--ft-over);color:#fff;font-size:12.5px;font-weight:700;line-height:1.25;white-space:nowrap}
+    .ft-tag.top{bottom:auto;top:8px}.ft-tag.r{left:auto;right:8px}
+    .ft-dif2{text-align:right;flex:none}.ft-dif2 b{display:block;font-size:25px;line-height:1}.ft-dif2 span{display:block;font-size:12.5px;color:var(--t-muted);line-height:1.25;margin-top:1px}
+    :root{--ft-over:rgba(0,0,0,.66)}
+    .ft-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .ft-cap{display:flex;align-items:baseline;justify-content:flex-start;gap:7px;margin-top:7px;font-size:13px;color:var(--t-muted);flex-wrap:wrap}
+    .ft-cap b{color:var(--t-text);font-size:14px}
+    .ft-diff{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:11px 14px;border-radius:16px;background:var(--t-elev)}
+    .ft-diff span{font-size:13px;color:var(--t-muted)}.ft-diff b{font-size:28px;line-height:1;white-space:nowrap}
+    .ft-lock{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.4;color:var(--t-muted)}
+    .ft-lock svg{flex:none;margin-top:1px;color:var(--d-gr)}
+    .ft-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.ft-btns .p-btn{margin:0;padding:0 8px;min-width:0}
+    .ft-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--t-text2);flex:none;margin:-8px -8px -8px 0}
+    .ft-row{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:11px 14px;margin-bottom:12px;border-radius:20px;background:var(--t-surface);text-align:left}
+    html.light .ft-row{box-shadow:0 1px 2px rgba(9,9,11,.06)}
+    .ft-row .ft-tx{flex:1;min-width:0}.ft-row .ft-tx b{display:block;font-size:15px;font-weight:700}.ft-row .ft-tx span{display:block;font-size:13px;color:var(--t-muted);line-height:1.35;margin-top:1px}
+    .ft-all{display:flex;align-items:center;justify-content:space-between;min-height:48px;width:100%;margin-top:6px;font-size:14px;font-weight:600;color:var(--t-text2)}
+    .ft-all span{display:flex;align-items:center;gap:6px;color:var(--t-muted);font-weight:500}
+    .ft-show{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3}
+    .ft-show i{font-style:normal;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--ft-over);color:#fff;font-size:15px;font-weight:700}
+    /* tam ekran sayfa: #profilePage ile aynı kabuk */
+    .ft-page{position:fixed;inset:0;z-index:48;flex-direction:column;background:var(--t-bg);color:var(--t-text)}
+    .ft-top{padding:calc(.5rem + env(safe-area-inset-top,0px)) 16px 8px;border-bottom:1px solid var(--t-elev)}
+    .ft-top>div{display:flex;align-items:center;gap:12px;min-height:48px}
+    .ft-top h2{font-size:28px;line-height:1;text-transform:uppercase;flex:1;min-width:0}
+    .ft-rnd{width:44px;height:44px;border-radius:50%;background:var(--t-surface);display:grid;place-items:center;flex:none}
+    .ft-rnd.pri{background:var(--t-acc);color:var(--t-on-acc)}
+    .ft-body{flex:1;overflow-y:auto;padding:10px 16px 16px}
+    .ft-foot{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--t-elev);background:var(--t-bg);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .ft-foot .p-btn{margin:0}
+    .ft-foot.one{grid-template-columns:1fr}
+    .ft-page .t-seg{margin-bottom:8px}
+    /* sürgü */
+    .ft-cmp{height:404px;margin-bottom:8px}
+    .ft-cmp .ft-two{height:100%;gap:4px}.ft-cmp .ft-two .ft-ph{height:100%;border-radius:0}.ft-cmp .ft-two .ft-ph:first-child{border-radius:16px 0 0 16px}.ft-cmp .ft-two .ft-ph:last-child{border-radius:0 16px 16px 0}
+    .ft-sl{--x:50%;height:100%;position:relative;overflow:hidden;border-radius:16px;touch-action:pan-y}
+    .ft-sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .ft-sl img.ft-before{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+    .ft-sl .ft-ln{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+    .ft-sl .ft-kn{position:absolute;left:var(--x);top:62%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fff;color:#09090B;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none}
+    .ft-sl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+    .ft-dt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+    .ft-dt button{min-height:56px;border-radius:16px;background:var(--t-surface);border:2px solid transparent;padding:6px 12px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px}
+    .ft-dt button.on{border-color:var(--t-acc)}
+    .ft-dt span{font-size:12.5px;color:var(--t-muted);grid-column:1}.ft-dt b{font-size:15px;grid-column:1/-1;white-space:nowrap}
+    .ft-dt em{grid-column:2;grid-row:1;font-style:normal;font-size:13px;color:var(--t-text3);font-weight:600;white-space:nowrap}
+    .ft-strip{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+    .ft-strip button{flex:none;width:64px;text-align:center;font-size:12.5px;font-weight:600;color:var(--t-muted)}
+    .ft-strip .ft-ph{height:58px;border-radius:12px;margin-bottom:4px}.ft-strip .ft-ph img{object-position:50% 12%}
+    .ft-strip .on{color:var(--t-text)}.ft-strip .on .ft-ph{outline:2.5px solid var(--t-acc);outline-offset:-2.5px}
+    /* zaman çizgisi */
+    .ft-day{margin-bottom:18px}.ft-dh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+    .ft-dh h3{font-size:16px;font-weight:700}.ft-dh span{font-size:13.5px;color:var(--t-muted);display:flex;align-items:center;gap:8px}.ft-dh span b{color:var(--t-text)}
+    .ft-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ft-g .ft-ph{aspect-ratio:3/4;border-radius:14px}
+    /* ekleme */
+    .ft-ang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .ft-ang button{border-radius:18px;background:var(--t-elev);border:2px solid transparent;padding:6px 6px 9px;font-size:15px;font-weight:700;text-align:center;color:var(--t-text2)}
+    .ft-ang button.on{border-color:var(--t-acc);color:var(--t-text)}
+    .ft-ang .ft-ph{aspect-ratio:3/4;border-radius:12px;margin-bottom:7px}
+    .ft-ang small{display:block;font-size:12.5px;font-weight:500;color:var(--t-muted);margin-top:1px}
+    .ft-ck{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:var(--t-acc);color:var(--t-on-acc);display:grid;place-items:center}
+    .ft-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    @media (max-width:359px){.ft-dt button{padding:6px 10px}.ft-dt b{font-size:14px}.ft-f{grid-template-columns:1fr}.ft-strip .ft-ph{height:58px}}
+    .ft-gi{font-size:13px;font-weight:600;color:var(--t-muted);text-align:center;line-height:1.3}.ft-gi .ft-ph{margin-bottom:5px}
+    .ft-foot .p-btn:not(.pri){background:var(--t-surface)}
+    /* v102 — Değişim fotoğrafları */
+    body.ft-open { overflow:hidden }
+    #fotoPage:not(.hidden) { display:flex }
+    html.kb-open #fotoPage { top:var(--kb-top,0px); bottom:var(--kb-bot,0px) }
+    .ft-page>* { width:100%; max-width:560px; margin-inline:auto }
+    .ft-page,.ft-sheet,#ftCard { overflow-wrap:anywhere }
+    .ft-page svg,.ft-sheet svg,#ftCard svg { flex:none }
+    .ft-body,.ft-sheet { overscroll-behavior:contain }
+    .ft-top,.ft-foot { flex:none }
+    .ft-top h2 { text-transform:none } .ft-top h2:focus { outline:none }
+    .ft-foot .p-btn,#ftCard .p-btn { min-width:0; padding:6px; flex-wrap:wrap; gap:5px }
+    .ft-danger { color:var(--t-danger-text) }
+    .ft-flex { display:flex; align-items:center; justify-content:space-between; gap:10px }
+    .ft-grow { min-width:0; flex:1; text-align:left }
+    .ft-sub { display:block; font-size:13px; font-weight:500; line-height:1.4; color:var(--t-muted); margin-top:3px }
+    .ft-tile { display:grid; place-items:center; height:44px; width:44px; border-radius:14px; flex:none; background:var(--t-elev) }
+    .ft-card .p-sec { flex-wrap:nowrap }
+    .ft-card .ft-ph,.ft-preview { aspect-ratio:3/4 }
+    .ft-card .ft-two button { align-self:start; min-width:0 }
+    .ft-prompt { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; padding:10px; border:1px dashed var(--t-line3); border-radius:16px; color:var(--t-muted); font-size:14px; min-height:100% }
+    .ft-guard { position:relative }
+    .ft-show { width:100%; padding:4px; pointer-events:none }
+    .ft-show i { max-width:100%; line-height:1.25; padding:6px 14px; text-align:center; white-space:normal }
+    body:not(.ft-blur) .ft-show { display:none }
+    body.ft-blur .ft-private img { filter:blur(24px) saturate(.65); transform:scale(1.15) }
+    body.ft-blur .ft-sl img { transform:none }
+    body.ft-blur .ft-show { pointer-events:auto }
+    .ft-sl { aspect-ratio:3/4; max-width:100%; margin-inline:auto }   /* fotoğrafın başı ve ayakları kesilmesin */
+    .ft-sl input { pointer-events:none }
+    .ft-n { width:calc((100% + 8px) / 3 * var(--n) - 8px) } .ft-n .ft-g { grid-template-columns:repeat(var(--n),minmax(0,1fr)) }
+    .ft-n .ft-show i { background:var(--t-elev2); color:var(--t-text) } .ft-n[data-one] .ft-show i { font-size:0; gap:0; padding:0; width:44px; justify-content:center }
+    .ft-guard:not(.ft-private) .ft-show { display:none }
+    .ft-sheet { width:100%; max-width:480px; max-height:92%; overflow-y:auto; padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px)) }
+    .ft-sheet .ft-lock { margin-top:15px }
+    .ft-sheet .ft-tile,.ft-ang button,.ft-action { background:var(--w-elev) }
+    .ft-action { min-height:44px; width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; font-size:15px; font-weight:700; margin-top:8px; padding:8px }
+    .ft-action.w-btn { background:var(--w-btn); color:var(--w-btn-text); margin-top:12px }
+    .ft-choice { padding:10px; width:100%; border-radius:16px; background:var(--w-elev0); margin-top:8px; font-size:15px; font-weight:600 }
+    .ft-handle { width:40px; height:6px; border-radius:6px; background:var(--w-line); margin:-6px auto 12px }
+    .ft-hint { font-size:13px; line-height:1.4; color:var(--t-muted); margin:10px 0 6px; font-weight:600 }
+    .ft-figure { display:block; width:100%; height:100%; color:var(--t-muted); background:var(--t-elev2); padding:8% }
+    .ft-ang button:not(.on) .ft-ck { display:none }
+    .ft-preview { max-width:100%; margin:2px auto 12px; width:min(33.1vh,100%) }
+    .ft-detail { width:min(100%,60vh); margin:0 auto 12px; aspect-ratio:3/4 }
+    .ft-preview img,.ft-detail img { object-fit:contain }
+    .ft-fields { padding:4px 16px; border-radius:22px; background:var(--t-surface) }
+    .ft-fields button { width:100%; font-size:14px; min-height:48px; text-align:left }
+    .ft-fields button+button { border-top:1px solid var(--t-elev) }
+    .ft-fields b { margin-left:auto; text-align:right }
+    .ft-f label { min-width:0 }
+    .ft-f { align-items:end }
+    .ft-input { display:block; min-width:0; position:relative; margin-top:6px }
+    .ft-input input { min-width:0; max-width:100% }
+    .ft-input input[type=date] { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; appearance:none }
+    .ft-input:focus-within { outline:2px solid var(--t-acc); border-radius:12px }
+    .ft-date { display:flex; align-items:center; background:var(--t-elev2); color:var(--t-text); border-radius:12px; padding:5px 12px; min-height:48px; font-weight:400; font-size:17px }
+    .ft-day:first-of-type { margin-top:18px }
+    .ft-body .ft-lock { padding:5px 2px 0 }
+    .ft-diff,.ft-dh,.ft-dh span { flex-wrap:wrap }
+    .ft-diff b { white-space:normal }
+    .ft-cmp { height:clamp(250px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 359px),540px); overflow:hidden; border-radius:16px }
+    .ft-cmp .ft-two { grid-template-rows:minmax(0,1fr) }
+    .ft-sl:focus-within .ft-kn { outline:3px solid var(--t-acc); outline-offset:3px }
+    .ft-sl input { touch-action:pan-y }
+    .ft-sl .ft-kn { left:clamp(24px,var(--x),calc(100% - 24px)) }
+    .ft-dt button { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between }
+    .ft-dt b { flex-basis:100%; white-space:normal }
+    .ft-strip button { width:auto; min-width:64px }
+    .ft-strip .ft-ph { width:64px; margin-inline:auto }
+    .ft-page button:disabled,#ftCard button:disabled { opacity:.5 }
+    @media(max-width:359px) {
+      .ft-foot:not(.one) .p-btn,#ftCard .ft-btns .p-btn { flex-direction:column; font-size:14px }
+      .ft-tag { font-size:11px; padding:4px 6px }
+      .ft-diff { padding:10px; gap:6px }
+      .ft-diff b { font-size:24px }
+      .ft-diff span { width:100% }
+      .ft-body { padding-inline:12px }
+      .ft-strip { margin-inline:-12px; padding-inline:12px }
+    }
   </style>
 </head>
 <body class="pb-36">
@@ -1330,7 +1477,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label for="cfUnit" class="block text-[var(--w-muted)] mb-1" data-t="Değerler neye göre?">Değerler neye göre?</label>
-            <select id="cfUnit" onchange="cfUnitChanged()" class="w-full p-2 rounded-lg">
+            <select id="cfUnit" onchange="cfUnitPicked()" class="w-full p-2 rounded-lg">
               <option value="100g" data-t="100 g (veya 100 ml)">100 g (veya 100 ml)</option>
               <option value="serv" data-t="1 porsiyon">1 porsiyon</option>
               <option value="1adet" data-t="1 adet">1 adet</option>
@@ -1747,6 +1894,12 @@
   </div>
 
   <!-- v100: UYGULAMADA ARA (63-arama.js) -->
+  <div id="fotoPage" class="ft-page hidden" role="dialog" aria-modal="true" aria-labelledby="ftTitle"></div>
+  <div id="fotoModal" class="fixed inset-0 bg-black/80 hidden items-end md:items-center justify-center z-[55]" onclick="if(event.target === this) ftCloseSheet()">
+    <div id="ftSheet" class="sheet ft-sheet" role="dialog" aria-modal="true" aria-labelledby="ftSheetTitle"></div>
+  </div>
+  <input hidden id="ftCamera" type="file" accept="image/*" capture="environment" onchange="ftFile(this)" />
+  <input hidden id="ftGallery" type="file" accept="image/*" onchange="ftFile(this)" />
   <div id="araPage" class="tm hidden" role="dialog" aria-modal="true" aria-label="Uygulamada ara" data-t-aria="Uygulamada ara">
     <div class="ar-top"><div class="ar-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4"></path></svg>
       <input id="araInp" class="t-in" type="text" data-kb-search enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="araInput()" placeholder="Uygulamada ara" data-t-ph="Uygulamada ara" aria-label="Uygulamada ara" data-t-aria="Uygulamada ara" />
@@ -1962,6 +2115,10 @@
               </div>
             </div>
             <label class="flex items-center justify-between gap-3 min-h-[60px] px-4 py-2.5 border-t border-[var(--t-line)] first:border-t-0" data-pf-row>
+              <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Değişim fotoğraflarını göster">Değişim fotoğraflarını göster</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Kapatınca silinmez, yalnız görünmez.">Kapatınca silinmez, yalnız görünmez.</span></span>
+              <input id="setPhotosShow" type="checkbox" role="switch" class="t-sw" onchange="ftShow(this.checked)" />
+            </label>
+            <label class="flex items-center justify-between gap-3 min-h-[60px] px-4 py-2.5 border-t border-[var(--t-line)] first:border-t-0" data-pf-row>
               <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Animasyonlar">Animasyonlar</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Halkalar, sayılar, set tiki ve tema geçişi kısa ve hafif hareketle değişir.">Halkalar, sayılar, set tiki ve tema geçişi kısa ve hafif hareketle değişir.</span></span>
               <input id="setAnim" type="checkbox" role="switch" class="t-sw" />
             </label>
@@ -2142,7 +2299,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v99</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v102</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>

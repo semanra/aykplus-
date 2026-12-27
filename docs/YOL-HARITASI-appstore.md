@@ -10,7 +10,7 @@ Kaynak: `docs/ANALIZ-appstore.md` (durum raporu) + kullanıcının cevapları.
 4. **Bütçe:** Apple Geliştirici hesabı **ödendi**. Bulutta derleme (Mac yerine) anlatıldı; karar ve kurulum C aşamasında.
 5. **Öncelik:** (1) iPhone'da sorunsuz, gerçek uygulama gibi kullanım → (2) uygulama kapalıyken sayaç bildirimi/titreşim → (3) Apple Sağlık.
 
-Kullanıcının istemedikleri hâlâ geçerli (CLAUDE.md §8): ilerleme fotoğrafı, Body ekranı, liderlik tablosu, hazır program şablonları. (23 Kasım 2026: paylaşım görselleri artık İSTENİYOR; sosyal ağ/akış istenmez.)
+Kullanıcının istemedikleri hâlâ geçerli (CLAUDE.md §8): Body ekranı, liderlik tablosu, hazır program şablonları. (İlerleme fotoğrafı 25 Aralık 2026'da istendi, 1.5. 23 Kasım 2026: paylaşım görselleri artık İSTENİYOR; sosyal ağ/akış istenmez.)
 
 ## Güncel sıra (23 Kasım 2026)
 

@@ -105,6 +105,9 @@ function incDisp(kg) {
 //   (kg 3 ondalık) / dispToCm (cm 2 ondalık). Boy imperial'de iki kutu; ft / in değişmediyse kayıttaki boy aynen kalır.
 // - Metin: "kg" birimi wTxt, "cm" birimi lenTxt ile değişir; metrikte ikisi de metni aynen döndürür.
 // ---------------------------------------------------------------------------
+// Sınır yazıları: gösterilen değer gerçekten kabul edilsin (66,1 lb = 29,98 kg reddedilirdi)
+function fmtWMin(kg) { return isImperial() ? fmtNum(Math.ceil(kg / LB_KG * 10) / 10) + " lb" : fmtW(kg, { body: true }); }
+function fmtWMax(kg) { return isImperial() ? fmtNum(Math.floor(kg / LB_KG * 10) / 10) + " lb" : fmtW(kg, { body: true }); }
 function lenRaw(cm) { return isImperial() ? num(cm) / IN_CM : cm; }
 function fmtLen(cm) { return fmtNum(num(cmToDisp(cm))); }
 function lenTxt(s) { return isImperial() ? String(s).replace(/\bcm\b/g, "in") : s; }

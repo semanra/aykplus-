@@ -18,9 +18,9 @@ Object.assign(EN, {
   "{ad}. {sn} saniye.": "{ad}. {sn} seconds.", "{ad}. {sets} set, {sn} saniye.": "{ad}. {sets} sets, {sn} seconds.",
   "{ad}. {taraf} taraf. {sn} saniye.": "{ad}. {taraf} side. {sn} seconds.",
   "{ad}. {taraf} taraf. {sets} set, {sn} saniye.": "{ad}. {taraf} side. {sets} sets, {sn} seconds.",
-  "{ad}. {tekrar} tekrar.": "{ad}. {tekrar} reps.", "{ad}. {sets} set, {tekrar} tekrar.": "{ad}. {sets} sets, {tekrar} reps.",
-  "{ad}. {taraf} taraf. {tekrar} tekrar.": "{ad}. {taraf} side. {tekrar} reps.",
-  "{ad}. {taraf} taraf. {sets} set, {tekrar} tekrar.": "{ad}. {taraf} side. {sets} sets, {tekrar} reps.",
+  "{ad}. {tekrar} tekrar.": { one: "{ad}. {tekrar} rep.", other: "{ad}. {tekrar} reps." }, "{ad}. {sets} set, {tekrar} tekrar.": { one: "{ad}. {sets} sets, {tekrar} rep.", other: "{ad}. {sets} sets, {tekrar} reps." },
+  "{ad}. {taraf} taraf. {tekrar} tekrar.": { one: "{ad}. {taraf} side. {tekrar} rep.", other: "{ad}. {taraf} side. {tekrar} reps." },
+  "{ad}. {taraf} taraf. {sets} set, {tekrar} tekrar.": { one: "{ad}. {taraf} side. {sets} sets, {tekrar} rep.", other: "{ad}. {taraf} side. {sets} sets, {tekrar} reps." },
   // --- v49 görev 2: ekranlar (ana ekran, rutin, Düzenle, detay, ekle)
   "{n} sn": "{n} sec", "{n} tekrar": { one: "{n} rep", other: "{n} reps" },
   "{set} × {amt}": "{set} × {amt}", "Sağ/sol · {x}": "Each side · {x}",

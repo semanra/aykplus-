@@ -171,7 +171,7 @@ function mobRegionLast() {
   MOB_REGIONS.forEach(([k]) => { out[k] = null; });
   const mark = (name, ago) => (nr[mobNorm(name)] || []).forEach(r => { if (r in out && (out[r] == null || ago < out[r])) out[r] = ago; });
   Object.keys(state.mobilityLog || {}).forEach(k => { const ago = mobDaysAgo(k); if (ago >= 0 && Array.isArray(state.mobilityLog[k])) state.mobilityLog[k].forEach(n => mark(n, ago)); });   // v67: bozuk (liste olmayan) kayıt atlanır, silinmez
-  mobAllItems().filter(i => i.done).forEach(i => mark(i.name, 0));
+  mobAllItems().filter(i => i.done).forEach(i => [i.region, i.region2].forEach(r => { if (r && r in out) out[r] = 0; }));   // aynı adlı başka hareketin bölgesi değil, kendi bölgesi
   return out;
 }
 // Rutinin hareketlerinden biri en son kaç gün önce yapıldı (null = hiç)
@@ -369,7 +369,7 @@ function mobAddHtml() {
 }
 function mobRenderAddList() {
   const box = $("mobAddList"); if (!box) return;
-  const en = curLang() === "en", nz = s => en ? mobNorm(s).replace(/ı/g, "i") : mobNorm(s);   // v52: İngilizcede "Inner" → "ınner" olmasın
+  const en = curLang() === "en", nz = s => mobNorm(s).replace(/ı/g, "i");   // v52: İngilizcede "Inner" → "ınner" olmasın
   const q = nz(mobUI.q).trim().split(/\s+/).filter(Boolean);
   const inRoutine = new Set(mobItems().map(i => i.name));
   const list = mobLibAll().filter(x => (mobUI.filter === "all" || x.type === mobUI.filter)
@@ -557,7 +557,7 @@ function mobTimerClose() {
   updateWakeLock();
   if (hadSes) renderAll();
 }
-function mobTimerAdjust(d) { if (!mobT || mobT.phase === "reps") return; mobT.endAt += d * 1000; if (mobT.endAt <= Date.now()) mobT.quiet = true; mobTimerTick(); }
+function mobTimerAdjust(d) { if (!mobT || mobT.phase === "reps") return; mobT.endAt = Math.max(Math.min(mobT.endAt, Date.now()), mobT.endAt + d * 1000); if (mobT.endAt <= Date.now()) mobT.quiet = true; mobTimerTick(); }
 function mobTimerSkip() { if (!mobT) return; mobT.endAt = Date.now(); mobT.quiet = true; mobTimerTick(); }
 function mobTimerSound() { state.settings.mobSound = state.settings.mobSound === false; saveState(); mobTimerRender(); }
 // v40: SESLİ YÖNLENDİRME (isteğe bağlı, varsayılan kapalı). speechSynthesis yoksa ya da iOS konuşturmazsa sessizce atlanır.
@@ -590,7 +590,7 @@ function mobSayItem() {
   const key = time
     ? (sd ? (many ? "{ad}. {taraf} taraf. {sets} set, {sn} saniye." : "{ad}. {taraf} taraf. {sn} saniye.") : (many ? "{ad}. {sets} set, {sn} saniye." : "{ad}. {sn} saniye."))
     : (sd ? (many ? "{ad}. {taraf} taraf. {sets} set, {tekrar} tekrar." : "{ad}. {taraf} taraf. {tekrar} tekrar.") : (many ? "{ad}. {sets} set, {tekrar} tekrar." : "{ad}. {tekrar} tekrar."));
-  mobSay(t(key, v));
+  mobSay(time ? t(key, v) : tn(mobT.reps, key, v));
 }
 function mobTimerVoice() {
   state.settings.mobVoice = !state.settings.mobVoice;
@@ -822,8 +822,10 @@ function mobSuggestLogDone(it) {   // biten öneri hareketi bugünün mobilite g
   const k = mobTodayKey(), cur = Array.isArray(state.mobilityLog[k]) ? state.mobilityLog[k] : [];
   if (!cur.includes(it.name)) state.mobilityLog[k] = [...cur, it.name];
 }
+let mobSugSavedAt = 0;
 function mobSuggestSave() {
-  const d = mobSuggestData(); if (!d) return;
+  const d = mobSuggestData(); if (!d || Date.now() - mobSugSavedAt < 1000) return;   // çift dokunma iki rutin oluşturmasın
+  mobSugSavedAt = Date.now();
   snapshot();
   const r = { id: mobNewRoutineId(), name: t("Esneme önerisi"), items: d.libs.map(mobSuggestNewItem) };
   mobRoutines().push(r);

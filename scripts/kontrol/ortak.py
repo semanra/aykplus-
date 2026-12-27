@@ -112,7 +112,9 @@ SCREENS = [
   ("m-bitis", "mobSesFinish()"),
   ("p-genel", "mobTimerClose(); switchTab('progress'); setProgressView('genel')"),
   ("p-kilo", "setProgressView('kilo')"),
-  ("p-guc", "setProgressView('guc')"),
+  ("p-foto-ekle", "ftAdd()"),
+  ("p-foto-liste", "ftCloseSheet(); ftList()"),
+  ("p-guc", "ftBack(); setProgressView('guc')"),
   ("p-beslenme", "setProgressView('beslenme')"),
   ("p-olcu-modal", "setProgressView('kilo'); openMeasureModal()"),
   # v64: ölçü rehberi (ölçü penceresinden)

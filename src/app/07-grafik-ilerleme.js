@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // GRAFİK (SVG)
 // ---------------------------------------------------------------------------
-function lineChart(points, color, unit) {
+function lineChart(points, color, unit, label) {
   if (points.length < 2) {
     return `<div class="text-xs text-[var(--w-dim)] text-center py-8 bg-[var(--w-elev0)] rounded-xl border border-[var(--w-line)]">${points.length === 1 ? t("Grafik için en az 2 kayıt gerekli. (Şu an: {y} {unit})", { y: fmtNum(points[0].y), unit: t(unit) }) : t("Grafik için en az 2 kayıt gerekli.")}</div>`;
   }
@@ -24,7 +24,7 @@ function lineChart(points, color, unit) {
   const labels = points.map((p, i) => showIdx.has(i) ? `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}" font-size="9" style="fill:var(--w-dim)">${esc(p.label)}</text>` : "").join("");
   const dots = points.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="${points.length > 30 ? 1.5 : 3}" style="fill:${color}"/>`).join("");
   const lastP = points[points.length - 1];
-  return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img">
+  return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="${esc((label ? label + ": " : "") + fmtNum(lastP.y) + " " + t(unit))}">
     ${grid}
     <path d="${area}" style="fill:${color}" opacity="0.12"/>
     <path d="${path}" fill="none" style="stroke:${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -60,7 +60,7 @@ function exerciseChartHtml(name, accent) {
     <div class="flex justify-between gap-2 text-xs bg-[var(--w-elev0)] border border-[var(--w-line)] rounded-lg px-2.5 py-1.5">
       <span class="text-[var(--w-muted)] shrink-0">${fmtDate(h.ts)}</span><span class="text-[var(--t-text2)] text-right truncate">${esc(sessionSummary(h))}</span>
     </div>`).join("");
-  return `<div class="text-[12px] text-[var(--w-muted)] mb-1">${t(ser.metric)}</div>${lineChart(ser.points.slice(-30), ser.color, ser.unit)}
+  return `<div class="text-[12px] text-[var(--w-muted)] mb-1">${t(ser.metric)}</div>${lineChart(ser.points.slice(-30), ser.color, ser.unit, exNameL(name) + ", " + t(ser.metric))}
     <div class="text-[12px] font-bold text-[var(--w-dim)] uppercase tracking-wide mt-3 mb-1.5">${t("Son kayıtlar")}</div><div class="space-y-1">${rows}</div>`;
 }
 
@@ -234,14 +234,14 @@ async function progLogWeight() {
   if (v == null || String(v).trim() === "") return;
   if (isImperial()) {   // v53: lb girilir, kayıt kg (gösterilen değer yeniden yazılırsa kg aynen)
     const kg = num(keepBodyKg(v, state.weight), NaN);
-    if (!(kg >= 30 && kg <= 300)) { sayAlert(t("Geçersiz kilo"), t("{a} ile {b} arasında bir değer yaz (örn. {ex}).", { a: fmtW(30, { body: true }), b: fmtW(300, { body: true }), ex: fmtNum(212.5) })); return; }
+    if (!(kg >= 30 && kg <= 300)) { sayAlert(t("Geçersiz kilo"), t("{a} ile {b} arasında bir değer yaz (örn. {ex}).", { a: fmtWMin(30), b: fmtWMax(300), ex: fmtNum(212.5) })); return; }
     state.weight = kg;
     logCurrentWeight();
     return;
   }
   const n = num(v, NaN);
   if (!(n >= 30 && n <= 300)) { sayAlert(t("Geçersiz kilo"), t("30 ile 300 kg arasında bir değer yaz (örn. 96,4).")); return; }
-  state.weight = round1(n);
+  if (round1(n) !== round1(num(state.weight))) state.weight = round1(n);   // lb'de girilmiş 79,832 aynen kalsın
   logCurrentWeight();
 }
 function progWeighBtn(cls = "") {
@@ -322,12 +322,17 @@ function progGenelHtml() {
 }
 
 // --- KİLO
+function progAvg7(list) {
+  const l = list.slice().sort((a, b) => a.t - b.t);
+  let i = 0, sum = 0;
+  return l.map((p, j) => { sum += p.y; while (l[i].t <= p.t - 7 * DAY_MS) sum -= l[i++].y; return { t: p.t, y: sum / (j - i + 1) }; });
+}
 function progKiloHtml() {
   const wl = state.weightLogs.filter(l => num(l.weight) > 0);
   const timed = wl.filter(l => l.ts).map(l => ({ t: l.ts, y: num(l.weight) }));
   const rng = progUI.wRange;
   const pts = rng ? timed.filter(p => p.t >= Date.now() - rng * DAY_MS) : timed;
-  const avg = pts.map(p => { const a = pts.filter(q => q.t > p.t - 7 * DAY_MS && q.t <= p.t); return { t: p.t, y: a.reduce((s, q) => s + q.y, 0) / a.length }; });
+  const avg = progAvg7(timed).filter(p => !rng || p.t >= Date.now() - rng * DAY_MS);   // ortalama bütün tartılardan: seçilen aralığa göre değişmez
   const w7 = weightAvg7();
   const prevArr = timed.filter(p => p.t >= Date.now() - 14 * DAY_MS && p.t < Date.now() - 7 * DAY_MS);
   const prev = prevArr.length ? prevArr.reduce((s, p) => s + p.y, 0) / prevArr.length : null;
@@ -367,6 +372,7 @@ function progKiloHtml() {
       ${progWeighBtn()}</div>
     <div class="p-card">${stats}</div>
     ${weekly}
+    ${state.settings.photosShow ? '<div id="ftCard"></div>' : ""}
     ${rows ? `<div class="p-card">${pSec(t("Son tartılar"))}<div class="p-rows">${rows}</div></div>` : ""}
     ${progMeasureHtml()}`;
 }
@@ -435,7 +441,7 @@ function progGucHtml() {
   });
   prs.sort((a, b) => b.ts - a.ts);
   const prRows = prs.slice(0, 12).map(p => `<button onclick="progSelectEx(${esc(JSON.stringify(p.k))})" class="p-pr">
-      <span class="p-pr-n"><b>${esc(exNameL(p.name))}</b><span>${fmtDate(p.ts)} · ${fmtNum(num(kgToDisp(p.kg)))} ${wUnit()} × ${p.reps}</span></span>${pSpark(p.spark, PC.tq)}
+      <span class="p-pr-n"><b>${esc(exNameL(p.name))}</b><span>${fmtDate(p.ts)} · ${fmtWNum(p.kg)} ${wUnit()} × ${p.reps}</span></span>${pSpark(p.spark, PC.tq)}
       <span class="p-pr-v"><b class="t-display">${fmtNum(round1(wRaw(p.v)))}</b>${p.d != null ? pDelta(p.d, "", true) : ""}</span></button>`).join("");
   const prCard = `<div class="p-card" id="pPrs">${pSec(t("Hareketlerin en iyileri"), PC.tq, `<span class="p-dim p-sm">${wTxt(t("tahmini 1RM, kg"))}</span>`)}
     ${prRows ? `<div class="p-prs">${prRows}</div>` : `<p class="p-fine">${t("Henüz kayıt yok. Antrenman kaydettikçe her hareketin en iyi seti (tahmini 1RM) burada listelenir.")}</p>`}</div>`;
@@ -462,7 +468,7 @@ function progGucHtml() {
   const hasTon = ton.some(tw => tw.v > 0);
   const tonCard = `<div class="p-card" id="pTonnage">${pSec(t("Haftalık tonaj"), PC.tq, `<span class="p-dim p-sm">${isImperial() ? t("bin lb") : t("ton")}</span>`)}
     ${hasTon ? pBars(ton, { color: PC.tq, id: "ton", fmt: v => fmtNum(v), label: isImperial() ? t("Son 8 haftanın tonajı (bin lb)") : t("Son 8 haftanın tonajı (ton)") }) + `<p class="p-fine">${t("Bu hafta sürüyor (yarı saydam); bitmemiş haftayı tam haftalarla karşılaştırma.")}</p>` : `<p class="p-fine">${t("Henüz tonaj yok.")}</p>`}
-    <div class="p-mini3"><div><span>${t("Bu hafta")}</span><b>${tn(w.n, "{n} seans")}</b></div><div><span>${t("Kardiyo")}</span><b>${t("{n} dk", { n: w.min })}${w.km > 0 ? ` · ${fmtNum(w.km)} km` : ""}</b></div><div><span>${t("Rekor")}</span><b>${w.prs}</b></div></div></div>`;
+    <div class="p-mini3"><div><span>${t("Bu hafta")}</span><b>${tn(w.n, "{n} seans")}</b></div><div><span>${t("Kardiyo")}</span><b>${t("{n} dk", { n: w.min })}${w.km > 0 ? ` · ${fmtKg(w.km)} km` : ""}</b></div><div><span>${t("Rekor")}</span><b>${w.prs}</b></div></div></div>`;
   // Takvim: son 5 hafta (antrenman dolgu + ✓, mobilite alt çizgi, bugün çerçeve)
   const wd = progWorkoutDays(), mob = progMobDays();
   const calStart = ws - 4 * 7 * DAY_MS, tKey = todayStr();
@@ -473,7 +479,8 @@ function progGucHtml() {
     cal += `<div class="p-cal-d ${on ? "w" : ""} ${fut ? "fut" : ""} ${k === tKey ? "today" : ""}" role="img" aria-label="${d.getDate()} ${fmtDay(d, { month: "long" })}${on ? t(", antrenman") : ""}${mob[k] ? t(", mobilite") : ""}">
       <span>${d.getDate()}${d.getDate() === 1 ? `<small>${fmtDay(d, { month: "short" })}</small>` : ""}</span>${on ? `<em>${pI("check", 11, 3)}</em>` : ""}${mob[k] ? "<u></u>" : ""}</div>`;
   }
-  const n28 = Object.keys(wd).filter(k => new Date(k + "T12:00:00").getTime() >= Date.now() - 28 * DAY_MS).length;
+  const d28 = new Date(); d28.setDate(d28.getDate() - 27);
+  const n28 = Object.keys(wd).filter(k => k >= todayStr(d28)).length;   // bugün dahil 28 takvim günü; gün içinde değişmez
   const calCard = `<div class="p-card" id="pCalendar">${pSec(t("Antrenman takvimi"), PC.tq, `<span class="p-dim p-sm">${tn(n28, "son 4 hafta: {n} gün")}</span>`)}<div class="p-cal">${cal}</div>
     ${pLegend([[`<i class="p-lg-w">${pI("check", 9, 3.2)}</i>`, t("Antrenman|sayı")], [`<i class="p-lg-m"></i>`, t("Mobilite")], [`<i class="p-lg-today"></i>`, t("Bugün")]])}
     <button onclick="openWorkoutCalendar()" data-open-cal class="p-chip w-full min-h-[44px] mt-2">${t("Tüm takvim")}</button></div>`;
@@ -518,7 +525,9 @@ function renderProgress() {
   const v = PROG_VIEWS.some(x => x[0] === state.progressView) ? state.progressView : "genel";
   const nav = `<nav id="progNav" class="p-subnav" aria-label="${t("İlerleme bölümleri")}">${PROG_VIEWS.map(([k, l]) => `<button onclick="setProgressView('${k}')" data-pv="${k}" class="${v === k ? "on" : ""}" ${v === k ? 'aria-current="page"' : ""}>${t(l)}</button>`).join("")}</nav>`;
   const body = v === "kilo" ? progKiloHtml() : v === "guc" ? progGucHtml() : v === "beslenme" ? progBeslenmeHtml() : progGenelHtml();
+  if ($("ftCard")) ftMount($("ftCard"), "");   // eski kartın geçici resim adresleri bırakılır
   $("progressContent").innerHTML = nav + `<div id="pv_${v}">${body}</div>`;
+  ftSync();   // v102: değişim fotoğrafları
   if (typeof animCharts === "function") animCharts(v);   // v57 ANİM: grafikler (alt sekme / aralık değişince)
   if (v === "genel" && typeof animStreakPop === "function") animStreakPop("p");   // v57 ANİM: seri
 }

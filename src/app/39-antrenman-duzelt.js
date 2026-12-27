@@ -145,7 +145,7 @@ function recalcLogSummary(log) {
     });
   });
   log.sets = sets;
-  log.volume = Math.round(vol);
+  log.volume = isImperial() ? round2(vol) : Math.round(vol);
   log.cardioMin = round1(cMin);
   log.cardioKm = Math.round(cKm * 100) / 100;
   log.prs = prs;

@@ -15,6 +15,7 @@ KAPAT = "() => { document.querySelectorAll('[id$=\"Modal\"].flex, #exSheet.flex'
 # özellik → açılınca doğru olması gereken
 BEKLE = {
   **{"yz-" + s: "state.activeTab === '%s' && !yzModal.classList.contains('hidden')" % s for s in ("gym", "nutrition", "mobility", "progress")},   # v101
+  "foto": "state.progressView === 'kilo' && state.activeTab === 'progress' && !!document.querySelector('#ftCard button')",
   "barcode": "!barcodeModal.classList.contains('hidden')", "food": "state.nutriView === 'foods' && state.activeTab === 'nutrition'", "own": "!customFoodModal.classList.contains('hidden')",
   "out": "!freeMealModal.classList.contains('hidden')", "water": "state.nutriView === 'today' && waterCard.classList.contains('pf-flash')", "supp": "suppCard.classList.contains('pf-flash')",
   "recipe": "!recipeModal.classList.contains('hidden')", "shop": "!shopModal.classList.contains('hidden')", "menus": "state.nutriView === 'menus'", "nhist": "state.nutriView === 'history'",

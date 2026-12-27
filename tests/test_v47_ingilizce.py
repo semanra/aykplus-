@@ -343,7 +343,7 @@ try:
     check(pg.evaluate("[$('pfTitle').textContent, $('pfH1').textContent, $('pfH6').textContent, document.querySelector('label[for=setSex]').textContent, $('setActivity').options[0].textContent, $('setProtein').options[1].textContent]") == ["Profil", "KİŞİSEL BİLGİLER", "YEDEKLEME", "Cinsiyet", "Az (masa başı)", "Yüksek"], "tr: Profil başlıkları ve seçenekleri aynı")
     check(re.fullmatch(r"Son yedek: \d{2} \S+ \d{2}:\d{2} \(3 gün önce\)", pg.evaluate("$('lastBackupText').textContent")) is not None, "tr: son yedek satırı: " + pg.evaluate("$('lastBackupText').textContent"))
     wb = re.sub(r"\s+", " ", pg.evaluate("$('pfWeightBox').textContent"))
-    check("Son tartı" in wb and "2 kayıt" in wb and "Tüm tartı geçmişi" in wb, "tr: tartı kutusu metinleri aynı: " + wb)   # v60: son 4 tartı listesi yerine İlerleme bağlantısı
+    check("Son tartı" in wb and "2 kayıt" in wb and "Tartılar ve kilo grafiği" in wb, "tr: tartı kutusu metinleri aynı: " + wb)   # v60: son 4 tartı listesi yerine İlerleme bağlantısı
     check("Bugünün hedefleri:" in pg.evaluate("$('pfTargetsBox').textContent") and pg.evaluate("$('pfTargetsBox').textContent").count("Karb") == 1, "tr: hedef kutusu aynı")
     check(pg.evaluate("$('pfMeasureBox').textContent").strip().startswith("Henüz ölçü eklemedin."), "tr: ölçü boş durumu aynı")
     check(pg.evaluate("$('setWaterHint').textContent").startswith(("80,5 kg × 35 ml", "Kilo")), "tr: su ipucu: " + pg.evaluate("$('setWaterHint').textContent"))
@@ -365,7 +365,7 @@ try:
     check(pg.evaluate("[$('pfTitle').textContent, $('pfH1').textContent, $('pfH3').textContent, $('pfH6').textContent, document.querySelector('label[for=setSex]').textContent, $('setActivity').options[0].textContent, $('setActivity').options[1].textContent, $('setProtein').options[0].textContent, $('setProtein').options[1].textContent]") == ["Profile", "PERSONAL DETAILS", "TARGETS", "BACKUP", "Sex", "Low (desk job)", "Moderate", "Standard", "High"], "en: Profil başlıkları ve seçenekleri")
     check(pg.evaluate("[...document.querySelectorAll('#pfTheme [data-theme-opt]')].map(b => b.textContent)") == ["System", "Dark", "Light"], "en: Görünüm düğmeleri")
     wb = re.sub(r"\s+", " ", pg.evaluate("$('pfWeightBox').textContent"))
-    check("Last weigh-in" in wb and "2 entries" in wb and "Full weigh-in history" in wb and "Progress" in wb and "to gain" in wb, "en: tartı kutusu: " + wb)   # v60
+    check("Last weigh-in" in wb and "2 entries" in wb and "Weigh-ins and weight chart" in wb and "Progress" in wb and "to gain" in wb, "en: tartı kutusu: " + wb)   # v60
     tb = re.sub(r"\s+", " ", pg.evaluate("$('pfTargetsBox').textContent"))
     check("Calories" in tb and "Carbs" in tb and "Fat" in tb and "Today's targets are based on" in tb, "en: hedef kutusu: " + tb[:80])
     cal_ = pg.evaluate("[getTargets().calTarget, $('pfTargetsBox').querySelector('.t-display').textContent]")
@@ -409,7 +409,7 @@ try:
     check(d == ["Restore this backup?", "All your current data will be replaced with this backup. Continue?", "Restore", "Cancel"], "en: yedek geri yükleme onayı: %s" % d)
     pg.click("#uiDlgCancel")
     pg.evaluate("void resetToDefaults()"); d = dlg()
-    check(d == ["Erase all data", "All your data will be erased and the app will go back to its default settings. Continue?", "Continue", "Cancel"], "en: tüm veriyi sil (1. onay): %s" % d)
+    check(d == ["Erase all data", "All your data, including progress photos, will be erased and the app will go back to its default settings. Continue?", "Continue", "Cancel"], "en: tüm veriyi sil (1. onay): %s" % d)
     pg.click("#uiDlgOk"); pg.wait_for_timeout(150); d = dlg()
     check(d == ["Final confirmation", "This can't be undone. Back up your data first. Erase everything?", "Erase", "Cancel"], "en: tüm veriyi sil (son onay): %s" % d)
     pg.click("#uiDlgCancel")

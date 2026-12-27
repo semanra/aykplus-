@@ -84,13 +84,13 @@ function parseLabelLines(lines) {
   if (bs) {
     colServ = orta(bs);
     const g = /(\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b/.exec(bs.n.replace(/100\s*(g|gr|ml)\b/, ""));
-    if (g) res.serv = parseFloat(g[1].replace(",", "."));
+    if (g) { res.serv = parseFloat(g[1].replace(",", ".")); if (col100 == null && g[2] === "ml") res.unit = "ml"; }
   }
   // "Porsiyon: 30 g" / "Serving size 30 g" ayrı satırda da olabilir
   if (res.serv == null) rows.forEach(r => {
     if (res.serv != null || !/(porsiyon|serving size|portion|servis)/.test(r.norm)) return;
     const g = /(\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b/.exec(r.norm.replace(/100\s*(g|gr|ml)\b/g, ""));
-    if (g) res.serv = parseFloat(g[1].replace(",", "."));
+    if (g) { res.serv = parseFloat(g[1].replace(",", ".")); if (col100 == null && g[2] === "ml") res.unit = "ml"; }
   });
   res.basis = col100 != null ? "100" : colServ != null ? "serv" : "";
   const colX = col100 != null ? col100 : colServ;
@@ -170,7 +170,7 @@ function ocrApply(r) {
   ["cfUnit", "cfDef"].forEach(id => { $(id).classList.add(...OCR_MARK); });
   const miss = ["k", "p", "c", "f"].filter(k => !r.found.includes(k)).map(k => names[k]);
   let txt = t("Etiketten okundu; işaretli kutuları paketle karşılaştırıp kaydet.");
-  if (r.basis === "serv") txt += " " + (r.serv ? t("Değerler 1 porsiyon ({g} g) için.", { g: fmtNum(r.serv) }) : t("Değerler 1 porsiyon için; porsiyonun kaç gram olduğunu yaz."));
+  if (r.basis === "serv") txt += " " + (r.serv ? t("Değerler 1 porsiyon ({g}) için.", { g: fmtNum(r.serv) + (r.unit === "ml" ? " ml" : " g") }) : t("Değerler 1 porsiyon için; porsiyonun kaç gram olduğunu yaz."));
   if (r.unsure) txt += " " + t("Değerlerin 100 g'a mı porsiyona mı ait olduğu anlaşılamadı; kontrol et.");
   if (r.clash) txt += " " + t("Kalori ile protein, karbonhidrat ve yağ birbirini tutmuyor; bir değer yanlış okunmuş olabilir.");
   if (miss.length) txt += " " + t("Okunamayan: {l}. Elle yaz.", { l: miss.join(", ") });
