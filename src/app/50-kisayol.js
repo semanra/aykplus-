@@ -37,6 +37,7 @@ function quickCloseWindows() {
   const own = { barcodeModal: closeBarcode, shareModal: closeShare, docModal: closeDocPage };
   document.querySelectorAll('[id$="Modal"].flex, #exSheet.flex').forEach(m => { if (own[m.id]) own[m.id](); else closeModal(m.id); });
   if (profileIsOpen()) closeProfile();
+  if (obIsOpen() && obLate) closeOnboarding();   // v100
 }
 // v99: günü kullanıcı değil UYGULAMA değiştiriyor (kilit ekranı, widget, gece yarısı): açık menü, seçici, plaka aracı ve soru ekrandaki
 // günün hareketine bağlıdır, açık kalsa "Hareketi kaldır" yeni günden silerdi. "Hareket ekle" kendi gününü bilir, açık kalır.

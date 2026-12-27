@@ -285,6 +285,7 @@ Object.assign(EN, {
   "Etiketten okundu; işaretli kutuları paketle karşılaştırıp kaydet.": "Read from the label; compare the highlighted boxes with the package, then save.",
   "Değerler 1 porsiyon ({g} g) için.": "Values are per serving ({g} g).",
   "Değerler 1 porsiyon için; porsiyonun kaç gram olduğunu yaz.": "Values are per serving; enter how many grams a serving is.",
+  "Kalori ile protein, karbonhidrat ve yağ birbirini tutmuyor; bir değer yanlış okunmuş olabilir.": "Calories don't add up with protein, carbs and fat; one value may have been misread.",
   "Değerlerin 100 g'a mı porsiyona mı ait olduğu anlaşılamadı; kontrol et.": "Couldn't tell whether the values are per 100 g or per serving; please check.",
   "Okunamayan: {l}. Elle yaz.": "Not read: {l}. Type them in.",
   // v89: bildirim / titreşim

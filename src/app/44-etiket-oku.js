@@ -15,7 +15,8 @@ function lblNorm(s) {
 function lblNumbers(obs) {
   const out = [], s = String(obs.text || ""), L = Math.max(1, s.length);
   const re = /(<\s*)?(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+(?:[.,]\d+)?))?\s*(kcal|kj|mg|µg|mcg|g|ml)?/gi;
-  const fixed = s.replace(/(\d)[oO](?=\d|\b)/g, "$10").replace(/\b[oO](?=[.,]\d)/g, "0");
+  const fixed = s.replace(/(\d)[oO](?=\d|\b)/g, "$10").replace(/\b[oO](?=[.,]\d)/g, "0")
+    .replace(/(^|[^\d.,])([1-9]\d?)[. ](\d{3})(?=\s*(?:kj|kcal|\/))/gi, "$1$2$3");   // v100: "1.966 kJ / 470": binlik ayraç (yoksa kalori 1,966 okunurdu)
   let m;
   while ((m = re.exec(fixed))) {
     if (!m[2]) continue;
@@ -29,7 +30,12 @@ function lblNumbers(obs) {
 }
 // Gözlemleri satırlara ayır (dikey orta noktası yakın olanlar aynı satır), satır içinde soldan sağa
 function lblRows(lines) {
-  const obs = (Array.isArray(lines) ? lines : []).filter(o => o && typeof o.text === "string" && o.text.trim()).map(o => ({ text: o.text.trim(), x: num(o.x, 0), y: num(o.y, 0), w: num(o.w, 0), h: num(o.h, 0) }));
+  const obs = (Array.isArray(lines) ? lines : []).filter(o => o && typeof o.text === "string" && o.text.trim()).map(o => ({ text: o.text.trim(), x: num(o.x, 0), y: num(o.y, 0), w: num(o.w, 0), h: num(o.h, 0), a: num(o.a, 0) }));
+  // v100: eğik çekilen fotoğraf (a = satırın eğimi, Vision'ın köşelerinden). Düzeltilmezse değer bir alt satırın adıyla eşleşir.
+  // Uzun yazıların eğimi güvenilir olduğundan genişliğe göre ortanca alınır.
+  { const egim = obs.filter(o => o.w > 0.06 && Math.abs(o.a) < 0.4).sort((a, b) => a.a - b.a), top = egim.reduce((t, o) => t + o.w, 0);
+    let s = 0, k = 0; for (const o of egim) { k += o.w; if (k >= top / 2) { s = o.a; break; } }
+    if (s) obs.forEach(o => { const cy = o.y + o.h / 2 - s * (o.x + o.w / 2); o.h = Math.max(o.h * 0.4, o.h - Math.abs(s) * o.w); o.y = cy - o.h / 2; }); }
   const hs = obs.map(o => o.h).filter(h => h > 0).sort((a, b) => a - b);
   const tol = (hs.length ? hs[Math.floor(hs.length / 2)] : 0.02) * 0.6;
   const rows = [];
@@ -46,28 +52,40 @@ const LBL_KEYS = {
   f: { yes: /\byag\b|\byag[^ ]*\b|\bfat\b|\bfats\b|total fat|\blipid/, no: /doymus|saturated|trans|tekli|coklu|mono|poly|asit|acid/ },
   k: { yes: /enerji|energy|kalori|calorie|\bkcal\b/, no: /^$/ }
 };
-// Etiket satırlarından değerler. Dönüş: { basis: "100"|"serv"|"", serv, unit: "g"|"ml", k, p, c, f, found: [...], unsure }
+const LBL_SERV = /(porsiyon|portion|serving|servis|per serve|\bolcek|\bscoop|\b1 (?:dilim|adet|bar|paket)\s*\()/;
+// Satırdaki kcal adayları (enerji satırı değilse boş)
+function lblKcals(r) {
+  const kc = [];
+  if (!LBL_KEYS.k.yes.test(r.norm)) return kc;
+  const kcalRow = /kcal|calorie|kalori/.test(r.norm) && !/kj/.test(r.norm);   // ayrı "kcal" satırı, ABD "Calories 250"
+  r.nums.forEach(n => {
+    if (n.unit === "kj") { if (n.v2 != null) kc.push({ v: n.v2, x: n.x }); return; }
+    if (n.unit === "kcal") { kc.push({ v: n.v2 != null ? n.v2 : n.v, x: n.x }); return; }
+    if (n.v2 != null) { kc.push({ v: Math.min(n.v, n.v2), x: n.x }); return; }   // "1550/370"
+    if (kcalRow) kc.push({ v: n.v, x: n.x });
+  });
+  return kc;
+}
+// Etiket satırlarından değerler. Dönüş: { basis: "100"|"serv"|"", serv, unit: "g"|"ml", k, p, c, f, found: [...], unsure, clash }  (clash: kalori, makrolardan hesaplananla uyuşmuyor)
 function parseLabelLines(lines) {
   const rows = lblRows(lines);
-  const res = { basis: "", serv: null, unit: "g", k: null, p: null, c: null, f: null, found: [], unsure: false };
-  // 1) Sütun başlıkları: "100 g" / "100 ml" ve "porsiyon" / "serving"
+  const res = { basis: "", serv: null, unit: "g", k: null, p: null, c: null, f: null, found: [], unsure: false, clash: false };
+  // v100: tablo enerji satırıyla başlar. Üstündeki ürün adı ve içindekiler ("yağlı protein bar 35 g") değer sayılmaz; başlık olarak da
+  // enerjiye en yakın olan alınır ("100 g sucuk 130 g etten" cümlesi değil).
+  const kcs = rows.map(lblKcals), e0 = kcs.findIndex(k => k.length);
+  const uzak = i => e0 < 0 ? i : i <= e0 ? e0 - i : 100 + i;
+  const basliklar = (re, haric) => { const l = []; rows.forEach((r, i) => r.items.forEach(o => { const n = lblNorm(o.text), m = re.exec(n); if (m && !haric.test(n)) l.push({ o, m, n, i }); })); return l.sort((a, b) => uzak(a.i) - uzak(b.i)); };
+  // 1) Sütun başlıkları: "100 g" / "100 ml" ve "porsiyon" / "serving" / "1 ölçek (30 g)"
   let col100 = null, colServ = null;
-  rows.forEach(r => {
-    r.items.forEach(o => {
-      const n = lblNorm(o.text), L = Math.max(1, o.text.length);
-      const m100 = /100\s*(g|gr|ml)\b/.exec(n);
-      if (m100 && col100 == null && !LBL_KEYS.p.yes.test(n) && !/protein|yag|fat|karb|carb/.test(n)) {
-        col100 = o.x + o.w * ((m100.index + m100[0].length / 2) / L);
-        if (m100[1] === "ml") res.unit = "ml";
-      }
-      const ms = /(porsiyon|portion|serving|servis|per serve)/.exec(n);
-      if (ms && colServ == null && !/protein|yag|\bfat|karb|carb|enerji|energy/.test(n)) {
-        colServ = o.x + o.w * ((ms.index + ms[0].length / 2) / L);
-        const g = /(\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b/.exec(n.replace(/100\s*(g|gr|ml)\b/, ""));
-        if (g) res.serv = parseFloat(g[1].replace(",", "."));
-      }
-    });
-  });
+  const orta = b => b.o.x + b.o.w * ((b.m.index + b.m[0].length / 2) / Math.max(1, b.o.text.length));
+  const b100 = basliklar(/(?:100|l00|1oo)\s*(g|gr|ml)\b/, /protein|yag|fat|karb|carb/)[0];
+  if (b100) { col100 = orta(b100); if (b100.m[1] === "ml") res.unit = "ml"; }
+  const bs = basliklar(LBL_SERV, /protein|yag|\bfat|karb|carb|enerji|energy/)[0];
+  if (bs) {
+    colServ = orta(bs);
+    const g = /(\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b/.exec(bs.n.replace(/100\s*(g|gr|ml)\b/, ""));
+    if (g) res.serv = parseFloat(g[1].replace(",", "."));
+  }
   // "Porsiyon: 30 g" / "Serving size 30 g" ayrı satırda da olabilir
   if (res.serv == null) rows.forEach(r => {
     if (res.serv != null || !/(porsiyon|serving size|portion|servis)/.test(r.norm)) return;
@@ -83,28 +101,25 @@ function parseLabelLines(lines) {
     if (colX == null) return nums[0];
     return nums.slice().sort((a, b) => Math.abs(a.x - colX) - Math.abs(b.x - colX))[0];
   };
+  const degerMi = (r, k) => LBL_KEYS[k].yes.test(r.norm) && !LBL_KEYS[k].no.test(r.norm) && r.nums.some(n => n.unit !== "kcal" && n.unit !== "kj");
+  const alt = e0 < 0 ? rows : rows.slice(e0), tablo = ["p", "c", "f"].some(k => alt.some(r => degerMi(r, k))) ? alt : rows;
   ["p", "c", "f"].forEach(k => {
-    const r = rows.find(r => LBL_KEYS[k].yes.test(r.norm) && !LBL_KEYS[k].no.test(r.norm) && r.nums.some(n => n.unit !== "kcal" && n.unit !== "kj"));
+    const r = tablo.find(r => degerMi(r, k));
     if (!r) return;
     const n = pick(r.nums.filter(n => n.unit !== "kcal" && n.unit !== "kj" && n.unit !== "mg" && !(n.v === 100 && /100\s*(g|ml)/.test(r.norm))));
     if (n && isFinite(n.v) && n.v >= 0 && n.v <= 100) { res[k] = n.v; res.found.push(k); }
   });
   // 2) Enerji: "kcal" yazan sayı; "kJ/kcal" çiftinde küçük olan; ayrı "kcal" satırı
-  const eRows = rows.filter(r => LBL_KEYS.k.yes.test(r.norm));
-  let kc = [];
-  eRows.forEach(r => {
-    const kcalRow = /kcal|calorie|kalori/.test(r.norm) && !/kj/.test(r.norm);   // ayrı "kcal" satırı, ABD "Calories 250"
-    r.nums.forEach(n => {
-      if (n.unit === "kj") { if (n.v2 != null) kc.push({ v: n.v2, x: n.x }); return; }
-      if (n.unit === "kcal") { kc.push({ v: n.v2 != null ? n.v2 : n.v, x: n.x }); return; }
-      if (n.v2 != null) { kc.push({ v: Math.min(n.v, n.v2), x: n.x }); return; }   // "1550/370"
-      if (kcalRow) kc.push({ v: n.v, x: n.x });
-    });
-  });
+  const kc = [].concat(...kcs);
   // "kJ ... / ... kcal" aynı satırda birimsiz yazılmış ve kcal sonra geliyorsa: birimli sayılar yeterli; yoksa boş
   if (kc.length) {
     const n = colX == null ? kc[0] : kc.slice().sort((a, b) => Math.abs(a.x - colX) - Math.abs(b.x - colX))[0];
     if (n && isFinite(n.v) && n.v >= 0 && n.v <= 950) { res.k = n.v; res.found.push("k"); }
+  }
+  // v100: son denetim. Dördü de okunduysa kalori ≈ 4·protein + 4·karbonhidrat + 9·yağ olmalı (lif ve tatlandırıcı payı bırakılır).
+  if (res.found.length === 4) {
+    const h = 4 * res.p + 4 * res.c + 9 * res.f;
+    res.clash = Math.abs(h - res.k) > Math.max(30, 0.3 * Math.max(h, res.k)) || (res.basis === "100" && res.p + res.c + res.f > 105);
   }
   return res;
 }
@@ -156,6 +171,7 @@ function ocrApply(r) {
   let txt = t("Etiketten okundu; işaretli kutuları paketle karşılaştırıp kaydet.");
   if (r.basis === "serv") txt += " " + (r.serv ? t("Değerler 1 porsiyon ({g} g) için.", { g: fmtNum(r.serv) }) : t("Değerler 1 porsiyon için; porsiyonun kaç gram olduğunu yaz."));
   if (r.unsure) txt += " " + t("Değerlerin 100 g'a mı porsiyona mı ait olduğu anlaşılamadı; kontrol et.");
+  if (r.clash) txt += " " + t("Kalori ile protein, karbonhidrat ve yağ birbirini tutmuyor; bir değer yanlış okunmuş olabilir.");
   if (miss.length) txt += " " + t("Okunamayan: {l}. Elle yaz.", { l: miss.join(", ") });
   msg.textContent = txt;
   msg.classList.remove("hidden");

@@ -671,8 +671,10 @@
     #onboard.hidden { display: none; }
     body.ob-open { overflow: hidden; }
     .ob-top, .ob-body, .ob-foot-in { width: 100%; max-width: 520px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-    .ob-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; flex-shrink: 0; }
+    .ob-top { display: grid; grid-template-columns: minmax(68px, 1fr) auto minmax(68px, 1fr); align-items: center; gap: 8px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; flex-shrink: 0; }
     .ob-back { width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--t-text); background: var(--t-elev); }
+    .ob-skip { justify-self: end; min-width: 44px; height: 44px; padding: 0 4px 0 12px; font-size: calc(16px * var(--fs, 1)); font-weight: 700; color: var(--t-text2); white-space: nowrap; }
+    #onboard.ob-leave { pointer-events: none; will-change: transform; }
     .ob-dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
     .ob-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--t-line2); transition: width .2s, background-color .2s; }
     .ob-dot.done { background: var(--t-acc-text); opacity: .55; }
@@ -984,6 +986,7 @@
 
     <!-- ===================== BUGÜN ===================== -->
     <div id="nvToday" class="space-y-4">
+      <section id="setupCard" class="hidden n-card rounded-[22px] p-4 space-y-3" aria-label="Kurulum" data-t-aria="Kurulum"></section>
       <div class="n-seg grid-cols-2" role="group" aria-label="Gün tipi" data-t-aria="Gün tipi">
         <button id="btnTrain" aria-pressed="false" onclick="setDayType('train')" data-t="Antrenman günü">Antrenman günü</button>
         <button id="btnRest" aria-pressed="false" onclick="setDayType('rest')" data-t="Dinlenme günü">Dinlenme günü</button>
@@ -2059,7 +2062,7 @@
     <div class="ob-top">
       <button id="obBack" type="button" class="ob-back" onclick="obBack()" aria-label="Geri" data-t-aria="Geri" style="visibility:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <div id="obDots" class="ob-dots" role="img" aria-label="Adım 1 / 7"></div>
-      <span aria-hidden="true"></span>
+      <button id="obSkip" type="button" class="ob-skip" onclick="obSkip()">Atla</button>
     </div>
     <div id="obScroll" class="ob-scroll"><div id="obBody" class="ob-body"></div></div>
     <div id="obFoot" class="ob-foot hidden">
@@ -3229,6 +3232,7 @@ const DEFAULT_SETTINGS = {
   lang: "tr",   // v46: arayüz dili "tr" | "en" (İngilizce yayında olana dek curLang() hep "tr")
   units: "metric",   // v53: "metric" | "imperial" (yalnız gösterim/giriş; kayıt hep kg / cm; 26-birim.js)
   onboarded: true,   // v44: yeni kurulumda freshState() false yapar; var olan kayıt hep true
+  setupSkipped: false,   // v100: kurulum atlandı, hedefler örnek değerlerle
   sex: "male", height: 170, age: 30, targetWeight: 70,
   waterTarget: 2.5, restSec: 90, sound: true, mobSound: true, mobVoice: false, warmupCard: true, mobSuggest: true, keepAwake: true,
   bodyFat: "", targetBodyFat: "",
@@ -3743,6 +3747,7 @@ function normalizeStateInner(raw) {
   if (!["slow", "mid", "fast"].includes(s.settings.gainPace)) s.settings.gainPace = "mid";
   if (!["low", "mid", "high"].includes(s.settings.activity)) s.settings.activity = "mid";
   if (typeof s.settings.onboarded !== "boolean") s.settings.onboarded = true;   // v44
+  if (typeof s.settings.setupSkipped !== "boolean") s.settings.setupSkipped = false;   // v100
   if (s.settings.lang !== "tr" && s.settings.lang !== "en") s.settings.lang = "tr";   // v46
   if (s.settings.units !== "metric" && s.settings.units !== "imperial") s.settings.units = "metric";   // v53
   s.settings.proteinHigh = s.settings.proteinHigh === true;
@@ -4771,7 +4776,7 @@ function renderNutrition() {
   ["btnRest", "mnRest"].forEach(id => { $(id).className = isRest ? "on" : ""; $(id).setAttribute("aria-pressed", isRest ? "true" : "false"); });
   $("planSub").textContent = t(isRest ? "Dinlenme menüsü · hedef {kcal} kcal" : "Antrenman menüsü · hedef {kcal} kcal", { kcal: fmtInt(getTargets().calTarget) });
 
-  if (view === "today") { renderWater(); renderSupps(); renderHero(); renderTodayMeals(); }
+  if (view === "today") { renderSetupCard(); renderWater(); renderSupps(); renderHero(); renderTodayMeals(); }
   else if (view === "menus") renderMenus();
   else if (view === "foods") renderFoods();
   else renderNutriHistory();
@@ -8801,6 +8806,7 @@ function applyProfileFields(changedId, opts = {}) {
     const raw = $(changedId).value.trim(), shown = pfTextVals()[changedId];
     if (shown != null && raw !== "" && num(raw, NaN) !== num(shown, NaN)) { state.settings = JSON.parse(oldSt); state.weight = oldW; return false; }
   }
+  { const e = JSON.parse(oldSt); if (e.setupSkipped && (e.sex !== st.sex || e.age !== st.age || e.height !== st.height)) st.setupSkipped = false; }   // v100: bilgilerini buradan giriyor
   if (JSON.stringify([state.settings, state.weight]) === before) {
     fillProfileFields(live ? changedId : undefined);
     if (!live && pfLiveSaved) { pfLiveSaved = ""; offerUndo(t("Kaydedildi")); }   // yazarken sessizce kaydedilmişti: kutudan çıkınca bildir
@@ -12066,19 +12072,29 @@ function sampleMobility() {
 // yazılmaz (İSTİSNALAR: obPickLang dil seçilince state.settings.lang'i, v53 obPickUnits birim seçilince state.settings.units'i hemen yazar; yarıda kalan kurulum baştan açıldığı için zararsız). finishOnboarding hepsini tek seferde yazar. Yarıda kapatılırsa onboarded false kalır → sonraki açılışta baştan.
 // Sınırlar Profil'deki ile aynı (applyProfileFields / readProfileWeight): yaş 12–99, boy 120–230, kilo 30–300, hedef 30–250.
 // v53: imperial'de kilo/hedef lb, boy ft + in kutularına yazılır; obVals her zaman kg / cm verir, sınırlar kg / cm üzerinden.
-const OB_STEPS = 7;
+// v100: "Atla" (1–6. adım) → obSkip: girilmiş geçerli bilgiler yazılır, gerisi freshState varsayılanı kalır, örnek içerik eklenmez.
+// Hedefler tahmin kaldıysa settings.setupSkipped true olur; Bugün'deki #setupCard kurulumu sonradan açar (obLate: yalnız sorular; var olan
+// kayıt silinmez, tartı eklenir, örnekler yalnız boş bölüme konur).
 const OB_LOSE_PACE = { slow: 300, mid: 500, fast: 700 };   // kcal açık
-let obDraft = null, obStep = 1;
+let obDraft = null, obStep = 1, obLate = false, obUnits0 = "", obSeq = [1, 2, 3, 4, 5, 6, 7];
 
 function obNewDraft() {
   return { sex: "", age: "", height: "", weight: "", goal: "", target: "", pace: "mid", act: "", exp: "", menu: true, prog: true, mob: true, lang: curLang(), units: isImperial() ? "imperial" : "metric", heightFt: "", heightIn: "" };
 }
-function obIsOpen() { const el = $("onboard"); return !!el && !el.classList.contains("hidden"); }
-function openOnboarding() {
+function obIsOpen() { const el = $("onboard"); return !!el && !el.classList.contains("hidden") && !el.classList.contains("ob-leave"); }
+function openOnboarding(late) {
   if (obIsOpen()) return;
+  obLate = late === true;
   obDraft = obNewDraft();
-  obStep = 1;
-  $("onboard").classList.remove("hidden");
+  const bos = !state.meals.length && !state.restMeals.length && !state.workoutDays.some(d => d.exercises.length) && !state.mobilityRoutine.routines.length;
+  obSeq = obLate ? (bos ? [2, 3, 4, 5, 6, 7] : [2, 3, 4, 7]) : [1, 2, 3, 4, 5, 6, 7];
+  if (obLate && !bos) obDraft.menu = obDraft.prog = obDraft.mob = false;
+  if (obLate && state.weightLogs.length) obDraft.weight = fmtNum(bodyKgToDisp(state.weight));
+  obUnits0 = state.settings.units;
+  obStep = obSeq[0];
+  const el = $("onboard");
+  if (el.getAnimations) el.getAnimations().forEach(a => a.cancel());
+  el.classList.remove("ob-leave", "hidden");
   document.body.classList.add("ob-open");
   obRender();
 }
@@ -12086,13 +12102,26 @@ function closeOnboarding() {
   const el = $("onboard");
   if (el) el.classList.add("hidden");
   document.body.classList.remove("ob-open");
-  obDraft = null;
+  obDraft = null; obLate = false;
+}
+// v100: ekran yukarı kayarak uygulamayı gösterir. Kurulum o anda bitmiştir (obIsOpen false); yalnız görüntüsü çekilir.
+function obLeave() {
+  const el = $("onboard"), an = animOK();
+  if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
+  document.body.classList.remove("ob-open");
+  obDraft = null; obLate = false;
+  const son = () => { if (el.classList.contains("ob-leave")) el.classList.add("hidden"); el.classList.remove("ob-leave"); };
+  el.classList.add("ob-leave");
+  const a = an ? animPlay(el, [{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 420, easing: "cubic-bezier(.6, 0, .2, 1)", fill: "forwards" }) : null;
+  if (!a) { son(); return; }
+  a.onfinish = () => { son(); a.cancel(); };
+  setTimeout(son, 700);
 }
 // renderAll sonunda: kayıt kurulum istiyorsa aç (fabrika ayarları), istemiyorsa kapat (yedekten dönüş)
 function syncOnboarding() {
   const want = state.settings.onboarded === false;
   if (want && !obIsOpen()) openOnboarding();
-  else if (!want && obIsOpen()) closeOnboarding();
+  else if (!want && obIsOpen() && !obLate) closeOnboarding();
 }
 
 // Sayılar (geçersiz → NaN). v53: her zaman kg / cm (imperial'de kutulardaki lb / ft + in çevrilir).
@@ -12114,7 +12143,7 @@ function obTargets(dayType) {
       goal: d.goal || "keep", gainPace: d.pace, activity: d.act || "mid",
       targetWeight: d.goal === "lose" || d.goal === "gain" ? v.target : v.weight,
       bodyFat: "", calAdjust: 0, proteinHigh: false
-    })
+    }, obLate ? { bodyFat: saved.settings.bodyFat, calAdjust: saved.settings.calAdjust, proteinHigh: saved.settings.proteinHigh } : {})
   });
   try {
     const tg = getTargets();
@@ -12173,15 +12202,15 @@ function obSetErr(msg) { const e = $("obErr"); if (e) e.textContent = msg || "";
 
 // Gezinme
 function obGo(step) {
-  obStep = Math.max(1, Math.min(OB_STEPS, step));
+  obStep = obSeq.includes(step) ? step : obSeq[0];
   obRender();
 }
 function obNext() {
   const err = obCheck(obStep);
   if (err) { obSetErr(err); return; }
-  obGo(obStep + 1);
+  obGo(obSeq[Math.min(obSeq.length - 1, obSeq.indexOf(obStep) + 1)]);
 }
-function obBack() { if (obStep > 1) obGo(obStep - 1); }
+function obBack() { const i = obSeq.indexOf(obStep); if (i > 0) obGo(obSeq[i - 1]); }
 function obInput(key, val) {
   if (!obDraft) return;
   obDraft[key] = val;
@@ -12364,11 +12393,16 @@ function obRender(keepScroll) {
   $("obBody").innerHTML = `<div class="ob-step${keepScroll ? " ob-still" : ""}">${obStepHtml(obStep)}</div>`;   // seçim değişince yeniden belirmez
   const ins = document.querySelectorAll("#obBody input.ob-in");
   if (ins.length) ins[ins.length - 1].setAttribute("enterkeyhint", "done");   // son kutu "Bitti"
-  $("obDots").innerHTML = Array.from({ length: OB_STEPS }, (_, i) => `<span class="ob-dot${i + 1 === obStep ? " on" : i + 1 < obStep ? " done" : ""}"></span>`).join("");
-  $("obDots").setAttribute("aria-label", t("Adım {n} / {m}", { n: obStep, m: OB_STEPS }));
-  $("obBack").style.visibility = obStep > 1 ? "visible" : "hidden";
-  $("obNext").classList.toggle("hidden", obStep === 1 || obStep === OB_STEPS);
-  $("obFinish").classList.toggle("hidden", obStep !== OB_STEPS);
+  const at = obSeq.indexOf(obStep), last = at === obSeq.length - 1;
+  $("obDots").innerHTML = obSeq.map((_, i) => `<span class="ob-dot${i === at ? " on" : i < at ? " done" : ""}"></span>`).join("");
+  $("obDots").setAttribute("aria-label", t("Adım {n} / {m}", { n: at + 1, m: obSeq.length }));
+  $("obBack").style.visibility = at > 0 ? "visible" : "hidden";
+  const sk = $("obSkip");
+  sk.textContent = obLate ? t("Vazgeç") : t("Atla");
+  sk.style.visibility = last && !obLate ? "hidden" : "visible";
+  $("obNext").classList.toggle("hidden", obStep === 1 || last);
+  $("obFinish").classList.toggle("hidden", !last);
+  $("obFinish").textContent = obLate ? t("Kaydet") : t("Uygulamaya geç");
   $("obFoot").classList.toggle("hidden", obStep === 1);
   if (!keepScroll) {
     obSetErr("");
@@ -12378,14 +12412,9 @@ function obRender(keepScroll) {
   } else if (sc) sc.scrollTop = top;
 }
 
-function finishOnboarding() {
-  const d = obDraft;
-  if (!d) return;
-  for (let n = 2; n <= 5; n++) { const e = obCheck(n); if (e) { obGo(n); obSetErr(e); return; } }
-  const v = obVals(), tr = obTargets("train"), re = obTargets("rest");
-  const st = state.settings;
-  if (d.lang === "tr" || d.lang === "en") st.lang = d.lang;   // v46
-  st.units = d.units === "imperial" ? "imperial" : "metric";   // v53
+// Taslaktaki kişisel bilgi + hedef + hareketliliği kayda yazar (hepsi geçerliyken). fresh: tartı geçmişi bu tartıyla başlar.
+function obWriteTargets(fresh) {
+  const d = obDraft, v = obVals(), st = state.settings;
   st.sex = d.sex === "female" ? "female" : "male";
   st.age = Math.round(v.age);
   st.height = obHeightCm(v);
@@ -12394,25 +12423,99 @@ function finishOnboarding() {
   if (d.goal === "gain") st.gainPace = d.pace;
   st.targetWeight = d.goal === "keep" ? v.weight : v.target;
   state.deficit = d.goal === "lose" ? OB_LOSE_PACE[d.pace] : 0;
-  state.weight = v.weight;
-  const now = Date.now();
-  state.weightLogs = [{ date: fmtDateStore(now), weight: v.weight, ts: now }];
+  obWriteWeight(v.weight, fresh);
+  st.setupSkipped = false;
+}
+function obWriteWeight(kg, fresh) {
+  const now = Date.now(), e = { date: fmtDateStore(now), weight: kg, ts: now }, wl = state.weightLogs, last = wl[wl.length - 1];
+  state.weight = kg;
+  if (fresh) state.weightLogs = [e];
+  else if (last && last.ts && todayStr(new Date(last.ts)) === todayStr()) wl[wl.length - 1] = Object.assign({}, last, e);
+  else wl.push(e);
+}
+function obDayName() {   // v52: yeni kayıt o anki dilde
+  const w = state.workoutDays;
+  if (w.length === 1 && w[0].name === "1. Gün" && !w[0].exercises.length) w[0].name = t("1. Gün|varsayılan gün");
+}
+function obLand() {
+  state.activeTab = "nutrition";
+  state.nutriView = "today";
+  obLeave();
+  window.scrollTo(0, 0);
+  renderAll();
+  updateWakeLock();
+}
+
+/* v100: "Atla" */
+let obSkipping = false;
+function obSkip() {
+  if (!obDraft || obSkipping) return;
+  if (obLate) { state.settings.units = obUnits0; obLeave(); renderAll(); return; }   // "Vazgeç": hiçbir şey yazılmaz
+  const bitir = () => { obSkipping = false; if (obDraft) obSkipNow(); };
+  if (!animOK()) { bitir(); return; }
+  obSkipping = true;
+  // Kalan noktalar sırayla dolar, içerik yana kayar; sonra ekran yukarı çekilir (obLeave)
+  const at = obSeq.indexOf(obStep), dots = [...$("obDots").children];
+  dots.forEach((el, i) => { if (i >= at) setTimeout(() => { el.className = "ob-dot " + (i === dots.length - 1 ? "on" : "done"); }, (i - at) * 30); });
+  animPlay($("obBody"), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-28%)" }], { duration: 260, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" });
+  setTimeout(() => { const b = $("obBody"); bitir(); setTimeout(() => { if (b.getAnimations) b.getAnimations().forEach(a => a.cancel()); }, 460); }, 230);
+}
+function obSkipNow() {
+  const d = obDraft, v = obVals(), st = state.settings;
+  const okW = v.weight >= 30 && v.weight <= 300;
+  st.lang = d.lang === "en" ? "en" : "tr";
+  st.units = d.units === "imperial" ? "imperial" : "metric";
+  if (!obCheck(2) && !obCheck(3) && !obCheck(4)) obWriteTargets(true);
+  else {   // yazılmış ve geçerli olanlar boşa gitmez; geri kalanı varsayılan
+    if (d.sex) st.sex = d.sex;
+    if (v.age >= 12 && v.age <= 99) st.age = Math.round(v.age);
+    if (v.height >= 120 && v.height <= 230) st.height = obHeightCm(v);
+    if (okW) { obWriteWeight(v.weight, true); st.targetWeight = Math.min(250, v.weight); }
+    if (d.act) st.activity = d.act;
+    st.setupSkipped = true;
+  }
+  obDayName();
+  st.onboarded = true;
+  obLand();
+}
+
+function finishOnboarding() {
+  const d = obDraft;
+  if (!d) return;
+  for (const n of obSeq) { const e = obCheck(n); if (e) { obGo(n); obSetErr(e); return; } }
+  const tr = obTargets("train"), re = obTargets("rest"), st = state.settings, late = obLate;
+  if (d.lang === "tr" || d.lang === "en") st.lang = d.lang;   // v46
+  st.units = d.units === "imperial" ? "imperial" : "metric";   // v53
+  obWriteTargets(!late);
   let menuFailed = false;
   if (d.menu) {
     const m1 = buildSampleMenu(tr.calTarget), m2 = buildSampleMenu(re.calTarget);
     if (m1.length && m2.length) { state.meals = m1; state.restMeals = m2; state.dayPlan = null; } else menuFailed = true;
   }
   if (d.prog) { state.workoutDays = samplePrograms(d.exp); state.activeWorkoutDayIdx = 0; }
-  else if (state.workoutDays.length === 1 && state.workoutDays[0].name === "1. Gün" && !state.workoutDays[0].exercises.length) state.workoutDays[0].name = t("1. Gün|varsayılan gün");   // v52: yeni kayıt o anki dilde
+  else obDayName();
   if (d.mob) state.mobilityRoutine.routines = [sampleMobility()];
   st.onboarded = true;
-  state.activeTab = "nutrition";
-  state.nutriView = "today";
-  closeOnboarding();
-  window.scrollTo(0, 0);
-  renderAll();
-  updateWakeLock();
+  obLand();
   if (menuFailed) toast(t("Örnek menü şu an hazırlanamadı; menünü kendin ekleyebilirsin."), "error");
+  else if (late) toast(t("Hedeflerin hesaplandı"));
+}
+// Bugün'ün en üstü: kurulum atlandıysa hedefler örnek değerlerledir, bunu söyle
+function renderSetupCard() {
+  const el = $("setupCard");
+  if (!el) return;
+  const on = state.settings.setupSkipped === true;
+  el.classList.toggle("hidden", !on);
+  el.innerHTML = on ? `<div class="flex items-start gap-1"><div class="flex-1 min-w-0 pt-1"><p class="text-[15px] font-bold">${esc(t("Hedeflerin henüz sana göre değil"))}</p>
+      <p class="text-[13px] n-muted mt-0.5">${esc(t("Kurulumu atladığın için örnek değerler kullanılıyor."))}</p></div>
+      <button id="setupHide" type="button" class="w-11 h-11 -mr-2 -mt-1 shrink-0 flex items-center justify-center n-muted" onclick="hideSetupCard()" aria-label="${esc(t("Kapat"))}">${svgI("x", 18, 2.2)}</button></div>
+    <button id="setupGo" type="button" class="n-btn w-full h-12 rounded-full text-[14px]" onclick="openOnboarding(true)">${esc(t("Bilgilerimi gir"))}</button>` : "";
+}
+function hideSetupCard() {
+  snapshot();
+  state.settings.setupSkipped = false;
+  renderAll();
+  offerUndo(t("Bilgilerini Profil'den de girebilirsin"));
 }
 // v46: dil altyapısı. Anahtar = Türkçe metin ("metin|bağlam" biçiminde bağlam Türkçe gösterimde atılır).
 // Türkçe seçiliyken t() metni olduğu gibi döndürür; İngilizce EN sözlüğünden (17-sozluk-en.js), yoksa Türkçe.
@@ -13295,6 +13398,7 @@ Object.assign(EN, {
   "Etiketten okundu; işaretli kutuları paketle karşılaştırıp kaydet.": "Read from the label; compare the highlighted boxes with the package, then save.",
   "Değerler 1 porsiyon ({g} g) için.": "Values are per serving ({g} g).",
   "Değerler 1 porsiyon için; porsiyonun kaç gram olduğunu yaz.": "Values are per serving; enter how many grams a serving is.",
+  "Kalori ile protein, karbonhidrat ve yağ birbirini tutmuyor; bir değer yanlış okunmuş olabilir.": "Calories don't add up with protein, carbs and fat; one value may have been misread.",
   "Değerlerin 100 g'a mı porsiyona mı ait olduğu anlaşılamadı; kontrol et.": "Couldn't tell whether the values are per 100 g or per serving; please check.",
   "Okunamayan: {l}. Elle yaz.": "Not read: {l}. Type them in.",
   // v89: bildirim / titreşim
@@ -14016,6 +14120,8 @@ Object.assign(EN, {
   "Hepsini Profil'den istediğin zaman değiştirebilirsin. Hesaplar tahminidir; tartıldıkça uygulama kalorini kilonun gidişine göre ayarlamayı önerir.": "You can change everything in Profile at any time. The numbers are estimates; as you log weigh-ins, the app suggests adjusting your calories to how your weight is trending.",
   "Adım {n} / {m}": "Step {n} of {m}",
   "İleri": "Continue", "Uygulamaya geç": "Open the app",
+  "Kurulum": "Setup", "Hedeflerin henüz sana göre değil": "Your targets aren't personal yet", "Kurulumu atladığın için örnek değerler kullanılıyor.": "You skipped setup, so we're using example values.",
+  "Bilgilerimi gir": "Enter my details", "Bilgilerini Profil'den de girebilirsin": "You can also enter your details in Profile", "Hedeflerin hesaplandı": "Your targets are ready",
   "Cinsiyetini seç; kalori hesabı buna göre yapılır.": "Select your sex; your calorie calculation depends on it.",
   "Yaşını yaz.": "Enter your age.", "Yaş 12 ile 99 arasında olmalı.": "Age must be between 12 and 99.",
   "Boyunu santimetre olarak yaz.": "Enter your height in centimetres.", "Boy 120 ile 230 cm arasında olmalı.": "Height must be between 120 and 230 cm.",
@@ -19416,7 +19522,8 @@ function lblNorm(s) {
 function lblNumbers(obs) {
   const out = [], s = String(obs.text || ""), L = Math.max(1, s.length);
   const re = /(<\s*)?(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+(?:[.,]\d+)?))?\s*(kcal|kj|mg|µg|mcg|g|ml)?/gi;
-  const fixed = s.replace(/(\d)[oO](?=\d|\b)/g, "$10").replace(/\b[oO](?=[.,]\d)/g, "0");
+  const fixed = s.replace(/(\d)[oO](?=\d|\b)/g, "$10").replace(/\b[oO](?=[.,]\d)/g, "0")
+    .replace(/(^|[^\d.,])([1-9]\d?)[. ](\d{3})(?=\s*(?:kj|kcal|\/))/gi, "$1$2$3");   // v100: "1.966 kJ / 470": binlik ayraç (yoksa kalori 1,966 okunurdu)
   let m;
   while ((m = re.exec(fixed))) {
     if (!m[2]) continue;
@@ -19430,7 +19537,12 @@ function lblNumbers(obs) {
 }
 // Gözlemleri satırlara ayır (dikey orta noktası yakın olanlar aynı satır), satır içinde soldan sağa
 function lblRows(lines) {
-  const obs = (Array.isArray(lines) ? lines : []).filter(o => o && typeof o.text === "string" && o.text.trim()).map(o => ({ text: o.text.trim(), x: num(o.x, 0), y: num(o.y, 0), w: num(o.w, 0), h: num(o.h, 0) }));
+  const obs = (Array.isArray(lines) ? lines : []).filter(o => o && typeof o.text === "string" && o.text.trim()).map(o => ({ text: o.text.trim(), x: num(o.x, 0), y: num(o.y, 0), w: num(o.w, 0), h: num(o.h, 0), a: num(o.a, 0) }));
+  // v100: eğik çekilen fotoğraf (a = satırın eğimi, Vision'ın köşelerinden). Düzeltilmezse değer bir alt satırın adıyla eşleşir.
+  // Uzun yazıların eğimi güvenilir olduğundan genişliğe göre ortanca alınır.
+  { const egim = obs.filter(o => o.w > 0.06 && Math.abs(o.a) < 0.4).sort((a, b) => a.a - b.a), top = egim.reduce((t, o) => t + o.w, 0);
+    let s = 0, k = 0; for (const o of egim) { k += o.w; if (k >= top / 2) { s = o.a; break; } }
+    if (s) obs.forEach(o => { const cy = o.y + o.h / 2 - s * (o.x + o.w / 2); o.h = Math.max(o.h * 0.4, o.h - Math.abs(s) * o.w); o.y = cy - o.h / 2; }); }
   const hs = obs.map(o => o.h).filter(h => h > 0).sort((a, b) => a - b);
   const tol = (hs.length ? hs[Math.floor(hs.length / 2)] : 0.02) * 0.6;
   const rows = [];
@@ -19447,28 +19559,40 @@ const LBL_KEYS = {
   f: { yes: /\byag\b|\byag[^ ]*\b|\bfat\b|\bfats\b|total fat|\blipid/, no: /doymus|saturated|trans|tekli|coklu|mono|poly|asit|acid/ },
   k: { yes: /enerji|energy|kalori|calorie|\bkcal\b/, no: /^$/ }
 };
-// Etiket satırlarından değerler. Dönüş: { basis: "100"|"serv"|"", serv, unit: "g"|"ml", k, p, c, f, found: [...], unsure }
+const LBL_SERV = /(porsiyon|portion|serving|servis|per serve|\bolcek|\bscoop|\b1 (?:dilim|adet|bar|paket)\s*\()/;
+// Satırdaki kcal adayları (enerji satırı değilse boş)
+function lblKcals(r) {
+  const kc = [];
+  if (!LBL_KEYS.k.yes.test(r.norm)) return kc;
+  const kcalRow = /kcal|calorie|kalori/.test(r.norm) && !/kj/.test(r.norm);   // ayrı "kcal" satırı, ABD "Calories 250"
+  r.nums.forEach(n => {
+    if (n.unit === "kj") { if (n.v2 != null) kc.push({ v: n.v2, x: n.x }); return; }
+    if (n.unit === "kcal") { kc.push({ v: n.v2 != null ? n.v2 : n.v, x: n.x }); return; }
+    if (n.v2 != null) { kc.push({ v: Math.min(n.v, n.v2), x: n.x }); return; }   // "1550/370"
+    if (kcalRow) kc.push({ v: n.v, x: n.x });
+  });
+  return kc;
+}
+// Etiket satırlarından değerler. Dönüş: { basis: "100"|"serv"|"", serv, unit: "g"|"ml", k, p, c, f, found: [...], unsure, clash }  (clash: kalori, makrolardan hesaplananla uyuşmuyor)
 function parseLabelLines(lines) {
   const rows = lblRows(lines);
-  const res = { basis: "", serv: null, unit: "g", k: null, p: null, c: null, f: null, found: [], unsure: false };
-  // 1) Sütun başlıkları: "100 g" / "100 ml" ve "porsiyon" / "serving"
+  const res = { basis: "", serv: null, unit: "g", k: null, p: null, c: null, f: null, found: [], unsure: false, clash: false };
+  // v100: tablo enerji satırıyla başlar. Üstündeki ürün adı ve içindekiler ("yağlı protein bar 35 g") değer sayılmaz; başlık olarak da
+  // enerjiye en yakın olan alınır ("100 g sucuk 130 g etten" cümlesi değil).
+  const kcs = rows.map(lblKcals), e0 = kcs.findIndex(k => k.length);
+  const uzak = i => e0 < 0 ? i : i <= e0 ? e0 - i : 100 + i;
+  const basliklar = (re, haric) => { const l = []; rows.forEach((r, i) => r.items.forEach(o => { const n = lblNorm(o.text), m = re.exec(n); if (m && !haric.test(n)) l.push({ o, m, n, i }); })); return l.sort((a, b) => uzak(a.i) - uzak(b.i)); };
+  // 1) Sütun başlıkları: "100 g" / "100 ml" ve "porsiyon" / "serving" / "1 ölçek (30 g)"
   let col100 = null, colServ = null;
-  rows.forEach(r => {
-    r.items.forEach(o => {
-      const n = lblNorm(o.text), L = Math.max(1, o.text.length);
-      const m100 = /100\s*(g|gr|ml)\b/.exec(n);
-      if (m100 && col100 == null && !LBL_KEYS.p.yes.test(n) && !/protein|yag|fat|karb|carb/.test(n)) {
-        col100 = o.x + o.w * ((m100.index + m100[0].length / 2) / L);
-        if (m100[1] === "ml") res.unit = "ml";
-      }
-      const ms = /(porsiyon|portion|serving|servis|per serve)/.exec(n);
-      if (ms && colServ == null && !/protein|yag|\bfat|karb|carb|enerji|energy/.test(n)) {
-        colServ = o.x + o.w * ((ms.index + ms[0].length / 2) / L);
-        const g = /(\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b/.exec(n.replace(/100\s*(g|gr|ml)\b/, ""));
-        if (g) res.serv = parseFloat(g[1].replace(",", "."));
-      }
-    });
-  });
+  const orta = b => b.o.x + b.o.w * ((b.m.index + b.m[0].length / 2) / Math.max(1, b.o.text.length));
+  const b100 = basliklar(/(?:100|l00|1oo)\s*(g|gr|ml)\b/, /protein|yag|fat|karb|carb/)[0];
+  if (b100) { col100 = orta(b100); if (b100.m[1] === "ml") res.unit = "ml"; }
+  const bs = basliklar(LBL_SERV, /protein|yag|\bfat|karb|carb|enerji|energy/)[0];
+  if (bs) {
+    colServ = orta(bs);
+    const g = /(\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b/.exec(bs.n.replace(/100\s*(g|gr|ml)\b/, ""));
+    if (g) res.serv = parseFloat(g[1].replace(",", "."));
+  }
   // "Porsiyon: 30 g" / "Serving size 30 g" ayrı satırda da olabilir
   if (res.serv == null) rows.forEach(r => {
     if (res.serv != null || !/(porsiyon|serving size|portion|servis)/.test(r.norm)) return;
@@ -19484,28 +19608,25 @@ function parseLabelLines(lines) {
     if (colX == null) return nums[0];
     return nums.slice().sort((a, b) => Math.abs(a.x - colX) - Math.abs(b.x - colX))[0];
   };
+  const degerMi = (r, k) => LBL_KEYS[k].yes.test(r.norm) && !LBL_KEYS[k].no.test(r.norm) && r.nums.some(n => n.unit !== "kcal" && n.unit !== "kj");
+  const alt = e0 < 0 ? rows : rows.slice(e0), tablo = ["p", "c", "f"].some(k => alt.some(r => degerMi(r, k))) ? alt : rows;
   ["p", "c", "f"].forEach(k => {
-    const r = rows.find(r => LBL_KEYS[k].yes.test(r.norm) && !LBL_KEYS[k].no.test(r.norm) && r.nums.some(n => n.unit !== "kcal" && n.unit !== "kj"));
+    const r = tablo.find(r => degerMi(r, k));
     if (!r) return;
     const n = pick(r.nums.filter(n => n.unit !== "kcal" && n.unit !== "kj" && n.unit !== "mg" && !(n.v === 100 && /100\s*(g|ml)/.test(r.norm))));
     if (n && isFinite(n.v) && n.v >= 0 && n.v <= 100) { res[k] = n.v; res.found.push(k); }
   });
   // 2) Enerji: "kcal" yazan sayı; "kJ/kcal" çiftinde küçük olan; ayrı "kcal" satırı
-  const eRows = rows.filter(r => LBL_KEYS.k.yes.test(r.norm));
-  let kc = [];
-  eRows.forEach(r => {
-    const kcalRow = /kcal|calorie|kalori/.test(r.norm) && !/kj/.test(r.norm);   // ayrı "kcal" satırı, ABD "Calories 250"
-    r.nums.forEach(n => {
-      if (n.unit === "kj") { if (n.v2 != null) kc.push({ v: n.v2, x: n.x }); return; }
-      if (n.unit === "kcal") { kc.push({ v: n.v2 != null ? n.v2 : n.v, x: n.x }); return; }
-      if (n.v2 != null) { kc.push({ v: Math.min(n.v, n.v2), x: n.x }); return; }   // "1550/370"
-      if (kcalRow) kc.push({ v: n.v, x: n.x });
-    });
-  });
+  const kc = [].concat(...kcs);
   // "kJ ... / ... kcal" aynı satırda birimsiz yazılmış ve kcal sonra geliyorsa: birimli sayılar yeterli; yoksa boş
   if (kc.length) {
     const n = colX == null ? kc[0] : kc.slice().sort((a, b) => Math.abs(a.x - colX) - Math.abs(b.x - colX))[0];
     if (n && isFinite(n.v) && n.v >= 0 && n.v <= 950) { res.k = n.v; res.found.push("k"); }
+  }
+  // v100: son denetim. Dördü de okunduysa kalori ≈ 4·protein + 4·karbonhidrat + 9·yağ olmalı (lif ve tatlandırıcı payı bırakılır).
+  if (res.found.length === 4) {
+    const h = 4 * res.p + 4 * res.c + 9 * res.f;
+    res.clash = Math.abs(h - res.k) > Math.max(30, 0.3 * Math.max(h, res.k)) || (res.basis === "100" && res.p + res.c + res.f > 105);
   }
   return res;
 }
@@ -19557,6 +19678,7 @@ function ocrApply(r) {
   let txt = t("Etiketten okundu; işaretli kutuları paketle karşılaştırıp kaydet.");
   if (r.basis === "serv") txt += " " + (r.serv ? t("Değerler 1 porsiyon ({g} g) için.", { g: fmtNum(r.serv) }) : t("Değerler 1 porsiyon için; porsiyonun kaç gram olduğunu yaz."));
   if (r.unsure) txt += " " + t("Değerlerin 100 g'a mı porsiyona mı ait olduğu anlaşılamadı; kontrol et.");
+  if (r.clash) txt += " " + t("Kalori ile protein, karbonhidrat ve yağ birbirini tutmuyor; bir değer yanlış okunmuş olabilir.");
   if (miss.length) txt += " " + t("Okunamayan: {l}. Elle yaz.", { l: miss.join(", ") });
   msg.textContent = txt;
   msg.classList.remove("hidden");
@@ -20404,6 +20526,7 @@ function quickCloseWindows() {
   const own = { barcodeModal: closeBarcode, shareModal: closeShare, docModal: closeDocPage };
   document.querySelectorAll('[id$="Modal"].flex, #exSheet.flex').forEach(m => { if (own[m.id]) own[m.id](); else closeModal(m.id); });
   if (profileIsOpen()) closeProfile();
+  if (obIsOpen() && obLate) closeOnboarding();   // v100
 }
 // v99: günü kullanıcı değil UYGULAMA değiştiriyor (kilit ekranı, widget, gece yarısı): açık menü, seçici, plaka aracı ve soru ekrandaki
 // günün hareketine bağlıdır, açık kalsa "Hareketi kaldır" yeni günden silerdi. "Hareket ekle" kendi gününü bilir, açık kalır.

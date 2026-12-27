@@ -441,6 +441,7 @@ function applyProfileFields(changedId, opts = {}) {
     const raw = $(changedId).value.trim(), shown = pfTextVals()[changedId];
     if (shown != null && raw !== "" && num(raw, NaN) !== num(shown, NaN)) { state.settings = JSON.parse(oldSt); state.weight = oldW; return false; }
   }
+  { const e = JSON.parse(oldSt); if (e.setupSkipped && (e.sex !== st.sex || e.age !== st.age || e.height !== st.height)) st.setupSkipped = false; }   // v100: bilgilerini buradan giriyor
   if (JSON.stringify([state.settings, state.weight]) === before) {
     fillProfileFields(live ? changedId : undefined);
     if (!live && pfLiveSaved) { pfLiveSaved = ""; offerUndo(t("Kaydedildi")); }   // yazarken sessizce kaydedilmişti: kutudan çıkınca bildir

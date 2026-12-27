@@ -671,8 +671,10 @@
     #onboard.hidden { display: none; }
     body.ob-open { overflow: hidden; }
     .ob-top, .ob-body, .ob-foot-in { width: 100%; max-width: 520px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-    .ob-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; flex-shrink: 0; }
+    .ob-top { display: grid; grid-template-columns: minmax(68px, 1fr) auto minmax(68px, 1fr); align-items: center; gap: 8px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; flex-shrink: 0; }
     .ob-back { width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--t-text); background: var(--t-elev); }
+    .ob-skip { justify-self: end; min-width: 44px; height: 44px; padding: 0 4px 0 12px; font-size: 16px; font-weight: 700; color: var(--t-text2); white-space: nowrap; }
+    #onboard.ob-leave { pointer-events: none; will-change: transform; }
     .ob-dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
     .ob-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--t-line2); transition: width .2s, background-color .2s; }
     .ob-dot.done { background: var(--t-acc-text); opacity: .55; }
@@ -984,6 +986,7 @@
 
     <!-- ===================== BUGÜN ===================== -->
     <div id="nvToday" class="space-y-4">
+      <section id="setupCard" class="hidden n-card rounded-[22px] p-4 space-y-3" aria-label="Kurulum" data-t-aria="Kurulum"></section>
       <div class="n-seg grid-cols-2" role="group" aria-label="Gün tipi" data-t-aria="Gün tipi">
         <button id="btnTrain" aria-pressed="false" onclick="setDayType('train')" data-t="Antrenman günü">Antrenman günü</button>
         <button id="btnRest" aria-pressed="false" onclick="setDayType('rest')" data-t="Dinlenme günü">Dinlenme günü</button>
@@ -2059,7 +2062,7 @@
     <div class="ob-top">
       <button id="obBack" type="button" class="ob-back" onclick="obBack()" aria-label="Geri" data-t-aria="Geri" style="visibility:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <div id="obDots" class="ob-dots" role="img" aria-label="Adım 1 / 7"></div>
-      <span aria-hidden="true"></span>
+      <button id="obSkip" type="button" class="ob-skip" onclick="obSkip()">Atla</button>
     </div>
     <div id="obScroll" class="ob-scroll"><div id="obBody" class="ob-body"></div></div>
     <div id="obFoot" class="ob-foot hidden">

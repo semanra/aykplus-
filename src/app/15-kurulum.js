@@ -5,19 +5,29 @@
 // yazılmaz (İSTİSNALAR: obPickLang dil seçilince state.settings.lang'i, v53 obPickUnits birim seçilince state.settings.units'i hemen yazar; yarıda kalan kurulum baştan açıldığı için zararsız). finishOnboarding hepsini tek seferde yazar. Yarıda kapatılırsa onboarded false kalır → sonraki açılışta baştan.
 // Sınırlar Profil'deki ile aynı (applyProfileFields / readProfileWeight): yaş 12–99, boy 120–230, kilo 30–300, hedef 30–250.
 // v53: imperial'de kilo/hedef lb, boy ft + in kutularına yazılır; obVals her zaman kg / cm verir, sınırlar kg / cm üzerinden.
-const OB_STEPS = 7;
+// v100: "Atla" (1–6. adım) → obSkip: girilmiş geçerli bilgiler yazılır, gerisi freshState varsayılanı kalır, örnek içerik eklenmez.
+// Hedefler tahmin kaldıysa settings.setupSkipped true olur; Bugün'deki #setupCard kurulumu sonradan açar (obLate: yalnız sorular; var olan
+// kayıt silinmez, tartı eklenir, örnekler yalnız boş bölüme konur).
 const OB_LOSE_PACE = { slow: 300, mid: 500, fast: 700 };   // kcal açık
-let obDraft = null, obStep = 1;
+let obDraft = null, obStep = 1, obLate = false, obUnits0 = "", obSeq = [1, 2, 3, 4, 5, 6, 7];
 
 function obNewDraft() {
   return { sex: "", age: "", height: "", weight: "", goal: "", target: "", pace: "mid", act: "", exp: "", menu: true, prog: true, mob: true, lang: curLang(), units: isImperial() ? "imperial" : "metric", heightFt: "", heightIn: "" };
 }
-function obIsOpen() { const el = $("onboard"); return !!el && !el.classList.contains("hidden"); }
-function openOnboarding() {
+function obIsOpen() { const el = $("onboard"); return !!el && !el.classList.contains("hidden") && !el.classList.contains("ob-leave"); }
+function openOnboarding(late) {
   if (obIsOpen()) return;
+  obLate = late === true;
   obDraft = obNewDraft();
-  obStep = 1;
-  $("onboard").classList.remove("hidden");
+  const bos = !state.meals.length && !state.restMeals.length && !state.workoutDays.some(d => d.exercises.length) && !state.mobilityRoutine.routines.length;
+  obSeq = obLate ? (bos ? [2, 3, 4, 5, 6, 7] : [2, 3, 4, 7]) : [1, 2, 3, 4, 5, 6, 7];
+  if (obLate && !bos) obDraft.menu = obDraft.prog = obDraft.mob = false;
+  if (obLate && state.weightLogs.length) obDraft.weight = fmtNum(bodyKgToDisp(state.weight));
+  obUnits0 = state.settings.units;
+  obStep = obSeq[0];
+  const el = $("onboard");
+  if (el.getAnimations) el.getAnimations().forEach(a => a.cancel());
+  el.classList.remove("ob-leave", "hidden");
   document.body.classList.add("ob-open");
   obRender();
 }
@@ -25,13 +35,26 @@ function closeOnboarding() {
   const el = $("onboard");
   if (el) el.classList.add("hidden");
   document.body.classList.remove("ob-open");
-  obDraft = null;
+  obDraft = null; obLate = false;
+}
+// v100: ekran yukarı kayarak uygulamayı gösterir. Kurulum o anda bitmiştir (obIsOpen false); yalnız görüntüsü çekilir.
+function obLeave() {
+  const el = $("onboard"), an = animOK();
+  if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
+  document.body.classList.remove("ob-open");
+  obDraft = null; obLate = false;
+  const son = () => { if (el.classList.contains("ob-leave")) el.classList.add("hidden"); el.classList.remove("ob-leave"); };
+  el.classList.add("ob-leave");
+  const a = an ? animPlay(el, [{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 420, easing: "cubic-bezier(.6, 0, .2, 1)", fill: "forwards" }) : null;
+  if (!a) { son(); return; }
+  a.onfinish = () => { son(); a.cancel(); };
+  setTimeout(son, 700);
 }
 // renderAll sonunda: kayıt kurulum istiyorsa aç (fabrika ayarları), istemiyorsa kapat (yedekten dönüş)
 function syncOnboarding() {
   const want = state.settings.onboarded === false;
   if (want && !obIsOpen()) openOnboarding();
-  else if (!want && obIsOpen()) closeOnboarding();
+  else if (!want && obIsOpen() && !obLate) closeOnboarding();
 }
 
 // Sayılar (geçersiz → NaN). v53: her zaman kg / cm (imperial'de kutulardaki lb / ft + in çevrilir).
@@ -53,7 +76,7 @@ function obTargets(dayType) {
       goal: d.goal || "keep", gainPace: d.pace, activity: d.act || "mid",
       targetWeight: d.goal === "lose" || d.goal === "gain" ? v.target : v.weight,
       bodyFat: "", calAdjust: 0, proteinHigh: false
-    })
+    }, obLate ? { bodyFat: saved.settings.bodyFat, calAdjust: saved.settings.calAdjust, proteinHigh: saved.settings.proteinHigh } : {})
   });
   try {
     const tg = getTargets();
@@ -112,15 +135,15 @@ function obSetErr(msg) { const e = $("obErr"); if (e) e.textContent = msg || "";
 
 // Gezinme
 function obGo(step) {
-  obStep = Math.max(1, Math.min(OB_STEPS, step));
+  obStep = obSeq.includes(step) ? step : obSeq[0];
   obRender();
 }
 function obNext() {
   const err = obCheck(obStep);
   if (err) { obSetErr(err); return; }
-  obGo(obStep + 1);
+  obGo(obSeq[Math.min(obSeq.length - 1, obSeq.indexOf(obStep) + 1)]);
 }
-function obBack() { if (obStep > 1) obGo(obStep - 1); }
+function obBack() { const i = obSeq.indexOf(obStep); if (i > 0) obGo(obSeq[i - 1]); }
 function obInput(key, val) {
   if (!obDraft) return;
   obDraft[key] = val;
@@ -303,11 +326,16 @@ function obRender(keepScroll) {
   $("obBody").innerHTML = `<div class="ob-step${keepScroll ? " ob-still" : ""}">${obStepHtml(obStep)}</div>`;   // seçim değişince yeniden belirmez
   const ins = document.querySelectorAll("#obBody input.ob-in");
   if (ins.length) ins[ins.length - 1].setAttribute("enterkeyhint", "done");   // son kutu "Bitti"
-  $("obDots").innerHTML = Array.from({ length: OB_STEPS }, (_, i) => `<span class="ob-dot${i + 1 === obStep ? " on" : i + 1 < obStep ? " done" : ""}"></span>`).join("");
-  $("obDots").setAttribute("aria-label", t("Adım {n} / {m}", { n: obStep, m: OB_STEPS }));
-  $("obBack").style.visibility = obStep > 1 ? "visible" : "hidden";
-  $("obNext").classList.toggle("hidden", obStep === 1 || obStep === OB_STEPS);
-  $("obFinish").classList.toggle("hidden", obStep !== OB_STEPS);
+  const at = obSeq.indexOf(obStep), last = at === obSeq.length - 1;
+  $("obDots").innerHTML = obSeq.map((_, i) => `<span class="ob-dot${i === at ? " on" : i < at ? " done" : ""}"></span>`).join("");
+  $("obDots").setAttribute("aria-label", t("Adım {n} / {m}", { n: at + 1, m: obSeq.length }));
+  $("obBack").style.visibility = at > 0 ? "visible" : "hidden";
+  const sk = $("obSkip");
+  sk.textContent = obLate ? t("Vazgeç") : t("Atla");
+  sk.style.visibility = last && !obLate ? "hidden" : "visible";
+  $("obNext").classList.toggle("hidden", obStep === 1 || last);
+  $("obFinish").classList.toggle("hidden", !last);
+  $("obFinish").textContent = obLate ? t("Kaydet") : t("Uygulamaya geç");
   $("obFoot").classList.toggle("hidden", obStep === 1);
   if (!keepScroll) {
     obSetErr("");
@@ -317,14 +345,9 @@ function obRender(keepScroll) {
   } else if (sc) sc.scrollTop = top;
 }
 
-function finishOnboarding() {
-  const d = obDraft;
-  if (!d) return;
-  for (let n = 2; n <= 5; n++) { const e = obCheck(n); if (e) { obGo(n); obSetErr(e); return; } }
-  const v = obVals(), tr = obTargets("train"), re = obTargets("rest");
-  const st = state.settings;
-  if (d.lang === "tr" || d.lang === "en") st.lang = d.lang;   // v46
-  st.units = d.units === "imperial" ? "imperial" : "metric";   // v53
+// Taslaktaki kişisel bilgi + hedef + hareketliliği kayda yazar (hepsi geçerliyken). fresh: tartı geçmişi bu tartıyla başlar.
+function obWriteTargets(fresh) {
+  const d = obDraft, v = obVals(), st = state.settings;
   st.sex = d.sex === "female" ? "female" : "male";
   st.age = Math.round(v.age);
   st.height = obHeightCm(v);
@@ -333,23 +356,97 @@ function finishOnboarding() {
   if (d.goal === "gain") st.gainPace = d.pace;
   st.targetWeight = d.goal === "keep" ? v.weight : v.target;
   state.deficit = d.goal === "lose" ? OB_LOSE_PACE[d.pace] : 0;
-  state.weight = v.weight;
-  const now = Date.now();
-  state.weightLogs = [{ date: fmtDateStore(now), weight: v.weight, ts: now }];
+  obWriteWeight(v.weight, fresh);
+  st.setupSkipped = false;
+}
+function obWriteWeight(kg, fresh) {
+  const now = Date.now(), e = { date: fmtDateStore(now), weight: kg, ts: now }, wl = state.weightLogs, last = wl[wl.length - 1];
+  state.weight = kg;
+  if (fresh) state.weightLogs = [e];
+  else if (last && last.ts && todayStr(new Date(last.ts)) === todayStr()) wl[wl.length - 1] = Object.assign({}, last, e);
+  else wl.push(e);
+}
+function obDayName() {   // v52: yeni kayıt o anki dilde
+  const w = state.workoutDays;
+  if (w.length === 1 && w[0].name === "1. Gün" && !w[0].exercises.length) w[0].name = t("1. Gün|varsayılan gün");
+}
+function obLand() {
+  state.activeTab = "nutrition";
+  state.nutriView = "today";
+  obLeave();
+  window.scrollTo(0, 0);
+  renderAll();
+  updateWakeLock();
+}
+
+/* v100: "Atla" */
+let obSkipping = false;
+function obSkip() {
+  if (!obDraft || obSkipping) return;
+  if (obLate) { state.settings.units = obUnits0; obLeave(); renderAll(); return; }   // "Vazgeç": hiçbir şey yazılmaz
+  const bitir = () => { obSkipping = false; if (obDraft) obSkipNow(); };
+  if (!animOK()) { bitir(); return; }
+  obSkipping = true;
+  // Kalan noktalar sırayla dolar, içerik yana kayar; sonra ekran yukarı çekilir (obLeave)
+  const at = obSeq.indexOf(obStep), dots = [...$("obDots").children];
+  dots.forEach((el, i) => { if (i >= at) setTimeout(() => { el.className = "ob-dot " + (i === dots.length - 1 ? "on" : "done"); }, (i - at) * 30); });
+  animPlay($("obBody"), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-28%)" }], { duration: 260, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" });
+  setTimeout(() => { const b = $("obBody"); bitir(); setTimeout(() => { if (b.getAnimations) b.getAnimations().forEach(a => a.cancel()); }, 460); }, 230);
+}
+function obSkipNow() {
+  const d = obDraft, v = obVals(), st = state.settings;
+  const okW = v.weight >= 30 && v.weight <= 300;
+  st.lang = d.lang === "en" ? "en" : "tr";
+  st.units = d.units === "imperial" ? "imperial" : "metric";
+  if (!obCheck(2) && !obCheck(3) && !obCheck(4)) obWriteTargets(true);
+  else {   // yazılmış ve geçerli olanlar boşa gitmez; geri kalanı varsayılan
+    if (d.sex) st.sex = d.sex;
+    if (v.age >= 12 && v.age <= 99) st.age = Math.round(v.age);
+    if (v.height >= 120 && v.height <= 230) st.height = obHeightCm(v);
+    if (okW) { obWriteWeight(v.weight, true); st.targetWeight = Math.min(250, v.weight); }
+    if (d.act) st.activity = d.act;
+    st.setupSkipped = true;
+  }
+  obDayName();
+  st.onboarded = true;
+  obLand();
+}
+
+function finishOnboarding() {
+  const d = obDraft;
+  if (!d) return;
+  for (const n of obSeq) { const e = obCheck(n); if (e) { obGo(n); obSetErr(e); return; } }
+  const tr = obTargets("train"), re = obTargets("rest"), st = state.settings, late = obLate;
+  if (d.lang === "tr" || d.lang === "en") st.lang = d.lang;   // v46
+  st.units = d.units === "imperial" ? "imperial" : "metric";   // v53
+  obWriteTargets(!late);
   let menuFailed = false;
   if (d.menu) {
     const m1 = buildSampleMenu(tr.calTarget), m2 = buildSampleMenu(re.calTarget);
     if (m1.length && m2.length) { state.meals = m1; state.restMeals = m2; state.dayPlan = null; } else menuFailed = true;
   }
   if (d.prog) { state.workoutDays = samplePrograms(d.exp); state.activeWorkoutDayIdx = 0; }
-  else if (state.workoutDays.length === 1 && state.workoutDays[0].name === "1. Gün" && !state.workoutDays[0].exercises.length) state.workoutDays[0].name = t("1. Gün|varsayılan gün");   // v52: yeni kayıt o anki dilde
+  else obDayName();
   if (d.mob) state.mobilityRoutine.routines = [sampleMobility()];
   st.onboarded = true;
-  state.activeTab = "nutrition";
-  state.nutriView = "today";
-  closeOnboarding();
-  window.scrollTo(0, 0);
-  renderAll();
-  updateWakeLock();
+  obLand();
   if (menuFailed) toast(t("Örnek menü şu an hazırlanamadı; menünü kendin ekleyebilirsin."), "error");
+  else if (late) toast(t("Hedeflerin hesaplandı"));
+}
+// Bugün'ün en üstü: kurulum atlandıysa hedefler örnek değerlerledir, bunu söyle
+function renderSetupCard() {
+  const el = $("setupCard");
+  if (!el) return;
+  const on = state.settings.setupSkipped === true;
+  el.classList.toggle("hidden", !on);
+  el.innerHTML = on ? `<div class="flex items-start gap-1"><div class="flex-1 min-w-0 pt-1"><p class="text-[15px] font-bold">${esc(t("Hedeflerin henüz sana göre değil"))}</p>
+      <p class="text-[13px] n-muted mt-0.5">${esc(t("Kurulumu atladığın için örnek değerler kullanılıyor."))}</p></div>
+      <button id="setupHide" type="button" class="w-11 h-11 -mr-2 -mt-1 shrink-0 flex items-center justify-center n-muted" onclick="hideSetupCard()" aria-label="${esc(t("Kapat"))}">${svgI("x", 18, 2.2)}</button></div>
+    <button id="setupGo" type="button" class="n-btn w-full h-12 rounded-full text-[14px]" onclick="openOnboarding(true)">${esc(t("Bilgilerimi gir"))}</button>` : "";
+}
+function hideSetupCard() {
+  snapshot();
+  state.settings.setupSkipped = false;
+  renderAll();
+  offerUndo(t("Bilgilerini Profil'den de girebilirsin"));
 }

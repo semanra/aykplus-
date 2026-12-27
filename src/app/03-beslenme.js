@@ -293,7 +293,7 @@ function renderNutrition() {
   ["btnRest", "mnRest"].forEach(id => { $(id).className = isRest ? "on" : ""; $(id).setAttribute("aria-pressed", isRest ? "true" : "false"); });
   $("planSub").textContent = t(isRest ? "Dinlenme menüsü · hedef {kcal} kcal" : "Antrenman menüsü · hedef {kcal} kcal", { kcal: fmtInt(getTargets().calTarget) });
 
-  if (view === "today") { renderWater(); renderSupps(); renderHero(); renderTodayMeals(); }
+  if (view === "today") { renderSetupCard(); renderWater(); renderSupps(); renderHero(); renderTodayMeals(); }
   else if (view === "menus") renderMenus();
   else if (view === "foods") renderFoods();
   else renderNutriHistory();

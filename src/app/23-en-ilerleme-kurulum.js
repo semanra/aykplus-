@@ -189,6 +189,8 @@ Object.assign(EN, {
   "Hepsini Profil'den istediğin zaman değiştirebilirsin. Hesaplar tahminidir; tartıldıkça uygulama kalorini kilonun gidişine göre ayarlamayı önerir.": "You can change everything in Profile at any time. The numbers are estimates; as you log weigh-ins, the app suggests adjusting your calories to how your weight is trending.",
   "Adım {n} / {m}": "Step {n} of {m}",
   "İleri": "Continue", "Uygulamaya geç": "Open the app",
+  "Kurulum": "Setup", "Hedeflerin henüz sana göre değil": "Your targets aren't personal yet", "Kurulumu atladığın için örnek değerler kullanılıyor.": "You skipped setup, so we're using example values.",
+  "Bilgilerimi gir": "Enter my details", "Bilgilerini Profil'den de girebilirsin": "You can also enter your details in Profile", "Hedeflerin hesaplandı": "Your targets are ready",
   "Cinsiyetini seç; kalori hesabı buna göre yapılır.": "Select your sex; your calorie calculation depends on it.",
   "Yaşını yaz.": "Enter your age.", "Yaş 12 ile 99 arasında olmalı.": "Age must be between 12 and 99.",
   "Boyunu santimetre olarak yaz.": "Enter your height in centimetres.", "Boy 120 ile 230 cm arasında olmalı.": "Height must be between 120 and 230 cm.",

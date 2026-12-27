@@ -7,7 +7,7 @@ import Capacitor
 
 // v88 (Aşama B3): etiket fotoğrafındaki metni okur (iOS Vision, telefonda; fotoğraf saklanmaz, gönderilmez).
 // JS tarafı: src/app/44-etiket-oku.js (window.Capacitor.Plugins.AykOcr)
-//   scan({ source: "camera" | "photos" }) -> { lines: [{ text, x, y, w, h }] }   (0–1 arası, sol üst köşe başlangıç)
+//   scan({ source: "camera" | "photos" }) -> { lines: [{ text, x, y, w, h, a }] }   (0–1 arası, sol üst köşe başlangıç; a: satırın eğimi, aşağı doğru +)
 // Hata kodları: "cancelled", "denied" (kamera izni yok), "error"
 @objc(AykOcrPlugin)
 public class AykOcrPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerControllerDelegate, UINavigationControllerDelegate, PHPickerViewControllerDelegate {
@@ -105,7 +105,9 @@ public class AykOcrPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerControllerD
                 for o in obs {
                     guard let cand = o.topCandidates(1).first else { continue }
                     let b = o.boundingBox   // Vision: sol alt köşe başlangıç → sol üste çevrilir
-                    lines.append(["text": cand.string, "x": b.origin.x, "y": 1 - b.origin.y - b.size.height, "w": b.size.width, "h": b.size.height])
+                    let en = o.topRight.x - o.topLeft.x
+                    let egim = en > 0.001 ? Double((o.topLeft.y - o.topRight.y) / en) : 0   // v100: eğik fotoğrafta satırlar düzeltilsin
+                    lines.append(["text": cand.string, "x": b.origin.x, "y": 1 - b.origin.y - b.size.height, "w": b.size.width, "h": b.size.height, "a": egim])
                 }
                 DispatchQueue.main.async {
                     let c = self.pending; self.pending = nil
