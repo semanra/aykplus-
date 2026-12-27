@@ -266,6 +266,12 @@ def run(browser):
         const b=new Uint8Array(originalPhoto[k]), a=new Uint8Array(r[k]);
         return b.length===a.length && a.every((x,i)=>x===b[i])})}""")
     escape()
+    # Tek fotoğrafta örtü yalnız fotoğrafın üstünde: yandaki "bir fotoğraf daha ekle" kutusuna dokunulabilir
+    ev("() => { window.r0 = ft.rows; ft.rows = ft.rows.slice(0, 1); ftCardDraw(); ftBlur(true); $('ftCard').scrollIntoView({block:'center'}); }")
+    pg.screenshot(path=str(SHOTS / "v102_tek_kart.png"))
+    click("#ftCard .ft-prompt")
+    wait("ft.sheet !== ''")
+    ev("() => { ftCloseSheet(); ft.rows = r0; ftCardDraw(); ftBlur(false); }")
     # Geri al her durumda fotoğrafı geri getirir: hemen sekme değişince, fotoğraflar gizlenince, yer dolunca
     def sil():
         ev("ftDetail(originalPhoto.id)")

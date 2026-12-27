@@ -1073,7 +1073,7 @@
     .ft-tile { display:grid; place-items:center; height:44px; width:44px; border-radius:14px; flex:none; background:var(--t-elev) }
     .ft-card .p-sec { flex-wrap:nowrap }
     .ft-card .ft-ph,.ft-preview { aspect-ratio:3/4 }
-    .ft-card .ft-two button { align-self:start; min-width:0 }
+    .ft-card .ft-two button { align-self:start; min-width:0 } .ft-card .ft-n > .ft-guard > button:first-child { display:block; width:100% } .ft-card .ft-two .ft-show { height:100% }
     .ft-prompt { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; padding:10px; border:1px dashed var(--t-line3); border-radius:16px; color:var(--t-muted); font-size:calc(14px * var(--fs, 1)); min-height:100% }
     .ft-guard { position:relative }
     .ft-show { width:100%; padding:4px; pointer-events:none }
@@ -12047,13 +12047,16 @@ function searchFoodsPass(ids, q, fuzzy) {
   const words = q.split(/\s+/).filter(Boolean);
   const freq = new Set(frequentFoodsCached(40));
   const out = [];
+  // v102: "süt" yazınca Sütlaç'tan önce süt gelsin: aranan ad tek başına ya da ", / (" ile ayrılmışsa besinin kendisidir
+  const qx = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), self = new RegExp("^" + qx + "(?:e?s)?\\s*(?:[,(]|$)"), whole = new RegExp("^" + qx + "(?![a-z0-9])");
+  const lead = n => self.test(n) ? (/(^|[^a-z])(cig|raw|taze|fresh)([^a-z]|$)/.test(n) ? 320 : 260) : whole.test(n) ? 60 : 0;
   ids.forEach(id => {
     const e = idx[id];
     if (!e) return;
     let sc = 0, inName = true;
     for (const w of words) { const s = wordScore(w, e, fuzzy); if (!s) return; sc += s; if (s < 100) inName = false; }
     if (e.name === q || e.name2 === q) sc += 600;
-    else if (e.name.startsWith(q) || (e.name2 && e.name2.startsWith(q))) sc += 300;
+    else if (e.name.startsWith(q) || (e.name2 && e.name2.startsWith(q))) sc += 300 + Math.max(lead(e.name), e.name2 ? lead(e.name2) : 0);
     if (freq.has(id) && inName) sc += 1000;   // sık kullanılan önceliği yalnızca adı eşleşince (kategori/eş anlamlıyla değil)
     if (!USDA_DB[id]) sc += 40;            // uygulamanın kendi listesi ve özel besinler önce
     sc -= e.name.length * 0.3;
@@ -23759,8 +23762,8 @@ function araFeats() {
     f("nhist", "nut", "cal", t("Beslenme geçmişi"), yer(B, t("Geçmiş")), "geçmiş dün eski gün unuttum food history yesterday past day", () => araNut("history")),
     f("start", "gym", "play", t("Antrenmanı başlat"), yer(A, t("Bugün")), "antrenman spor başla idman set kilo yaz start workout training log sets gym", () => quickRun("workout")),
     f("plate", "gym", "calc", t("Plaka hesabı"), yer(A, t("Bugün")), "plaka bar ağırlık hesapla disk ısınma seti kademe plate calculator plates barbell warm-up sets", araPlate),
-    f("timer", "gym", "clock", t("Sayaç"), A, "sayaç kronometre süre dinlenme zamanlayıcı timer stopwatch rest", () => { switchTab("gym"); openQuickTimer(); }),
-    f("prog", "gym", "edit", t("Programı düzenle"), yer(A, t("Programım")), "program gün ekle hareket ekle bölge sıra routine edit add day split", () => araGym("program")),
+    f("timer", "gym", "clock", t("Sayaç"), A, "sayaç kronometre süre dinlenme süresi zamanlayıcı timer stopwatch rest time", () => { switchTab("gym"); openQuickTimer(); }),
+    f("prog", "gym", "edit", t("Programı düzenle"), yer(A, t("Programım")), "program gün ekle hareket ekle bölge sıra süperset dinlenme süresi routine edit add day split superset rest time", () => araGym("program")),
     f("psend", "gym", "send", t("Programı gönder"), yer(A, t("Programım")), "program paylaş aktar arkadaş dosya dışa send share routine export friend", () => { araGym("program"); openProgSend(); }),
     f("padd", "gym", "arIn", t("Program ekle"), yer(A, t("Programım")), "program aktar içe yükle dosya aç import program open file load", () => { araGym("program"); progPickFile(); }),
     f("lib", "gym", "dumbbell", t("Hareketler ve kas haritası"), yer(A, t("Hareketler")), "kas haritası kas yükü hareket kütüphanesi nasıl yapılır muscle map exercise library how to", () => araGym("library")),
@@ -25142,7 +25145,7 @@ function ftCardDraw() {
   const prompt = `<button class="ft-prompt" onclick="ftAdd(ftLatest().aci)">${svgI("ftCamera",24)}${t("Aynı açıdan bir fotoğraf daha ekle")}</button>`;
   ftMount(root, `<div class="p-card ft-card">
     <div class="p-sec"><h3>${title}</h3><button id="ftEye" class="ft-ic" onclick="ftPrivacy()"></button></div>
-    ${ftGuard(`<div class="ft-two">${cards}${a ? "" : prompt}</div>`)}
+    ${a ? ftGuard(`<div class="ft-two">${cards}</div>`) : `<div class="ft-two"><div class="ft-n" style="--n:3" data-one>${ftGuard(cards)}</div>${prompt}</div>`}
     ${a && a.gun !== b.gun ? `<div class="ft-diff"><span>${t("Aradaki fark")}</span><b class="t-display">${upperL(ftDuration(a,b))}</b>
       ${ftDelta(a.kg,b.kg) ? `<b class="t-display">${upperL(ftDelta(a.kg,b.kg))}</b>` : ""}</div>` : ""}
     <div class="ft-btns">${ftCompareButton(pair)}<button class="p-btn" onclick="ftAdd()">${svgI("ftCamera",19)}${t("Ekle")}</button></div>

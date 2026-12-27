@@ -42,6 +42,9 @@ Son güncelleme: 27 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
    - **Figür ertelendi (kullanıcı kararı, 27 Aralık):** önce uygulama. Devam edilirse temel 3. tur.
    - **Kestirmeler: kapandı (26 Aralık, kullanıcı kararı).** 1.4 yalnız kopyala-yapıştırla yapılacak. Neden: iPhone 13 Pro'da (iOS 27.2.1) "Ask ChatGPT" eyleminin mesaj alanı yok ve cevabı geri vermiyor; "Use Model" çıkmıyor. "Ask Claude" denenmedi.
 7. **Büyük cila (kullanıcı kararı, 25 Aralık):** bütün geliştirmeler bitince, çok sayıda ajanla (ultracode) eksikler, animasyonlar, pratiklik ve yaratıcı öneriler taranır. Önce liste ve örnekler, kullanıcı seçince kod.
+   - **Hata taraması bitti (27 Aralık):** 55+ küçük düzeltme v102'de. Derleme 16 başarılı (saat çekirdeği, iPhone, 230 saat görüntüsü). `test:hepsi` (iki motor), `kontrol`, 100 kullanıcı simülasyonu geçti.
+   - **Kullanıcının seçmesi beklenen 5 görsel öneri** (`tasarimlar/cila/`, masaüstünde "AYK+ Onay bekleyen örnekler/Cila (5 öneri)"): öğünler makro kartının altına · yalnız sıradaki öğün açık · boş antrenman ekranı · "Set nasıl geçti?" dinlenme çubuğunda · çoklu hareket ekleme.
+   - **Örneksiz küçük düzen önerileri (onay bekliyor):** besin ekleyince eklenen öğüne kaydırma · ilk öğünde boş ad kutusu ve doğrudan besin arama · geçmişten gelen kiloyla tekrarın da gelmesi · rekor bildiriminin bitiş penceresinde kalkması · küçük iPhone'da esneme resminin büyümesi.
 8. **Mağaza sayfası baştan:** ciladan sonra, bütün görüntüler (iPhone + saat).
 
 Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden kullanılmıyor. Mac'i sahibi eline geçince söyleyecek (sorma).

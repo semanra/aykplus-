@@ -93,13 +93,16 @@ function searchFoodsPass(ids, q, fuzzy) {
   const words = q.split(/\s+/).filter(Boolean);
   const freq = new Set(frequentFoodsCached(40));
   const out = [];
+  // v102: "süt" yazınca Sütlaç'tan önce süt gelsin: aranan ad tek başına ya da ", / (" ile ayrılmışsa besinin kendisidir
+  const qx = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), self = new RegExp("^" + qx + "(?:e?s)?\\s*(?:[,(]|$)"), whole = new RegExp("^" + qx + "(?![a-z0-9])");
+  const lead = n => self.test(n) ? (/(^|[^a-z])(cig|raw|taze|fresh)([^a-z]|$)/.test(n) ? 320 : 260) : whole.test(n) ? 60 : 0;
   ids.forEach(id => {
     const e = idx[id];
     if (!e) return;
     let sc = 0, inName = true;
     for (const w of words) { const s = wordScore(w, e, fuzzy); if (!s) return; sc += s; if (s < 100) inName = false; }
     if (e.name === q || e.name2 === q) sc += 600;
-    else if (e.name.startsWith(q) || (e.name2 && e.name2.startsWith(q))) sc += 300;
+    else if (e.name.startsWith(q) || (e.name2 && e.name2.startsWith(q))) sc += 300 + Math.max(lead(e.name), e.name2 ? lead(e.name2) : 0);
     if (freq.has(id) && inName) sc += 1000;   // sık kullanılan önceliği yalnızca adı eşleşince (kategori/eş anlamlıyla değil)
     if (!USDA_DB[id]) sc += 40;            // uygulamanın kendi listesi ve özel besinler önce
     sc -= e.name.length * 0.3;

@@ -252,7 +252,7 @@ function ftCardDraw() {
   const prompt = `<button class="ft-prompt" onclick="ftAdd(ftLatest().aci)">${svgI("ftCamera",24)}${t("Aynı açıdan bir fotoğraf daha ekle")}</button>`;
   ftMount(root, `<div class="p-card ft-card">
     <div class="p-sec"><h3>${title}</h3><button id="ftEye" class="ft-ic" onclick="ftPrivacy()"></button></div>
-    ${ftGuard(`<div class="ft-two">${cards}${a ? "" : prompt}</div>`)}
+    ${a ? ftGuard(`<div class="ft-two">${cards}</div>`) : `<div class="ft-two"><div class="ft-n" style="--n:3" data-one>${ftGuard(cards)}</div>${prompt}</div>`}
     ${a && a.gun !== b.gun ? `<div class="ft-diff"><span>${t("Aradaki fark")}</span><b class="t-display">${upperL(ftDuration(a,b))}</b>
       ${ftDelta(a.kg,b.kg) ? `<b class="t-display">${upperL(ftDelta(a.kg,b.kg))}</b>` : ""}</div>` : ""}
     <div class="ft-btns">${ftCompareButton(pair)}<button class="p-btn" onclick="ftAdd()">${svgI("ftCamera",19)}${t("Ekle")}</button></div>
