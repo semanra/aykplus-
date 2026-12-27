@@ -43,7 +43,7 @@ function recapData(p) {
     if (s.kind !== "cardio" && Array.isArray(s.sets)) addMuscleSets(r.mus, libMuscleHint(name) || autoMuscle(name), name, s.sets.length);
   }));
   r.ex = Object.values(exCount).sort((x, y) => y.n - x.n || y.sets - x.sets).slice(0, 3);
-  r.mob = Object.keys(state.mobilityLog || {}).filter(k => keyIn(k) && (state.mobilityLog[k] || []).length).length;
+  r.mob = Object.keys(progMobDays()).filter(keyIn).length;
   // beslenme: kaydı olan günlerin ortalaması ve hedefi tutturduğu gün (v82: İlerleme ile aynı kural — kalori hitClass, protein ≥ %95)
   const nd = Object.keys(state.dailyLogs || {}).filter(keyIn).map(k => state.dailyLogs[k]).filter(d => isObj(d) && num(d.eatenKcal) > 0);
   if (nd.length) {

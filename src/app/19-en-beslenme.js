@@ -26,14 +26,13 @@ Object.assign(EN, {
   "%{p}": "{p}%",
 
   // --- Bugün: su ve takviye kartları
-  "HİDRASYON": "HYDRATION", "Günlük Su": "Daily water", "Günlük su": "Daily water",
+  "Günlük su": "Daily water",
   "250 mililitre çıkar": "Remove 250 millilitres",
   "Kilona göre: {w} kg × 35 ml": "Based on your weight: {w} kg × 35 ml",
   "Kilona göre: {w} kg × 35 ml + 0,5 L kreatin": "Based on your weight: {w} kg × 35 ml + 0.5 L for creatine",
   "Kilo girilmemiş; Profil'deki hedef kullanılıyor.": "No weight entered; using the target from Profile.",
   "Hedef Profil'de elle ayarlı.": "Target is set manually in Profile.",
-  "Takviye rutini": "Supplements", "Takviye Rutini": "Supplements",
-  "MİKRO & ERGOJENİK": "VITAMINS & PERFORMANCE",
+  "Takviye rutini": "Supplements",
   "Yeni gün": "Start new day",
   "Antrenman günü|alışveriş": "Training days",
   "\"{ad}\" silindi": "\"{ad}\" deleted", "⧉ \"{ad}\" dinlenme günü menüsüne kopyalandı": "⧉ \"{ad}\" copied to your rest-day plan",
@@ -76,7 +75,7 @@ Object.assign(EN, {
   "Kombo kaydet": "Save as combo",
   "Gün dengelendi: bu öğünden {n} kcal kısıldı": "Day rebalanced: {n} kcal trimmed from this meal",
   "Bu öğünde henüz besin yok.": "No foods in this meal yet.",
-  "Yendi": "Eaten", "Yedim": "Mark eaten", "Besin": "Food",
+  "Yendi": "Eaten", "Yedim": "Ate it", "Besin": "Food",
   "{ad}: bugün için düzenle": "Edit {ad} for today",
 
   // --- Bugün: bildirimler ve ikame
@@ -245,6 +244,7 @@ Object.assign(EN, {
   "{d}: kayıt yok": "{d}: no data",
   "BU HAFTANIN KALORİ BÜTÇESİ": "THIS WEEK'S CALORIE BUDGET",
   "Haftalık hedef": "Weekly target", "Şu ana kadar alınan": "Eaten so far",
+  "Kaydı olmayan {n} gün hesaba katılmadı.": { one: "{n} day with no entries isn't counted.", other: "{n} days with no entries aren't counted." },
   "Kalan {n} günde (bugün dahil) günde ortalama ~{k} kcal. Geçmiş günlerde öğün tiki yoksa planlanan kalori sayılır.": {
     one: "Over the remaining {n} day (including today) that's about {k} kcal a day. Past days with no meals ticked count at their planned calories.",
     other: "Over the remaining {n} days (including today) that's about {k} kcal a day. Past days with no meals ticked count at their planned calories."
@@ -297,9 +297,10 @@ Object.assign(EN, {
   // --- Özel besin formu
   "Kendi özel besinini tanımla": "Create your own custom food",
   "1 porsiyon kaç gram?": "How many grams is 1 serving?",
-  "Varsayılan miktar (adet):": "Default amount (pieces):",
-  "Varsayılan miktar (g):": "Default amount (g):",
+  "Varsayılan miktar (adet)": "Default amount (pieces)",
+  "Varsayılan miktar (g)": "Default amount (g)",
   "Ad eksik": "Name missing", "Lütfen besin adını gir.": "Enter a name for the food.",
+  "Değer eksik": "Missing values", "Kaloriyi ya da en az bir makroyu yaz.": "Enter the calories or at least one macro.",
   "Değerler negatif olamaz; kaloriyi rakamla yaz.": "Values can't be negative; enter calories as a number.",
   "Porsiyon eksik": "Serving size missing",
   "Lütfen 1 porsiyonun kaç gram olduğunu yaz (etikette yazar, örn: 30).": "Enter how many grams 1 serving is (it's on the label, e.g. 30).",
@@ -308,14 +309,13 @@ Object.assign(EN, {
   "Yine de kaydet": "Save anyway",
   "{f} güncellendi": "{f} updated",
   "{f} besin listene eklendi": "{f} added to your foods",
-  "Besin Adı:": "Food name:",
+  "Besin adı": "Food name",
   "Örn: Proteinli Süt / Ev Yapımı Köfte": "e.g. Protein milk / Homemade meatballs",
   "Değerler neye göre?": "Values are per",
-  "100 g (veya 100 ml)": "100 g (or 100 ml)", "1 porsiyon": "1 serving", "1 adet": "1 piece",
-  "Varsayılan Miktar (g):": "Default amount (g):",
-  "Kalori (kcal) · isteğe bağlı, etikette yazıyorsa:": "Calories (kcal) · optional, if it's on the label:",
+  "100 g / 100 ml": "100 g / 100 ml", "1 porsiyon": "1 serving", "1 adet": "1 piece",
+  "Kalori (kcal) · isteğe bağlı, etikette yazıyorsa": "Calories (kcal) · optional, if it's on the label",
   "Boş bırakırsan makrolardan hesaplanır": "Leave empty to calculate from macros",
-  "Protein (g):": "Protein (g):", "Karb (g):": "Carbs (g):", "Yağ (g):": "Fat (g):",
+  "Karb (g)": "Carbs (g)", "Yağ (g)": "Fat (g)",
 
   // --- Barkod penceresi
   "Barkod numarasını elle yaz": "Type the barcode number", "örn: 8690504012345": "e.g. 8690504012345", "Ara": "Search",
@@ -388,9 +388,10 @@ Object.assign(EN, {
   "{n} besin → {m} (menüne, her gün)": { one: "{n} food → {m} (your plan, every day)", other: "{n} foods → {m} (your plan, every day)" },
 
   // --- Takviye kartı
-  "🧠 Koç önerisi: hedef kalorini {n} kcal artır → İlerleme": "🧠 Coach tip: raise your calorie target by {n} kcal → Progress",
-  "🧠 Koç önerisi: hedef kalorini {n} kcal azalt → İlerleme": "🧠 Coach tip: lower your calorie target by {n} kcal → Progress",
-  "{done} / {n} Tamamlandı": "{done} / {n} completed",
+  "Son tartı: {w} · {d}": "Last weigh-in: {w} · {d}",
+  "Koç önerisi: hedefini {n} kcal artır": "Coach tip: raise your calorie target by {n} kcal",
+  "Koç önerisi: hedefini {n} kcal azalt": "Coach tip: lower your calorie target by {n} kcal",
+  "{done} / {n} tamamlandı": "{done} / {n} completed",
   "Sabah tok": "With first meal", "Antrenman öncesi": "Pre-workout", "Antrenman sonrası": "Post-workout", "Yatmadan önce": "Before bed",
   "İlk öğünle": "With first meal", "Antrenman / Gün içi": "Workout & daytime", "Akşam / Uyku öncesi": "Evening & bedtime",
   "Zaman seç": "Choose time",
@@ -416,7 +417,7 @@ Object.assign(EN, {
   "Tok karnına": "With food", "Bol su ile": "With plenty of water", "Uykudan 1 saat önce": "1 hour before bed", "Akşam": "Evening",
 
   // --- Öğün penceresi
-  "Öğünü Düzenle": "Edit meal",
+  "Öğünü düzenle": "Edit meal",
   "Dinlenme Günü Menüsüne Öğün Ekle": "Add a meal to your rest-day plan",
   "Antrenman Günü Menüsüne Öğün Ekle": "Add a meal to your training-day plan",
   "{n}. Öğün: ": "Meal {n}: ",

@@ -60,12 +60,12 @@ try:
     # ---------- Takviye kartı: gruplar, sayaç
     groups = pg.locator("[data-supp-group]").all_inner_texts()
     check(groups == ["İlk öğünle", "Antrenman / Gün içi", "Diğer"], f"3 ana grup + zamansızlar 'Diğer' ({groups})")
-    check(pg.inner_text("#suppCounter") == "1 / 3 Tamamlandı", f"sayaç ({pg.inner_text('#suppCounter')})")
+    check(pg.inner_text("#suppCounter") == "1 / 3 tamamlandı", f"sayaç ({pg.inner_text('#suppCounter')})")
     check(pg.evaluate("document.getElementById('suppBar').style.width") == "33%", "dolum çubuğu %33")
     check(pg.locator("#suppList .n-step").count() == 0, "dozu olmayan eski takviyelerde −/+ yok")
 
     # ---------- Düzenle: hazır takviyeler (listede kreatin var → kreatin önerilmez)
-    pg.locator("#suppList button", has_text="Düzenle").click(); pg.wait_for_timeout(80)
+    pg.locator("#suppEditBtn", has_text="Düzenle").click(); pg.wait_for_timeout(80)
     pres = pg.locator("#suppPresets button").all_inner_texts()
     check(pres == ["+ Vitamin D3 + K2", "+ Omega-3", "+ Whey Protein", "+ Magnezyum", "+ Çinko"], f"hazır takviyeler, listede olan kreatin hariç ({pres})")
     pg.locator("#suppPresets button", has_text="Whey").click(); pg.wait_for_timeout(60)
@@ -89,7 +89,7 @@ try:
     pg.set_viewport_size({"width": 320, "height": 740}); pg.wait_for_timeout(60)
     check(ov(pg), "düzenleme modu 320 px'te taşmıyor")
     pg.set_viewport_size({"width": 375, "height": 812})
-    pg.locator("#suppList button", has_text="Bitti").click(); pg.wait_for_timeout(80)
+    pg.locator("#suppEditBtn", has_text="Bitti").click(); pg.wait_for_timeout(80)
 
     # ---------- Doz ayarlayıcı: işaretlemeden doz değişir
     whey = '#suppList [data-supp-pill^="sup_whey"]'
@@ -110,7 +110,7 @@ try:
     check("taken" in pg.get_attribute(whey, "class") and pg.get_attribute(whey + " .n-pill-main", "aria-pressed") == "true", "karta dokununca alındı")
     check("all-done" not in pg.get_attribute("#suppCard", "class"), "hepsi alınmadan parıltı yok")
     pg.evaluate("state.supplementList.forEach(s => state.supplements[s.id] = true); renderAll()")
-    check("all-done" in pg.get_attribute("#suppCard", "class") and pg.inner_text("#suppCounter") == "5 / 5 Tamamlandı", "hepsi alınınca 5 / 5 ve yeşil parıltı")
+    check("all-done" in pg.get_attribute("#suppCard", "class") and pg.inner_text("#suppCounter") == "5 / 5 tamamlandı", "hepsi alınınca 5 / 5 ve yeşil parıltı")
     small = pg.evaluate(SMALL_JS, "#waterCard button, #suppCard button")
     check(not small and ov(pg), f"tüm düğmeler 44 px ve taşmasız {small}")
     pg.locator("#waterCard").scroll_into_view_if_needed(); pg.wait_for_timeout(100)
@@ -131,7 +131,7 @@ try:
     s = st(pg)
     check(s["supplements"] == {} and s["waterLiters"] == 0, "yeni gün: işaretler ve su sıfırlandı")
     check(supp(pg, "Whey")[0]["dose"] == 0.5 and supp(pg, "Magnezyum")[0]["dose"] == 600 and supp(pg, "Greens")[0]["dose"] == 2, "yeni gün: ayarlanan dozlar korundu")
-    check(pg.inner_text("#waterPct") == "%0" and pg.inner_text("#suppCounter") == "0 / 5 Tamamlandı", "kartlar sıfırdan başlıyor")
+    check(pg.inner_text("#waterPct") == "%0" and pg.inner_text("#suppCounter") == "0 / 5 tamamlandı", "kartlar sıfırdan başlıyor")
 
     # ---------- Kreatin listeden çıkınca +0,5 L kalkar
     pg.evaluate("removeSupp(state.supplementList.findIndex(s => s.id === 'creatine'))"); pg.wait_for_timeout(60)

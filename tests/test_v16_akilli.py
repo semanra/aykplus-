@@ -102,11 +102,11 @@ try:
         d = (ws + timedelta(days=i)).isoformat()
         if d < date.today().isoformat():
             L = logs.get(d)
-            intake = None
             if L:
                 intake = L["eatenKcal"] if L.get("mealsDone", 0) > 0 and L.get("eatenKcal", 0) > 0 else L["kcal"]
-            exp_total += L["calTarget"] if L else tgt
-            exp_taken += intake or 0
+                if intake > 0:
+                    exp_total += L["calTarget"] if L.get("calTarget", 0) > 0 else tgt
+                    exp_taken += intake
         else:
             exp_total += tgt
     exp_taken += pg.evaluate("eatenTotals().cal")

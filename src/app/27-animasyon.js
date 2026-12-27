@@ -429,8 +429,8 @@ function animViewIn(els) {
   if (!animOK()) return;
   (Array.isArray(els) ? els : [els]).forEach(el => {
     if (!el) return;
-    el.getAnimations().forEach(a => { if (a.id === "ayk-view") a.cancel(); });
-    animPlay(el, [{ opacity: 0.35, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { id: "ayk-view", duration: 180, easing: ANIM_EASE });
+    if (el.aykView) el.aykView.cancel();   // getAnimations() burada bütün sayfanın stilini hesaplatırdı
+    el.aykView = animPlay(el, [{ opacity: 0.35, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: ANIM_EASE });
   });
 }
 function animTabIn(tab) {

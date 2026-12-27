@@ -65,20 +65,24 @@ function mobRoutineHtml() {
           onchange="mobRenameRoutine(this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="m-in flex-1 min-w-0 !h-[52px] !text-[17px] font-semibold" />
         <button id="mobEditDone" onclick="mobEdit(false)" class="m-btn pri shrink-0">${t("Bitti")}</button>
       </div>
-      <p class="text-[12.5px] text-[var(--t-dim)] mt-2 mb-2.5 px-0.5">${t("Sıralamak için tutamaçtan sürükle. Ayarlar için harekete dokun.")}</p>`
+      ${items.length > 1 ? `<p class="text-[12.5px] text-[var(--t-dim)] mt-2 mb-2.5 px-0.5">${t("Sıralamak için tutamaçtan sürükle. Ayarlar için harekete dokun.")}</p>` : ""}`
     : `<div class="flex items-center gap-2.5 mb-3">
         <button id="mobBackBtn" onclick="mobBack()" class="m-round" aria-label="${t("Rutinlere dön")}">${svgI("chevL", 20, 2.2)}</button>
         <h3 id="mobListTitle" class="t-display text-[28px] leading-[1.02] text-[var(--t-text)] flex-1 min-w-0 uppercase break-words">${esc(r.name)}</h3>
         <button id="mobEditBtn" onclick="mobEdit(true)" class="m-pill shrink-0 flex items-center gap-1.5 !text-[var(--t-text)] !border-[var(--t-acc-text)]">${svgI("edit", 16)}${t("Düzenle")}</button>
       </div>`;
   const list = items.map((it, i) => mobCardHtml(it, i)).join("")
-    || `<div class="text-[14px] text-[var(--t-dim)] py-6 text-center">${ed ? t("Bu rutinde hareket yok. Aşağıdan hareket ekle.") : t("Bu rutinde hareket yok. Düzenle'den hareket ekle.")}</div>`;
+    || (ed ? `<div class="text-[14px] t-dim py-6 text-center">${t("Bu rutinde hareket yok. Aşağıdan hareket ekle.")}</div>`
+      : `<div class="t-card rounded-[22px] p-5 space-y-3">
+          <p class="text-[14px] t-muted leading-snug">${t("Bu rutinde henüz hareket yok.")}</p>
+          <button onclick="mobEdit(true); mobAddOpen()" class="m-btn pri w-full">${svgI("plus", 20, 2.4)}${t("Hareket ekle")}</button>
+        </div>`);
   const foot = ed
     ? `<button id="mobAddBtn" onclick="mobAddOpen()" class="m-btn pri w-full mt-3">${svgI("plus", 20, 2.4)}${t("Hareket ekle")}</button>
-      <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+      ${items.length ? `<div class="grid grid-cols-2 gap-2.5 mt-2.5">
         <button id="mobCopyRoutine" onclick="mobCopyRoutine()" class="m-btn ghost">${svgI("copy", 18)}${t("Kopyala")}</button>
         <button id="mobResetBtn" onclick="mobReset()" class="m-btn ghost">${svgI("undo", 18)}${t("Tikleri sıfırla|mobilite")}</button>
-      </div>
+      </div>` : ""}
       <button id="mobDeleteRoutine" onclick="mobDeleteRoutine()" class="m-btn del w-full mt-2.5">${svgI("trash", 18)}${t("Rutini sil")}</button>`
     : items.length ? `<div class="m-startbar"><button data-mob-start onclick="mobSesStart(${id})" class="m-btn pri w-full !min-h-[58px] !text-[17px]">${svgI("play", 18, 2.4)}${tn(items.length, "Başlat · {n} hareket · ~{min} dk", { min: mobRoutineMin(r) })}</button></div>` : "";
   return `<div id="mobRoutine">${head}<div id="mobList" class="space-y-2">${list}</div>${foot}</div>`;
@@ -665,7 +669,7 @@ function mobTimerRender() {
   const g = S && it ? mobGuideL(it.name) : null;
   const guide = g
     ? `<div id="mobTGuide" class="m-guide w-full max-w-lg !mt-3 text-left">
-        <button id="mobTGuideBtn" onclick="mobSesGuide()" class="w-full min-h-[44px] flex items-center justify-between m-guide-h" aria-expanded="${S.guideOpen}">${t("Nasıl yapılır")}<span class="text-[var(--t-dim)]">${svgI(S.guideOpen ? "up" : "down", 18)}</span></button>
+        <button id="mobTGuideBtn" onclick="mobSesGuide()" class="w-full min-h-[44px] flex items-center justify-between m-guide-h" aria-expanded="${S.guideOpen}">${t("Nasıl yapılır")}<span class="fold-chev text-[var(--t-dim)] ${S.guideOpen ? "open" : ""}">${svgI("chevD", 18)}</span></button>
         ${S.guideOpen ? `<ol>${g.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p class="m-guide-w">${esc(t("Dikkat: {uyari}", { uyari: g.warn }))}</p>` : ""}
       </div>`
     : S && it && it.note ? `<div class="m-guide w-full max-w-lg !mt-3 text-left text-[14px] text-[var(--t-text1)]">${esc(mobNoteL(it.note))}</div>` : "";
@@ -686,7 +690,7 @@ function mobTimerRender() {
       </div>`
     : reps
     ? `<div class="grid grid-cols-[1fr_1fr_1.8fr] gap-2.5">
-        <button id="mobTPrev" onclick="mobSesPrev()" ${S.pos ? "" : "disabled"} class="h-[62px] rounded-[18px] border border-[var(--t-line)] text-[16px] font-bold text-[var(--t-muted)] disabled:opacity-40" aria-label="${t("Önceki hareket")}">‹ ${t("Önceki")}</button>
+        <button id="mobTPrev" onclick="mobSesPrev()" ${S.pos ? "" : "disabled"} class="h-[62px] rounded-[18px] border border-[var(--t-line)] text-[16px] font-bold whitespace-nowrap text-[var(--t-muted)] disabled:opacity-40" aria-label="${t("Önceki hareket")}">‹ ${t("Önceki")}</button>
         <button id="mobTSkip" onclick="mobSesSkip()" class="h-[62px] rounded-[18px] bg-[var(--t-elev)] text-[16px] font-bold" aria-label="${t("Bu hareketi atla")}">${t("Atla")}</button>
         <button id="mobTDone" onclick="mobSesNext()" class="h-[62px] rounded-[18px] bg-[var(--t-acc)] text-[var(--t-on-acc)] text-[18px] font-extrabold">${t("Bitti")}</button>
       </div>`
@@ -715,7 +719,7 @@ function mobTimerRender() {
     <div class="w-full max-w-lg mt-auto pt-5">
       ${nextName ? `<div class="text-[13px] text-[var(--t-dim)] text-center mb-2.5 truncate">${t("Sıradaki: {ad}", { ad: `<b class="text-[var(--t-muted)] font-semibold">${esc(nextName)}</b>` })}</div>` : ""}
       ${ctl}
-      <div id="mobTRounds" class="m-rounds mt-3">${boxes}</div>
+      <div id="mobTRounds" class="m-rounds mt-3${T.rounds.length === 1 ? " hidden" : ""}" role="group" aria-label="${t("Set {n} / {sets}", setOf)}">${boxes}</div>
     </div>`;
   if (S) animBar("mobTBar", S.t0, Math.round(S.pos / n * 100));   // v103 ANİM: çubuk
   if (tr0) animPlay(document.querySelector("#mobTimer .m-breath .core"), [{ transform: tr0 === "none" ? "scale(1)" : tr0 }, { transform: "scale(.86)" }], { duration: 220, easing: ANIM_EASE });

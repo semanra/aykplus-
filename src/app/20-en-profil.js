@@ -48,7 +48,7 @@ Object.assign(EN, {
   "değişim yok": "no change",
   "Son ölçüm: {d} · Değişim ilk ölçüne göre. Grafik İlerleme sekmesinde.": "Last measurement: {d} · Change since your first measurement. Chart in the Progress tab.",
   "Henüz ölçü eklemedin. Kilo yerinde sayarken belin inceliyorsa yağ yakıp kas kazanıyorsun demektir. İlk ölçünü eklemek için \"+ Ölçü ekle\"ye dokun.": "No measurements yet. If your weight stays the same while your waist gets smaller, you're losing fat and building muscle. Tap \"+ Add measurement\" to log your first one.",
-  "Ölçü ekle (cm)": "Add measurements (cm)",
+  "Ölçü ekle (cm)": "Measurements (cm)",
   "İpucu: Haftada veya iki haftada bir, sabah aç karnına ve mezurayı sıkmadan ölç. Bel: göbek deliği hizası. Kol ve bacak: hep aynı tarafı, en kalın yerinden. Ölçmediğin alanı boş bırakabilirsin.": "Tip: measure every week or two, in the morning on an empty stomach, without pulling the tape tight. Waist: at navel level. Arm and thigh: always the same side, at the thickest point. Leave any area you didn't measure blank.",
   "Ölçü girilmedi": "No measurements entered",
   "En az bir ölçüyü 10–250 cm arasında gir.": "Enter at least one measurement between 10 and 250 cm.",

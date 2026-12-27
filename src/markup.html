@@ -42,7 +42,6 @@
     /* v103: "Set nasıl geçti?" sayacın altında; klavye açıkken yer kaplamaz */
     #restAsk { padding: 8px 8px 4px 0; } #restRow:not(.hidden) + #restAsk { margin-top: 8px; border-top: 1px solid var(--t-line); }
     html.kb-open #restAsk, html.kb-open #restPill.ask-only, html.kb-soon #restPill.ask-only { display: none; }
-    #gymRoot { padding-bottom: var(--pill-x, 0px); }
     .toast-wrap .toast span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     /* v42: Profil otomatik kaydediyor; "Kaydedildi" bildirimi üstteki Geri düğmesinin üstüne binmesin → Profil açıkken altta */
     body.pf-page .toast-wrap { top: auto; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); flex-direction: column-reverse; }
@@ -150,7 +149,15 @@
     :is(.tm, .nm) :is(select, input[type="text"], input[inputmode], input[type="time"], textarea) { background-color: var(--w-elev2) !important; border: 0 !important; color: var(--w-text) !important; border-radius: 12px !important; min-height: 44px; }
     :is(.tm, .nm) :is(select, input, textarea):focus { outline: 2px solid var(--w-focus); outline-offset: 0; }
     :is(.tm, .nm) input::placeholder { color: var(--w-faint); }
-    :is(.tm, .nm) .modal-x { flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--w-r-x); background: var(--w-elev); color: var(--w-muted) !important; display: flex; align-items: center; justify-content: center; padding: 0 !important; }
+    :is(#customFoodModal, #mealModal, .measure-fields) :is(input, select) { min-height: 48px; font-size: 17px; padding: 0 14px; min-width: 0; }
+    :is(#customFoodModal, #mealModal, .measure-fields) label.block { font-weight: 600; margin-bottom: 6px; }
+    :is(#customFoodModal, #mealModal) > .card { max-height: 90vh; overflow-y: auto; }
+    #customFoodModal > .card { display: flex; flex-direction: column; }
+    #customFoodModal .cf-fields { overflow-y: auto; }
+    html.kb-open #mealModal .justify-end, .measure-actions { position: sticky; bottom: 0; background: var(--w-sheet); }
+    .cf-basis { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+    @media (max-width: 374px) { .cf-basis { grid-template-columns: minmax(0, 1fr); } }
+    :is(.tm, .nm) .modal-x { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--w-elev); color: var(--w-muted) !important; display: flex; align-items: center; justify-content: center; padding: 0 !important; }
     .w-btn { background-color: var(--w-btn) !important; color: var(--w-btn-text) !important; font-weight: 800 !important; border-color: var(--w-btn-line) !important; }
     #profilePage.tm { background-color: var(--t-bg) !important; }
     #profilePage .pf-top { padding-top: calc(0.5rem + env(safe-area-inset-top, 0px)); }
@@ -176,6 +183,8 @@
     .t-seg > button.on { background: var(--t-text); color: var(--t-bg); font-weight: 800; }
     .t-field { display: block; font-size: 13px; color: var(--t-muted); margin-bottom: 6px; font-weight: 600; }
     input.t-in, select.t-in { width: 100%; background: var(--t-elev2); border: 0; color: var(--t-text); border-radius: 12px; height: 48px; padding: 0 12px; font-size: 17px; }
+    [data-el-set] input.t-in { padding: 0 4px; }
+    @media (max-width: 359px) { [data-el-set] { gap: 4px; } }
     input.t-in:focus, select.t-in:focus { outline: 2px solid var(--t-acc-text); outline-offset: 0; }
     input.t-in::placeholder { color: var(--t-faint); }
     .t-sw { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 999px; background: var(--t-line2); position: relative; flex-shrink: 0; transition: background .2s; }
@@ -352,7 +361,8 @@
     .m-startbar { position: sticky; bottom: var(--over-nav, calc(6.25rem + env(safe-area-inset-bottom, 0px))); margin-top: 14px; padding-top: 14px; z-index: 5; background: linear-gradient(to bottom, rgba(var(--t-acc-rgb), 0) 0, var(--t-bg) 12px); }
     /* v40: antrenmandaki ısınma kartı (mobilite moru, veri rengi değişkeni) */
     .m-warm { background: var(--t-surface); border: 1px solid var(--d-lv); border-radius: 22px; padding: 14px 16px; }
-    .m-warm-go { min-height: 48px; padding: 0 16px; border-radius: 15px; background: var(--d-lv-btn); color: var(--d-on-lv); font-weight: 800; display: flex; align-items: center; gap: 6px; flex: none; }
+    .m-warm-go { min-height: 52px; padding: 0 16px; border-radius: 16px; background: var(--d-lv-btn); color: var(--d-on-lv); font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex: none; }
+    body.theme-mob .m-warm-go { background: var(--t-acc); color: var(--t-on-acc); }
     /* v39: nasıl yapılır kutusu (detay + seans) */
     .m-guide { background: var(--t-surface); border-radius: 18px; padding: 12px 14px; margin-top: 18px; }
     .m-guide-h { font-size: 13.5px; font-weight: 700; color: var(--t-acc-text); }
@@ -376,10 +386,13 @@
     .m-breath .core span { font-size: 15px; color: var(--t-acc-text); font-weight: 650; margin-top: 6px; }
     @keyframes mBreathe { 0%, 100% { transform: scale(0.86); } 40% { transform: scale(1.08); } }
     @media (prefers-reduced-motion: reduce) { .m-breath .core { animation: none; } }
+    #mobTGuide { padding: 0 14px; }
+    #mobTGuide > :last-child:is(ol, p) { padding-bottom: 12px; }
+    .m-rounds.hidden { display: none; }
     .m-rounds { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-    .m-rounds i { flex: 1 1 56px; height: 52px; border-radius: 14px; border: 1px solid var(--t-line); display: grid; place-items: center; font-style: normal; font-size: 13px; color: var(--t-muted); }
+    .m-rounds i { flex: 1 1 56px; height: 28px; border-radius: 999px; border: 1px solid transparent; background: var(--t-surface); display: grid; place-items: center; font-style: normal; font-size: 12px; color: var(--t-muted); }
     .m-rounds i.d { background: rgba(var(--t-acc-rgb), 0.15); color: var(--m-soft, var(--t-acc-text)); border-color: transparent; }
-    .m-rounds i.n { border-color: var(--t-acc-text); color: var(--t-text); font-weight: 650; }
+    .m-rounds i.n { background: rgba(var(--t-acc-rgb), .15); color: var(--t-text); font-weight: 650; }
     /* v28: rutinde olan hareketin ekle düğmesi: dolu "+" yerine çerçeveli ✓ */
     .m-add.in { background: transparent; border: 1.5px solid var(--t-acc-text); color: var(--t-acc-text); }
     /* v28/v29 "Grafit": Profil (body.pf-page) ve İlerleme (body.theme-prog) hiçbir bölüme ait değil → nötr yüzey + kırık beyaz vurgu.
@@ -501,14 +514,14 @@
     .p-lowd-v { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-items: end; column-gap: 4px; flex: none; }
     .p-lowd-v b { font-size: 28px; line-height: 1; } .p-lowd-v > span:not(.p-delta) { font-size: 12.5px; color: var(--t-dim); } .p-lowd-v .p-delta { grid-column: 1 / -1; }
     .p-bls { display: flex; flex-direction: column; gap: 9px; }
-    .p-bl { display: grid; grid-template-columns: minmax(0, 96px) 1fr 62px; align-items: center; gap: 10px; font-size: 13px; }
-    .p-bl-n { color: var(--t-text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .p-bl { display: grid; grid-template-columns: minmax(0, 122px) 1fr 68px; align-items: center; gap: 8px; font-size: 13px; }
+    .p-bl-n { color: var(--t-text3); line-height: 1.2; overflow-wrap: anywhere; }
     .p-bl-t { position: relative; height: 12px; background: var(--t-sunk); border-radius: 6px; }
     .p-bl-band { position: absolute; top: -3px; bottom: -3px; border: 1.5px dashed var(--t-faint); border-radius: 5px; }
     .p-bl-v { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--d-tq); }
     .p-bl-c { text-align: right; white-space: nowrap; } .p-bl-c b { font-size: 14px; } .p-bl-c small { font-size: 12px; color: var(--t-dim); } .p-bl-c small.ok { color: var(--t-text2); }
-    @media (max-width: 359px) { .p-bl { grid-template-columns: minmax(0, 74px) 1fr 54px; gap: 8px; } }
-    .p-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    @media (max-width: 359px) { .p-bl { grid-template-columns: minmax(0, 92px) 1fr 68px; } }
+    .p-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .p-cal-h { font-size: 12px; color: var(--t-dim); text-align: center; }
     .p-cal-d { position: relative; aspect-ratio: 1; border-radius: 10px; background: var(--t-elev); display: grid; place-items: center; font-size: 13px; color: var(--t-muted); }
     .p-cal-d > span { display: flex; flex-direction: column; align-items: center; line-height: 1.05; } .p-cal-d small { font-size: 11px; font-weight: 700; }
@@ -519,7 +532,7 @@
     .p-cal-d.fut { background: var(--t-sunk); color: var(--t-dim); }
     .p-cal-d.today { box-shadow: inset 0 0 0 2px var(--t-text); }
     /* v76: ayrıntılı takvim (set yoğunluğu 3 kademe; sabit rgba — v26 kuralı) */
-    .cal-grid .p-cal-d { min-height: 44px; font-weight: 600; }
+    .cal-grid .p-cal-d { width: 100%; min-width: 0; aspect-ratio: auto; height: 44px; font-weight: 600; }
     .cal-l1 { background: rgba(var(--d-tq-rgb), .3); color: var(--t-text); }
     .cal-l2 { background: rgba(var(--d-tq-rgb), .62); color: var(--t-text); }
     .p-cal-d.cal-l3, .cal-l3 { background: var(--d-tq); color: var(--d-on-tq); font-weight: 800; }
@@ -681,7 +694,7 @@
     .n-heat .n-heat-sym { color: inherit; }
     /* Dar ekranda İkame düğmesi yalnızca simge (ad 2 satıra iner) */
     @media (max-width: 359px) { .bottom-nav { padding-inline: 2px; } .bottom-nav .nav-btn span { letter-spacing: -.02em; } }   /* v102: en büyük yazıda "Beslenme" ile "Antrenman" değmesin */
-    @media (max-width: 359px) { .swap-txt { display: none; } .n-chip.swap { min-width: 44px; padding: 0 10px; } .m-st .v b { font-size: 32px; } }
+    @media (max-width: 359px) { .n-seg > button { font-size: 12.5px; letter-spacing: -.01em; } .swap-txt { display: none; } .n-chip.swap { min-width: 44px; padding: 0 10px; } .m-st .v b { font-size: 32px; } }
     /* Ölçü ölçeği: kart köşeleri ve ana düğme yüksekliği tek */
     .m-card, .m-st { border-radius: 20px; }
     .p-btn { min-height: 52px; }
@@ -767,6 +780,7 @@
     .ob-sum-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .ob-sum-c { background: var(--t-surface); border: 1px solid var(--t-line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .ob-sum-c b { font-size: 30px; line-height: 1.05; color: var(--t-text); }
+    .ob-sum-v { white-space: nowrap; }
     .ob-sum-u { font-size: 13px; color: var(--t-muted); }
     .ob-sum-water { background: var(--t-surface); border: 1px solid var(--t-line); border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; color: var(--t-text2); }
     .ob-sum-water b { font-size: 18px; color: var(--t-text); }
@@ -1291,7 +1305,7 @@
       <div class="n-hs-grid">
         <section id="waterCard" class="n-card rounded-[22px] p-4 flex flex-col gap-3" aria-label="Günlük su" data-t-aria="Günlük su">
           <div class="flex items-start justify-between gap-2">
-            <div><div class="n-label" data-t="HİDRASYON">HİDRASYON</div><h3 class="text-[18px] font-bold n-text leading-tight mt-0.5" data-t="Günlük Su">Günlük Su</h3></div>
+            <h3 class="text-[18px] font-bold n-text leading-tight" data-t="Günlük su">Günlük su</h3>
             <span id="waterPct" class="n-badge water tabular-nums">%0</span>
           </div>
           <div class="relative flex items-center justify-center py-1">
@@ -1310,12 +1324,13 @@
         </section>
         <section id="suppCard" class="n-card rounded-[22px] p-4 flex flex-col gap-3" aria-label="Takviye rutini" data-t-aria="Takviye rutini">
           <div class="flex items-start justify-between gap-2">
-            <div><div class="n-label" data-t="MİKRO & ERGOJENİK">MİKRO &amp; ERGOJENİK</div><h3 class="text-[18px] font-bold n-text leading-tight mt-0.5" data-t="Takviye Rutini">Takviye Rutini</h3></div>
-            <span id="suppCounter" class="n-badge acc tabular-nums">0 / 0 Tamamlandı</span>
+            <h3 class="text-[18px] font-bold n-text leading-tight" data-t="Takviyeler">Takviyeler</h3>
+            <span id="suppCounter" class="n-badge acc tabular-nums"></span>
           </div>
           <div id="suppBarWrap" class="n-sbar" aria-hidden="true"><i id="suppBar"></i></div>
           <div id="suppList" class="space-y-2"></div>
-          <div class="flex justify-end">
+          <div class="flex items-center justify-between gap-2">
+            <button id="suppEditBtn" onclick="suppEdit = !suppEdit; renderAll();" class="n-btn-ghost h-11 px-4 rounded-full text-[13px] flex items-center gap-1.5"></button>
             <button onclick="manualNewDay()" class="n-btn-ghost h-11 px-4 rounded-full text-[13px] flex items-center gap-1.5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5.6 7.6L7 9M18.4 7.6L17 9M3 17h18M7 17a5 5 0 0 1 10 0M8 21h8"></path></svg><span data-t="Yeni gün">Yeni gün</span></button>
           </div>
         </section>
@@ -1377,7 +1392,7 @@
             </div>
           </div>
           <div id="timelineInfo" class="text-[12px] n-muted">-</div>
-          <button id="coachHint" onclick="switchTab('progress')" class="hidden mt-2 w-full min-h-[44px] text-left text-[13px] font-semibold n-k border border-current rounded-2xl px-3.5 py-2"></button>
+          <button id="coachHint" onclick="switchTab('progress')" class="hidden items-center gap-2 mt-2 w-full min-h-[44px] text-left text-[13px] font-semibold n-k border border-current rounded-2xl px-3.5 py-2"></button>
         </div>
       </section>
 
@@ -1493,9 +1508,9 @@
     <div class="card p-5 max-w-md w-full space-y-3.5">
       <div class="flex justify-between items-center">
         <h3 id="cfTitle" class="font-bold text-base text-[var(--w-acc)]">Kendi özel besinini tanımla</h3>
-        <button onclick="closeModal('customFoodModal')" class="modal-x text-[var(--w-muted)] text-2xl leading-none px-1">&times;</button>
+        <button onclick="closeModal('customFoodModal')" class="modal-x" aria-label="Kapat" data-t-aria="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
-      <div class="space-y-2.5 text-xs">
+      <div class="cf-fields space-y-2.5 text-xs">
         <p id="cfHint" class="hidden text-[13px] text-[var(--w-muted)]"></p>
         <div id="cfOcr" class="hidden space-y-2">
           <div class="grid grid-cols-2 gap-2">
@@ -1509,44 +1524,44 @@
           <button type="button" data-cf-kind="drink" onclick="cfSetKind('drink')" class="min-h-[44px] rounded-[var(--w-r-btn)] text-[14px] font-semibold" data-t="İçecek|tür">İçecek</button>
         </div>
         <div>
-          <label id="cfNameLabel" for="cfName" class="block text-[var(--w-muted)] mb-1">Besin Adı:</label>
+          <label id="cfNameLabel" for="cfName" class="block text-[var(--w-muted)] mb-1">Besin adı</label>
           <input id="cfName" type="text" placeholder="Örn: Proteinli Süt / Ev Yapımı Köfte" data-t-ph="Örn: Proteinli Süt / Ev Yapımı Köfte" class="w-full p-2 rounded-lg text-base" />
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="cf-basis grid items-end gap-2">
           <div>
             <label for="cfUnit" class="block text-[var(--w-muted)] mb-1" data-t="Değerler neye göre?">Değerler neye göre?</label>
             <select id="cfUnit" onchange="cfUnitPicked()" class="w-full p-2 rounded-lg">
-              <option value="100g" data-t="100 g (veya 100 ml)">100 g (veya 100 ml)</option>
+              <option value="100g" data-t="100 g / 100 ml">100 g / 100 ml</option>
               <option value="serv" data-t="1 porsiyon">1 porsiyon</option>
               <option value="1adet" data-t="1 adet">1 adet</option>
             </select>
           </div>
           <div>
-            <label id="cfDefLabel" for="cfDef" class="block text-[var(--w-muted)] mb-1" data-t="Varsayılan Miktar (g):">Varsayılan Miktar (g):</label>
+            <label id="cfDefLabel" for="cfDef" class="block text-[var(--w-muted)] mb-1" data-t="Varsayılan miktar (g)">Varsayılan miktar (g)</label>
             <input id="cfDef" type="text" inputmode="decimal" value="100" class="w-full p-2 rounded-lg text-base" />
           </div>
         </div>
         <div>
-          <label for="cfK" class="block text-[var(--w-muted)] mb-1" data-t="Kalori (kcal) · isteğe bağlı, etikette yazıyorsa:">Kalori (kcal) · isteğe bağlı, etikette yazıyorsa:</label>
+          <label for="cfK" class="block text-[var(--w-muted)] mb-1" data-t="Kalori (kcal) · isteğe bağlı, etikette yazıyorsa">Kalori (kcal) · isteğe bağlı, etikette yazıyorsa</label>
           <input id="cfK" type="text" inputmode="decimal" placeholder="Boş bırakırsan makrolardan hesaplanır" data-t-ph="Boş bırakırsan makrolardan hesaplanır" class="w-full p-2 rounded-lg text-base" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label for="cfP" class="block text-[var(--w-p)] mb-1" data-t="Protein (g):">Protein (g):</label>
-            <input id="cfP" type="text" inputmode="decimal" value="20" class="w-full p-2 rounded-lg text-base" />
+            <label for="cfP" class="block text-[var(--w-p)] mb-1" data-t="Protein (g)">Protein (g)</label>
+            <input id="cfP" type="text" inputmode="decimal" placeholder="0" class="w-full p-2 rounded-lg text-base" />
           </div>
           <div>
-            <label for="cfC" class="block text-[var(--w-k)] mb-1" data-t="Karb (g):">Karb (g):</label>
-            <input id="cfC" type="text" inputmode="decimal" value="10" class="w-full p-2 rounded-lg text-base" />
+            <label for="cfC" class="block text-[var(--w-k)] mb-1" data-t="Karb (g)">Karb (g)</label>
+            <input id="cfC" type="text" inputmode="decimal" placeholder="0" class="w-full p-2 rounded-lg text-base" />
           </div>
           <div>
-            <label for="cfF" class="block text-[var(--w-over)] mb-1" data-t="Yağ (g):">Yağ (g):</label>
-            <input id="cfF" type="text" inputmode="decimal" value="5" class="w-full p-2 rounded-lg text-base" />
+            <label for="cfF" class="block text-[var(--w-over)] mb-1" data-t="Yağ (g)">Yağ (g)</label>
+            <input id="cfF" type="text" inputmode="decimal" placeholder="0" class="w-full p-2 rounded-lg text-base" />
           </div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('customFoodModal')" class="bg-[var(--w-elev)] text-[var(--w-muted)] text-xs px-3 py-2 rounded-lg" data-t="İptal">İptal</button>
+        <button onclick="closeModal('customFoodModal')" class="bg-[var(--w-elev)] text-[var(--w-muted)] text-xs px-3 py-2 rounded-lg font-semibold" data-t="Vazgeç">Vazgeç</button>
         <button onclick="saveCustomFood()" class="w-btn text-xs px-4 py-2 rounded-lg font-semibold" data-t="Kaydet">Kaydet</button>
       </div>
     </div>
@@ -1566,16 +1581,19 @@
       <div class="p-4 pb-2 space-y-2.5">
         <div class="flex justify-between items-center">
           <h3 id="pickerTitle" class="font-bold text-base text-[var(--w-acc)]">Seç</h3>
-          <button onclick="closeModal('pickerModal')" class="modal-x text-[var(--w-muted)] text-2xl leading-none px-1">&times;</button>
+          <button onclick="closeModal('pickerModal')" class="modal-x" aria-label="Kapat" data-t-aria="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
         </div>
-        <input id="pickerSearch" type="text" placeholder="Ara..." data-t-ph="Ara..." oninput="renderPickerList()" data-kb-search enterkeyhint="search" autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl text-base" />
+        <div class="relative">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--w-muted)] pointer-events-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4"/></svg>
+          <input id="pickerSearch" type="text" placeholder="Ara..." data-t-ph="Ara..." oninput="renderPickerList()" data-kb-search enterkeyhint="search" autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="off" class="w-full pl-11 pr-3 py-2.5 rounded-xl text-base" />
+        </div>
         <div id="pickerChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="pickerEquip" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Ekipman" data-t-aria="Ekipman"></div>
       </div>
       <div id="pickerList" class="flex-1 overflow-y-auto px-4 pb-3 space-y-1.5"></div>
-      <div id="pickerExtraWrap" class="hidden p-3 border-t border-[var(--w-line)]">
+      <div id="pickerExtraWrap" class="hidden px-4 py-3 border-t border-[var(--w-line)]">
         <p id="pickerMultiNote" class="hidden text-[12px] text-[var(--w-muted)] text-center pb-2" aria-live="polite"></p>
-        <button id="pickerExtraBtn" onclick="pickerExtra()" class="w-full w-btn text-xs font-semibold py-2.5 rounded-lg">Listede yok mu? Özel ekle</button>
+        <button id="pickerExtraBtn" onclick="pickerExtra()" class="w-full w-btn h-12 text-[14px] rounded-2xl">Listede yok mu? Özel ekle</button>
       </div>
     </div>
   </div>
@@ -1585,7 +1603,7 @@
     <div role="dialog" aria-labelledby="exModalTitle" class="sheet w-full md:max-w-lg bg-[var(--t-surface)] border-t border-[var(--t-line)] md:border rounded-t-[28px] md:rounded-[28px] text-[var(--t-text)] flex flex-col" style="max-height: 92vh;">
       <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-3">
         <h3 id="exModalTitle" class="text-[20px] font-extrabold">Hareket Ekle</h3>
-        <button onclick="closeModal('exerciseModal')" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-[14px] bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <button onclick="closeModal('exerciseModal')" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-full bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <div class="flex-1 overflow-y-auto px-5 pb-3 space-y-4">
         <div id="exDayBox" class="hidden">
@@ -1850,7 +1868,7 @@
     <div class="card p-5 max-w-md w-full space-y-3.5">
       <div class="flex justify-between items-center gap-2">
         <h3 id="mealModalTitle" class="font-bold text-base text-[var(--w-acc)]">Öğün Ekle</h3>
-        <button onclick="closeModal('mealModal')" class="modal-x text-[var(--w-muted)] text-2xl leading-none px-1" aria-label="Kapat" data-t-aria="Kapat">&times;</button>
+        <button onclick="closeModal('mealModal')" class="modal-x" aria-label="Kapat" data-t-aria="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <div class="space-y-3 text-xs">
         <div><label for="mmName" class="block text-[var(--w-muted)] mb-1" data-t="Öğün adı">Öğün adı</label><input id="mmName" type="text" class="w-full p-2 rounded-lg text-base" /></div>
@@ -1861,7 +1879,7 @@
         <p class="text-[12px] text-[var(--w-dim)]" data-t="Saat girersen öğün, menüde saatine göre doğru sıraya kendisi yerleşir. Sonra ⠿ tutamacından sürükleyerek de taşıyabilirsin.">Saat girersen öğün, menüde saatine göre doğru sıraya kendisi yerleşir. Sonra ⠿ tutamacından sürükleyerek de taşıyabilirsin.</p>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeModal('mealModal')" class="bg-[var(--w-elev)] text-[var(--w-muted)] text-xs px-3 py-2 rounded-lg" data-t="İptal">İptal</button>
+        <button onclick="closeModal('mealModal')" class="bg-[var(--w-elev)] text-[var(--w-muted)] text-xs px-3 py-2 rounded-lg font-semibold" data-t="Vazgeç">Vazgeç</button>
         <button onclick="saveMealModal()" class="w-btn text-xs px-4 py-2 rounded-lg font-semibold" data-t="Kaydet">Kaydet</button>
       </div>
     </div>
@@ -1893,7 +1911,7 @@
     <div class="card p-5 max-w-lg w-full space-y-3 overflow-y-auto" style="max-height: 90vh;">
       <div class="flex justify-between items-center gap-2">
         <h3 id="chartTitle" class="font-bold text-base text-[var(--w-acc)] truncate" data-t="İlerleme">İlerleme</h3>
-        <button onclick="closeModal('chartModal')" class="modal-x text-[var(--w-muted)] text-2xl leading-none px-1" aria-label="Kapat" data-t-aria="Kapat">&times;</button>
+        <button onclick="closeModal('chartModal')" class="modal-x" aria-label="Kapat" data-t-aria="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <div id="chartBody"></div>
     </div>
@@ -1904,7 +1922,7 @@
     <div role="dialog" aria-labelledby="calTitle" class="sheet w-full md:max-w-lg bg-[var(--t-surface)] border-t border-[var(--t-line)] md:border rounded-t-[28px] md:rounded-[28px] text-[var(--t-text)] flex flex-col" style="max-height: 92vh;">
       <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-2">
         <h3 id="calTitle" class="text-[20px] font-extrabold" data-t="Antrenman takvimi">Antrenman takvimi</h3>
-        <button onclick="closeModal('calModal')" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-[14px] bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <button onclick="closeModal('calModal')" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-full bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <div id="calBody" class="flex-1 overflow-y-auto px-5 pb-5 space-y-3"></div>
     </div>
@@ -1915,7 +1933,7 @@
     <div role="dialog" aria-labelledby="recapTitle" class="sheet w-full md:max-w-lg bg-[var(--t-surface)] border-t border-[var(--t-line)] md:border rounded-t-[28px] md:rounded-[28px] text-[var(--t-text)] flex flex-col" style="max-height: 92vh;">
       <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-2">
         <h3 id="recapTitle" class="text-[20px] font-extrabold" data-t="Özet">Özet</h3>
-        <button onclick="closeModal('recapModal')" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-[14px] bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <button onclick="closeModal('recapModal')" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-full bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <div id="recapBody" class="flex-1 overflow-y-auto px-5 pb-5 space-y-3"></div>
     </div>
@@ -1926,7 +1944,7 @@
     <div role="dialog" aria-modal="true" aria-labelledby="docTitle" class="sheet w-full md:max-w-2xl bg-[var(--t-surface)] border-t border-[var(--t-line)] md:border rounded-t-[28px] md:rounded-[28px] text-[var(--t-text)] flex flex-col overflow-hidden" style="height: 92vh;">
       <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-2 shrink-0">
         <h3 id="docTitle" class="text-[20px] font-extrabold" data-t="Gizlilik politikası">Gizlilik politikası</h3>
-        <button id="docClose" onclick="closeDocPage()" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-[14px] bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <button id="docClose" onclick="closeDocPage()" aria-label="Kapat" data-t-aria="Kapat" class="w-11 h-11 rounded-full bg-[var(--t-elev)] flex items-center justify-center text-[var(--t-muted)]"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
       <iframe id="docFrame" src="about:blank" class="flex-1 w-full border-0 block bg-transparent"></iframe>
     </div>

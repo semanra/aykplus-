@@ -536,22 +536,27 @@ function weekStats() {
   // Bu hafta (Pazartesi–Pazar)
   const calT = getTargets().calTarget;
   const ws = new Date(weekStart(logicalNow()));
-  let total = 0, taken = 0, daysLeft = 0;
+  let total = 0, taken = 0, daysLeft = 0, missing = 0;
   const today = dayKey();
+  const monday = todayStr(ws);
+  let started = Object.keys(state.dailyLogs).some(k => k < monday && logIntake(state.dailyLogs[k]));
   for (let i = 0; i < 7; i++) {
     const d = new Date(ws); d.setDate(ws.getDate() + i);
     const k = todayStr(d);
     if (k < today) {
       const x = logIntake(state.dailyLogs[k]);
-      total += x && x.t > 0 ? x.t : calT;
-      if (x) taken += x.k;
+      if (x) {
+        started = true;
+        total += x.t > 0 ? x.t : calT;
+        taken += x.k;
+      } else if (started) missing++;
     } else {
       total += calT;
       if (k === today) taken += eatenTotals().cal;
       daysLeft++;
     }
   }
-  return { n7: days7.length, avgK, avgP, total, taken, left: total - taken, daysLeft };
+  return { n7: days7.length, avgK, avgP, total, taken, left: total - taken, daysLeft, missing };
 }
 function weightAvg7() {
   const from = Date.now() - 7 * DAY_MS;
@@ -613,6 +618,7 @@ function weekCardHtml() {
         <div class="flex justify-between gap-2 text-[14px]"><span class="n-muted">${t("Şu ana kadar alınan")}</span><strong class="tabular-nums">${fmtInt(w.taken)} kcal</strong></div>
         <div class="flex justify-between gap-2 text-[14px]"><span class="n-muted">${t("Kalan")}</span><strong class="tabular-nums ${w.left < 0 ? "n-over" : "n-accent"}">${fmtInt(w.left)} kcal</strong></div>
         ${w.left < 0 ? `<p class="text-[12px] n-dim">${t("Bu haftanın kalori hedefi {k} kcal aşıldı.", { k: fmtInt(-w.left) })}</p>` : w.daysLeft > 0 ? `<p class="text-[12px] n-dim">${tn(w.daysLeft, "Kalan {n} günde (bugün dahil) günde ortalama ~{k} kcal. Geçmiş günlerde öğün tiki yoksa planlanan kalori sayılır.", { k: fmtInt(perDay) })}</p>` : ""}
+        ${w.missing ? `<p class="text-[12px] n-dim">${tn(w.missing, "Kaydı olmayan {n} gün hesaba katılmadı.")}</p>` : ""}
       </div>
       <div class="pt-3 n-bt flex items-center justify-between gap-2 text-[14px]" id="weightAvgRow">
         <span class="n-muted">${t("Kilo")}${last ? t(" · son tartı {w}", { w: `<strong class="n-text">${fmtW(last, { body: true })}</strong>` }) : ""}</span>

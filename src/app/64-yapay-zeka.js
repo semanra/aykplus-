@@ -131,7 +131,7 @@ function yzText() {
 
 // ---- Pencere
 function yzHead(ad, alt, back) {
-  return `<div class="pb-3 flex items-start gap-1 ${back ? "" : "px-1"}">${back ? `<button type="button" onclick="${back}" aria-label="${t("Geri")}" class="w-11 h-11 -ml-2 -mt-1 shrink-0 grid place-items-center t-muted">${svgI("chevL", 22)}</button>` : ""}<div class="min-w-0"><h3 id="yzTitle" class="text-xl font-bold">${ad}</h3><div class="text-[13px] t-muted">${alt}</div></div></div>`;
+  return `<div class="pb-3 flex items-start gap-1 ${back ? "" : "px-1"}">${back ? `<button type="button" onclick="${back}" aria-label="${t("Geri")}" class="w-11 h-11 -ml-2 -mt-1 shrink-0 grid place-items-center t-muted">${svgI("chevL", 22)}</button>` : ""}<div class="min-w-0 flex-1"><h3 id="yzTitle" class="text-xl font-bold">${ad}</h3><div class="text-[13px] t-muted">${alt}</div></div><button type="button" onclick="closeModal('yzModal')" aria-label="${t("Kapat")}" class="w-11 h-11 -mt-1 ml-auto shrink-0 rounded-full bg-[var(--t-elev)] grid place-items-center t-muted">${svgI("x", 20, 2.2)}</button></div>`;
 }
 function yzNote(s) { return `<p class="text-[13px] t-muted px-1 pb-3 leading-snug">${s}</p>`; }
 function yzBtns(l, lf, r, rf, ri) {

@@ -351,7 +351,7 @@ function warmupSets(W, bar) {
   steps.forEach(([pct, reps]) => {
     const kg = roundTo(W * pct, step);
     const prev = out.length ? out[out.length - 1].kg : 0;
-    if (kg > prev && kg < W && (bar === 0 || kg >= bar)) out.push({ kg, reps, label: `%${Math.round(pct * 100)}` });
+    if (kg > prev && kg < W && (bar === 0 || kg >= bar)) out.push({ kg, reps, label: t("%{p}", { p: String(Math.round(pct * 100)) }) });
   });
   return out;
 }
@@ -390,7 +390,7 @@ function warmupLevels(list, W) {   // makine / dambıl: var olan kademelerden ı
   const wu = [];
   [[0.5, 10], [0.7, 6], [0.85, 3]].forEach(([p, r]) => {
     const kg = nearestLevelBelow(list, W * p);
-    if (kg < W - 0.01 && (!wu.length || kg > wu[wu.length - 1].kg)) wu.push({ kg, reps: r, label: "%" + Math.round(p * 100) });
+    if (kg < W - 0.01 && (!wu.length || kg > wu[wu.length - 1].kg)) wu.push({ kg, reps: r, label: t("%{p}", { p: String(Math.round(p * 100)) }) });
   });
   return wu;
 }
@@ -452,14 +452,14 @@ function renderPlateTool() {
     <div class="text-[12px] font-bold text-[var(--w-dim)] tracking-wide mb-1.5">${t("ISINMA SETLERİ")}</div>
     ${wu.length ? `<div class="space-y-1">${wu.map(w => {
       const pr = bar > 0 ? platesFor(w.kg, bar) : null;
-      return `<div class="flex items-center justify-between gap-2 text-xs bg-[var(--w-elev0)] border border-[var(--w-line)] rounded-lg px-2.5 py-1.5">
-        <span class="text-[var(--w-muted)] w-14 shrink-0">${w.label}</span>
-        <span class="font-bold text-[var(--w-text1)]">${fmtKg(w.kg)} ${wUnit()} × ${w.reps}</span>
-        <span class="text-[11px] text-[var(--w-dim)] text-right truncate">${pr && pr.ok && pr.list.length ? t("taraf: {list}", { list: pr.list.map(fmtKg).join("+") }) : ""}</span>
+      return `<div style="grid-template-columns:52px 92px minmax(0,1fr)" class="grid items-center gap-2 text-xs bg-[var(--w-elev0)] border border-[var(--w-line)] rounded-lg px-2.5 py-1.5">
+        <span class="text-[var(--w-muted)]">${w.label}</span>
+        <span class="whitespace-nowrap font-bold text-[var(--w-text1)]">${fmtKg(w.kg)} ${wUnit()} × ${w.reps}</span>
+        <span class="text-[11px] text-[var(--w-dim)] text-right [overflow-wrap:anywhere]">${pr && pr.ok && pr.list.length ? t("taraf: {list}", { list: pr.list.map(fmtKg).join("+") }) : ""}</span>
       </div>`;
     }).join("")}
-    <div class="flex items-center justify-between gap-2 text-xs bg-[var(--w-panel)] border border-[var(--w-panel-line)] rounded-lg px-2.5 py-1.5">
-      <span class="text-[var(--w-acc)] w-14 shrink-0">${t("Çalışma")}</span><span class="font-bold text-[var(--w-acc)]">${fmtKg(W)} ${wUnit()}</span><span></span>
+    <div style="grid-template-columns:52px 92px minmax(0,1fr)" class="grid items-center gap-2 text-xs bg-[var(--w-panel)] border border-[var(--w-panel-line)] rounded-lg px-2.5 py-1.5">
+      <span class="text-[var(--w-acc)]">${t("Çalışma")}</span><span class="whitespace-nowrap font-bold text-[var(--w-acc)]">${fmtKg(W)} ${wUnit()}</span><span></span>
     </div></div>
     <p class="text-[12px] text-[var(--w-dim)] mt-1.5">${t("Isınma setleri yorulmadan yapılır, aralarında 1–2 dk dinlen. Tonaja ve set sayısına dahil edilmez.")}</p>${warmAddBtnHtml(wu)}`
     : `<div class="text-xs text-[var(--w-dim)]">${t("Isınma önerisi için çalışma kilosu gir (hafif kilolarda ayrı ısınma gerekmez).")}</div>`}
@@ -571,7 +571,7 @@ function coachHintText() {
   if (!a.ready || Math.abs(a.delta) < 100) return "";
   const applied = num(state.settings.coachAppliedAt, 0);
   if (applied && Date.now() - applied < 7 * DAY_MS) return "";
-  return a.delta > 0 ? t("🧠 Koç önerisi: hedef kalorini {n} kcal artır → İlerleme", { n: String(Math.abs(a.delta)) }) : t("🧠 Koç önerisi: hedef kalorini {n} kcal azalt → İlerleme", { n: String(Math.abs(a.delta)) });
+  return a.delta > 0 ? t("Koç önerisi: hedefini {n} kcal artır", { n: String(Math.abs(a.delta)) }) : t("Koç önerisi: hedefini {n} kcal azalt", { n: String(Math.abs(a.delta)) });
 }
 
 // ============================================================================
@@ -753,11 +753,14 @@ function suppPillHtml(s) {
 function renderSupps() {
   const list = state.supplementList;
   const done = list.filter(s => state.supplements[s.id]).length;
-  $("suppCounter").textContent = t("{done} / {n} Tamamlandı", { done, n: list.length });
+  $("suppCounter").textContent = t("{done} / {n} tamamlandı", { done, n: list.length });
   $("suppCounter").classList.toggle("hidden", !list.length);
   $("suppBarWrap").classList.toggle("hidden", !list.length);
   $("suppBar").style.width = (list.length ? Math.round(done / list.length * 100) : 0) + "%";
   $("suppCard").classList.toggle("all-done", list.length > 0 && done === list.length);
+  const edit = $("suppEditBtn");
+  edit.setAttribute("aria-label", suppEdit ? t("Bitti") : t("Takviyeleri düzenle"));
+  edit.innerHTML = suppEdit ? svgI("check", 16) + t("Bitti") : svgI("edit", 16) + t("Düzenle");
   let html;
   if (suppEdit) {
     html = `<div class="w-full space-y-2" id="suppEditList">${list.map((s, i) => `<div class="n-pill-edit space-y-1.5" data-supp-row="${i}">
@@ -776,8 +779,7 @@ function renderSupps() {
     const presets = SUPP_PRESETS.filter(p => !list.some(s => s.preset === p.key || p.m.test(normSearch(s.name))));
     if (presets.length) html += `<div class="n-sgroup">${t("Hazır takviyeler")}</div><div class="flex flex-wrap gap-2" id="suppPresets">${presets.map(p =>
       `<button onclick="addPresetSupp('${p.key}')" class="n-chip add">+ ${esc(t(p.name))}</button>`).join("")}</div>`;
-    html += `<div class="flex flex-wrap gap-2 pt-1"><button onclick="addSupp()" class="n-chip add">${t("+ Ekle")}</button>
-      <button onclick="suppEdit = false; renderAll();" class="n-chip on">${svgI("check", 14, 3)}${t("Bitti")}</button></div>`;
+    html += `<div class="flex flex-wrap gap-2 pt-1"><button onclick="addSupp()" class="n-chip add">${t("+ Ekle")}</button></div>`;
   } else {
     const groups = SUPP_GROUPS.map(([l, ic, times]) => [t(l), ic, times.flatMap(tm => list.filter(s => s.time === tm))]);
     [...new Set(list.filter(s => s.time === "custom").map(suppTimeLabel))]
@@ -789,7 +791,6 @@ function renderSupps() {
       (l ? `<div class="n-sgroup" data-supp-group="${esc(l)}">${ic ? svgI(ic, 15) : ""}${esc(l)}</div>` : "")
       + `<div class="n-pills">${ss.map(suppPillHtml).join("")}</div>`).join("");
     if (!list.length) html = `<p class="text-[13px] n-dim">${t("Takviye listen boş. Düzenle'den ekleyebilirsin.")}</p>`;
-    html += `<div class="pt-1"><button onclick="suppEdit = true; renderAll();" class="n-chip" aria-label="${esc(t("Takviyeleri düzenle"))}">${svgI("edit", 14)}${t("Düzenle")}</button></div>`;
   }
   $("suppList").innerHTML = html;
 }
@@ -867,14 +868,14 @@ function openMeasureModal(restore) {
   measureDraft = null;
   $("chartTitle").textContent = lenTxt(t("Ölçü ekle (cm)"));   // v53: imperial'de in
   $("chartBody").innerHTML = `
-    <div class="grid grid-cols-2 gap-2 text-xs">
+    <div class="measure-fields grid grid-cols-2 gap-2 text-xs">
       ${MEASURES.map(([k, n]) => `<div><label class="block text-[var(--w-muted)] mb-1">${t(n)}</label>
         <input id="ms_${k}" type="text" inputmode="decimal" placeholder="—" value="${draft ? esc(draft[k] || "") : last[k] ? esc(fmtLen(last[k])) : ""}" class="w-full p-2 rounded-lg text-base text-center" /></div>`).join("")}
     </div>
     <button type="button" data-measure-guide onclick="openMeasureGuide(true)" class="mt-2 min-h-[44px] w-full flex items-center justify-center gap-2 rounded-lg bg-[var(--w-elev)] text-[var(--w-acc)] text-[13px] font-semibold">${t("Nasıl ölçerim?")}</button>
     <p class="text-[12px] text-[var(--w-dim)] mt-2">${t("İpucu: Haftada veya iki haftada bir, sabah aç karnına ve mezurayı sıkmadan ölç. Bel: göbek deliği hizası. Kol ve bacak: hep aynı tarafı, en kalın yerinden. Ölçmediğin alanı boş bırakabilirsin.")}</p>
-    <div class="flex justify-end gap-2 mt-3">
-      <button onclick="closeModal('chartModal')" class="bg-[var(--w-elev)] text-[var(--w-muted)] text-xs px-3 min-h-[44px] rounded-lg">${t("İptal")}</button>
+    <div class="measure-actions flex justify-end gap-2 mt-3">
+      <button onclick="closeModal('chartModal')" class="bg-[var(--w-elev)] text-[var(--w-muted)] text-xs px-3 min-h-[44px] rounded-lg font-semibold">${t("Vazgeç")}</button>
       <button onclick="saveMeasurement()" class="w-btn text-xs px-4 min-h-[44px] rounded-lg font-semibold">${t("Kaydet")}</button>
     </div>`;
   openModal("chartModal");

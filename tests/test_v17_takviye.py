@@ -32,9 +32,9 @@ try:
     pg.evaluate("switchTab('nutrition'); setNutriView('today')"); pg.wait_for_timeout(100)
 
     # Varsayılan: zaman yok → grup başlığı yok, eski görünüm
-    check(pg.locator("[data-supp-group]").count() == 0 and pg.locator("#suppList button").count() == 4, "zaman seçilmemişken başlıksız eski görünüm")
+    check(pg.locator("[data-supp-group]").count() == 0 and pg.locator("#suppList button").count() == 3, "zaman seçilmemişken başlıksız eski görünüm")
     # Düzenle → zaman seç
-    pg.locator("#suppList button", has_text="Düzenle").click(); pg.wait_for_timeout(80)
+    pg.locator("#suppEditBtn", has_text="Düzenle").click(); pg.wait_for_timeout(80)
     check(pg.locator("#suppEditList [data-supp-row]").count() == 3, "düzenle modunda her takviye için zaman seçimi")
     opts = pg.locator('#suppEditList [data-supp-row="0"] select option').all_inner_texts()
     check(opts == ["Zaman seç", "Sabah tok", "Antrenman öncesi", "Antrenman sonrası", "Yatmadan önce", "Özel"], f"seçenekler: {opts}")
@@ -54,7 +54,7 @@ try:
     pg.set_viewport_size({"width": 320, "height": 740}); pg.wait_for_timeout(60)
     check(ov(pg), "düzenleme modu 320 px'te taşmıyor")
     pg.set_viewport_size({"width": 375, "height": 812})
-    pg.locator("#suppList button", has_text="Bitti").click(); pg.wait_for_timeout(80)
+    pg.locator("#suppEditBtn", has_text="Bitti").click(); pg.wait_for_timeout(80)
 
     # Gruplama ve sıralama: Sabah tok → Antrenman sonrası → Özel
     groups = pg.locator("[data-supp-group]").all_inner_texts()
@@ -65,11 +65,11 @@ try:
     pg.locator("#suppList button", has_text="Kreatin").click(); pg.wait_for_timeout(60)
     check(st(pg)["supplements"].get("creatine") is True, "gruplu görünümde işaretleme çalışıyor")
     # Zamansız yeni takviye "Diğer" grubunda
-    pg.locator("#suppList button", has_text="Düzenle").click(); pg.wait_for_timeout(60)
+    pg.locator("#suppEditBtn", has_text="Düzenle").click(); pg.wait_for_timeout(60)
     answers.append("💊 D3 Vitamini")
     pg.locator("#suppList button", has_text="+ Ekle").click(); pg.wait_for_timeout(80)
     pg.fill("#uiDlgInput", answers.pop(0)); pg.click("#uiDlgOk"); pg.wait_for_timeout(80)
-    pg.locator("#suppList button", has_text="Bitti").click(); pg.wait_for_timeout(80)
+    pg.locator("#suppEditBtn", has_text="Bitti").click(); pg.wait_for_timeout(80)
     check(pg.locator("[data-supp-group]").all_inner_texts()[-1] == "Diğer" and "D3" in pg.inner_text("#suppList"), "zaman seçilmeyen takviye 'Diğer' grubunda en sonda")
     # Zamanı kaldırma
     pg.evaluate("suppEdit = true; renderAll()"); pg.select_option('#suppEditList [data-supp-row="0"] select', ""); pg.wait_for_timeout(60)

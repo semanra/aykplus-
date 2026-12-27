@@ -97,7 +97,7 @@ try:
     # --- 5) Kendi içeceğin
     pg.evaluate("openCustomFoodModal()"); pg.wait_for_timeout(150)
     check(pg.locator("#cfKind [data-cf-kind='drink']").get_attribute("aria-pressed") == "true", "İçecekler'den açılınca form İçecek seçili")
-    check(pg.inner_text("#cfTitle") == "Kendi içeceğini tanımla" and pg.inner_text("#cfNameLabel") == "İçecek adı:", "form başlığı ve etiket içecek")
+    check(pg.inner_text("#cfTitle") == "Kendi içeceğini tanımla" and pg.inner_text("#cfNameLabel") == "İçecek adı", "form başlığı ve etiket içecek")
     check(pg.evaluate("$('cfUnit').querySelector('option[value=\"1adet\"]').hidden") is True, "içecekte '1 adet' seçeneği gizli")
     small = pg.evaluate(SMALL, "#cfKind button")
     check(small == [], "Besin/İçecek düğmeleri ≥ 44 px: " + str(small))
@@ -115,7 +115,7 @@ try:
           "Besinler'de özel içecek görünmez (yalnız özel içecek varken Özel eklediklerim çipi yok)")
     pg.evaluate("openCustomFoodModal()"); pg.wait_for_timeout(100)
     check(pg.locator("#cfKind [data-cf-kind='food']").get_attribute("aria-pressed") == "true" and pg.inner_text("#cfTitle") == "Kendi özel besinini tanımla", "Besinler'den açılınca form Besin seçili")
-    pg.fill("#cfName", "Ev köftesi"); pg.evaluate("void saveCustomFood()"); pg.wait_for_timeout(300)
+    pg.fill("#cfName", "Ev köftesi"); pg.fill("#cfP", "18"); pg.evaluate("void saveCustomFood()"); pg.wait_for_timeout(300)
     fid = pg.evaluate("Object.keys(state.customFoods).find(id => state.customFoods[id].name === '⭐ Ev köftesi')")
     check(fid and pg.evaluate("id => state.customFoods[id].drink === undefined && state.customFoods[id].unit === 'g'", fid), "özel besin: drink alanı yok, g")
     pg.evaluate("id => editCustomFood(id)", cid); pg.wait_for_timeout(100)

@@ -79,7 +79,7 @@ try:
     pg.evaluate("setMacroView('plan')")
 
     # ---------- BUGÜN: zaman çizelgesi
-    check(pg.locator('#todayMeals [data-today-meal="0"] button[onclick^="goAddFood(0"]').count() == 0 and "yendi" in pg.inner_text('#todayMeals [data-today-meal="0"]'), "yenmiş öğün tek satıra kapandı ('yendi')")
+    check(pg.locator('#todayMeals [data-today-meal="0"] button[onclick^="goAddFood(0"]').count() == 0 and "Yendi" in pg.inner_text('#todayMeals [data-today-meal="0"]'), "yenmiş öğün tek satıra kapandı ('Yendi')")
     pg.locator('#todayMeals [onclick="toggleMealOpen(0)"]').click(); pg.wait_for_timeout(80)
     check("TAMAMLANDI" in pg.inner_text('#todayMeals [data-today-meal="0"]'), "dokununca açıldı, 'TAMAMLANDI' yazıyor")
     pg.locator('#todayMeals [data-today-meal="0"] button[onclick="toggleMealDone(0)"]').click(); pg.wait_for_timeout(80)

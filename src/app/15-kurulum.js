@@ -315,9 +315,9 @@ function obStepHtml(n) {
       <div class="ob-sum-hero"><span class="ob-sum-l">${esc(t("Antrenman günü"))}</span><span class="ob-sum-kcal"><b class="t-display">${fmtInt(tr.calTarget)}</b> kcal</span>
         <span class="ob-sum-l">${t("Dinlenme günü: <b>{v} kcal</b>", { v: fmtInt(re.calTarget) })}</span></div>
       <div class="ob-sum-row">
-        <div class="ob-sum-c"><span class="ob-sum-l">${esc(t("Protein"))}</span><b class="t-display">${tr.proTarget}</b><span class="ob-sum-u">g</span></div>
-        <div class="ob-sum-c"><span class="ob-sum-l">${esc(t("Karb"))}</span><b class="t-display">${tr.carbTarget}</b><span class="ob-sum-u">g</span></div>
-        <div class="ob-sum-c"><span class="ob-sum-l">${esc(t("Yağ"))}</span><b class="t-display">${tr.fatTarget}</b><span class="ob-sum-u">g</span></div>
+        <div class="ob-sum-c"><span class="ob-sum-l">${esc(t("Protein"))}</span><span class="ob-sum-v"><b class="t-display">${tr.proTarget}</b> <span class="ob-sum-u">g</span></span></div>
+        <div class="ob-sum-c"><span class="ob-sum-l">${esc(t("Karb"))}</span><span class="ob-sum-v"><b class="t-display">${tr.carbTarget}</b> <span class="ob-sum-u">g</span></span></div>
+        <div class="ob-sum-c"><span class="ob-sum-l">${esc(t("Yağ"))}</span><span class="ob-sum-v"><b class="t-display">${tr.fatTarget}</b> <span class="ob-sum-u">g</span></span></div>
       </div>
       <div class="ob-sum-water"><span>${esc(t("Su"))}</span><b>${wa ? fmtNum(wa.total) : fmtNum(2.5)} L</b></div>
     </div>

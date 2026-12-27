@@ -228,6 +228,7 @@ function gymSubNav() {
 }
 
 function estimateMinutes(day) {
+  if (!day.exercises.length) return 0;
   let sec = 0;
   day.exercises.forEach(ex => {
     if (ex.kind === "cardio") ex.sets.forEach(r => { sec += num(r.min) * 60; });
@@ -422,7 +423,7 @@ function gymActiveHtml() {
     </div>
     <div class="h-1 rounded-full bg-[var(--t-elev)] overflow-hidden"><div id="gymProgBar" class="h-full bg-[var(--t-acc)]" style="width:0%"></div></div>
     ${watchCardHtml()}
-    ${cards || `<div class="t-card rounded-[22px] p-6 text-center text-sm t-muted">${t("Bu günde hareket yok. {prog} sekmesinden ekleyebilirsin.", { prog: `<button onclick="exitActiveWorkout(); setGymView('program')" class="t-accent font-semibold underline" style="color:#1FD1C1">${t("Programım")}</button>` })}</div>`}
+    ${cards || `<div class="t-card rounded-[22px] p-6 text-center text-sm t-muted">${t("Bu günde hareket yok. {prog} sekmesinden ekleyebilirsin.", { prog: `<button onclick="exitActiveWorkout(); setGymView('program')" class="t-accent font-semibold underline" style="color:var(--t-acc-text)">${t("Programım")}</button>` })}</div>`}
     <button onclick="finishAndLogWorkout()" class="t-btn w-full min-h-[56px] py-2 px-3 leading-tight rounded-2xl text-[16px]">${t("✓ Antrenmanı Bitir ve Kaydet")}</button>
     <button onclick="uncheckAllSets()" class="t-btn-ghost w-full h-11 rounded-xl text-sm">${t("Tikleri sıfırla")}</button>`;
 }
@@ -443,7 +444,7 @@ function exRightText(ex) {
 function gymProgramHtml() {
   const day = activeDay();
   const nIdx = nextDayIdx();
-  const chips = state.workoutDays.map((d, i) => `<button onclick="selectWorkoutDay(${i})" data-day-chip="${i}" class="shrink-0 h-11 px-4 rounded-full text-[13px] ${i === state.activeWorkoutDayIdx ? "bg-[var(--t-text)] text-[var(--t-bg)] font-bold" : "bg-[var(--t-surface)] border border-[var(--t-line)] text-[var(--t-text2)] font-semibold"}">${esc(d.name)}${i === nIdx ? ` <span class="text-[11px] font-bold" style="color:#1FD1C1">${t("SIRADA")}</span>` : ""}</button>`).join("");
+  const chips = state.workoutDays.map((d, i) => `<button onclick="selectWorkoutDay(${i})" data-day-chip="${i}" class="shrink-0 h-11 px-4 rounded-full text-[13px] ${i === state.activeWorkoutDayIdx ? "bg-[var(--t-text)] text-[var(--t-bg)] font-bold" : "bg-[var(--t-surface)] border border-[var(--t-line)] text-[var(--t-text2)] font-semibold"}">${esc(d.name)}${i === nIdx ? ` <span class="text-[11px] font-bold" style="${i === state.activeWorkoutDayIdx ? "color:inherit;opacity:.8" : "color:var(--t-acc-text)"}">${t("SIRADA")}</span>` : ""}</button>`).join("");
   const ssI = ssInfo(day);   // v75
   const rows = day.exercises.map((ex, i) => {
     const eq = equipOf(ex);
@@ -468,7 +469,7 @@ function gymProgramHtml() {
       <button onclick="deleteWorkoutDay()" class="t-btn-ghost h-11 rounded-xl text-[13px]" style="color:var(--t-danger-text)">${t("Günü sil")}</button>
     </div>
     <div class="space-y-2">
-      <div class="flex items-baseline justify-between"><span class="t-label">${t("HAREKETLER")}</span><span class="text-xs t-dim">${tn(day.exercises.length, "{n} hareket · ~{min} dk", { min: estimateMinutes(day) })}</span></div>
+      <div class="flex items-baseline justify-between"><span class="t-label">${t("HAREKETLER")}</span><span class="text-xs t-dim">${day.exercises.length ? tn(day.exercises.length, "{n} hareket · ~{min} dk", { min: estimateMinutes(day) }) : tn(0, "{n} hareket")}</span></div>
       ${day.exercises.length > 1 ? `<div class="text-xs t-dim">${t("Sırayı değiştirmek için soldaki tutamacı basılı tutup sürükle.")}</div>` : ""}
       <div id="progExList" class="space-y-2">${rows || `<div class="t-card-flat rounded-2xl p-6 text-center text-sm t-muted">${t("Bu günde henüz hareket yok.")}</div>`}</div>
     </div>
@@ -624,21 +625,26 @@ function gymHistoryHtml() {
   const weekLogs = state.workoutLogs.filter(l => l.ts && l.ts >= ws);
   const logs = state.workoutLogs.map((l, i) => ({ l, i })).reverse().slice(0, gymHistLimit);   // v85: "Daha fazla göster" ile +30
   const rows = logs.map(({ l, i }) => `
-    <div class="t-card-flat rounded-2xl pl-3.5 pr-1.5 py-2.5 flex items-center gap-2">
+    <div class="t-card-flat rounded-2xl pl-3.5 pr-1.5 py-2.5 flex flex-wrap items-center gap-x-2">
       <div class="flex-1 min-w-0">
         <div class="text-xs t-muted">${esc(l.ts ? fmtDate(l.ts, true) : l.date)}</div>
-        <div class="text-[15px] font-semibold truncate">${esc(l.dayName)}</div>
-        <div class="text-xs t-muted mt-0.5">${tn(num(l.sets), "{n} set")} · ${isImperial() ? Math.round(wRaw(num(l.volume))).toLocaleString(locale()) : Math.round(num(l.volume)).toLocaleString(locale())} ${wUnit()}${num(l.durationMin) ? " · " + fmtMinutes(num(l.durationMin)) : ""}${num(l.cardioMin) ? " · " + t("{n} dk kardiyo", { n: num(l.cardioMin) }) : ""}${num(l.prs) ? ` · <span class="text-[var(--t-warn-mid)]">${tn(num(l.prs), "{n} rekor")}</span>` : ""}</div>
+        <div class="text-[15px] font-semibold line-clamp-2 leading-snug break-words">${esc(l.dayName)}</div>
       </div>
       <button onclick="openEditLog(${i})" data-edit-log aria-label="${t("Düzelt")}" class="w-11 h-11 rounded-xl flex items-center justify-center t-muted">${svgI("edit", 19)}</button>
       <button onclick="openShareCard(${i})" aria-label="${t("Paylaş")}" class="w-11 h-11 rounded-xl flex items-center justify-center t-muted">${svgI("share", 20)}</button>
       <button onclick="deleteWorkoutLog(${i})" aria-label="${t("Kaydı sil")}" class="w-11 h-11 rounded-xl flex items-center justify-center t-dim">${svgI("trash", 19)}</button>
+      <div class="w-full pr-2 text-xs t-muted mt-0.5">
+        <span class="whitespace-nowrap">${tn(num(l.sets), "{n} set")}</span> · <span class="whitespace-nowrap">${Math.round(wRaw(num(l.volume))).toLocaleString(locale())} ${wUnit()}</span>
+        ${num(l.durationMin) ? ` · <span class="whitespace-nowrap">${fmtMinutes(num(l.durationMin))}</span>` : ""}
+        ${num(l.cardioMin) ? ` · <span class="whitespace-nowrap">${t("{n} dk kardiyo", { n: num(l.cardioMin) })}</span>` : ""}
+        ${num(l.prs) ? ` · <span class="whitespace-nowrap text-[var(--t-warn-mid)]">${tn(num(l.prs), "{n} rekor")}</span>` : ""}
+      </div>
     </div>`).join("");
   return `
     <div class="grid grid-cols-3 gap-2">
-      <div class="t-card-flat rounded-2xl px-3.5 py-3"><div class="text-xs t-muted">${t("Bu hafta")}</div><div class="t-display text-[26px]">${weekLogs.length}<span class="t-dim text-lg"> ${tn(weekLogs.length, "antr.")}</span></div></div>
-      <div class="t-card-flat rounded-2xl px-3.5 py-3"><div class="text-xs t-muted">${t("Tonaj")}</div><div class="t-display text-[26px]">${fmtNum(wRaw(weekLogs.reduce((a, l) => a + num(l.volume), 0)) / 1000)}<span class="t-dim text-lg"> ${isImperial() ? t("bin lb") : t("t|ton")}</span></div></div>
-      <div class="t-card-flat rounded-2xl px-3.5 py-3"><div class="text-xs t-muted">${t("Toplam")}</div><div class="t-display text-[26px]">${state.workoutLogs.length}<span class="t-dim text-lg"> ${tn(state.workoutLogs.length, "antr.")}</span></div></div>
+      <div class="t-card-flat rounded-2xl px-3.5 py-3"><div class="text-xs t-muted">${t("Bu hafta")}</div><div class="t-display text-[26px] leading-[1.15]">${weekLogs.length}<span class="t-dim text-lg leading-none"> ${tn(weekLogs.length, "antr.")}</span></div></div>
+      <div class="t-card-flat rounded-2xl px-3.5 py-3"><div class="text-xs t-muted">${t("Tonaj")}</div><div class="t-display text-[26px] leading-[1.15]">${fmtNum(wRaw(weekLogs.reduce((a, l) => a + num(l.volume), 0)) / 1000)}<span class="t-dim text-lg leading-none"> ${isImperial() ? t("bin lb") : t("t|ton")}</span></div></div>
+      <div class="t-card-flat rounded-2xl px-3.5 py-3"><div class="text-xs t-muted">${t("Toplam")}</div><div class="t-display text-[26px] leading-[1.15]">${state.workoutLogs.length}<span class="t-dim text-lg leading-none"> ${tn(state.workoutLogs.length, "antr.")}</span></div></div>
     </div>
     <button onclick="openWorkoutCalendar()" data-open-cal class="t-btn-ghost w-full h-11 rounded-xl text-sm flex items-center justify-center gap-2">${svgI("cal", 18)}${t("Takvim")}</button>
     <div id="workoutHistoryList" class="space-y-2">${rows ? rows + (state.workoutLogs.length > gymHistLimit ? `<button onclick="gymHistMore()" data-hist-more class="t-btn-ghost w-full h-11 rounded-xl text-sm">${tn(state.workoutLogs.length - gymHistLimit, "Daha fazla göster ({n} kayıt daha)")}</button>` : "") : `<div class="t-card-flat rounded-2xl p-6 text-center space-y-3"><p class="text-sm t-muted">${t("Henüz kaydedilmiş antrenman yok. Antrenmanı bitirip kaydettiğinde burada listelenir.")}</p><button onclick="setGymView('today')" class="t-btn h-12 px-5 rounded-2xl text-[15px]">${t("Bugünün antrenmanına git")}</button></div>`}</div>
@@ -801,7 +807,7 @@ let mealEditIdx = -1;
 function openMealModal(mIdx) {
   mealEditIdx = mIdx == null ? -1 : mIdx;
   const m = mealEditIdx >= 0 ? curMeals()[mealEditIdx] : null;
-  $("mealModalTitle").textContent = m ? t("Öğünü Düzenle") : (state.dayType === "rest" ? t("Dinlenme Günü Menüsüne Öğün Ekle") : t("Antrenman Günü Menüsüne Öğün Ekle"));
+  $("mealModalTitle").textContent = m ? t("Öğünü düzenle") : (state.dayType === "rest" ? t("Dinlenme Günü Menüsüne Öğün Ekle") : t("Antrenman Günü Menüsüne Öğün Ekle"));
   $("mmName").value = m ? m.title : curMeals().length ? t("{n}. Öğün: ", { n: String(curMeals().length + 1) }) : "";   // v103: ilk öğünde kutu boş, örnek yazılı
   $("mmName").placeholder = t("örn: Kahvaltı");
   $("mmTime").value = m && m.time ? m.time : "";

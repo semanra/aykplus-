@@ -343,8 +343,9 @@ function renderWeightBlock(st) {
   $("loseBox").classList.toggle("hidden", goal !== "lose");
   $("gainBox").classList.toggle("hidden", goal !== "gain");
   $("goalVal").textContent = (tg.effDelta < 0 ? "−" : tg.effDelta > 0 ? "+" : "") + fmtInt(Math.abs(tg.effDelta));   // v82: alt sınırda gerçek fark
-  $("weightHistoryText").textContent = state.weightLogs.length > 0
-    ? state.weightLogs.slice(-3).map(l => `${fmtW(num(l.weight), { body: true })} (${l.ts ? fmtDate(l.ts) : logDateLabel(l.date)})`).join(" → ")
+  const last = state.weightLogs[state.weightLogs.length - 1];
+  $("weightHistoryText").textContent = last
+    ? t("Son tartı: {w} · {d}", { w: fmtW(num(last.weight), { body: true }), d: last.ts ? fmtDate(last.ts) : logDateLabel(last.date) })
     : wTxt(t("Hedef: {w} kg", { w: fmtWNum(num(st.targetWeight, 82), { body: true }) }));
   const wa7 = weightAvg7();
   $("weightAvgText").textContent = wa7 ? wTxt(tn(wa7.n, "7 günlük ortalama: {avg} kg ({n} tartı)", { avg: fmtWNum(wa7.avg, { body: true }) })) : "";
@@ -368,7 +369,8 @@ function renderWeightBlock(st) {
   $("timelineInfo").textContent = wTxt(info);
   const hint = coachHintText();
   $("coachHint").classList.toggle("hidden", !hint);
-  $("coachHint").textContent = hint;
+  $("coachHint").classList.toggle("flex", !!hint);
+  $("coachHint").innerHTML = hint ? `<span class="min-w-0 flex-1">${esc(hint)}</span>${svgI("chevR", 18)}` : "";
 }
 
 function renderHero() {
@@ -512,7 +514,7 @@ function renderTodayMeals() {
     if (collapsed && !editing) {
       return `<div class="flex gap-2" data-today-meal="${mIdx}">${rail}
         <button onclick="toggleMealOpen(${mIdx})" class="flex-1 min-w-0 min-h-[52px] mb-3 flex items-center justify-between gap-3 text-left" aria-expanded="false" aria-label="${esc(t("{ad} öğününü aç", { ad: meal.title }))}">
-          <div class="min-w-0"><div class="text-[12px] font-semibold n-muted">${time ? time + " · " : ""}${t("yendi")}${changed.has(meal.id) ? " · " + t("bugüne özel") : ""}</div><div class="text-[16px] font-bold n-muted truncate">${esc(meal.title)}</div></div>
+          <div class="min-w-0"><div class="text-[12px] font-semibold n-muted">${time ? time + " · " : ""}${t("Yendi")}${changed.has(meal.id) ? " · " + t("bugüne özel") : ""}</div><div class="text-[16px] font-bold n-muted truncate">${esc(meal.title)}</div></div>
           <div class="text-[14px] font-semibold n-muted whitespace-nowrap shrink-0">${fmtInt(mt.cal)} kcal</div>
         </button></div>`;
     }

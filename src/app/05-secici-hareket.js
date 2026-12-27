@@ -40,13 +40,13 @@ function pickerMark(el, i) {
 function renderPickerChips() {
   const chip = (key, label) => {
     const on = picker.cat === key;
-    return `<button onclick="setPickerCat(${esc(JSON.stringify(key))})" aria-pressed="${on}" class="shrink-0 min-h-[44px] min-w-[44px] text-[13px] px-3.5 rounded-full border ${on ? "w-btn font-semibold" : "bg-[var(--w-elev)] border-[var(--w-line)] text-[var(--w-muted)]"}">${esc(label)}</button>`;
+    return `<button onclick="setPickerCat(${esc(JSON.stringify(key))})" aria-pressed="${on}" class="shrink-0 min-h-[44px] min-w-[44px] text-[13px] px-3.5 rounded-full border ${on ? "bg-[var(--w-text)] text-[var(--w-sheet)] border-transparent font-bold" : "bg-[var(--w-elev)] border-[var(--w-line)] text-[var(--w-text1)] font-semibold"}">${esc(label)}</button>`;
   };
   $("pickerChips").innerHTML = chip("all", t("Tümü")) + picker.groups.map((g, i) => chip(pickerKey(g, i), g.short || g.label)).join("");
   const eqs = picker.opts.equips;   // v73: ekipman süzgeci
   $("pickerEquip").classList.toggle("hidden", !eqs);
   if (eqs) {
-    const ec = (key, label) => `<button onclick="setPickerEq('${key}')" aria-pressed="${picker.eq === key}" data-pick-eq="${key}" class="shrink-0 min-h-[44px] min-w-[44px] text-[13px] px-3.5 rounded-full border ${picker.eq === key ? "w-btn font-semibold" : "bg-[var(--w-elev)] border-[var(--w-line)] text-[var(--w-muted)]"}">${esc(label)}</button>`;
+    const ec = (key, label) => `<button onclick="setPickerEq('${key}')" aria-pressed="${picker.eq === key}" data-pick-eq="${key}" class="shrink-0 min-h-[44px] min-w-[44px] text-[13px] px-3.5 rounded-full border ${picker.eq === key ? "bg-[var(--w-text)] text-[var(--w-sheet)] border-transparent font-bold" : "bg-[var(--w-elev)] border-[var(--w-line)] text-[var(--w-text1)] font-semibold"}">${esc(label)}</button>`;
     $("pickerEquip").innerHTML = ec("all", picker.opts.allEquipLabel || t("Tümü")) + eqs.map(([k, l]) => ec(k, l)).join("");
   }
 }

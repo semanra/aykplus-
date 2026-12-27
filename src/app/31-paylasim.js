@@ -93,15 +93,33 @@ function drawStatPanel(ctx, x, y, w, items, cols, c, o) {
   ctx.shadowColor = "rgba(" + c.rgb + ",0.22)"; ctx.shadowBlur = 46; ctx.fillStyle = c.panel; ctx.fill();
   ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(" + c.rgb + ",0.75)"; ctx.stroke();
   ctx.restore();
-  const cw = (w - o.px * 2) / cols;
+  const inner = w - o.px * 2, sep = 48, labelFont = shSans(28, 600, true);
+  let vs = o.vsize, nat, sum;
+  const measure = () => {
+    nat = Array(cols).fill(0);
+    items.forEach((s, i) => {
+      ctx.font = labelFont;
+      const label = ctx.measureText(s.label).width;
+      ctx.font = shDisp(vs);
+      nat[i % cols] = Math.max(nat[i % cols], label, ctx.measureText(s.value).width);
+    });
+    sum = nat.reduce((a, b) => a + b, 0) + sep * (cols - 1);
+  };
+  ctx.save();
+  measure();
+  while (sum > inner && vs > 40) { vs = Math.max(40, vs - 2); measure(); }
+  ctx.restore();
+  const extra = Math.max(0, inner - sum) / cols, xs = [];
+  let pos = x + o.px;
+  nat.forEach(width => { xs.push(pos); pos += width + extra + sep; });
   items.forEach((s, i) => {
     const col = i % cols, row = Math.floor(i / cols);
-    const cx = x + o.px + col * cw + (col ? 24 : 0), ty = y + o.py + row * (rowH + o.gap);
-    if (col) { ctx.save(); ctx.fillStyle = "rgba(" + c.rgb + ",0.35)"; ctx.fillRect(cx - 24, ty, 3, rowH); ctx.restore(); }
+    const cx = xs[col], ty = y + o.py + row * (rowH + o.gap);
+    if (col) { ctx.save(); ctx.fillStyle = "rgba(" + c.rgb + ",0.35)"; ctx.fillRect(cx - sep / 2, ty, 3, rowH); ctx.restore(); }
     ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    ctx.font = shSans(28, 600, true); ctx.fillStyle = c.mu; ctx.fillText(fitText(ctx, s.label, cw - 30), cx, ty + 26);
-    ctx.font = shDisp(o.vsize); ctx.fillStyle = s.key === "prs" ? c.acc : c.tx;
-    ctx.fillText(fitText(ctx, s.value, cw - 30), cx, ty + 38 + o.vsize * 0.82);
+    ctx.font = labelFont; ctx.fillStyle = c.mu; ctx.fillText(fitText(ctx, s.label, nat[col] + 4), cx, ty + 26);
+    ctx.font = shDisp(vs); ctx.fillStyle = s.key === "prs" ? c.acc : c.tx;
+    ctx.fillText(fitText(ctx, s.value, nat[col] + 4), cx, ty + 38 + o.vsize * 0.82);
     ctx.restore();
   });
   return h;
@@ -256,8 +274,8 @@ async function buildShareCanvas(log, opts) {
     } else {
       const mw = 587;
       drawStage(ctx, 540, 520 + 380, mw, c); drawMapImg(ctx, map, (W - mw) / 2, 520, mw);
-      drawWorked(ctx, 1345, data, c);
-      drawStatPanel(ctx, 96, 1410, 888, vis, statCols(vis.length), c);
+      drawWorked(ctx, 1362, data, c);
+      drawStatPanel(ctx, 96, 1440, 888, vis, statCols(vis.length), c);
     }
     drawFooter(ctx, H, c, month);
     return cv;

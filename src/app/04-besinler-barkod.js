@@ -436,11 +436,13 @@ function renderNutriHistory() {
     return m ? fmtDay(new Date(+m[1], +m[2] - 1, +m[3]), { weekday: "short", day: "numeric", month: "short" }) : k;
   };
   const card = r => {
-    const hasEaten = r.eatenKcal != null;
-    const kc = Math.round(num(hasEaten ? r.eatenKcal : r.kcal, 0));
-    const tg = Math.round(num(r.calTarget, 0));
+    const intake = r.live ? null : logIntake(r);
+    const hasEaten = r.live || (intake ? intake.eaten : r.eatenKcal != null);
+    const kc = intake ? intake.k : num(hasEaten ? r.eatenKcal : r.kcal, 0);
+    const tg = num(r.calTarget, 0);
     const pct = tg > 0 ? Math.min(100, Math.round(kc / tg * 100)) : 0;
-    const over = tg > 0 && kc > tg;
+    const hc = r.live ? (kc > tg + Math.max(50, tg * 0.05) ? "far" : "ok") : intake ? hitClass(kc, tg) : "none";
+    const color = hc === "far" ? "var(--n-over)" : hc === "near" ? "var(--n-k)" : "var(--n-accent)";
     const bits = [];
     if (r.eatenP != null) bits.push(`${t("Protein")} <strong>${fmtInt(r.eatenP)}</strong>${r.proTarget ? " / " + fmtInt(r.proTarget) : ""} g`);
     if (r.water != null) bits.push(`${t("Su")} <strong>${fmtKg(num(r.water))}</strong> L`);
@@ -452,9 +454,9 @@ function renderNutriHistory() {
           ${r.dayType ? `<span class="text-[12px] font-semibold n-muted">${r.dayType === "rest" ? t("Dinlenme") : t("Antrenman")}</span>` : ""}
         </div>
         ${r.live || dayHasFood(r) ? "" : `<div class="text-[13px] n-muted">${t("Öğün kaydı yok")}</div>`}
-        <div class="${r.live || dayHasFood(r) ? "flex" : "hidden"} items-baseline gap-1.5"><span class="t-display text-[26px] leading-none tabular-nums ${over ? "n-over" : ""}">${fmtInt(kc)}</span>
+        <div class="${r.live || dayHasFood(r) ? "flex" : "hidden"} items-baseline gap-1.5"><span class="t-display text-[26px] leading-none tabular-nums ${hc === "far" ? "n-over" : ""}">${fmtInt(kc)}</span>
           <span class="text-[13px] n-muted">${tg ? "/ " + fmtInt(tg) + " " : ""}kcal ${hasEaten ? t("yenen") : t("planlanan")}</span></div>
-        ${tg ? `<div class="h-1.5 rounded-full n-bar-bg overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${over ? "var(--n-over)" : "var(--n-accent)"}"></div></div>` : ""}
+        ${tg ? `<div class="h-1.5 rounded-full n-bar-bg overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${color}"></div></div>` : ""}
         ${bits.length ? `<div class="text-[12px] n-muted flex flex-wrap gap-x-3 gap-y-1">${bits.map(b => `<span>${b}</span>`).join("")}</div>` : ""}
         ${typeof pdCardHtml === "function" ? pdCardHtml(r) : ""}
       </div>`;
@@ -818,9 +820,9 @@ function cfSetKind(k) {
   const adet = $("cfUnit").querySelector('option[value="1adet"]');
   if (adet) adet.hidden = cfKind === "drink";
   if (cfKind === "drink" && $("cfUnit").value === "1adet") $("cfUnit").value = "100g";
-  $("cfUnit").querySelector('option[value="100g"]').textContent = cfKind === "drink" ? t("100 ml") : t("100 g (veya 100 ml)");
+  $("cfUnit").querySelector('option[value="100g"]').textContent = cfKind === "drink" ? t("100 ml") : t("100 g / 100 ml");
   $("cfUnit").querySelector('option[value="serv"]').textContent = cfKind === "drink" ? t("1 porsiyon (kutu / şişe)") : t("1 porsiyon");
-  $("cfNameLabel").textContent = cfKind === "drink" ? t("İçecek adı:") : t("Besin Adı:");
+  $("cfNameLabel").textContent = cfKind === "drink" ? t("İçecek adı") : t("Besin adı");
   $("cfName").placeholder = cfKind === "drink" ? t("Örn: Ev limonatası / Soğuk kahve") : t("Örn: Proteinli Süt / Ev Yapımı Köfte");
   cfUnitChanged();
 }
@@ -830,11 +832,10 @@ function openCustomFoodModal() {
   $("cfTitle").textContent = t("Kendi özel besinini tanımla");
   $("cfHint").classList.add("hidden");
   $("cfName").value = ""; $("cfUnit").value = "100g"; $("cfDef").value = "100";
-  $("cfK").value = "";
-  $("cfP").value = "20"; $("cfC").value = "10"; $("cfF").value = "5";
+  $("cfK").value = $("cfP").value = $("cfC").value = $("cfF").value = "";
   const k = cfKindNext || foodUI.kind; cfKindNext = null;
   cfSetKind(k);
-  if (cfKind === "drink") { $("cfTitle").textContent = t("Kendi içeceğini tanımla"); $("cfDef").value = "250"; $("cfP").value = "0"; $("cfC").value = "10"; $("cfF").value = "0"; }
+  if (cfKind === "drink") { $("cfTitle").textContent = t("Kendi içeceğini tanımla"); $("cfDef").value = "250"; }
   if (typeof ocrSync === "function") ocrSync();   // v88: etiket okuma düğmeleri (yalnız uygulamada)
   openModal("customFoodModal");
 }
@@ -857,7 +858,7 @@ function cfUnitPicked() {
 function cfUnitChanged() {
   const m = $("cfUnit").value;
   const dr = cfKind === "drink";   // v66
-  $("cfDefLabel").textContent = m === "serv" ? (dr ? t("1 porsiyon kaç ml?") : t("1 porsiyon kaç gram?")) : m === "1adet" ? t("Varsayılan miktar (adet):") : dr ? t("Varsayılan miktar (ml):") : t("Varsayılan miktar (g):");
+  $("cfDefLabel").textContent = m === "serv" ? (dr ? t("1 porsiyon kaç ml?") : t("1 porsiyon kaç gram?")) : m === "1adet" ? t("Varsayılan miktar (adet)") : dr ? t("Varsayılan miktar (ml)") : t("Varsayılan miktar (g)");
 }
 async function saveCustomFood() {
   const name = $("cfName").value.trim();
@@ -867,6 +868,10 @@ async function saveCustomFood() {
   const p = num($("cfP").value), c = num($("cfC").value), f = num($("cfF").value);
   const kRaw = $("cfK").value.trim();
   const k = kRaw === "" ? null : num(kRaw, NaN);
+  if (!kRaw && ["cfP", "cfC", "cfF"].every(id => !$(id).value.trim())) {
+    sayAlert(t("Değer eksik"), t("Kaloriyi ya da en az bir makroyu yaz."));
+    return;
+  }
   if ([p, c, f].some(x => x < 0) || (k != null && !(k >= 0))) { sayAlert(t("Değer hatalı"), t("Değerler negatif olamaz; kaloriyi rakamla yaz.")); return; }
   if (unitMode === "serv" && !(def > 0 && def <= 2000)) { sayAlert(t("Porsiyon eksik"), t("Lütfen 1 porsiyonun kaç gram olduğunu yaz (etikette yazar, örn: 30).")); return; }
   if (!(def > 0 && def <= 5000)) { sayAlert(t("Değer hatalı"), t("Varsayılan miktar sıfırdan büyük olmalı.")); return; }

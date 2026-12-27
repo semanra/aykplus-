@@ -507,8 +507,10 @@ function ftListHtml(view) {
   }).join("");
   return {title:t("Fotoğraflar"), end:`<button class="ft-rnd pri" aria-label="${t("Fotoğraf ekle")}" onclick="ftAdd('${angle || "on"}')">${svgI("plus",24)}</button>`,
     body:ftSeg(["all",...FT_ANGLES],[t("Tümü"),...FT_ANGLES.map(ftAngle)],view.filter,"ftFilter") + ftLock() +
-      (timeline || `<p class="ft-hint">${t("Henüz fotoğraf yok.")}</p>`),
-    foot:ftCompareButton(ftPair(angle),true)};
+      (timeline || `<div class="grid place-items-center text-center px-6" style="min-height:46vh"><div>
+        <span class="yz-ic mx-auto mb-3">${svgI("ftCamera",22)}</span><b class="block text-[17px]">${t("Henüz fotoğraf yok.")}</b>
+        <p class="text-[13px] t-muted mt-1">${t("Aynı açı ve ışıkta çekersen değişim daha net görünür.")}</p></div></div>`),
+    foot:timeline ? ftCompareButton(ftPair(angle),true) : `<button class="p-btn pri" onclick="ftAdd('${angle || "on"}')">${svgI("plus",19)}${t("Fotoğraf ekle")}</button>`};
 }
 function ftDetail(id) { ftPush({type:"detail",id}); }
 function ftDetailHtml(view) {

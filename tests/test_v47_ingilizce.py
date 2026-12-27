@@ -143,7 +143,7 @@ try:
     check(st[:2] == ["Training day", "Rest day"] and re.fullmatch(r"Plan · [\d,]+ kcal", st[2]) is not None and st[3] == "Eaten ·", "en: gün tipi ve halka düğmeleri: %s" % st)
     check(pg.evaluate("[...document.querySelectorAll('#nutriNav button')].map(b => b.textContent)") == ["Today", "Plans", "Foods", "History"], "en: alt sekmeler")
     ct = pg.evaluate("$('todayMeals').textContent")
-    check("Mark eaten" in ct or "Eaten" in ct, "en: öğün düğmeleri (Mark eaten / Eaten)")
+    check("Ate it" in ct or "Eaten" in ct, "en: öğün düğmeleri (Ate it / Eaten)")
     check("estimated" in ct and "Pizza" in ct, "en: tahmini giriş satırı")
     check("Ate half" in ct and "Ate out" in ct and "Save as combo" in ct, "en: düzenleme paneli düğmeleri")
     check(pg.evaluate("$('dayDiffBanner') ? $('dayDiffBanner').textContent.trim() : ''").startswith("You've made changes for today only"), "en: bugüne özel değişiklikler bandı")
@@ -222,7 +222,7 @@ try:
     check(pg.evaluate("repeatedMsg({ title: 'Kahvaltı', id: 'x' }, '2026-01-05')") == "Kahvaltı: 5 oca günkü öğün tekrarlandı (yalnızca bugün)", "tr: tarihli tekrar mesajı (küçük harf) aynı: " + pg.evaluate("repeatedMsg({ title: 'Kahvaltı', id: 'x' }, '2026-01-05')"))
     check(pg.evaluate("shopText().split('\\n')[0]").startswith("AYK+ alışveriş listesi (7 gün: "), "tr: alışveriş metni başlığı")
     view("today")
-    check(pg.evaluate("$('suppCounter').textContent") == "0 / 6 Tamamlandı", "tr: takviye sayacı: " + pg.evaluate("$('suppCounter').textContent"))
+    check(pg.evaluate("$('suppCounter').textContent") == "0 / 6 tamamlandı", "tr: takviye sayacı: " + pg.evaluate("$('suppCounter').textContent"))
     grp_tr = pg.evaluate("[...document.querySelectorAll('[data-supp-group]')].map(x => x.dataset.suppGroup)")
     check(grp_tr == ["İlk öğünle", "Antrenman / Gün içi", "Akşam / Uyku öncesi", "Etiket D", "Özel", "Diğer"], "tr: takviye grupları aynı: %s" % grp_tr)
     check(pg.evaluate("suppTimeLabel({ time: 'pre' })") == "Antrenman öncesi", "tr: takviye zamanı aynı")
@@ -244,7 +244,7 @@ try:
     check("5 g" in pg.evaluate("$('suppList').textContent"), "en: doz metni")
     pg.evaluate("() => { suppEdit = true; renderAll(); }")
     tr_free("en: takviye düzenleme modu", ["nvToday"])
-    sl = pg.evaluate("$('suppList').textContent.replace(/\\s+/g, ' ')")
+    sl = pg.evaluate("$('suppCard').textContent.replace(/\\s+/g, ' ')")
     check("Common supplements" in sl and "+ Add" in sl and "Done" in sl and "+ Dose" in sl and "Dose: 5 g" in sl, "en: düzenleme modu: " + sl[:240])
     check("Choose time" in pg.evaluate("$('suppList').innerHTML") and "Pre-workout" in pg.evaluate("$('suppList').innerHTML"), "en: zaman seçici seçenekleri")
     pg.evaluate("() => { state.supplementList = []; addPresetSupp('magnesium'); addPresetSupp('whey'); addPresetSupp('creatine'); }")
@@ -289,7 +289,7 @@ try:
         m = TR_CH.findall(x)
         check(not m, label + ": Türkçe harf yok" + ("" if not m else " -> " + str(sorted(set(re.findall(r".{0,25}[çğıöşüÇĞİÖŞÜ].{0,25}", x)))[:6])))
         for w in must: check(w in x, label + ": '" + w + "' var")
-    mod_free("en: özel besin penceresi", modal("openCustomFoodModal()", "customFoodModal"), ("Create your own custom food", "Food name:", "Values are per", "1 serving", "Carbs (g):", "Cancel"))
+    mod_free("en: özel besin penceresi", modal("openCustomFoodModal()", "customFoodModal"), ("Create your own custom food", "Food name", "Values are per", "1 serving", "Carbs (g)", "Cancel"))
     pg.evaluate("closeModal('customFoodModal')")
     mod_free("en: etiket formu", modal("openLabelForm('8690504012345', '')", "customFoodModal"), ("Enter label values", "isn't in the database"))
     pg.evaluate("closeModal('customFoodModal')")
@@ -318,7 +318,7 @@ try:
     view("foods")
     check("Tümü" in pg.evaluate("$('foodCats').textContent") and pg.evaluate("$('foodSearch').placeholder").startswith("Besin ara"), "Türkçeye dönüş: Besinler metinleri geri geldi")
     x = modal("openCustomFoodModal()", "customFoodModal")
-    check("Kendi özel besinini tanımla" in x and "Besin Adı:" in x, "Türkçeye dönüş: özel besin penceresi")
+    check("Kendi özel besinini tanımla" in x and "Besin adı" in x, "Türkçeye dönüş: özel besin penceresi")
     pg.evaluate("closeModal('customFoodModal')")
     # ===== bölüm 3: Profil (Hakkında hariç), Yedekleme, iç yedekler, kurtarma kartı, otomatik kayıt bildirimi, ölçü penceresi, ortak seçici
     SHOTS = os.path.join(REPO, "tests", "shots"); os.makedirs(SHOTS, exist_ok=True)
@@ -431,7 +431,7 @@ try:
     stm = pg.evaluate("[t(\"Telefondaki kayıt alanının %{p}'i dolu. Yedek dosyası kaydet (Profil → Yedekleme).\", { p: 85 }), t('Alan dolmak üzere. Hemen yedek dosyası kaydet; kayıt dolarsa yeni bilgiler kaydedilemez.')]")
     check(stm[0] == "Storage on this phone is 85% full. Save a backup file (Profile → Backup)." and stm[1].startswith("Storage is almost full."), "en: depolama uyarıları")
     pg.evaluate("openMeasureModal()"); pg.wait_for_timeout(120)
-    mod_free("en: ölçü penceresi", txt_of(["chartModal"]), ("Add measurements (cm)", "Waist", "Hips", "Thigh", "Tip: measure every week or two", "Cancel", "Save"))
+    mod_free("en: ölçü penceresi", txt_of(["chartModal"]), ("Measurements (cm)", "Waist", "Hips", "Thigh", "Tip: measure every week or two", "Cancel", "Save"))
     pg.evaluate("closeModal('chartModal')")
     check(pg.evaluate("$('missClear').textContent.trim()") == "Clear list", "en: listeyi temizle düğmesi")
     pg.evaluate("closeProfile()")
@@ -471,7 +471,7 @@ try:
         const vs = typeof e === 'string' ? [e] : [e.one, e.other]; const base = k.split('|')[0];
         vs.forEach(v => { if (typeof v !== 'string') { out.missing.push(k); return; }
           if (ph(base) !== ph(v)) out.ph.push(k); if (tg(base) !== tg(v)) out.tag.push(k);
-          if (/[<>&]/.test(v.replace(/<[^>]*>/g, '')) && !/^(Workout & daytime|Evening & bedtime|How we calculate & sources|VITAMINS & PERFORMANCE|No camera access\\..*Privacy & Security.*|This number is only read, never saved.*Privacy & Security.*|Access is off on your watch.*Privacy & Security.*)$/.test(v)) out.stray.push(k); }); });
+          if (/[<>&]/.test(v.replace(/<[^>]*>/g, '')) && !/^(Workout & daytime|Evening & bedtime|How we calculate & sources|No camera access\\..*Privacy & Security.*|This number is only read, never saved.*Privacy & Security.*|Access is off on your watch.*Privacy & Security.*)$/.test(v)) out.stray.push(k); }); });
       const dyn = [...SUPP_TIMES.map(x => x[1]), ...SUPP_GROUPS.map(x => x[0]), ...SUPP_PRESETS.flatMap(p => [p.name, p.unit, p.note].filter(Boolean))];
       dyn.push(...MEASURES.map(m => m[1]), ...Object.values(SNAP_KIND_LABEL), 'Yedek', 'Kalori', 'Protein', 'Karb', 'Yağ');
       dyn.forEach(k => { if (EN[k] === undefined && !['g', 'mg'].includes(k)) out.missing.push(k); });
@@ -601,7 +601,7 @@ try:
     check([p[1] for p in probe if not p[2]] == ["çay", "${} ö"], "statik tarayıcı kendi sınamasını geçer: %s" % [(p[1], p[2]) for p in probe])
     # --- markup: Beslenme, Profil (Hakkında hariç), pencereler, ortak panel
     MK_IZIN = {
-      "nutriThemeBtn": "aria-label her renderda JS yazar", "backupBannerText": "JS her renderda yazar (renderBanner)", "suppCounter": "JS yazar (renderSupps)",
+      "nutriThemeBtn": "aria-label her renderda JS yazar", "backupBannerText": "JS her renderda yazar (renderBanner)",
       "restPillLabel": "JS yazar (timerLabelText)", "cfTitle": "JS yazar (openCustomFood/editCustomFood)", "pickerTitle": "JS yazar (openPicker)", "pickerExtraBtn": "JS yazar (openPicker)",
       "mealModalTitle": "JS yazar (openMealModal)", "pfPhotoBtnText": "JS yazar (refreshProfilePhoto)", "lastBackupText": "JS yazar (renderProfile)", "uiDlgCancel": "JS yazar (uiDialog)",
       "pfLang": "dil adı kendi dilinde kalır ('Türkçe' / 'English')", "pfAvatar": "alt metni: görsel yalnızca süs", "obDots": "aria-label her adımda JS yazar (obRender, t(\"Adım {n} / {m}\"))",

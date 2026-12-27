@@ -149,8 +149,8 @@ try:
 
     # --- 16) ölçü penceresi düğmeleri
     pg.evaluate("state.activeTab = 'progress'; renderAll(); openMeasureModal()"); pg.wait_for_timeout(200)
-    small = pg.evaluate("""[...document.querySelectorAll('#chartModal button')].filter(e => e.offsetParent && /İptal|Kaydet/.test(e.textContent)).map(e => Math.round(e.getBoundingClientRect().height))""")
-    check(len(small) == 2 and min(small) >= 44, f"ölçü İptal / Kaydet ≥ 44 px: {small}")
+    small = pg.evaluate("""[...document.querySelectorAll('#chartModal button')].filter(e => e.offsetParent && /Vazgeç|Kaydet/.test(e.textContent)).map(e => Math.round(e.getBoundingClientRect().height))""")
+    check(len(small) == 2 and min(small) >= 44, f"ölçü Vazgeç / Kaydet ≥ 44 px: {small}")
     pg.evaluate("closeModal('chartModal')")
 
     # --- 20) takvim: yalnız mobilite olan geçmiş aya gidilebilir

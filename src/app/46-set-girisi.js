@@ -133,7 +133,8 @@ function effAskPaint(byTimer) {
   pill.classList.toggle("hidden", !p && !timed);
   // bildirimler ve sayfanın sonu, uzayan çubuğun üstünde kalsın
   const x = p ? Math.max(0, $("restPillInner").offsetHeight - 66) : 0;
-  document.documentElement.style.setProperty("--pill-x", x + "px");
+  // yalnız iki öğeye yazılır: <html>'e yazılan değişken bütün sayfanın stilini yeniden hesaplatıyordu (set işaretlemede en pahalı iş)
+  if (effAskPaint.x !== x) { effAskPaint.x = x; $("toastWrap").style.setProperty("--pill-x", x + "px"); $("gymRoot").style.paddingBottom = x ? x + "px" : ""; }
   /* v103 ANİM: bildirim ve dinlenme çubuğu çıkışı */
   if (!was && (p || timed)) animPillIn(); else if (p && !asked) animAskIn();
   animPillOut(g);

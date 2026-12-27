@@ -205,6 +205,8 @@ Object.assign(EN, {
   "Örnek menü şu an hazırlanamadı; menünü kendin ekleyebilirsin.": "The sample meal plan couldn't be prepared right now; you can add your own meals.",
   // v76: antrenman takvimi
   "Takvim": "Calendar", "Tüm takvim": "Full calendar", "Önceki ay": "Previous month", "Sonraki ay": "Next month",
+  "Antrenman, tonaj ve en çok yaptıkların.": "Workouts, volume and your most-done exercises.",
+  "Aynı açı ve ışıkta çekersen değişim daha net görünür.": "Same angle and light make changes easier to see.",
   "antrenman|takvim": { one: "workout", other: "workouts" }, "set|takvim": { one: "set", other: "sets" }, "mobilite günü": "mobility days",
   "1–9 set": "1–9 sets", "10–19 set": "10–19 sets", "20+ set": "20+ sets", "{y} yılında {n} antrenman": { one: "{n} workout in {y}", other: "{n} workouts in {y}" },
   "Ayrıntı için bir güne dokun.": "Tap a day for details.", "Bu gün antrenman kaydı yok.": "No workout logged on this day.",
