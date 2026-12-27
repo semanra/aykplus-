@@ -58,7 +58,7 @@ Derinin rengi artık elle çizilmez. Figür standart duruşta düz (ortografik) 
 - **Puanlar:** kör denetçiler 6,5 → 8 (uygulama resmi 8,5; "telefon boyunda yayınlardım"); Astra 6.3 7,2–7,4 (hedef ≈8,5). Kalan: önkol çizgileri halat gibi, eller sade, yüz yandan.
 - **90/90 aynı figürle:** `d90/b60.py` (60 kare) → `son_duzelt.py d90h60.npz d90t.npz d90h60.npz` → `TDD=td_h.npy SEV=2 bash bes.sh d90t.npz d90t.npz h2 0…59 0:1.25:3.35:.30,35:1.25:3.85:.30 1080 14` → `nabiz.py h2 35 çıktı.mp4 mor esit` (`esit`: iki ucu aynı olan hareket). `taban_ayak.py td.npy td_h.npy` ayak tabanını düz deri yapar; `ek.sh` sonrası yeniden çalıştırılır.
 
-## 4. tur (27 Aralık gecesi) — geçerli yöntem
+## 4. tur (27 Aralık gecesi) — kullanıcı beğenmedi, geçerli olan 3. tur (`d020f0d`)
 
 Kullanıcı 3. tura 6,9 verdi: popo sivri, renk göz yorucu, lifler ve el/ayak gerçek değil. Bu turda dokunun üstüne yeni bir katman zinciri geldi.
 

@@ -1,6 +1,6 @@
 # AYK+ — Güncel durum
 
-Son güncelleme: 25 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır, her işin sonunda güncellenir. Biten iş buradan çıkar, `docs/SURUM-GECMISI.md`'ye yazılır.
+Son güncelleme: 27 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır, her işin sonunda güncellenir. Biten iş buradan çıkar, `docs/SURUM-GECMISI.md`'ye yazılır.
 
 ## Yayında
 
@@ -71,6 +71,7 @@ Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden
 
 ## Durdurulan
 
+- **Figür ve hareket videoları (kullanıcı kararı, 27 Aralık):** ertelendi, önce uygulama bitecek. Dönülünce temel **3. tur** (16 numaralı video; betikler `d020f0d`, veriler masaüstünde `AYK-animasyon-deneme/opus`), 4. tur değil. En beğenilen görünüm 6 numara (Flow); 22 numaranın notu alınmadı. Ayrıntı yukarıda, 6. maddedeki "Figür" satırlarında.
 - **Hareket animasyonları (3D figür):** 16 Aralık 2026'da kullanıcı durdurdu. Betikler `scripts/animasyon/`. Ücretli video yolu (Higgsfield, yaklaşık 65–125 $) maliyet yüzünden iptal; uygulama para kazanırsa yeniden bakılabilir.
 
 ## Tekrar sorulabilir
