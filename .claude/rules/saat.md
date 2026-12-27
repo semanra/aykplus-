@@ -30,6 +30,14 @@ Tasarım ve bütün kararlar: `docs/PLAN-watch.md`. Burada yalnız kod yazarken 
 - Test: `tests/test_v99_saat.py` sahte saatle konuşur (`window.__w`). Yeni kural = yeni senaryo. Akış değişince `npm run sim:saat` (`tests/sim/saat_rastgele.py`): benzersiz ağırlıklarla rastgele antrenman; kaybolan veya iki kez yazılan seti bulur. Hatalı denemeyi izlemek: `python tests/sim/saat_rastgele.py 1 <tohum> --iz`.
 - Sıra veya dinlenme kuralı (`nextSetPtr`, `ssPick`, `restAfterSet`) değişince `python scripts/ios/saat_ornekleri.py`: Swift testi aynı örnekleri bekler.
 
+## Esneme (v100, App Store 1.3)
+
+- **Telefon tarafı:** plan `mob` (ilk satır öneri, `id` boş) ve `mh` (hafta) taşır; not ve bölge gitmez. Biten hareket `mob` işlemiyle gelir, `watchMob` günlüğe Türkçe adıyla ve hareketin yapıldığı güne yazar. Aynı ad günde bir kez yazılır.
+- **Fabrika ayarı:** `state.watch.rst` anından önce yapılmış esneme yeni kayda yazılmaz. Yalnız `ep` karşılaştırması koyma: yedekten dönünce o hareketler yazılmalıdır. Boş plan saatte süren seansı kapatır.
+- **Saat tarafı:** kural `SaatEsneme` durum makinesinde (hazırlık, çalış, geçiş, tekrar). Seans kendi kopyasıyla sürer, yeni plan onu değiştirmez. Antrenmanla aynı anda açılmaz.
+- **`SaatUzatma`** bilek aşağıdayken saymayı ayakta tutar (physical-therapy, en çok 1 saat). Yalnız süre sayılırken açıktır; son titreşim çalsın diye 2 sn geç kapanır.
+- **Unutulan seans (30 dk):** önce süresi dolan hareket yazılır, sonra seans özetsiz kapanır.
+
 ## Saat uygulaması (`ios/App/AykSaat/`)
 
 - **Katmanlar:** kural `AykSaatCekirdek`'te (Codemagic'te `swift test`), ekranla kural arası `SaatModel`, ekranlar `SaatEkran*.swift`, ortak parçalar ve ölçüler `SaatStil.swift`. Ekran dosyasına kural yazma: sayı biçimi, adım, rekor, süre tahmini `SaatYazi` / `SaatCekirdek`'tedir ve testi vardır.
