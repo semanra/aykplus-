@@ -74,6 +74,16 @@ struct EsnemeEkrani: View {
             }
         }
         .environment(\.palet, .esneme)
+        .onChange(of: sozlu) { _, y in AccessibilityNotification.Announcement(y).post() }      // VoiceOver: taraf ve hareket kendiliğinden değişince duyulsun
+    }
+    private var sozlu: String {
+        let m = model.m, ad = e.hareket?.ad ?? "", yan = { (t: SaatEsneme.Taraf?) in t == .sag ? m("Sağ taraf", "Right side") : t == .sol ? m("Sol taraf", "Left side") : "" }
+        switch e.evre {
+        case .hazirlik: return ad + ". " + m("Hazırlan", "Get ready")
+        case .gecis: return yan(e.gecilecekTaraf)
+        case .calis: return yan(e.taraf) + " " + m("Başla", "Start")
+        case .tekrar: return ad + ". " + yan(e.taraf)
+        }
     }
 
     private var cizgi: some View {
@@ -151,9 +161,10 @@ struct EsnemeEkrani: View {
             BuyukYazi(metin: m.buyuk(yazi), boy: o.kucuk ? 32 : 40).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, o.ic)
             Spacer(minLength: 6)
-            sayac { an, _ in
+            sayac { an, dakikada in
                 let sn = saniye(an)
-                BuyukYazi(metin: String(sn), boy: o.sure * 0.86)
+                ViewThatFits(in: .vertical) { BuyukYazi(metin: String(sn), boy: o.sure * 0.86); BuyukYazi(metin: String(sn), boy: o.sure * 0.66); BuyukYazi(metin: String(sn), boy: o.sure * 0.5) }
+                    .opacity(dakikada ? 0 : 1)      // ekran dakikada bir yenilenirken donuk rakam görünmesin
                     .contentTransition(.numericText(countsDown: true)).animation(sakin ? nil : Canli.rakam, value: sn)
                     .foregroundStyle(kisik ? Palet.esneme.kisik : Palet.esneme.vurgu)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, o.ic)
@@ -170,7 +181,7 @@ struct EsnemeEkrani: View {
                     Button { model.esnemeAtla() } label: { Text(m("Atla", "Skip")) }.buttonStyle(SaatDugme(tur: .koyu, yari: true)).accessibilityLabel(m("Hareketi atla", "Skip this move"))
                     Button { model.esnemeHemen() } label: { Text(m("Başla", "Start")) }.buttonStyle(SaatDugme(tur: .beyaz, yari: true))
                 } else {
-                    Button { model.esnemeHemen() } label: { Text(m("Atla", "Skip")) }.buttonStyle(SaatDugme(tur: .beyaz)).accessibilityLabel(m("Beklemeden başla", "Start now"))
+                    Button { model.esnemeHemen() } label: { Text(m("Başla", "Start")) }.buttonStyle(SaatDugme(tur: .beyaz)).accessibilityLabel(m("Beklemeden başla", "Start now"))
                 }
             }
         }

@@ -6,8 +6,10 @@ import WatchKit
 @MainActor
 final class SaatUzatma: NSObject, WKExtendedRuntimeSessionDelegate {
     private var oturum: WKExtendedRuntimeSession?
+    private var gerekli = false, yenidenDenendi = false
 
     func esitle(_ gerek: Bool) {
+        if gerek != gerekli { gerekli = gerek; yenidenDenendi = false }
         if gerek {
             guard oturum == nil, WKApplication.shared().applicationState == .active else { return }     // yalnız ekrandayken açılabilir
             let o = WKExtendedRuntimeSession()
@@ -26,5 +28,15 @@ final class SaatUzatma: NSObject, WKExtendedRuntimeSessionDelegate {
         let k = ObjectIdentifier(extendedRuntimeSession)
         Task { @MainActor in self.kapandi(k) }
     }
-    private func kapandi(_ k: ObjectIdentifier) { if let o = oturum, ObjectIdentifier(o) == k { oturum = nil } }
+    /// Beklenmedik kapanış: antrenman oturumu henüz kapanıyorsa yenisi reddedilebilir; bir kez daha denenir
+    private func kapandi(_ k: ObjectIdentifier) {
+        guard let o = oturum, ObjectIdentifier(o) == k else { return }
+        oturum = nil
+        guard gerekli, !yenidenDenendi else { return }
+        yenidenDenendi = true
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            if let self, self.gerekli { self.esitle(true) }
+        }
+    }
 }

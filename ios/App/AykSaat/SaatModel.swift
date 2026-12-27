@@ -312,20 +312,31 @@ final class SaatModel: ObservableObject {
 
     private func esnemeIlerle() {
         let simdi = an
-        if yap(canli: Canli.alttan, { $0.esnemeYap(an: simdi) { $0.ilerle(an: simdi) } }) { koru(500) } else { esnemeKur() }
+        if yap(canli: Canli.alttan, { $0.esnemeYap(an: simdi) { $0.ilerle(an: simdi) } }) { koru(1000) } else { esnemeKur() }     // kendiliğinden geçişte düğmelerin anlamı değişir
     }
     /// Uygulama ekrana gelince: süre arada dolmuş olabilir
     private func esnemeTazele() {
         guard c.durum.esneme != nil else { return }
-        if !yap({ $0.esnemeUnutulduysaKapat(an: self.an) }) { esnemeIlerle() }
+        let simdi = an, unutuldu = c.durum.esneme?.unutuldu(an: simdi) == true
+        esnemeIlerle()      // önce süresi dolan hareket yazılır, sonra unutulan seans kapanır
+        if unutuldu { yap { $0.esnemeKapatSessiz() } }
     }
     /// Süren bölümün sonuna kurulur; bilek aşağıdayken saymayı SaatUzatma ayakta tutar
     private func esnemeKur() {
         esnemeIsi?.cancel()
         let e = c.durum.esneme
-        if bagli { uzatma.esitle(e != nil) }
+        if bagli {      // "Bitti" beklerken ve duraklatılınca gerekmez (dokununca ekran zaten açıktır); son titreşim çalsın diye biraz geç kapanır
+            if let e, !e.duruyor, e.bitis > 0 { uzatma.esitle(true) } else {
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(2))
+                    guard let self else { return }
+                    let s = self.c.durum.esneme
+                    self.uzatma.esitle(s.map { !$0.duruyor && $0.bitis > 0 } ?? false)
+                }
+            }
+        }
         guard let e, !e.duruyor, e.bitis > 0 else { return }
-        let bekle = Int64(max(0, e.bitis - an)) + 5
+        let bekle = diskHatasi ? 5000 : Int64(max(0, e.bitis - an)) + 5     // disk doluyken aralıksız denenmez
         esnemeIsi = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(bekle))
             guard !Task.isCancelled else { return }

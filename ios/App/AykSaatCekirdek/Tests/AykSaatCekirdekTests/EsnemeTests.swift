@@ -83,8 +83,20 @@ final class EsnemeTests: XCTestCase {
     }
     func testUnutulan() {
         var c = cekirdek([h("i1", tekrar: 10)])
-        XCTAssertEqual(c.esnemeUnutulduysaKapat(an: t0 + 20 * 60_000), [])
-        XCTAssertEqual(c.esnemeUnutulduysaKapat(an: t0 + 31 * 60_000), [.kaydet])
+        XCTAssertEqual(c.durum.esneme?.unutuldu(an: t0 + 20 * 60_000), false)
+        XCTAssertEqual(c.durum.esneme?.unutuldu(an: t0 + 31 * 60_000), true)
+        XCTAssertEqual(c.esnemeKapatSessiz(), [.kaydet])
+        XCTAssertNil(c.durum.esneme)
+        // son turdayken unutulan süreli hareket yine yazılır
+        var d = cekirdek([h("i1", sn: 30)])
+        _ = ilerle(&d, 5)
+        XCTAssertEqual(d.durum.esneme?.unutuldu(an: t0 + 40 * 60_000), true)
+        _ = ilerle(&d, 40 * 60)
+        XCTAssertEqual(d.durum.kuyruk.map { $0.at }, [t0 + 35_000])
+    }
+    func testTelefonSifirlandi() {
+        var c = cekirdek([h("i1", tekrar: 10)])
+        _ = c.planGeldi(SaatPlan(ep: "ep2", at: t0 + 5000), an: t0 + 5000)
         XCTAssertNil(c.durum.esneme)
     }
     func testAntrenmanlaBirlikteOlmaz() {

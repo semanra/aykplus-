@@ -88,6 +88,7 @@ function normWatch(w) {
   if (typeof w.hw === "boolean") out.hw = w.hw;
   if (w.perm === 0) out.perm = 0;
   if (watchTs(w.last)) out.last = watchTs(w.last);
+  if (watchTs(w.rst)) out.rst = watchTs(w.rst);
   out.wait = out.wait.slice(-30); out.box = out.box.slice(-300);
   return out;
 }
@@ -521,6 +522,7 @@ function watchApply(list) {
 function watchMob(op) {
   const ex = watchTxt(op.ex, 80), at = watchTs(op.at);
   if (!ex || !at) { diagLog("saat", new Error("okunamayan esneme isteği")); return; }
+  if (at <= num(state.watch && state.watch.rst, 0)) return;   // fabrika ayarına dönmeden önce yapılmış esneme yeni kayda yazılmaz
   const d = new Date(at), h = dayStartHour();
   if (h && d.getHours() < h) d.setDate(d.getDate() - 1);
   const key = todayStr(d), r = mobRoutine(String(op.x || ""));

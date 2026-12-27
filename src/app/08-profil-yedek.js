@@ -648,7 +648,9 @@ async function resetToDefaults() {
   if (!(await storageSnapshotNow())
     && !(await askConfirm(t("Önceki hâl yedeklenemedi"), t("Şu anki verilerin iç yedeğe kaydedilemedi. Sıfırlarsan önceki hâle dönemezsin. Önce Yedekle ile dosya alman önerilir. Yine de devam edilsin mi?"), t("Yine de sıfırla"), true))) return;
   if (typeof icloudForget === "function") icloudForget();   // v87: iCloud'daki eski yedeğin üzerine sormadan yazılmasın
+  const saatli = !!state.watch;
   state = freshState();   // v44: kurulum ekranı yeniden açılır
+  if (saatli) watchSt().rst = Date.now();   // v100
   state.today = logicalToday();
   closeSettings();
   stopTimer();

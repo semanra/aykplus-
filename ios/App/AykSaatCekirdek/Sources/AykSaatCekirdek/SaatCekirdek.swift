@@ -470,8 +470,9 @@ struct SaatCekirdek {
         guard durum.esneme != nil else { return [] }
         return [.kaydet, .titret(.dugme)] + esnemeKapat(an: an)
     }
-    mutating func esnemeUnutulduysaKapat(an: Double) -> [SaatYapilacak] {
-        guard durum.esneme?.unutuldu(an: an) == true else { return [] }
+    /// Unutulan seans özet göstermeden kapanır (SaatEsneme.unutuldu)
+    mutating func esnemeKapatSessiz() -> [SaatYapilacak] {
+        guard durum.esneme != nil else { return [] }
         durum.esneme = nil
         return [.kaydet]
     }
@@ -532,6 +533,7 @@ struct SaatCekirdek {
         // iki kanaldan gelen planlar sıra değiştirebilir: az önceki plan yenisinin yerine geçmez. Fark büyükse telefonun saati geri alınmıştır, kabul edilir.
         if let eski = durum.plan, eski.ep == p.ep, p.at < eski.at, eski.at - p.at < 600_000 { return [.kaydet] }
         durum.plan = p
+        if p.days.isEmpty, (p.mob ?? []).isEmpty { durum.esneme = nil }     // telefon sıfırlandı
         if !durum.kuyruk.contains(where: { $0.k == "health" }) { durum.saglik = p.hw }     // saatte verilen cevap telefona ulaşana kadar saatinki geçerlidir
         guard let o = durum.oturum else { return [.kaydet] }
         if p.bitti(o.sid) {                  // antrenman telefonda kaydedildi
