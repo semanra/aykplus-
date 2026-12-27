@@ -301,7 +301,7 @@ const EX_RENAME_V62 = [
 function renameExerciseData(s, from, to) {
   const fk = exKey(from), tk = exKey(to);
   if (fk === tk) return;
-  if (Array.isArray(s.workoutDays)) s.workoutDays.forEach(d => {
+  [...(Array.isArray(s.workoutDays) ? s.workoutDays : []), ...(Array.isArray(s.oldPrograms) ? s.oldPrograms : []).flatMap(p => isObj(p) && Array.isArray(p.days) ? p.days : [])].forEach(d => {
     if (isObj(d) && Array.isArray(d.exercises)) d.exercises.forEach(ex => { if (isObj(ex) && exKey(ex.name) === fk) ex.name = to; });
   });
   if (Array.isArray(s.favExercises)) s.favExercises = s.favExercises.map(x => typeof x === "string" && exKey(x) === fk ? to : x);   // v73
@@ -355,7 +355,7 @@ function normalizeStateInner(raw) {
   s.meals = normMealList(s.meals);   // v25
   if (Array.isArray(s.workoutDays)) s.workoutDays = s.workoutDays.filter(isObj);   // v25: boş gün kaydı açılışı bozmasın
   if (!Array.isArray(s.workoutDays) || s.workoutDays.length === 0) s.workoutDays = clone(DEFAULT_STATE.workoutDays);
-  s.workoutDays.forEach(day => {
+  const gunDuzelt = day => {
     if (!Array.isArray(day.exercises)) day.exercises = [];
     day.exercises = day.exercises.filter(isObj);   // v35: boş/bozuk hareket kaydı bütün veriyi okunamaz yapmasın
     if (typeof day.name !== "string" || !day.name.trim()) day.name = (day.name != null && typeof day.name !== "object" ? String(day.name) : "").trim() || repairName("Antrenman günü|onarım");
@@ -363,7 +363,14 @@ function normalizeStateInner(raw) {
     if ("lastAt" in day && !(typeof day.lastAt === "number" && isFinite(day.lastAt) && day.lastAt > 1.5e12)) delete day.lastAt;   // v98: son setin saati
     swapCleanDay(day);   // v96: bugünlük değiştirilen hareketler
     ssCleanDay(day);   // v75: süperset grupları
-  });
+  };
+  s.workoutDays.forEach(gunDuzelt);
+  // v101: yapay zekânın programı yerine konunca saklanan önceki programlar (65-yz-cevap.js; en yeni üstte, en çok 3)
+  s.oldPrograms = (Array.isArray(s.oldPrograms) ? s.oldPrograms : []).filter(p => isObj(p) && Array.isArray(p.days)).map(p => {
+    const days = p.days.filter(isObj); days.forEach(gunDuzelt);
+    days.forEach((d, i) => { if (!d.id || typeof d.id !== "string") d.id = "day_o" + i + "_" + Date.now(); });
+    return { ts: num(p.ts, 0) > 0 ? num(p.ts) : Date.now(), days };   // boş ama adlandırılmış gün de saklanır
+  }).filter(p => p.days.some(d => d.exercises.length)).slice(0, 3);
   if (!isObj(s.mobilityRoutine)) s.mobilityRoutine = clone(DEFAULT_STATE.mobilityRoutine);
   if (!Array.isArray(s.mobilityRoutine.dynamic)) s.mobilityRoutine.dynamic = [];
   if (!Array.isArray(s.mobilityRoutine.static)) s.mobilityRoutine.static = [];
@@ -477,6 +484,9 @@ function normalizeStateInner(raw) {
   if (s.restMeals.length) delete s.restMealsEmptyOk;
   else if (s.restMealsEmptyOk !== true) { delete s.restMealsEmptyOk; s.restMeals = clone(s.meals).map(mm => ({ ...mm, id: (mm.id || "meal") + "_rest", done: false })); }
   s.settings.separatePlans = true;
+  // v101: yapay zekânın menüsü yerine konunca saklanan önceki menü (gün türü başına en çok 3)
+  s.oldMenus = ["train", "rest"].flatMap(k => (Array.isArray(s.oldMenus) ? s.oldMenus : []).filter(x => isObj(x) && x.kind === k && Array.isArray(x.meals)).slice(0, 3))
+    .map(x => ({ ts: num(x.ts, 0) > 0 ? num(x.ts) : Date.now(), kind: x.kind, meals: normMealList(x.meals) })).filter(x => x.meals.some(m => m.items.length));
   // v13: her öğünün kalıcı bir kimliği olsun (açık/kapalı görünüm "Geri al" sonrası da korunur)
   [s.meals, s.restMeals].forEach((ms, li) => {
     const seen = new Set();
@@ -529,6 +539,7 @@ function normalizeStateInner(raw) {
   if (!["low", "mid", "high"].includes(s.settings.activity)) s.settings.activity = "mid";
   if (typeof s.settings.onboarded !== "boolean") s.settings.onboarded = true;   // v44
   if (typeof s.settings.setupSkipped !== "boolean") s.settings.setupSkipped = false;   // v100
+  { const q = s.settings.yzQ; s.settings.yzQ = isObj(q) && typeof q.id === "string" && num(q.ts, 0) > 0 ? { id: q.id.slice(0, 20), ts: num(q.ts) } : null; }   // v101: yapay zekâya son sorulan soru
   { const K = ["sex", "age", "height", "weight", "goal"], m = s.settings.setupMiss; s.settings.setupMiss = !s.settings.setupSkipped ? [] : Array.isArray(m) && m.some(k => K.includes(k)) ? K.filter(k => m.includes(k)) : K.slice(0, 4); }
   if (s.settings.lang !== "tr" && s.settings.lang !== "en") s.settings.lang = "tr";   // v46
   if (s.settings.units !== "metric" && s.settings.units !== "imperial") s.settings.units = "metric";   // v53

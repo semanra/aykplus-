@@ -54,7 +54,7 @@ function searchIndex() {
 }
 // Tek kelimenin bir besine uyum puanı (0 = uymuyor). fuzzy = yazım hatası taraması (yavaş; v26'dan beri yalnızca az sonuçta)
 function wordScore(w, e, fuzzy = true) {
-  const alts = SEARCH_SYN[w] || [w];
+  const alts = Object.prototype.hasOwnProperty.call(SEARCH_SYN, w) ? SEARCH_SYN[w] : [w];
   let best = 0;
   for (const a of alts) {
     if (e.nameTok.some(tk => tk.startsWith(a))) best = Math.max(best, 150);

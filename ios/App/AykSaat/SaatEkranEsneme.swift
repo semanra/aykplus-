@@ -34,7 +34,7 @@ private struct RutinSatiri: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(rutin.ad).font(.system(size: o.ad - 1.5, weight: .semibold)).foregroundStyle(kisik ? Renk.kisikYazi : Color.white)
                     .lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.85)
-                Text("\(m.hareket(rutin.hr.count)) · ~\(rutin.dk) \(m("dk", "min"))").font(.system(size: o.bilgi)).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk).lineLimit(1).minimumScaleFactor(0.8)
+                Text("\(m.hareket(rutin.hr.count)) · ~\(rutin.dk) \(m("dk", "min"))").font(.system(size: o.bilgi)).foregroundStyle(kisik ? Renk.kisikSilik : Renk.soluk).lineLimit(1).minimumScaleFactor(0.65)
             }
             Spacer(minLength: 0)
             Image(systemName: "play.fill").font(.system(size: 13)).foregroundStyle(kisik ? Palet.esneme.kisik : Palet.esneme.vurgu)

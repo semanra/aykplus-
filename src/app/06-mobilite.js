@@ -225,6 +225,7 @@ function mobHomeHtml() {
     <div class="m-lbl">${t("Rutinlerin")}</div>
     <div class="space-y-2.5">${mobRoutines().map(mobRoutineCardHtml).join("")}</div>
     <button id="mobNewRoutine" onclick="mobNewRoutine()" class="m-btn ghost w-full mt-2.5 !border-dashed">${svgI("plus", 18, 2.4)}${t("Yeni rutin")}</button>
+    <div class="mt-2.5">${yzRowHtml("mobility", t("Sana göre bir rutin hazırlasın."))}</div>
     <div class="m-lbl">${t("Bölgeler · son çalışma")}</div>
     <div class="grid grid-cols-3 gap-2">${regs}</div>
   </div>`;

@@ -9,7 +9,7 @@ function progEndHtml() {
   const btn = (fn, icon, label) => `<button onclick="${fn}" class="t-btn-ghost min-h-[48px] rounded-xl text-[13px] flex items-center justify-center gap-1.5 px-1.5 py-1.5 leading-tight">${svgI(icon, 16)}<span>${label}</span></button>`;
   return `<div class="space-y-2 pt-4 border-t border-[var(--t-line)]" data-prog-end>
       <div class="flex items-baseline justify-between"><span class="t-label">${t("Tüm program")}</span><span class="text-xs t-dim">${tn(state.workoutDays.length, "{n} gün")}</span></div>
-      <div class="grid grid-cols-2 gap-2">${btn("openProgSend()", "share", t("Programı gönder"))}${btn("progPickFile()", "import", t("Program ekle"))}</div></div>`;
+      <div class="grid grid-cols-2 gap-2">${btn("openProgSend()", "share", t("Programı gönder"))}${btn("progPickFile()", "import", t("Program ekle"))}</div>${yzRowHtml("gym", t("Değerlendirsin, yenisini hazırlasın."))}${yzOldHtml()}</div>`;
 }
 function progDraw() {
   const add = progDlg.mode === "add", exN = progDlg.days.reduce((a, d) => a + d.exercises.length, 0);

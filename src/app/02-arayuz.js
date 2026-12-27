@@ -72,7 +72,7 @@ function openModal(id) {
 function closeModal(id) { const m = $(id); m.classList.add("hidden"); m.classList.remove("flex"); toastPlace(); if (progPending) progRetry(); }
 document.addEventListener("click", e => {
   const el = e.target;
-  if (el && el.id && ["customFoodModal", "pickerModal", "exerciseModal", "chartModal", "calModal", "recapModal", "exSheet", "mealModal", "shopModal", "finishModal", "programModal", "exInfoModal"].includes(el.id)) closeModal(el.id);
+  if (el && el.id && ["customFoodModal", "pickerModal", "exerciseModal", "chartModal", "calModal", "recapModal", "exSheet", "mealModal", "shopModal", "finishModal", "programModal", "exInfoModal", "yzModal"].includes(el.id)) closeModal(el.id);
   if (el && el.id === "docModal") closeDocPage();   // v93
 });
 

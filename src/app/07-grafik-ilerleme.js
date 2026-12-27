@@ -318,7 +318,7 @@ function progGenelHtml() {
     ${row(t("Mobilite"), PC.lv, (d, i) => { const k = todayStr(d); const fut = k > tKey; const on = !!mob[k]; return cell(on, fut ? "fut" : on ? "lv" : "", pI("check", 14, 3), `${DN[i]}: ${on ? t("mobilite yapıldı") : fut ? t("henüz gelmedi") : t("mobilite yok")}`); })}
     ${pLegend([[`<i class="p-sdx gr">${pI("check", 10, 3.2)}</i>`, t("yapıldı / hedefte")], [`<i class="p-sdx near">${pI("tilde", 10, 3)}</i>`, t("yakın (±%15)")], [`<i class="p-sdx far">!</i>`, t("uzak")]])}</div>`;
   return `<div class="p-tiles">${tiles}</div>${healthRowHtml()}${progWeighBtn("mb")}${progCoachHtml()}${strip}
-    <button onclick="openRecap()" data-open-recap class="p-chip w-full min-h-[44px]">${t("Aylık / yıllık özet")}</button>`;
+    <button onclick="openRecap()" data-open-recap class="p-chip w-full min-h-[44px]">${t("Aylık / yıllık özet")}</button><div class="mt-2.5">${yzRowHtml("progress", t("Aylarını ve kilo gidişini yorumlasın."))}</div>`;
 }
 
 // --- KİLO

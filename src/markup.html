@@ -917,6 +917,36 @@
     .ayk-pr-shine { position: relative; }
     .ayk-pr-shine::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%); transform: translateX(-120%); animation: aykPrShine .7s ease-out forwards; }
     @keyframes aykPrShine { to { transform: translateX(120%); } }
+    /* v101: Yapay zekâna sor (64-yapay-zeka.js, 65-yz-cevap.js) */
+    #yzModal.nm .pg-sheet, .yz-n { --t-text: var(--n-text); --t-text2: var(--n-text2); --t-muted: var(--n-muted); --t-dim: var(--n-dim); --t-line: var(--n-line); --t-line2: var(--n-line2); --t-elev: var(--n-elev); --t-elev2: var(--n-elev2); --t-faint: var(--n-dim); --t-surface: var(--n-card); --t-acc-text: var(--n-accent-text); --d-tq: var(--n-btn); --d-on-tq: var(--n-btn-text); --pg-row: var(--n-elev); }
+    html.light #yzModal.nm .pg-sheet { --w-sheet: var(--n-bg); --pg-row: var(--n-card); color: var(--n-text); }
+    body.theme-prog #yzModal .pg-sheet, body.theme-mob #yzModal .pg-sheet { --d-tq: var(--t-acc); --d-on-tq: var(--t-on-acc); }
+    body.theme-mob #yzModal .pg-sheet, body.theme-mob .yz-ask { --t-elev2: var(--t-line); } html:not(.light) body.theme-mob #yzModal .pg-sheet { --pg-row: var(--t-elev); }
+    .yz-ask { width: 100%; min-height: 64px; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--t-surface); color: var(--t-text); } .yz-ask > svg { color: var(--t-dim); flex: none; } .yz-n .yz-ask { border: 1px solid var(--n-line); }
+    .yz-ic { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--t-elev2); color: var(--t-text2); } .yz-ask .yz-ic { color: var(--t-acc-text); }
+    .yz-row { align-items: center; min-height: 64px; } .yz-df { min-height: 56px; padding: 9px 12px; }
+    .yz-row b, .yz-ask strong, .yz-big b, .yz-old b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; } .yz-row small, .yz-ask small, .yz-big small, .yz-old small { display: block; font-size: 12.5px; line-height: 1.35; color: var(--t-muted); font-weight: 400; margin-top: 2px; }
+    .yz-mk { width: 28px; height: 28px; border-radius: 9px; flex: none; display: grid; place-items: center; } .yz-add { background: var(--d-tq); color: var(--d-on-tq); } .yz-del { background: var(--t-danger-bg); color: var(--t-danger-text); } .yz-chg { background: var(--t-elev2); color: var(--t-text); }
+    .yz-tag { font-size: 12px; font-weight: 700; flex: none; } .yz-add-t { color: var(--t-acc-text); } .yz-del-t { color: var(--t-danger-text); } .yz-chg-t { color: var(--t-text2); }
+    .yz-warn { background: var(--t-warn-bg); border: 1px solid var(--t-warn-line); border-radius: 16px; padding: 12px; } .yz-warn-t { color: var(--t-warn-text); }
+    .yz-opt { width: 100%; min-height: 46px; border-radius: 12px; background: var(--pg-row); display: flex; align-items: center; gap: 11px; padding: 6px 12px; text-align: left; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; } .yz-big { min-height: 58px; padding: 8px 12px; border-radius: 16px; }
+    .yz-rd { width: 20px; height: 20px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 2px var(--t-dim); } .yz-rd.on { box-shadow: inset 0 0 0 6px var(--d-tq); }
+    .yz-lab { padding: 6px 4px 0; font-size: 13px; font-weight: 600; color: var(--t-muted); } .yz-n2 { color: var(--t-acc-text); }
+    .yz-see { width: 100%; min-height: 48px; margin-top: 4px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--t-acc-text); }
+    .yz-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; line-height: 1.5; color: var(--t-text2); background: var(--pg-row); border-radius: 14px; padding: 12px 14px; user-select: text; -webkit-user-select: text; }
+    .yz-inp { width: 100%; border-radius: 16px; padding: 12px 14px; font-size: 16px; line-height: 1.45; background: var(--pg-row); color: var(--t-text); border: 1px solid var(--t-line2); resize: none; }
+    .yz-g { min-width: 68px; min-height: 44px; border-radius: 12px; background: var(--t-elev2); font-size: 14px; font-weight: 700; padding: 0 10px; flex: none; }
+    .yz-tot { border-radius: 16px; padding: 11px 14px; background: var(--pg-row); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
+    .yz-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 14px; background: var(--pg-row); } .yz-seg button { padding: 0 4px; min-height: 44px; border-radius: 11px; font-size: 14px; font-weight: 600; color: var(--t-muted); } .yz-seg button[aria-pressed="true"] { background: var(--t-text); color: var(--w-sheet); font-weight: 800; }
+    .yz-stick { position: sticky; top: 0; z-index: 2; background: var(--w-sheet); padding-bottom: 8px; } .yz-tot2 { border-radius: 16px; padding: 12px 14px; background: var(--pg-row); } .yz-tot2 > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+    .yz-need { width: 100%; min-height: 48px; border-radius: 14px; background: var(--t-warn-bg); border: 1px solid var(--t-warn-line); color: var(--t-warn-text); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 14px; text-align: left; font-size: 14px; font-weight: 600; }
+    .yz-mh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 4px 0; font-size: 14px; font-weight: 700; } .yz-mh span:first-child { min-width: 0; overflow-wrap: anywhere; } .yz-mh span + span { font-size: 13px; font-weight: 600; color: var(--t-muted); flex: none; }
+    .yz-meal { border-radius: 16px; background: var(--pg-row); padding: 4px 8px 4px 14px; } .yz-meal .yz-warn { margin: 8px 0 8px -6px; } .yz-meal .yz-opt { background: var(--w-sheet); }
+    .yz-it { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 0; } .yz-it + .yz-it { border-top: 1px solid var(--t-line); } .yz-it b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; } .yz-it small { display: block; font-size: 12.5px; color: var(--t-muted); margin-top: 2px; }
+    .yz-find { display: flex; align-items: center; gap: 10px; min-height: 48px; border-radius: 14px; padding: 0 14px; background: var(--pg-row); color: var(--t-muted); } #yzModal .yz-find input { background: transparent !important; border: 0; padding: 0; box-shadow: none; outline: none; } .yz-find:focus-within { box-shadow: inset 0 0 0 2px var(--t-acc-text); } .yz-tall { height: 88vh; } #yzTitle:focus { outline: none; } .yz-ex { min-height: 68px; padding: 8px 12px 8px 10px; } .yz-ex small.yz-warn-t { color: var(--t-warn-text); }
+    .yz-shot { border-radius: 16px; overflow: hidden; background: var(--pg-row); padding: 8px 12px 11px; } .yz-pain { display: flex; gap: 11px; align-items: flex-start; padding: 10px 4px 2px; font-size: 13.5px; line-height: 1.4; color: var(--t-text2); } .yz-pain svg { flex: none; margin-top: 1px; color: var(--t-warn-text); }
+    .yz-old { display: flex; align-items: center; gap: 8px; border-radius: 16px; padding: 9px 6px 9px 14px; background: var(--t-surface); }
+
     /* v100: uygulamada ara (63-arama.js) */
     /* Bölüm renkleri: iki temada da canlı (değerler koyu temadaki --d-tq / --d-gr / --d-lv ile aynı) */
     :root { --ar-gym: #1FD1C1; --ar-on-gym: #00201D; --ar-nut: #22C55E; --ar-on-nut: #04130A; --ar-mob: #A364FF; --ar-on-mob: #17062E; --ar-pf: #55555F; --ar-on-pf: #FFFFFF; }
@@ -1124,6 +1154,7 @@
       </div>
 
       <section id="menuTotal" class="n-card rounded-[24px] p-4 space-y-3" aria-label="Menü toplamı" data-t-aria="Menü toplamı"></section>
+      <div id="yzOldMenu" class="empty:hidden"></div>
 
       <!-- Kilo ve kalori açığı -->
       <section class="n-card rounded-[22px] p-4 space-y-4" aria-label="Kilo ve kalori açığı" data-t-aria="Kilo ve kalori açığı">
@@ -1337,6 +1368,14 @@
   </div>
 
   <!-- ARAMALI SEÇİCİ (BESİN / HAREKET / MOBİLİTE) -->
+  <!-- v101: Yapay zekâna sor (64-yapay-zeka.js, 65-yz-cevap.js); seçici (#pickerModal) bunun üstünde açılır -->
+  <div id="yzModal" class="fixed inset-0 bg-black/70 hidden items-end justify-center z-50">
+    <div id="yzCard" role="dialog" aria-labelledby="yzTitle" class="sheet pg-sheet w-full max-w-lg border-t border-[var(--t-line)] rounded-t-[28px] text-[var(--t-text)] flex flex-col" style="max-height: 88vh;">
+      <div class="w-10 h-1.5 rounded-full bg-[var(--t-line2)] mx-auto mt-2.5 mb-3 shrink-0"></div>
+      <div id="yzBody" class="flex-1 min-h-0 overflow-y-auto px-4 pb-3"></div>
+      <div id="yzFoot" class="shrink-0 px-4 pt-3 pb-4 border-t border-[var(--t-line)]"></div>
+    </div>
+  </div>
   <div id="pickerModal" class="fixed inset-0 bg-black/80 hidden items-end md:items-center justify-center z-50">
     <div class="sheet bg-[var(--w-elev0)] border border-[var(--w-line)] w-full md:max-w-lg rounded-t-2xl md:rounded-2xl flex flex-col" style="max-height: 88vh;">
       <div class="p-4 pb-2 space-y-2.5">

@@ -81,6 +81,8 @@ function araFeats() {
     f("target", "pf", "flame", t("Günlük kalori ve makro hedefim"), yer(P, t("Kilo ve hedefler")), "kalori hedefi protein hedefi karbonhidrat yağ hedef kilo ver kilo al calorie goal macro target lose gain", () => { openProfile(); pfOpen("body"); }),
     f("health", "pf", "flame", t("Apple Sağlık"), yer(P, t("Veri ve yedekleme")), "sağlık health apple nabız kalori adım", () => araSet($("pfHealthEnergy")), web || $("pfHealthEnergy").classList.contains("hidden")),
     f("watch", "pf", "watch", "Apple Watch", yer(P, t("Veri ve yedekleme")), "saat apple watch akıllı saat", () => araSet($("pfWatchRow")), web || $("pfWatchRow").classList.contains("hidden")),
+    ...[["gym", "gym", A, () => { araGym("program"); yzOpen("gym"); }], ["nutrition", "nut", B, () => { araNut("today"); yzOpen("nutrition"); }], ["mobility", "mob", M, () => { switchTab("mobility"); yzOpen("mobility"); }], ["progress", "pf", I, () => { araProg("genel"); yzOpen("progress"); }]]
+      .map(([id, s, y, go]) => f("yz-" + id, s, "talk", t("Yapay zekâna sor"), y, "yapay zeka ai chatgpt claude gemini koç soru sor cevabı yapıştır öneri artificial intelligence ask coach paste", go)),
     f("lang", "pf", "talk", t("Uygulamanın dili"), yer(P, t("Görünüm ve dil")), "dil ingilizce türkçe language english turkish", () => araSet($("pfLang")), !langAvailable()),
     f("theme", "pf", "moon", t("Karanlık tema"), yer(P, t("Görünüm ve dil")), "karanlık koyu siyah gece modu aydınlık açık beyaz görünüm tema dark mode light theme appearance", () => araSet($("pfTheme")))
   ].filter(x => !x.no);

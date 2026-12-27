@@ -472,7 +472,7 @@ function renderTodayMeals() {
       </div>`;
   }
   // v85: "Dışarıda yedim" tek dokunuşla (eskiden yalnız öğün düzenleme panelinde)
-  const quickFree = `<button onclick="openFreeMealQuick()" data-quick-free class="n-btn-ghost w-full h-11 rounded-full text-[13px] mb-3 flex items-center justify-center gap-1.5">${svgI("plus", 16, 2.4)}${t("Dışarıda yedim · tahmini ekle")}</button>`;
+  const quickFree = `<button onclick="openFreeMealQuick()" data-quick-free class="n-btn-ghost w-full h-11 rounded-full text-[13px] mb-3 flex items-center justify-center gap-1.5">${svgI("plus", 16, 2.4)}${t("Dışarıda yedim · tahmini ekle")}</button><div class="yz-n mb-3">${yzRowHtml("nutrition", t("Öğün önersin, gününü değerlendirsin."))}</div>`;   // v101
   $("todayMeals").innerHTML = banner + quickFree + meals.map((meal, mIdx) => {
     const mt = mealTotals(meal);
     const isNext = mIdx === nextIdx;
@@ -595,7 +595,7 @@ function ensureDayCopy() {
 }
 // Menüler + bugüne özel kopyalar (besin silme, gramaj sabitleme gibi toplu işlemler için)
 function allMealLists() {
-  const out = [state.meals, state.restMeals];
+  const out = [state.meals, state.restMeals, ...(state.oldMenus || []).map(x => x.meals)];   // v101: saklanan eski menü de birlikte güncellenir
   const dp = state.dayPlan;
   if (dp) ["train", "rest"].forEach(k => { if (Array.isArray(dp[k])) out.push(dp[k]); });
   return out;
@@ -672,6 +672,16 @@ function halfMeal(mIdx) {
 function saveDayToMenu() {
   const c = dayCopy();
   if (!c) return;
+  // v101: bugünün menüsü bütünüyle başka (yapay zekânın "yalnız bugün" menüsü ya da menü değişince korunan gün): öğün öğün karıştırılmaz, menünün yerine geçer; eskisi saklanır
+  if (c.some(m => String(m.id).startsWith("meal_ym")) || c.length && !c.some(m => curMeals().some(x => x.id === m.id))) {
+    const tag = Date.now().toString(36), l = c.filter(m => m.items.length && !mealHasEst(m)), out = c.filter(mealHasEst).length;
+    if (!l.length) { toast(tn(out, "dışarıda yenen {n} öğün menüye yazılmadı")); return; }
+    snapshot();
+    l.forEach((m, i) => { m.id = "meal_yz" + tag + "_" + i; });   // bugünkü kopya ile yeni menü aynı kimlikte
+    yzMenuSwap(dayKind(), clone(l).map(m => ({ ...m, done: false })), true);
+    renderAll(); offerUndo((dayKind() === "rest" ? t("Dinlenme günü menün değişti") : t("Antrenman günü menün değişti")) + (out ? tn(out, " · dışarıda yenen {n} öğün menüye yazılmadı") : ""), null, t("Eskisi Menülerim'de duruyor"));
+    return;
+  }
   snapshot();
   const changed = dayChangedIds();
   const menu = curMeals();
@@ -680,7 +690,7 @@ function saveDayToMenu() {
     if (!changed.has(m.id)) return;
     if (mealHasEst(m)) { skipped++; return; }
     const mm = menu.find(x => x.id === m.id);
-    if (!mm) return;
+    if (!mm) { if (String(m.id).startsWith("meal_yd")) { m.id = "meal_yz" + String(m.id).slice(7); menu.push({ ...clone(m), done: false }); n++; } return; }   // v101: yalnız bugüne eklenmiş öğün menüye de geçer
     mm.items = clone(m.items);
     n++;
   });
@@ -693,7 +703,8 @@ function revertDayToMenu() {
   snapshot();
   const menu = curMeals();
   c.forEach(m => { const mm = menu.find(x => x.id === m.id); if (mm) mm.done = !!m.done; });
-  state.dayPlan[dayKind()] = null;
+  const eaten = c.filter(m => yzKept(m) && !menu.some(x => x.id === m.id));   // v101: menüde olmayan ama bugün yenmiş öğün silinmez
+  state.dayPlan[dayKind()] = eaten.length ? [...eaten, ...clone(menu)] : null;
   openEditMeals.clear();
   renderAll();
   offerUndo(t("Bugün menüdeki hâline döndü"));
@@ -878,6 +889,7 @@ function renderMenus() {
       <div><strong class="n-y text-[14px]">${Math.round(plan.f)} g</strong> <span class="n-muted">${t("yağ")}</span><div class="n-dim">${t("hedef {g} g · %{p}", { g: String(targets.fatTarget), p: String(pct(fk)) })}</div></div>
     </div>
     ${proteinSpreadHtml(curMeals())}`;
+  $("yzOldMenu").innerHTML = yzOldMenuHtml();   // v101
 
   // Kiloya göre gramaj kartı
   const st = state.settings;

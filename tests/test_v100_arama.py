@@ -14,6 +14,7 @@ ADLAR = "(q => { const r = araSearch(q); return { f: r.f.map(x => x.id), set: r.
 KAPAT = "() => { document.querySelectorAll('[id$=\"Modal\"].flex, #exSheet.flex').forEach(m => ({ barcodeModal: closeBarcode, shareModal: closeShare })[m.id] ? ({ barcodeModal: closeBarcode, shareModal: closeShare })[m.id]() : closeModal(m.id)); if (uiDlg) uiDialogDone(false); if (profileIsOpen()) closeProfile(); }"
 # özellik → açılınca doğru olması gereken
 BEKLE = {
+  **{"yz-" + s: "state.activeTab === '%s' && !yzModal.classList.contains('hidden')" % s for s in ("gym", "nutrition", "mobility", "progress")},   # v101
   "barcode": "!barcodeModal.classList.contains('hidden')", "food": "state.nutriView === 'foods' && state.activeTab === 'nutrition'", "own": "!customFoodModal.classList.contains('hidden')",
   "out": "!freeMealModal.classList.contains('hidden')", "water": "state.nutriView === 'today' && waterCard.classList.contains('pf-flash')", "supp": "suppCard.classList.contains('pf-flash')",
   "recipe": "!recipeModal.classList.contains('hidden')", "shop": "!shopModal.classList.contains('hidden')", "menus": "state.nutriView === 'menus'", "nhist": "state.nutriView === 'history'",
@@ -55,7 +56,7 @@ try:
     ids = pg.evaluate("araFeats().map(x => x.id)"); check(set(ids) == set(BEKLE), "bütün özelliklerin denemesi var: %s" % (set(ids) ^ set(BEKLE)))
     for i in ids:
         pg.evaluate("switchTab('nutrition')"); pg.click("#araBtn"); ad = pg.evaluate("i => araFeats().find(x => x.id === i).ad", i); yaz(pg, ad)
-        pg.locator(".ar-row", has=pg.locator("b", has_text=ad)).first.click()
+        pg.locator(".ar-row", has=pg.locator("b", has_text=ad)).filter(has_text=pg.evaluate("i => { const d = document.createElement('div'); d.innerHTML = araFeats().find(x => x.id === i).yer || ''; return d.textContent; }", i)).first.click()
         try: pg.wait_for_function("() => !araIsOpen() && (" + BEKLE[i] + ")", timeout=4000); ok = True
         except Exception: ok = False
         check(ok, "açılır: " + ad); pg.evaluate(KAPAT); pg.evaluate("state.gymActive = false")

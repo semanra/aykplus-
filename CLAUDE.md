@@ -25,7 +25,7 @@ src/app/NN-*.js      ← uygulama mantığı; ad sırasıyla birleştirilir (üs
                        07 ilerleme · 08 profil/yedek · 09 kas/plaka/koç · 10 antrenman · 11–12 mutfak/besin veritabanı
                        13 renderAll + başlat · 14–15 örnek içerik/kurulum · 16–25 dil · 26 birim · 27+ adı içeriğini söyler
                        46 set girişi · 47 iki poz · 48 klavye · 49 besin arama kipi
-                       42 yerel · 43 iCloud · 44 etiket okuma · 45 sayaç · 57 kilit ekranı · 58 widget · 59 Sağlık · 60 cam menü: yalnız iPhone (Swift karşılıkları ios/App/) · 61 antrenman çekirdeği (ekransız kurallar) · 62 Apple Watch'tan gelenler
+                       42 yerel · 43 iCloud · 44 etiket okuma · 45 sayaç · 57 kilit ekranı · 58 widget · 59 Sağlık · 60 cam menü: yalnız iPhone (Swift karşılıkları ios/App/) · 61 antrenman çekirdeği (ekransız kurallar) · 62 Apple Watch'tan gelenler · 63 uygulamada ara (yeni özellik = `araFeats()` satırı) · 64–66 yapay zekâna sor
 img/                 ← hareket görselleri, 3D kas haritası, ölçü rehberi (üretim: scripts/gorsel/)
 scripts/             ← build, native (www/), kontrol, usda, simge, gorsel, magaza, video, gizli_tara
 tests/               ← Playwright (Python) testleri; tests/sim/ sanal kullanıcı simülasyonları
@@ -97,6 +97,7 @@ Adımların tamamı **`/surum`** komutunda (`.claude/skills/surum/SKILL.md`). Ö
 | `dil.md` · `birim.md` | Çeviri kuralları · kg/lb, cm/in |
 | `iphone.md` | Capacitor, Swift eklentileri, Codemagic, service worker |
 | `saat.md` | Apple Watch: saatten gelen setler, kimlikler, "Saatten gelenler" kartı |
+| `yapay-zeka.md` | Yapay zekâna sor: sorular, cevabın okunması, önceki program / menü |
 | `test.md` | Test yazma kuralları, WebKit farkları, kontrol araçları, Windows'ta Python |
 
 ## 7. Tasarım

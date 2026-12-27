@@ -145,6 +145,13 @@ SCREENS = [
   ("ara-bos", "closeModal('chartModal'); document.querySelectorAll('[id$=\"Modal\"].flex').forEach(m => closeModal(m.id)); switchTab('nutrition'); window.scrollTo(0, 0); openAra()"),
   ("ara-su", "$('araInp').value = 'su'; araDraw()"),
   ("ara-yok", "$('araInp').value = 'zzqqx'; araDraw()"),
+  # v101: yapay zekâna sor
+  ("yz-sorular", "closeAra(); switchTab('gym'); setGymView('today'); yzOpen('gym')"),
+  ("yz-veri", "yzAsk('eval')"),
+  ("yz-teknik", "yzAsk('form'); yzExGo('Romanian Deadlift')"),
+  ("yz-takildi", "yzOpen('progress'); yzAsk('stuck')"),
+  ("yz-program", "yzOpen('gym'); yzTake('AYK+ PROGRAM\\n# İtiş\\nBarbell Bench Press | 4x8\\nzxqv makinesi | 3x12')"),
+  ("yz-menu", "closeModal('yzModal'); switchTab('nutrition'); setNutriView('today'); yzOpen('nutrition'); yzTake('AYK+ MENÜ\\n# Kahvaltı\\nYulaf Ezmesi | 80 g\\n# Öğle\\nzxqv sosu | 50 g')"),
 ]
 # v59: gerçek Profil düzeni ekranları yalnız görünür alan çekilir (sabit katman; arkadaki sayfa tam sayfa çekimine karışır)
 # v95: ekran çekiminden önce bütün görseller yüklensin ve çizilsin (loading="lazy" / decoding="async" olanlar dahil); yoksa aynı kodda sahte piksel farkı çıkıyordu
