@@ -33,7 +33,7 @@ function lblRows(lines) {
   const obs = (Array.isArray(lines) ? lines : []).filter(o => o && typeof o.text === "string" && o.text.trim()).map(o => ({ text: o.text.trim(), x: num(o.x, 0), y: num(o.y, 0), w: num(o.w, 0), h: num(o.h, 0), a: num(o.a, 0) }));
   // v100: eğik çekilen fotoğraf (a = satırın eğimi, Vision'ın köşelerinden). Düzeltilmezse değer bir alt satırın adıyla eşleşir.
   // Uzun yazıların eğimi güvenilir olduğundan genişliğe göre ortanca alınır.
-  { const egim = obs.filter(o => o.w > 0.06 && Math.abs(o.a) < 0.4).sort((a, b) => a.a - b.a), top = egim.reduce((t, o) => t + o.w, 0);
+  { const egim = obs.filter(o => o.w > 0.06 && Math.abs(o.a) < 0.4).sort((a, b) => a.a - b.a), top = egim.reduce((n, o) => n + o.w, 0);
     let s = 0, k = 0; for (const o of egim) { k += o.w; if (k >= top / 2) { s = o.a; break; } }
     if (s) obs.forEach(o => { const cy = o.y + o.h / 2 - s * (o.x + o.w / 2); o.h = Math.max(o.h * 0.4, o.h - Math.abs(s) * o.w); o.y = cy - o.h / 2; }); }
   const hs = obs.map(o => o.h).filter(h => h > 0).sort((a, b) => a - b);

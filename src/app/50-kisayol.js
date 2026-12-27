@@ -32,6 +32,7 @@ function quickBlocked() { return !!uiDlg && uiDlg.dismissable === false; }
 function quickCloseWindows() {
   const a = document.activeElement;
   if (a && a.blur && a !== document.body) a.blur();   // yazılmakta olan değer önce kaydedilsin
+  closeAra();   // v100
   if (uiDlg) uiDialogDone(false);
   if (mobT) mobTimerClose();
   const own = { barcodeModal: closeBarcode, shareModal: closeShare, docModal: closeDocPage };

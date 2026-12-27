@@ -87,7 +87,7 @@ try:
     check(sets(pg) == [1, 2, 3] and pg.evaluate("activeDay().exercises[0].targetInfo") == "3x5–8" and sets(pg, "done") == [True, False, False], "Geri al seti ve işaretleri getirir")
     swipe(pg, 2, 260)
     check(sets(pg) == [1, 2], "uzun kaydırma doğrudan siler")
-    swipe(pg, 1, 90); pg.mouse.click(200, 20)
+    swipe(pg, 1, 90); pg.mouse.click(60, 20)   # başlık yazısı (200 px artık büyüteç, v100)
     pg.wait_for_function("!document.querySelector('.sw-on')")
     check(sets(pg) == [1, 2], "başka yere dokununca kapanır, silinmez")
     r = pg.locator("[data-set-row='0-1'] .sw-row").bounding_box()

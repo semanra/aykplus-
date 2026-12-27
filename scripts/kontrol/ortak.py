@@ -141,6 +141,10 @@ SCREENS = [
   # v85: bitmiş antrenmanı düzelt, geçmiş güne yediğini ekle, kendi hedefim (paylaşım penceresi kapanır)
   ("g-duzelt", "closeShare && closeShare(); closeModal('shareModal'); switchTab('gym'); setGymView('history'); openEditLog(state.workoutLogs.length - 1)"),
   ("n-gecmis-ekle", "closeModal('editLogModal'); switchTab('nutrition'); setNutriView('history'); openPastDay(Object.keys(state.dailyLogs).sort().reverse()[0])"),
+  # v100: uygulamada ara
+  ("ara-bos", "closeModal('chartModal'); document.querySelectorAll('[id$=\"Modal\"].flex').forEach(m => closeModal(m.id)); switchTab('nutrition'); window.scrollTo(0, 0); openAra()"),
+  ("ara-su", "$('araInp').value = 'su'; araDraw()"),
+  ("ara-yok", "$('araInp').value = 'zzqqx'; araDraw()"),
 ]
 # v59: gerçek Profil düzeni ekranları yalnız görünür alan çekilir (sabit katman; arkadaki sayfa tam sayfa çekimine karışır)
 # v95: ekran çekiminden önce bütün görseller yüklensin ve çizilsin (loading="lazy" / decoding="async" olanlar dahil); yoksa aynı kodda sahte piksel farkı çıkıyordu
@@ -149,8 +153,8 @@ GORSEL_BEKLE = """async () => {
   await Promise.all(im.map(i => Promise.race([i.complete ? i.decode().catch(() => {}) : new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); }), new Promise(r => setTimeout(r, 4000))])));
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 }"""
-PF_VIEW_ONLY = ("paylas-", "en-paylas-", "en-u-paylas", "profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-hatirlatma", "profil-veri", "profil-hakkinda2", "en-pf-")
-SCREEN_ROOT = {**{k: "#profilePage" for k in ("profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-hatirlatma", "profil-hatirlatma-su", "profil-veri", "profil-hakkinda2")}, "profil": "#profilePage", "profil-orta": "#profilePage", "profil-alt": "#profilePage", "m-sayac": "#mobTimer",
+PF_VIEW_ONLY = ("ara-", "en-ara-", "paylas-", "en-paylas-", "en-u-paylas", "profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-hatirlatma", "profil-veri", "profil-hakkinda2", "en-pf-")
+SCREEN_ROOT = {"ara-bos": "#araPage", "ara-su": "#araPage", "ara-yok": "#araPage", **{k: "#profilePage" for k in ("profil-ana", "profil-ara", "profil-kisisel", "profil-hedef", "profil-gorunum", "profil-antrenman", "profil-beslenme", "profil-hatirlatma", "profil-hatirlatma-su", "profil-veri", "profil-hakkinda2")}, "profil": "#profilePage", "profil-orta": "#profilePage", "profil-alt": "#profilePage", "m-sayac": "#mobTimer",
                "m-seans-tekrar": "#mobTimer", "m-seans-sure": "#mobTimer", "m-bitis": "#mobTimer", "paylas-harita": "#shareModal", "paylas-foto": "#shareModal", "paylas-liste": "#shareModal"}
 
 # v47: İngilizce ölçüm ekranları (piksel karşılaştırması YOK, yalnız taşma / 44 px / okunurluk). setLang('en') ile açılır.
@@ -242,7 +246,7 @@ FIXED_NAMES = [n for n, _ in ONBOARD_SCREENS] + [n for n, _ in FRESH_SCREENS]
 
 # Ölçüm: okunurluk (WCAG 4,5:1 / büyük yazı 3:1), 44 px altı dokunma alanı, 12 px altı yazı, yatay taşma
 AUDIT_JS = r"""(rootSel) => {
-const ROOT = rootSel ? document.querySelector(rootSel) : document.body;
+const ROOT = (rootSel && document.querySelector(rootSel)) || document.body;   // yeni pencere eski sürümde yoktur
 const vis = e => { if (!e.checkVisibility || !e.checkVisibility({checkOpacity:true, checkVisibilityCSS:true})) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 const parse = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0],p[1],p[2], p.length>3 ? p[3] : 1]; };
 const lum = c => { const f = v => { v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };
@@ -308,7 +312,7 @@ Object.keys(db).forEach(id => { const f = db[id]; const b = baseIdOf(f);
   if (id.startsWith('r_') || id.startsWith('custom') || (b && Object.prototype.hasOwnProperty.call(BASE_EN, b))) { add(foodNameL(f)); add(f.name); } });
 const US = [...U].sort((a, b) => b.length - a.length);
 const strip = s => { for (const u of US) if (s.includes(u)) s = s.split(u).join(' '); return s; };
-const ROOT = rootSel ? document.querySelector(rootSel) : document.body;
+const ROOT = (rootSel && document.querySelector(rootSel)) || document.body;   // yeni pencere eski sürümde yoktur
 const vis = e => e && e.checkVisibility && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
 const hits = [], seen = new Set();
 const test = (raw, where) => { const s = raw.replace(/\s+/g, ' ').trim(); if (!s || seen.has(s)) return; seen.add(s);

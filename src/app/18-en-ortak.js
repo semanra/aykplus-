@@ -44,3 +44,16 @@ Object.assign(EN, {
   "Antrenmanı başlat": "Start workout", "Su ekle": "Add water",
   "250 ml su eklendi. Bugün {n} L": "250 ml of water added. Today: {n} L",
 });
+// v100: uygulamada ara
+Object.assign(EN, {
+  "Uygulamada ara": "Search the app", "Aramayı temizle": "Clear search", "Sık arananlar": "Popular searches", "Besin, hareket ve ayar adı da yazabilirsin.": "You can also type a food, exercise or setting.",
+  "Özellikler": "Features", "Ayarlar": "Settings", "Hareketlerde tümünü gör": "See all in Exercises", "Besinlerde tümünü gör": "See all in Foods",
+  "“{q}” bulunamadı": "No results for “{q}”", "Daha kısa yaz ya da kendin ekle.": "Try a shorter word or add it yourself.",
+  "Besin olarak ekle": "Add as a food", "Adı hazır gelir, değerlerini yazarsın": "The name is filled in; you add the values", "Hareket olarak ekle": "Add as an exercise", "Programına kendi hareketini ekle": "Add your own exercise to your program", "Paketli bir ürün arıyorsan": "If it's a packaged product",
+  "Etiketten besin ekle": "Add food from a label", "Kendi besinini ekle": "Add your own food", "Beslenme geçmişi": "Food history", "Antrenmanı başlat": "Start workout", "Plaka hesabı": "Plate calculator",
+  "Programı düzenle": "Edit program", "Hareketler ve kas haritası": "Exercises and muscle map", "Paylaşım kartı": "Share card", "Esneme rutinleri": "Stretch routines", "Yeni esneme rutini": "New stretch routine",
+  "Kilo grafiği ve tartı": "Weight chart and weigh-ins", "Güç grafikleri": "Strength charts", "Aylık ve yıllık özet": "Monthly and yearly recap", "Yedek al": "Back up", "Yedekten geri yükle": "Restore from backup",
+  "Tabloya aktar (CSV)": "Export to a spreadsheet (CSV)", "Su hatırlatması": "Water reminder", "Antrenman hatırlatması": "Workout reminder", "Karanlık tema": "Dark theme", "Günlük kalori ve makro hedefim": "My daily calorie and macro goal", "Uygulamanın dili": "App language",
+  "Bu hesap bir hareketin kilosuyla açılır. Önce programına kilolu bir hareket ekle.": "This opens with an exercise's weight. Add a weighted exercise to your program first.",
+  "Kart, kaydedilmiş bir antrenmandan hazırlanır. İlk antrenmanını bitirince burada olur.": "The card is made from a saved workout. It will be here after you finish your first one."
+});
