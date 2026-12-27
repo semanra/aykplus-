@@ -652,7 +652,7 @@ function nextSetPtr(day) {
 function scrollToExercise(idx) {
   requestAnimationFrame(() => {
     const el = $("exCard_" + idx);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) el.scrollIntoView({ behavior: animOK() ? "smooth" : "auto", block: "start" });
   });
 }
 

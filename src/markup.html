@@ -92,7 +92,6 @@
     body:not(.theme-nutri) #nutriThemeBtn { background: var(--t-surface); border: 1px solid var(--t-line); color: var(--t-text2); }
     /* Karartma katmanları aydınlıkta daha hafif */
     html.light .bg-black\/80, html.light .bg-black\/70 { background-color: rgba(9, 9, 11, 0.45); }
-    html.light #uiDialog.nd { background-color: rgba(9, 9, 11, 0.45); }
     /* Aydınlıkta gölge: kartlar zeminden ayrılsın (koyuda gerekmiyor) */
     html.light .t-card, html.light .m-card:not(.done), html.light .p-card, html.light .p-tile, html.light .m-st { box-shadow: 0 1px 2px rgba(9, 9, 11, 0.06); }
     html.light .bottom-nav { border-top-color: var(--t-line) !important; }
@@ -141,7 +140,6 @@
       --w-warn-text: var(--n-k); --w-warn-bg: var(--n-k-soft); --w-warn-line: var(--n-k); --w-r-btn: 999px; --w-r-x: 999px; }
     html.light .nm { --w-scrim: rgba(9, 9, 11, 0.45); }
     html.light .tm { --w-k: var(--t-warn-text); }
-    .tm, .nm { background-color: var(--w-scrim) !important; }
     :is(.tm, .nm) :is(.card, .sheet) { background: var(--w-sheet) !important; border: 1px solid var(--w-line) !important; border-radius: 24px !important; color: var(--w-text); }
     :is(.tm, .nm) .sheet { border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
     @media (min-width: 768px) { :is(.tm, .nm) .sheet { border-radius: 24px !important; border-bottom: 1px solid var(--w-line) !important; } }
@@ -188,19 +186,35 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: var(--t-line3); border-radius: 4px; }
     @keyframes popIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-    .toast { animation: popIn .2s ease-out; }
-    @keyframes popUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .toast-wrap:not(.toast-top) .toast { animation: popUp .24s cubic-bezier(.22, 1, .36, 1); }   /* v103: alttaki bildirim alttan gelir */
-    html:not(.anim-on) .toast, html:not(.anim-on) .timer-flash { animation: none !important; }
+    /* v103: Profil → Animasyonlar kapalıyken CSS geçişleri de durur (bildirim girişi 38-cila-anim.js'te) */
+    html:not(.anim-on) :is(.t-sw, .n-sw, .n-pill, .n-pill-check, #suppCard, .ob-dot), html:not(.anim-on) :is(.t-sw, .n-sw)::after { transition: none !important; }
+    html:not(.anim-on) :is(.ob-step, .pf-flash) { animation: none !important; }
+    .gym-subnav { margin-top: -8px; }   /* alt sekme satırı Beslenme ve İlerleme ile aynı yükseklikte */
+    :is(.ft-page, #ftCard, #ftSheet) img[data-ft]:not([src]) { visibility: hidden; }
+    #onboard .ob-scroll { overflow-x: hidden; }
+    html:not(.anim-on) .m-breath .core { animation: none; transform: none; }
+    /* v103: pencerelerin karartması ayrı katmandır; parmakla çekerken --scrim-o ile açılır, pencereden bağımsız solar */
+    .fixed.inset-0[class*="bg-black/"] { background-color: transparent !important; }
+    .fixed.inset-0[class*="bg-black/"]::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--w-scrim, rgba(0, 0, 0, .72)); opacity: var(--scrim-o, 1); }
+    html.light .fixed.inset-0[class*="bg-black/"]:not(.tm, .nm) { --w-scrim: rgba(9, 9, 11, .45); }
     /* v103 ANİM (38-cila-anim.js): kapanan pencere yalnız görüntü olarak kısa süre kalır */
     .ayk-out { display: flex !important; pointer-events: none !important; }
     .ayk-lined { position: relative; border-bottom-color: transparent !important; }
+    .ayk-seg { position: relative; z-index: 0; background-color: transparent !important; box-shadow: none !important; }
+    .ayk-segbg { position: absolute; inset: 0; z-index: -1; transform-origin: 0 50%; pointer-events: none; }
+    .ayk-host { position: relative; }
     .ayk-line { position: absolute; left: 0; right: 0; transform-origin: 0 50%; border-radius: 2px; pointer-events: none; }
     /* basınca hafif solma: dokunuşun alındığı görülür (kaydırmaya başlarken yanmasın diye 40 ms bekler) */
     html.anim-on :where(button, label.ft-rnd, [role="button"]) { transition: opacity .16s ease-out; }
-    html.anim-on :where(button, label.ft-rnd, [role="button"]):not(:disabled, .drag-handle):active { opacity: .6; transition: opacity .06s linear .04s; }
-    @keyframes flashEnd { 0%,100% { background-color: var(--t-well); } 50% { background-color: var(--t-danger); } }
-    .timer-flash { animation: flashEnd .5s ease-in-out 4; }
+    html.anim-on :where(button, label.ft-rnd, [role="button"]):not(:disabled, .drag-handle):active { opacity: .65; transition: opacity .06s linear .04s; }
+    /* dolu ve yuvarlak düğmeler basınca hafif küçülür; sekmeler, bölümlü seçimler ve tam satırlar yalnız solar */
+    html.anim-on :where(button:is([class*="-btn"], .m-round, .m-add, .modal-x, .rounded-full)) { transition: opacity .16s ease-out, scale .16s ease-out; }
+    html.anim-on button:is([class*="-btn"], .m-round, .m-add, .modal-x, .rounded-full):not(:disabled, .drag-handle):active { opacity: .75; scale: .97; transition: opacity .06s linear .04s, scale .06s linear .04s; }
+    /* süre bitti: zemin değil kenar yanar, "BİTTİ!" hep okunur */
+    #restPillInner { position: relative; } #restPillTime { transform-origin: 0 50%; } #restMinus:disabled { opacity: .35; }
+    @keyframes flashEnd { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    .timer-flash::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--d-over); pointer-events: none; opacity: 0; animation: flashEnd .6s ease-in-out 3; }
+    html:not(.anim-on) .timer-flash::after { animation: none; opacity: 1; }
     /* v55 AÇILIŞ EKRANI "Portal Zoom" ("+" odaklı, ~1,45 sn). Yalnız CSS (JS kare döngüsü yok, açılışı engellemez).
        Sahne 1600×1600 px büyük çizilir ve scale(0.21) civarından scale(4.2)'ye yakınlaşır (küçük SVG büyütülmez →
        pikselleşme yok). 0–0,45 sn harfler + "+" kilitlenir, kadran tikleri taranır; 0,45–0,65 sn hafif geri çekilme;
@@ -353,7 +367,7 @@
     .m-breath .o { position: absolute; border-radius: 50%; border: 1.5px solid rgba(var(--t-acc-rgb), 0.25); }
     .m-breath .o1 { width: 94%; height: 94%; } .m-breath .o2 { width: 75%; height: 75%; border-color: rgba(var(--t-acc-rgb), 0.35); }
     .m-breath .core { width: 66%; height: 66%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(var(--t-acc-rgb), 0.30), rgba(var(--t-acc-rgb), 0.08) 70%); border: 2px solid var(--t-acc-text); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: mBreathe 10s ease-in-out infinite; }
-    .m-breath.pause .core { animation: none; border-color: var(--m-chk, var(--t-line2)); background: var(--t-surface); }
+    .m-breath.pause .core { transform: scale(.86); animation: none; border-color: var(--m-chk, var(--t-line2)); background: var(--t-surface); }
     .m-breath .core b { font-size: 76px; line-height: 0.85; }
     .m-breath.ses { width: min(236px, 62vw, 30vh); height: min(236px, 62vw, 30vh); }
     .m-breath.ses .core b { font-size: 60px; }
@@ -643,7 +657,6 @@
     .n-sw:checked { background: var(--n-accent); } .n-sw:checked::after { transform: translateX(20px); }
     .n-sheet { background: var(--n-card); border: 1px solid var(--n-line); color: var(--n-text); }
     /* v21: temalı onay/metin penceresi beslenmeden açılınca (.nd) beslenme temasında (koyu ve gündüz) */
-    #uiDialog.nd { background-color: rgba(0,0,0,.72); }
     #uiDialog.nd [role="dialog"] { background: var(--n-card); border-color: var(--n-line); color: var(--n-text); }
     #uiDialog.nd #uiDlgMsg { color: var(--n-muted); }
     .n-danger-btn { background: var(--n-over); color: #fff; }
@@ -779,6 +792,8 @@
     html.anim-on .ayk-tick svg { animation: aykTick .26s cubic-bezier(.3, 1.4, .5, 1); }
     @keyframes aykTick { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
     html.anim-on .ayk-glow { position: relative; }
+    html.anim-on .t-card.ayk-glow::after { background: none; box-shadow: inset 0 0 0 2px rgba(var(--t-acc-rgb), .75); animation: aykEdge .6s ease-out forwards; }   /* v103: sıradaki kart tümden parlamaz, kenarı yanar */
+    @keyframes aykEdge { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
     html.anim-on .ayk-glow::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(var(--t-acc-rgb), .18); pointer-events: none; animation: aykGlow .5s ease-out forwards; }
     @keyframes aykGlow { from { opacity: 1; } to { opacity: 0; } }
     /* v55 ANİM: rekor parıltısı */
@@ -1177,7 +1192,7 @@
   </script>
 
   <!-- ÜST SABİT PANEL -->
-  <div class="sticky-bar px-3 pb-2 shadow-2xl">
+  <div class="sticky-bar px-3 pb-2">
     <div class="max-w-5xl mx-auto">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="flex items-center min-w-0 overflow-hidden h-11">
@@ -1250,17 +1265,17 @@
             <div id="calStatus"></div>
             <div>
               <div class="flex items-baseline justify-between gap-2 text-[12px]"><span class="font-bold" data-t="Protein">Protein</span><span class="text-white/80 tabular-nums"><span id="proConsumed" class="font-bold text-white">0</span> / <span id="proTarget">0</span> g</span></div>
-              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden mt-1"><div id="proBar" class="h-full rounded-full transition-all duration-500" style="width:0%;background:#58B9F7"></div></div>
+              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden mt-1"><div id="proBar" class="h-full rounded-full" style="width:0%;background:#58B9F7"></div></div>
               <div id="proStatus" class="text-[12px] mt-0.5"></div>
             </div>
             <div>
               <div class="flex items-baseline justify-between gap-2 text-[12px]"><span class="font-bold" data-t="Karb">Karb</span><span class="text-white/80 tabular-nums"><span id="carbConsumed" class="font-bold text-white">0</span> / <span id="carbTarget">0</span> g</span></div>
-              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden mt-1"><div id="carbBar" class="h-full rounded-full transition-all duration-500" style="width:0%;background:#E5B85B"></div></div>
+              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden mt-1"><div id="carbBar" class="h-full rounded-full" style="width:0%;background:#E5B85B"></div></div>
               <div id="carbStatus" class="text-[12px] mt-0.5"></div>
             </div>
             <div>
               <div class="flex items-baseline justify-between gap-2 text-[12px]"><span class="font-bold" data-t="Yağ">Yağ</span><span class="text-white/80 tabular-nums"><span id="fatConsumed" class="font-bold text-white">0</span> / <span id="fatTarget">0</span> g</span></div>
-              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden mt-1"><div id="fatBar" class="h-full rounded-full transition-all duration-500" style="width:0%;background:#E27C66"></div></div>
+              <div class="h-1.5 rounded-full bg-white/15 overflow-hidden mt-1"><div id="fatBar" class="h-full rounded-full" style="width:0%;background:#E27C66"></div></div>
               <div id="fatStatus" class="text-[12px] mt-0.5"></div>
             </div>
           </div>
@@ -1447,7 +1462,7 @@
         <div id="restPillTime" class="t-display text-[30px] leading-none tabular-nums text-[var(--t-acc-text)]">01:30</div>
       </div>
       <div class="flex gap-1.5">
-        <button onclick="adjustTimer(-15)" class="w-14 h-12 rounded-[14px] bg-[var(--t-elev)] text-[var(--t-text)] font-bold text-[15px]">−15</button>
+        <button id="restMinus" onclick="adjustTimer(-15)" class="w-14 h-12 rounded-[14px] bg-[var(--t-elev)] text-[var(--t-text)] font-bold text-[15px]">−15</button>
         <button onclick="adjustTimer(15)" class="w-14 h-12 rounded-[14px] bg-[var(--t-elev)] text-[var(--t-text)] font-bold text-[15px]">+15</button>
         <button onclick="restSkip()" class="h-12 px-4 rounded-[14px] bg-[var(--t-text)] text-[var(--t-bg)] font-extrabold text-[15px]" data-t="Atla">Atla</button>
       </div>

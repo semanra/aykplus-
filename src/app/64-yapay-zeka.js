@@ -137,8 +137,10 @@ function yzNote(s) { return `<p class="text-[13px] t-muted px-1 pb-3 leading-snu
 function yzBtns(l, lf, r, rf, ri) {
   return `<div class="grid ${l ? "grid-cols-[1fr_1.6fr]" : ""} gap-2">${l ? `<button type="button" onclick="${lf}" class="t-btn-ghost min-h-[52px] rounded-2xl text-[15px] px-2">${l}</button>` : ""}<button type="button" id="yzGo" onclick="${rf}" class="pg-btn min-h-[52px] rounded-2xl text-[15px] flex items-center justify-center gap-2 px-2">${ri ? svgI(ri, 18, 2.4) : ""}<span>${r}</span></button></div>`;
 }
+let yzTop0 = 0;
 function yzSheet(body, foot, keep) {
   const b = $("yzBody"), y = b.scrollTop, m = $("yzModal"), a = m.contains(document.activeElement) ? document.activeElement : null, q = a && ["data-yz-o", "data-yz-mode", "data-yz-dest", "id"].map(k => a.getAttribute(k) && `[${k}="${CSS.escape(a.getAttribute(k))}"]`).find(Boolean);
+  yzTop0 = m.classList.contains("hidden") ? 0 : $("yzCard").getBoundingClientRect().top;
   b.innerHTML = body; $("yzFoot").innerHTML = foot; b.scrollTop = keep ? y : 0;
   $("yzCard").classList.toggle("yz-tall", !!$("yzFind"));   // arama süzülürken pencere boyu değişmesin
   if (m.classList.contains("hidden")) { openModal("yzModal"); return; }
@@ -146,19 +148,20 @@ function yzSheet(body, foot, keep) {
   const e = keep && q && m.querySelector(q) || $("yzTitle"); if (e) { if (e.id === "yzTitle") e.tabIndex = -1; e.focus({ preventScroll: true }); }
 }
 function yzOpen(tab) {
+  const back = !$("yzModal").classList.contains("hidden");
   yz = { tab, q: "", on: new Set(), see: false, prev: null };
   const qs = yzQuestions(tab), can = qs.some(q => q.out);
   yzSheet(yzHead(t("Yapay zekâna sor"), t("Telefonundaki yapay zekâ uygulaması cevaplar.")) + `<div class="space-y-2">${qs.map(q => `<button type="button" data-yz-q="${q.id}" onclick="yzAsk('${q.id}')" class="pg-row yz-row"><span class="yz-ic">${svgI(q.i, 20)}</span><span class="flex-1 min-w-0"><b>${q.ad}</b><small>${q.alt}</small></span><span class="t-dim shrink-0">${svgI("chevR", 20)}</span></button>`).join("")}</div>`,
     can ? `<button type="button" id="yzPasteOpen" onclick="yzPasteSheet()" class="t-btn-ghost w-full min-h-[52px] rounded-2xl text-[15px] flex items-center justify-center gap-2">${svgI("clip", 18)}${t("Cevabı yapıştır")}</button>` : `<p class="text-[13px] t-muted px-1 pb-1 leading-snug">${t("Cevap sohbette kalır, AYK+'ta bir şey değişmez.")}</p>`);
-  yzIn();
+  yzIn(back ? -1 : 0);
 }
 function yzAsk(id) {
   if (!yz) return;
   yz.q = id; yz.see = false; yz.ex = "";
-  if (id === "stuck" || id === "form") { yz.find = ""; yzExSheet(); yzIn(); return; }
+  if (id === "stuck" || id === "form") { yz.find = ""; yzExSheet(); yzIn(1); return; }
   const q = yzQ(); yz.on = new Set(q.on.filter(k => YZ_DATA[k]().text));
   yzDataSheet();
-  yzIn();
+  yzIn(1);
 }
 // ---- "Hangi hareket?" (Takıldığım hareket · Hareket tekniğime bak)
 // Takılmış olabilir: en iyi seti (tahmini tek tekrar; kilosuzsa tekrar) son 4 kayıtta hiç artmamış ve son 45 günde yapılmış hareket
@@ -197,11 +200,11 @@ function yzExGo(n) {
   yz.ex = n; yz.see = false;
   if (yz.q === "stuck") yz.on = new Set(["ex"].filter(k => YZ_DATA[k]().text));
   if (yz.q === "form") yzFormSheet(); else yzDataSheet();
-  yzIn();
+  yzIn(1);
 }
 function yzSeeHtml() { return `<button type="button" id="yzSee" onclick="yzSee()" aria-expanded="${yz.see}" class="yz-see"><span>${t("Gidecek metni gör")}</span><span class="${yz.see ? "rotate-180" : ""}">${svgI("chevD", 18)}</span></button>${yz.see ? `<pre id="yzPre" class="yz-pre">${esc(yzText())}</pre>` : ""}`; }
 function yzSendBtns() { return isNative() || navigator.share ? yzBtns(svgI("copy", 16) + `<span>${t("Kopyala|metin")}</span>`, "yzCopy()", t("Uygulama seç"), "yzShare()", "share").replace("t-btn-ghost", "t-btn-ghost flex items-center justify-center gap-1.5") : yzBtns("", "", t("Kopyala|metin"), "yzCopy()", "copy"); }
-function yzBack() { return yz.q === "stuck" || yz.q === "form" ? "yzExSheet()" : `yzOpen('${yz.tab}')`; }
+function yzBack() { return yz.q === "stuck" || yz.q === "form" ? "yzExSheet(); yzIn(-1)" : `yzOpen('${yz.tab}')`; }
 // Çekim yönü: kol yana açılan hareket önden, yukarı çekilen arkadan, gerisi yandan görülür
 function yzView(n) { const k = exKey(n); return /lateral raise|yana a[cç]|\bfly\b|pec deck|crossover|shrug|upright row|lateral lunge|cossack|adduct|abduct/.test(k) && !/bent|incline|dumbbell fly/.test(k) ? "front" : /pull-?up|chin-?up|pulldown/.test(k) ? "back" : "side"; }
 function yzFormSheet(keep) {
@@ -241,8 +244,14 @@ async function yzShare() {
   yzSent("");
 }
 
-/* v101 ANİM: satırlar sırayla belirir */
-function yzIn() {
+/* v101 ANİM: pencere açılınca satırlar sırayla belirir; v103: adım değişince (dir ±1) içerik tek parça yandan gelir, boş kalmaz */
+function yzIn(dir) {
   if (!animOK()) return;
-  document.querySelectorAll("#yzBody .pg-row").forEach((el, i) => animPlay(el, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 240, delay: Math.min(i, 7) * 32, easing: ANIM_EASE, fill: "backwards" }));
+  if (dir) {
+    animPlay($("yzBody"), [{ opacity: 0.35, transform: `translateX(${dir * 24}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE });
+    const d = yzTop0 && yzTop0 - $("yzCard").getBoundingClientRect().top;   // pencerenin boyu değiştiyse zıplamaz
+    if (Math.abs(d) > 1) animPlay($("yzCard"), [{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 220, easing: ANIM_EASE });
+    return;
+  }
+  document.querySelectorAll("#yzBody .pg-row").forEach((el, i) => animPlay(el, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 220, delay: Math.min(i, 4) * 20, easing: ANIM_EASE, fill: "backwards" }));
 }

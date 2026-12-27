@@ -147,7 +147,7 @@ function pLine(series, o = {}) {
     if (se.name) {
       const p = se.pts[se.pts.length - 1], x = X(p.t), y = Y(p.y);
       if (!se.dots) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" style="fill:${se.color};stroke:var(--t-surface)" stroke-width="2"/>`;
-      s += `<text x="${(x + 9).toFixed(1)}" y="${(y - 1).toFixed(1)}" class="p-vl">${fmtNum(p.y)}${o.unit ? " " + esc(o.unit) : ""}</text><text x="${(x + 9).toFixed(1)}" y="${(y + 13).toFixed(1)}" class="p-ax">${esc(se.name)}</text>`;
+      s += `<text x="${(x + 9).toFixed(1)}" y="${(y - 1).toFixed(1)}" class="p-vl">${fmtNum(p.y)}${o.unit ? " " + esc(o.unit) : ""}</text><text x="${(x + 9).toFixed(1)}" y="${(y + 13).toFixed(1)}" class="p-ax p-nm">${esc(se.name)}</text>`;
     }
   });
   return `<svg viewBox="0 0 ${W} ${H}" class="p-chart" role="img" aria-label="${esc(o.label || "")}">${s}</svg>`;

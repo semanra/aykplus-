@@ -74,13 +74,31 @@ function ftWipe() {
 
 // Her URL yalnızca onu kullanan DOM parçası kadar yaşar.
 function ftMount(root, html, preview) {
-  root.querySelectorAll("img[src]").forEach(img => URL.revokeObjectURL(img.src));
+  // v103: aynı fotoğraf yeni çizimde de varsa adresi hemen verilir (her dokunuşta boş kare ve kırık resim simgesi yanıp sönüyordu)
+  const old = new Map();
+  root.querySelectorAll("img[src]").forEach(img => { if (img.ftKey && !old.has(img.ftKey)) old.set(img.ftKey, img.src); else URL.revokeObjectURL(img.src); });
   root.innerHTML = html;
-  root.querySelectorAll("img[data-ft]").forEach(async img => {
-    const id = img.dataset.ft;
+  const imgs = [...root.querySelectorAll("img[data-ft]")].filter(img => {
+    const k = img.dataset.ft && img.dataset.ft + (img.hasAttribute("data-big") ? "|b" : "|s"), src = k && old.get(k);
+    if (!src || !ftActive()) return true;
+    old.delete(k); img.ftKey = k; img.src = src;
+    return false;
+  });
+  old.forEach(src => URL.revokeObjectURL(src));
+  const url = data => URL.createObjectURL(new Blob([data], { type: "image/jpeg" }));
+  imgs.forEach(async img => {
+    const id = img.dataset.ft, live = () => img.isConnected && ftActive();
     try {
-      const data = !id ? preview : img.hasAttribute("data-big") ? (await ftStore("get", id)).img : ftFind(id).kucuk;
-      if (img.isConnected && ftActive()) img.src = URL.createObjectURL(new Blob([data], { type: "image/jpeg" }));
+      if (!id) { if (live()) img.src = url(preview); return; }
+      const small = ftFind(id).kucuk;
+      if (small && live()) { img.src = url(small); img.ftKey = id + "|s"; }
+      if (!img.hasAttribute("data-big")) return;
+      const big = url((await ftStore("get", id)).img), pre = new Image();   // büyüğü hazır olunca küçüğün yerine geçer
+      pre.src = big;
+      try { await pre.decode(); } catch (e) { URL.revokeObjectURL(big); throw e; }
+      if (!live()) { URL.revokeObjectURL(big); return; }
+      if (img.src) URL.revokeObjectURL(img.src);
+      img.src = big; img.ftKey = id + "|b";
     } catch {
       if (img.isConnected && ftActive()) toast(t("Fotoğraf açılamadı."), "error");
     }

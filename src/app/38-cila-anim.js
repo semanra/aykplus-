@@ -4,8 +4,10 @@
 // Web Animations API (bitince öğede stil kalmaz). Her blok "v80 ANİM: <ad>" etiketli; çağrı yerleri typeof denetimli.
 // ============================================================================
 
-// ---- v103: çıkışlar. Girişler: 160–360 ms, ANIM_EASE / SHEET_EASE; çıkışlar daha kısa (140–220 ms) ve OUT_EASE ile hızlanarak.
-const OUT_EASE = "cubic-bezier(.4, 0, 1, 1)";
+// ---- v103: TEK HAREKET SETİ (yeni animasyon bunlardan birini kullanır):
+//   sekme / küçük geliş 180 ANIM_EASE · kart, iç ekran, bildirim gelişi 220 ANIM_EASE · küçük çıkış 160 OUT_EASE
+//   alttan pencere 340 / 220 SHEET_EASE, ortadaki pencere 220 ANIM_EASE / 150 OUT_EASE · tam sayfa 320 / 240 SHEET_EASE
+const OUT_EASE = "ease-out";
 
 /* v103 ANİM: pencere ve sayfa kapanışı */
 // Pencere kodda ANINDA kapanır (.hidden hemen eklenir; testler ve "açık mı" denetimleri değişmez). .ayk-out yalnız görüntüyü
@@ -20,18 +22,28 @@ function animOut(el, play, ms, after) {
 }
 function animOutEnd(el) { const f = animOuts.get(el); if (f) f(); return !!f; }
 function animOutAll(but) { let n = 0; [...animOuts.keys()].forEach(el => { if (el !== but) { animOutEnd(el); n++; } }); return n; }
+// Karartma pencerenin ::before katmanıdır (markup.html); böylece pencereden bağımsız solar ve parmakla çekerken açılır (--scrim-o)
+function animScrim(m, from, to, ms) { return animPlay(m, [{ opacity: from }, { opacity: to }], { duration: ms, easing: OUT_EASE, fill: to ? "none" : "forwards", pseudoElement: "::before" }); }
+// Kapanan pencerenin üstüne yapılan ikinci hızlı dokunuş alttaki düğmeye geçmesin (aynı yer, 300 ms)
+const tapLast = { x: 0, y: 0 }, tapGuard = { x: 0, y: 0, until: 0 };
+function tapGuardArm() { Object.assign(tapGuard, tapLast, { until: Date.now() + 300 }); }
+window.addEventListener("click", e => {
+  if (!e.isTrusted || window.AYK_NO_ANIM === true) return;
+  if (Date.now() < tapGuard.until && Math.hypot(e.clientX - tapGuard.x, e.clientY - tapGuard.y) < 24) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  tapLast.x = e.clientX; tapLast.y = e.clientY;
+}, true);
 // Alttan açılan pencere aşağı iner, ortadaki kart hafif küçülerek solar
 function overlayShow(m) { animOutEnd(m); m.classList.remove("hidden"); m.classList.add("flex"); }
 function overlayHide(m) {
   const was = !m.classList.contains("hidden"), box = m.firstElementChild;
   animOutEnd(m);
   m.classList.add("hidden"); m.classList.remove("flex");
+  if (was) tapGuardArm();
   if (!was || !box || !animOK() || sheetDrag.closing || document.visibilityState !== "visible") return;
   animOut(m, () => {
     if (!(box.classList.contains("sheet") && box.getBoundingClientRect().bottom >= innerHeight - 2))
-      return [animPlay(m, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-out", fill: "forwards" }), animPlay(box, [{ transform: "none" }, { transform: "scale(.97)" }], { duration: 150, easing: OUT_EASE, fill: "forwards" })];
-    return [animPlay(m, [{ backgroundColor: getComputedStyle(m).backgroundColor }, { backgroundColor: "rgba(0,0,0,0)" }], { duration: 220, easing: "linear", fill: "forwards" }),
-      animPlay(box, [{ transform: "none" }, { transform: "translateY(100%)" }], { duration: 220, easing: OUT_EASE, fill: "forwards" })];
+      return [animPlay(m, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: OUT_EASE, fill: "forwards" }), animPlay(box, [{ transform: "none" }, { transform: "scale(.97)" }], { duration: 150, easing: OUT_EASE, fill: "forwards" })];
+    return [animScrim(m, 1, 0, 220), animPlay(box, [{ transform: "none" }, { transform: "translateY(100%)" }], { duration: 220, easing: SHEET_EASE, fill: "forwards" })];
   }, box.classList.contains("sheet") ? 220 : 150);
 }
 // Tam ekran sayfalar opaktır, saydamlaşmaz (iki ekranın yazısı üst üste binerdi): Profil sağdan (geri oku olan sayfa),
@@ -41,9 +53,14 @@ function pageHide(el, to, after) {
   const was = !el.classList.contains("hidden");
   animOutEnd(el);
   el.classList.add("hidden"); el.classList.remove("flex");
+  if (was) tapGuardArm();
   if (!was || !animOK() || document.visibilityState !== "visible") { if (after) after(); return; }
-  const ms = to ? 220 : 110;
-  animOut(el, () => [animPlay(el, to ? [{ transform: "none" }, { transform: to }] : [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: to ? OUT_EASE : "linear", fill: "forwards" })], ms, after);
+  const ms = to ? 240 : 140;
+  animOut(el, () => [animPlay(el, to ? [{ transform: "none" }, { transform: to }] : [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: to ? SHEET_EASE : "linear", fill: "forwards" })], ms, after);
+}
+// İç ekranlar (Profil bölümü, rutin, hareket ayrıntısı, kurulum adımı): ileri sağdan, geri soldan gelir. dir 0 = oynamaz
+function animPush(els, dir) {
+  if (dir) [].concat(els).forEach(el => { if (el) animPlay(el, [{ opacity: 0.2, transform: `translateX(${dir * 24}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE }); });
 }
 
 /* v103 ANİM: bildirim ve dinlenme çubuğu çıkışı */
@@ -51,17 +68,30 @@ function toastDrop(el) {   // her bildirim buradan kalkar; giderken dokunulmaz
   if (!el || el.dataset.out) return;
   el.dataset.out = "1"; el.removeAttribute("data-undo"); el.inert = true; el.style.pointerEvents = "none";
   const up = el.parentElement && el.parentElement.classList.contains("toast-top");
-  if (animPlay(el, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(${up ? -8 : 8}px)` }], { duration: 160, easing: OUT_EASE, fill: "forwards" })) setTimeout(() => el.remove(), 160);
+  if (animPlay(el, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(${up ? -8 : 8}px)` }], { duration: 160, easing: OUT_EASE, fill: "forwards" })) setTimeout(() => toastFlip(() => el.remove()), 160);
   else el.remove();
 }
-function animPillIn() { animPlay(document.getElementById("restPillInner"), [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: ANIM_EASE }); }
+// Bildirimlerin yeri değişince (biri gitti, yenisi geldi, pencere açıldı) kalanlar yerine kayar; uzağa gidecekse yeni yerinde belirir
+function toastFlip(fn) {
+  const at = animOK() ? [...$("toastWrap").children].filter(c => !c.dataset.out).map(el => [el, el.getBoundingClientRect().top]) : [];
+  fn();
+  at.forEach(([el, y]) => {
+    const d = el.isConnected ? y - el.getBoundingClientRect().top : 0;
+    if (Math.abs(d) >= 1) animPlay(el, Math.abs(d) > 200 ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: Math.abs(d) > 200 ? 180 : 220, easing: ANIM_EASE });
+  });
+}
+function toastIn(el) {
+  const up = el.parentElement.classList.contains("toast-top");
+  animPlay(el, [{ opacity: 0, transform: `translateY(${up ? -12 : 12}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE });
+}
+function animPillIn() { animPlay(document.getElementById("restPillInner"), [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE }); }
 function animPillGhost() { const p = document.getElementById("restPill"); return animOK() && !p.classList.contains("hidden") ? p.cloneNode(true) : null; }
 function animPillOut(g) {   // çubuk gizlendi: son hâlinin kopyası aşağı kayarak solar
   if (!g || !document.getElementById("restPill").classList.contains("hidden")) return;
   g.inert = true; g.setAttribute("aria-hidden", "true"); g.style.pointerEvents = "none";
   document.body.appendChild(g);
-  animPlay(g, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px)" }], { duration: 170, easing: OUT_EASE, fill: "forwards" });
-  setTimeout(() => g.remove(), 170);
+  animPlay(g, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px)" }], { duration: 160, easing: OUT_EASE, fill: "forwards" });
+  setTimeout(() => g.remove(), 160);
 }
 function animAskIn() { animPlay(document.getElementById("restAsk"), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE }); }
 // Zorluk seçilince etiketi set numarasının altında "pıt" ile belirir: cevabın nereye yazıldığı görülür
@@ -84,14 +114,56 @@ function animNavLine(render) {
   const line = document.createElement("i"), h = getComputedStyle(b);
   line.className = "ayk-line"; line.style.height = h.borderBottomWidth; line.style.background = h.borderBottomColor; line.style.bottom = "-" + h.borderBottomWidth;
   b.classList.add("ayk-lined"); b.appendChild(line);
-  animPlay(line, [{ transform: `translateX(${dx}px) scaleX(${r0.width / r.width})` }, { transform: "none" }], { duration: 260, easing: ANIM_EASE });
-  setTimeout(() => { line.remove(); b.classList.remove("ayk-lined"); }, 260);
+  animPlay(line, [{ transform: `translateX(${dx}px) scaleX(${r0.width / r.width})` }, { transform: "none" }], { duration: 220, easing: ANIM_EASE });
+  setTimeout(() => { line.remove(); b.classList.remove("ayk-lined"); }, 220);
+}
+
+/* v103 ANİM: bölümlü seçim düğmeleri */
+// Seçili zemin eski düğmeden yenisine kayar (.t-seg / .n-seg / .m-seg / .yz-seg, hepsi). Yer dokunuştan önce ölçülür, ekran
+// çizildikten sonra (aynı dokunuşun son dinleyicisi) yenisiyle karşılaştırılır; kap yeniden çizildiyse aynı sıradaki bulunur.
+const SEG_SEL = ".t-seg, .n-seg, .m-seg, .yz-seg";
+let segWas = null;
+function segOn(c) { return [...c.children].find(b => b.classList.contains("on") || b.getAttribute("aria-pressed") === "true"); }
+function segLike(c) { const k = c.className + "|" + (c.getAttribute("aria-label") || "") + "|" + c.children.length; return [...document.querySelectorAll(SEG_SEL)].filter(x => x.offsetParent && x.className + "|" + (x.getAttribute("aria-label") || "") + "|" + x.children.length === k); }
+document.addEventListener("click", e => {
+  segWas = null;
+  const c = animOK() && e.target instanceof Element ? e.target.closest(SEG_SEL) : null, on = c && segOn(c);
+  if (on) segWas = { c, i: segLike(c).indexOf(c), like: segLike(c).length, x: on.offsetLeft, w: on.offsetWidth, y: on.offsetTop };
+}, true);
+document.addEventListener("click", () => {
+  const s = segWas; segWas = null;
+  if (!s) return;
+  let c = s.c;
+  if (!c.isConnected) { const l = segLikeOf(s); c = l; }
+  const on = c && c.offsetParent && segOn(c);
+  if (!on || on.offsetTop !== s.y || Math.abs(on.offsetLeft - s.x) < 1) return;
+  const cs = getComputedStyle(on), g = document.createElement("i");
+  g.className = "ayk-segbg"; g.style.background = cs.backgroundColor; g.style.boxShadow = cs.boxShadow; g.style.borderRadius = cs.borderRadius;
+  on.classList.add("ayk-seg"); on.appendChild(g);
+  animPlay(g, [{ transform: `translateX(${s.x - on.offsetLeft}px) scaleX(${s.w / on.offsetWidth})` }, { transform: "none" }], { duration: 220, easing: ANIM_EASE });
+  setTimeout(() => { g.remove(); on.classList.remove("ayk-seg"); }, 220);
+});
+function segLikeOf(s) { const l = segLike(s.c); return l.length === s.like ? l[s.i] : null; }
+
+/* v103 ANİM: çubuk */
+// Genişlik hemen doğru yazılır, eski orandan yenisine transform ile kayar. key değişirse (başka gün, başka görünüm) oynamaz.
+const animBars = {};
+function animBar(id, key, pct) {
+  const p = animBars[id], el = document.getElementById(id);
+  animBars[id] = { key, pct };
+  if (!el || !p || p.key !== key || p.pct === pct || !(pct > 0)) return;
+  el.style.transformOrigin = "0 50%";
+  animPlay(el, [{ transform: `scaleX(${p.pct / pct})` }, { transform: "none" }], { duration: 220, easing: ANIM_EASE });
 }
 
 /* v103 ANİM: silinen satırın yeri kapanır */
 function animGapClose(path, sel, H) {
-  let el = animFromPath(path);
-  for (let n = 0; el && n < 10; n++, el = el.nextElementSibling) if (el.matches(sel)) animPlay(el, [{ transform: `translateY(${H}px)` }, { transform: "none" }], { duration: 240, easing: ANIM_EASE });
+  const up = el => animPlay(el, [{ transform: `translateY(${H}px)` }, { transform: "none" }], { duration: 220, easing: ANIM_EASE });
+  let el = animFromPath(path), n = 0;
+  const root = document.getElementById(path.root), list = (el && el.parentElement) || animFromPath({ root: path.root, p: path.p.slice(0, -1) });
+  for (; el && n < 10; n++, el = el.nextElementSibling) if (el.matches(sel)) up(el);
+  const card = list && list.closest("[data-today-meal], [data-meal-card]");   // alttaki öğün kartları da birlikte kayar
+  if (card && root) for (el = card.nextElementSibling, n = 0; el && n < 6; n++, el = el.nextElementSibling) up(el);
 }
 
 /* v80 ANİM: yıldız */
@@ -182,11 +254,20 @@ function animNextCard(idx) {
   setTimeout(() => {
     const el = document.getElementById("exCard_" + idx);
     if (!el) return;
-    animPlay(el, [{ transform: "scale(.985)", opacity: 0.75 }, { transform: "scale(1.012)", opacity: 1, offset: 0.55 }, { transform: "none", opacity: 1 }], { duration: 420, easing: ANIM_EASE });
+    animPlay(el, [{ transform: "scale(.985)" }, { transform: "scale(1.008)", offset: 0.55 }, { transform: "none" }], { duration: 360, easing: ANIM_EASE });
     el.classList.remove("ayk-glow"); void el.offsetWidth; el.classList.add("ayk-glow");
-    setTimeout(() => el.classList.remove("ayk-glow"), 560);
+    setTimeout(() => el.classList.remove("ayk-glow"), 620);
   }, 380);
 }
+// v103: hareket bitince önce tik / rekor görülür, sonra sıradakine kaydırılır. Bu arada ekrana dokunulursa kaydırma iptal.
+function gymGoNext(e, pr) {
+  gymGoStop();
+  const day = activeDay(), go = () => { if (state.activeTab !== "gym" || !state.gymActive || activeDay() !== day || mobT || profileIsOpen() || toastOverlayOpen()) return; scrollToExercise(e); animNextCard(e); };
+  if (!animOK()) { go(); return; }
+  gymGoNext.tm = setTimeout(go, pr ? 600 : 220);
+}
+function gymGoStop() { clearTimeout(gymGoNext.tm); }
+["pointerdown", "touchmove", "wheel"].forEach(ev => document.addEventListener(ev, gymGoStop, { passive: true }));
 
 /* v80 ANİM: kas haritası */
 // Antrenman → Hareketler KAS YÜKÜ haritası (görünüme girince / aralık değişince) ve aylık özet haritası: çalışan kaslar
@@ -195,19 +276,15 @@ let animBodyMapArm = false;
 function animBodyMapArmNext() { animBodyMapArm = true; }
 
 /* v80 ANİM: makro çubukları */
-// Protein / karb / yağ değeri ARTINCA (besin eklendi, öğün yendi) çubuk kayarak dolarken ucu kısa bir "nabız" atar;
-// hedefe ilk ulaşıldığında çubuk bir kez parlar. İlk çizimde ve azalırken oynamaz.
+// Protein / karb / yağ çubuğu eski oranından yenisine kayar; YENEN değer hedefe o an ulaştıysa bir kez parlar. İlk çizimde
+// oynamaz. v103: "Menü / Yenen" ya da gün tipi değişince değer artmış sayılmaz (hiçbir şey yenmeden parlıyordu).
 const animMacroPrev = {};
 function animMacroBar(prefix, val, target) {
-  const prev = animMacroPrev[prefix];
-  animMacroPrev[prefix] = val;
-  if (prev == null || val <= prev || !animOK()) return;
-  const bar = document.getElementById(prefix + "Bar");
-  if (!bar) return;
-  const reached = target > 0 && prev < target && val >= target;
-  animPlay(bar, reached
-    ? [{ opacity: 1 }, { opacity: 0.45, offset: 0.3 }, { opacity: 1, offset: 0.6 }, { opacity: 0.6, offset: 0.8 }, { opacity: 1 }]
-    : [{ transform: "scaleY(1)" }, { transform: "scaleY(1.9)", offset: 0.4 }, { transform: "scaleY(1)" }], { duration: reached ? 900 : 480, delay: 120, easing: "ease-out" });
+  const src = dayKey() + "|" + state.dayType + "|" + (state.settings.macroView === "plan" ? "plan" : "eaten"), p = animMacroPrev[prefix];
+  animMacroPrev[prefix] = { val, src };
+  animBar(prefix + "Bar", dayKey(), target > 0 ? Math.min(100, Math.round(val / target * 100)) : 0);
+  if (!p || p.src !== src || !src.endsWith("eaten") || !(target > 0 && p.val < target && val >= target)) return;
+  animPlay(document.getElementById(prefix + "Bar"), [{ opacity: 1 }, { opacity: 0.45, offset: 0.3 }, { opacity: 1, offset: 0.6 }, { opacity: 0.6, offset: 0.8 }, { opacity: 1 }], { duration: 900, delay: 120, easing: "ease-out" });
 }
 
 /* v80 ANİM: seri */

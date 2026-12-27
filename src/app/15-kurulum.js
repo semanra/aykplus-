@@ -139,8 +139,12 @@ function obSetErr(msg) { const e = $("obErr"); if (e) e.textContent = msg || "";
 
 // Gezinme
 function obGo(step) {
+  const was = obSeq.indexOf(obStep);
   obStep = obSeq.includes(step) ? step : obSeq[0];
+  const dir = was < 0 ? 0 : Math.sign(obSeq.indexOf(obStep) - was);
   obRender();
+  const el = dir && $("obBody") && $("obBody").firstElementChild;   // v103 ANİM: ileri sağdan, geri soldan
+  if (el) { el.classList.add("ob-still"); animPush(el, dir); }
 }
 function obNext() {
   const err = obCheck(obStep);

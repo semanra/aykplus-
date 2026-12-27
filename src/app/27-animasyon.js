@@ -117,8 +117,9 @@ function animPrBurst(anchor) {
   wrap.style.left = Math.round(r.left + r.width / 2) + "px";
   wrap.style.top = Math.round(r.top + r.height / 2) + "px";
   let html = "";
-  for (let i = 0; i < 10; i++) html += `<i style="--a:${i * 36}deg;--d:${i % 2 ? 30 : 42}px"></i>`;
-  wrap.innerHTML = html + "<b></b>";
+  const R = r.width / 2, W = Math.round(r.width) + 8;   // v103: ölçü hedefe göre (bitiş dairesinde parçacıklar içeride kalıyordu)
+  for (let i = 0; i < 10; i++) html += `<i style="--a:${i * 36}deg;--d:${Math.round(R + (i % 2 ? 8 : 20))}px"></i>`;
+  wrap.innerHTML = html + `<b style="width:${W}px;height:${W}px;left:${-W / 2}px;top:${-W / 2}px"></b>`;
   document.body.appendChild(wrap);
   setTimeout(() => wrap.remove(), 900);
 }
@@ -179,14 +180,15 @@ function animPlay(el, frames, opts) {
 /* v57 ANİM: öğün yendi */
 // Bugün'de öğün "yendi" işaretlenince kart tek satıra kapanır, açılınca açılır (FLIP): çizimden önce satırların yeri
 // ölçülür, çizimden sonra aradaki fark transform ile kapatılır; açılan kart clip-path ile eski yüksekliğinden açılır.
-// v103: Menülerim de aynı yoldan; uzayan HER kart açılarak gelir (öğün yenince sıradaki kendiliğinden açılır).
+// v103: Menülerim de aynı yoldan; uzayan HER kart açılarak gelir (öğün yenince sıradaki kendiliğinden açılır); kısalan kartın
+// eski hâli üstünde solarak kapanır (eskiden kart bir karede silinip yerinde boşluk kalıyordu).
 function animMealFlip(mIdx, render, boxId = "todayMeals") {
   const box = document.getElementById(boxId), attr = boxId === "todayMeals" ? "data-today-meal" : "data-meal-card";
   if (!animOK() || !box || state.activeTab !== "nutrition" || box.offsetParent === null) { render(); return; }
   const before = {};
-  box.querySelectorAll(`[${attr}]`).forEach(el => { const r = el.getBoundingClientRect(); before[el.getAttribute(attr)] = { top: r.top, h: r.height }; });
+  box.querySelectorAll(`[${attr}]`).forEach(el => { const r = el.getBoundingClientRect(); before[el.getAttribute(attr)] = { top: r.top, h: r.height, el }; });
   render();
-  const D = 300;
+  const D = 220;
   box.querySelectorAll(`[${attr}]`).forEach(el => {
     const b = before[el.getAttribute(attr)];
     if (!b) return;
@@ -194,9 +196,25 @@ function animMealFlip(mIdx, render, boxId = "todayMeals") {
     const dy = Math.round(b.top - r.top), dh = Math.round(r.height - b.h);
     if (Math.abs(dh) > 1) {
       if (dh > 0) animPlay(el, [{ clipPath: `inset(0 0 ${dh}px 0)`, transform: `translateY(${dy}px)` }, { clipPath: "inset(0 0 0px 0)", transform: "none" }], { duration: D, easing: ANIM_EASE });
-      else animPlay(el, [{ opacity: 0.35, transform: `translateY(${dy}px)` }, { opacity: 1, transform: "none" }], { duration: D, easing: ANIM_EASE });
+      else { if (dy) animPlay(el, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: D, easing: ANIM_EASE }); animCardGhost(el, b.el, -dh); }
     } else if (Math.abs(dy) > 0.5) animPlay(el, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: D, easing: ANIM_EASE });
   });
+}
+
+function animCardGhost(el, old, cut) {
+  if (!old || old.isConnected) return;
+  animGhostClean(old);
+  Object.assign(old.style, { position: "absolute", top: "0", left: "0", right: "0", margin: "0", pointerEvents: "none", zIndex: "1" });
+  el.classList.add("ayk-host"); el.appendChild(old);
+  // alttaki kartlarla aynı hızda kısalır (yazılar üst üste binmez), en sonda yeni kısa hâline solar
+  animPlay(old, [{ clipPath: "inset(0 0 0px 0)" }, { clipPath: `inset(0 0 ${cut}px 0)` }], { duration: 220, easing: ANIM_EASE, fill: "forwards" });
+  animPlay(old, [{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+  setTimeout(() => { old.remove(); el.classList.remove("ayk-host"); }, 220);
+}
+// Yalnız görüntü olarak kalan kopya: kimliği, işaretleri ve odağı yok (seçiciler gerçek öğeyi bulur)
+function animGhostClean(g) {
+  [g, ...g.querySelectorAll("*")].forEach(n => [...n.attributes].forEach(a => { if (/^(id$|data-|on|aria-|role$)/.test(a.name)) n.removeAttribute(a.name); }));
+  g.inert = true; g.setAttribute("aria-hidden", "true");
 }
 
 /* v57 ANİM: su damlası */
@@ -287,7 +305,7 @@ function animApplyItemMarks(view) {
     for (let i = 0; i < iIdx; i++) if ((view === "today" && items[i].est) || (!items[i].est && db[items[i].foodId])) k++;
     const row = list.children[k];
     if (!row) return true;
-    animPlay(row, [{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: ANIM_EASE });
+    animPlay(row, [{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE });
     row.classList.add("ayk-new");
     setTimeout(() => row.classList.remove("ayk-new"), 1100);
     return false;
@@ -302,12 +320,12 @@ const SHEET_EASE = "cubic-bezier(.32, .72, 0, 1)";
 function animSheetIn(overlay) {
   if (!animOK() || !overlay) return;
   const box = overlay.firstElementChild;
-  if (!animOutAll(overlay)) animPlay(overlay, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });   // v103: bir pencereden ötekine geçerken arka plan açılıp kapanmaz
+  if (!animOutAll(overlay)) animScrim(overlay, 0, 1, 220);   // v103: bir pencereden ötekine geçerken arka plan açılıp kapanmaz
   if (!box) return;
   if (box.classList.contains("sheet") && box.getBoundingClientRect().bottom >= innerHeight - 2) {
-    animPlay(box, [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 360, easing: SHEET_EASE });
+    animPlay(box, [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 340, easing: SHEET_EASE });
   } else {
-    animPlay(box, [{ opacity: 0, transform: "translateY(8px) scale(.95)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.34, 1.3, .64, 1)" });
+    animPlay(box, [{ opacity: 0, transform: "translateY(8px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE });
   }
 }
 const SHEET_NOSWIPE = new Set(["recipeModal", "freeMealModal", "editLogModal", "pastFoodModal"]);   // v85: düzelt / geçmiş güne ekle   // dışına dokununca da kapanmayan, kaydedilmemiş giriş tutan pencereler
@@ -322,7 +340,7 @@ function sheetCloseVia(overlay) {
   sheetDrag.swallow = sw;
 }
 function sheetIsOpen(overlay) { return !!overlay && !overlay.classList.contains("hidden"); }
-const sheetDrag = { on: false, pend: false, closing: false, bg: 0.8, sheet: null, ov: null, tg: null, x0: 0, y0: 0, dy: 0, pts: [], swallow: 0 };
+const sheetDrag = { on: false, pend: false, closing: false, sheet: null, ov: null, tg: null, x0: 0, y0: 0, dy: 0, pts: [], swallow: 0 };
 function sheetScrolled(from, sheet) {
   for (let n = from; n; n = n.parentElement) { if (n.scrollTop > 0) return true; if (n === sheet) break; }
   return false;
@@ -356,8 +374,7 @@ function sheetTouchMove(e) {
     const y = new DOMMatrix(getComputedStyle(sheetDrag.sheet).transform).m42;
     sheetDrag.sheet.getAnimations().forEach(a => a.cancel());
     if (y > 0) sheetDrag.y0 -= y;
-    const c = getComputedStyle(sheetDrag.ov).backgroundColor.match(/[\d.]+(?=\))/);
-    sheetDrag.bg = c ? +c[0] || 0.8 : 0.8;
+    sheetDrag.ov.getAnimations({ subtree: true }).forEach(a => { if (a.effect.pseudoElement === "::before" && a.effect.target === sheetDrag.ov) a.cancel(); });
   }
   if (e.cancelable) e.preventDefault();
   const d = Math.max(0, p.clientY - sheetDrag.y0);
@@ -366,16 +383,17 @@ function sheetTouchMove(e) {
   if (sheetDrag.pts.length > 6) sheetDrag.pts.shift();
   sheetDrag.sheet.style.transform = d ? `translateY(${d}px)` : "";
   /* v80 ANİM: çekerken arka plan açılır */
-  if (animOK() && sheetDrag.ov) sheetDrag.ov.style.backgroundColor = `rgba(0,0,0,${(sheetDrag.bg * Math.max(0.15, 1 - d / Math.max(300, sheetDrag.sheet.offsetHeight))).toFixed(3)})`;
+  if (animOK() && sheetDrag.ov) sheetDrag.ov.style.setProperty("--scrim-o", Math.max(0.15, 1 - d / Math.max(300, sheetDrag.sheet.offsetHeight)).toFixed(3));
 }
-function sheetReset(sheet) { sheet.style.transition = ""; sheet.style.transform = ""; if (sheet.parentElement) { sheet.parentElement.style.transition = ""; sheet.parentElement.style.backgroundColor = ""; } }
+function sheetReset(sheet) { sheet.style.transition = ""; sheet.style.transform = ""; if (sheet.parentElement) sheet.parentElement.style.removeProperty("--scrim-o"); }
+function sheetScrimO(ov) { return +(ov.style.getPropertyValue("--scrim-o") || 1); }
 function sheetSnapBack(sheet, anim) {
   if (!anim) { sheetReset(sheet); return; }
   sheet.style.transition = "transform .28s " + SHEET_EASE;
   sheet.style.transform = "";
   const ov = sheet.parentElement;   /* v80 ANİM: arka plan geri koyulaşır */
-  if (ov) { ov.style.transition = "background-color .28s ease"; ov.style.backgroundColor = ""; }
-  setTimeout(() => { if (!sheetDrag.on) { sheet.style.transition = ""; if (ov) ov.style.transition = ""; } }, 300);
+  if (ov) { const o = sheetScrimO(ov); ov.style.removeProperty("--scrim-o"); animPlay(ov, [{ opacity: o }, { opacity: 1 }], { duration: 280, easing: "ease-out", pseudoElement: "::before" }); }
+  setTimeout(() => { if (!sheetDrag.on) sheet.style.transition = ""; }, 300);
 }
 function sheetTouchEnd() {
   sheetDrag.pend = false;
@@ -389,12 +407,14 @@ function sheetTouchEnd() {
   const close = dy > 80 || (v > 0.5 && dy > 20);
   const anim = animOK();
   if (!close) { sheetSnapBack(sheet, anim); return; }
-  const done = () => { sheetCloseVia(ov); if (sheetIsOpen(ov)) sheetSnapBack(sheet, anim); else sheetReset(sheet); };
+  let sc = null;
+  const done = () => { sheetCloseVia(ov); if (sc) sc.cancel(); if (sheetIsOpen(ov)) sheetSnapBack(sheet, anim); else sheetReset(sheet); };
   if (!anim) { done(); return; }
-  sheet.style.transition = "transform .2s cubic-bezier(.4, 0, 1, 1)";
-  sheet.style.transform = `translateY(${Math.round(sheet.getBoundingClientRect().height + 40)}px)`;
-  ov.style.transition = "background-color .2s linear"; ov.style.backgroundColor = "rgba(0,0,0,0)";   // v103
-  setTimeout(done, 200);
+  const H = sheet.offsetHeight + 40, ms = Math.round(Math.max(140, Math.min(220, (H - dy) / Math.max(v, 1.5))));   // v103: fiskenin hızıyla sürer
+  sheet.style.transition = `transform ${ms}ms ${SHEET_EASE}`;
+  sheet.style.transform = `translateY(${H}px)`;
+  sc = animScrim(ov, sheetScrimO(ov), 0, ms);
+  setTimeout(done, ms);
 }
 document.addEventListener("touchstart", sheetTouchStart, { passive: true });
 document.addEventListener("touchmove", sheetTouchMove, { passive: false });
@@ -403,25 +423,32 @@ document.addEventListener("touchcancel", () => { sheetDrag.pend = false; if (she
 document.addEventListener("click", e => { if (Date.now() < sheetDrag.swallow) { sheetDrag.swallow = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 
 /* v57 ANİM: sekme geçişi */
-// Sekme ve alt görünüm değişince içerik ~160 ms'de belirir (+ 6 px yukarı kayma). Yalnızca değişimde, her çizimde değil.
+// Sekme ve alt görünüm değişince içerik 180 ms'de belirir (+ 6 px yukarı kayma). Yalnızca değişimde, her çizimde değil.
+// v103: tamamen boştan başlamaz (ekran bir an kararıyordu), alt sekme satırı yerinde durur, süren geçiş üst üste binmez.
 function animViewIn(els) {
   if (!animOK()) return;
   (Array.isArray(els) ? els : [els]).forEach(el => {
-    if (el) animPlay(el, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 160, easing: "ease-out" });
+    if (!el) return;
+    el.getAnimations().forEach(a => { if (a.id === "ayk-view") a.cancel(); });
+    animPlay(el, [{ opacity: 0.35, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { id: "ayk-view", duration: 180, easing: ANIM_EASE });
   });
 }
-function animTabIn(tab) { animViewIn(document.getElementById({ nutrition: "tabNutrition", gym: "tabGym", mobility: "tabMobility", progress: "tabProgress" }[tab])); }
+function animTabIn(tab) {
+  if (tab === "gym") { animGymViewIn(); return; }
+  const r = document.getElementById({ nutrition: "tabNutrition", mobility: "tabMobility", progress: "progressContent" }[tab]);
+  if (r) animViewIn([...r.children].filter(c => c.tagName !== "NAV" && c.offsetParent));
+}
 function animGymViewIn() { const r = document.getElementById("gymRoot"); if (r) animViewIn([...r.children].filter(c => c.tagName !== "NAV")); }
 
 /* v57 ANİM: silme ve geri al */
-// Geri al'lı (offerUndo) anında silmelerde satır önce ~180 ms sola kayarak kaybolur, sonra mevcut silme akışı aynen
-// çalışır. "Geri al" ile geri gelen satır aynı yoldan girer (yapısal yol: kimlikli en yakın atadan çocuk sıraları;
+// Geri al'lı (offerUndo) silmelerde satır HEMEN silinir; eski yerinde duran kopyası 160 ms sola kayarak solar, alttakiler
+// yerine kayar (v103: eskiden silme 180 ms bekliyordu, bu sırada ikinci satıra dokunuş yutuluyordu). "Geri al" ile geri gelen satır aynı yoldan girer (yapısal yol: kimlikli en yakın atadan çocuk sıraları;
 // geri alınan durum silmeden önceki durumla aynı olduğu için aynı yer). Onay soran silmeler kapsam dışı.
 const ANIM_DEL_ROWS = {
   dayRemoveItem: ".n-div > *", removeItem: ".n-div > *", removeSupp: "[data-supp-row]",
   deleteWeightLog: ".p-row", deleteMeasurement: ".p-row", mobRemoveItem: "[data-mob-row]"
 };
-let animDelBusy = false, animDelRet = null;
+let animDelRow = null, animDelRet = null;
 function animPath(el) {
   const p = [];
   let n = el;
@@ -434,6 +461,7 @@ function animFromPath(path) {
   return el || null;
 }
 document.addEventListener("click", e => {
+  animDelRow = null;
   let btn = e.target instanceof Element ? e.target.closest("button[onclick]") : null;
   if (!btn) return;
   const code = btn.getAttribute("onclick") || "", m = /^\s*(\w+)\(/.exec(code);
@@ -443,32 +471,28 @@ document.addEventListener("click", e => {
   if (!btn.isConnected) btn = [...document.querySelectorAll("button[onclick]")].find(b => b.offsetParent && b.getAttribute("onclick") === code) || btn;
   const row = btn.closest(sel);
   if (!row) return;
-  e.preventDefault(); e.stopImmediatePropagation();
-  if (animDelBusy) return;   // aynı anda ikinci silme (eski dizinlerle) yanlış satırı silmesin
-  animDelBusy = true;
-  const path = animPath(row), tab = state.activeTab, H = row.offsetHeight;
-  const a = animPlay(row, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-40%)" }], { duration: 180, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" });
-  setTimeout(() => {
-    animDelBusy = false;
-    // v57 inceleme: bu arada ekran yeniden çizildiyse (Geri al, gün dönümü, başka silme) düğmedeki dizin eskimiş
-    // olabilir → yanlış satır silinmesin, hiçbir şey yapma
-    if (!btn.isConnected) { if (a) try { a.cancel(); } catch (er) {} return; }
-    const snapBefore = undoSnap;
-    try { btn.onclick.call(btn, e); }
-    finally {
-      if (row.isConnected && a) a.cancel();   // silme gerçekleşmediyse satır geri görünür
-      animDelRet = path && undoSnap && undoSnap !== snapBefore ? { path, sel, tab, snap: undoSnap } : null;
-      if (animDelRet) animGapClose(path, sel, H);   // v103
-    }
-  }, 180);
+  const path = animPath(row);
+  if (path) animDelRow = { path, sel, tab: state.activeTab, H: row.offsetHeight, r: row.getBoundingClientRect(), g: row.cloneNode(true), snap: undoSnap };
 }, true);
+document.addEventListener("click", () => {   // düğmenin kendi işi bitti: silindiyse kopya oynar
+  const d = animDelRow; animDelRow = null;
+  if (!d) return;
+  animDelRet = undoSnap && undoSnap !== d.snap ? { path: d.path, sel: d.sel, tab: d.tab, snap: undoSnap } : null;
+  if (!animDelRet) return;
+  animGhostClean(d.g);
+  Object.assign(d.g.style, { position: "fixed", left: d.r.left + "px", top: d.r.top + "px", width: d.r.width + "px", height: d.r.height + "px", margin: "0", pointerEvents: "none", zIndex: "30" });
+  document.body.appendChild(d.g);
+  animPlay(d.g, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-24%)" }], { duration: 160, easing: "ease-out", fill: "forwards" });
+  setTimeout(() => d.g.remove(), 160);
+  animGapClose(d.path, d.sel, d.H);
+});
 function animUndoReturn(snap) {
   const r = animDelRet;
   animDelRet = null;
   if (!r || r.snap !== snap || !animOK() || state.activeTab !== r.tab) return;
   const el = animFromPath(r.path);
   if (!el || !el.matches(r.sel)) return;
-  animPlay(el, [{ opacity: 0, transform: "translateX(-40%)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: ANIM_EASE });
+  animPlay(el, [{ opacity: 0, transform: "translateX(-24%)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE });
 }
 
 // ============================================================================
@@ -608,8 +632,8 @@ function animMobApply() {
   const els = [title && title.parentElement, document.getElementById("mobTImg"), document.getElementById("mobTCircle") || (reps && reps.parentElement), document.getElementById("mobTGuide")].filter(Boolean);
   els.forEach((el, i) => {
     el.classList.add("ayk-slide");
-    animPlay(el, [{ opacity: 0, transform: `translateX(${dir * 48}px)` }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 30, easing: ANIM_EASE, fill: "backwards" });
-    setTimeout(() => el.classList.remove("ayk-slide"), 360 + i * 30);
+    animPlay(el, [{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: "none" }], { duration: 220, delay: i * 20, easing: ANIM_EASE, fill: "backwards" });
+    setTimeout(() => el.classList.remove("ayk-slide"), 260 + i * 20);
   });
 }
 function animMobFin() {
@@ -630,34 +654,42 @@ function animMobFin() {
 /* v57 ANİM: grafikler */
 // İlerleme: pLine çizgisi soldan sağa çizilir (stroke-dashoffset), pBars çubukları alttan yükselir. Yalnızca alt sekme,
 // aralık (kilo / beslenme), hareket ya da ölçü seçimi değişince ve sekmeye her girişte; diğer çizimlerde oynamaz.
-let animChartKey = null;
+// v103: dönem değişince baştan çizilmez, yalnız kayarak belirir; hareket / ölçü seçince yalnız onun grafiği oynar.
+let animChartKey = null, animChartPick = null;
 function animChartReset() { animChartKey = null; }
 function animCharts(view) {
-  const key = [view, progUI.wRange, histRange, progressSel, measureSel].join("|");
-  if (key === animChartKey) return;
-  animChartKey = key;
+  const key = [view, progUI.wRange, histRange, progressSel, measureSel].join("|"), old = animChartKey, was = animChartPick, now = { view, range: view === "beslenme" ? histRange : progUI.wRange, ex: progressSel, ms: measureSel };
+  if (key === old) return;
+  animChartKey = key; animChartPick = now;
   if (!animOK()) return;
-  document.querySelectorAll("#progressContent svg.p-chart").forEach(svg => {
+  const same = old && was && was.view === view, box = same && was.range === now.range && (was.ms !== now.ms ? "#pMeasure" : was.ex !== now.ex ? "#pExChart" : "") || "#progressContent";
+  const slide = same && was.range !== now.range ? ((now.range || 9999) >= (was.range || 9999) ? 8 : -8) : 0;
+  document.querySelectorAll(box + " svg.p-chart").forEach(svg => {
     svg.classList.add("ayk-chart-in");
+    if (slide) {
+      animPlay(svg, [{ opacity: 0.25, transform: `translateX(${slide}px)` }, { opacity: 1, transform: "none" }], { duration: 180, easing: ANIM_EASE });
+      setTimeout(() => svg.classList.remove("ayk-chart-in"), 180);
+      return;
+    }
     svg.querySelectorAll("polyline").forEach(pl => {
       let len = 0;
       try { len = pl.getTotalLength(); } catch (e) { return; }
       if (!(len > 0)) return;
       pl.style.strokeDasharray = String(len);
-      const a = animPlay(pl, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 700, easing: ANIM_EASE, fill: "backwards" });
+      const a = animPlay(pl, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 500, easing: ANIM_EASE, fill: "backwards" });
       const done = () => { pl.style.strokeDasharray = ""; };
       if (a) { a.onfinish = done; a.oncancel = done; } else done();
     });
     const lineChart = !!svg.querySelector("polyline");
-    svg.querySelectorAll(":scope > circle").forEach(c => animPlay(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: lineChart ? 450 : 0, easing: "ease-out", fill: "backwards" }));
+    svg.querySelectorAll(":scope > circle").forEach(c => animPlay(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: lineChart ? 250 : 0, easing: "ease-out", fill: "backwards" }));
     [...svg.querySelectorAll(":scope > path")].forEach((p, i) => {
       p.style.transformBox = "fill-box"; p.style.transformOrigin = "50% 100%";
-      const a = animPlay(p, [{ transform: "scaleY(0)" }, { transform: "none" }], { duration: 460, delay: Math.min(i * 22, 400), easing: ANIM_EASE, fill: "backwards" });
+      const a = animPlay(p, [{ transform: "scaleY(0)" }, { transform: "none" }], { duration: 360, delay: Math.min(i * 10, 140), easing: ANIM_EASE, fill: "backwards" });
       const done = () => { p.style.transformBox = ""; p.style.transformOrigin = ""; };
       if (a) { a.onfinish = done; a.oncancel = done; } else done();
     });
-    svg.querySelectorAll(":scope > text.p-bv, :scope > text.p-vl").forEach(x => animPlay(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 420, easing: "ease-out", fill: "backwards" }));
-    setTimeout(() => svg.classList.remove("ayk-chart-in"), 1000);
+    svg.querySelectorAll(":scope > text.p-bv, :scope > text.p-vl, :scope > text.p-nm").forEach(x => animPlay(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 250, easing: "ease-out", fill: "backwards" }));
+    setTimeout(() => svg.classList.remove("ayk-chart-in"), 520);
   });
 }
 

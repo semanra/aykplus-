@@ -438,7 +438,11 @@ function sessionSummary(sess, bw = bwName(sess.name || "")) {
 // ---------------------------------------------------------------------------
 
 
-function selectWorkoutDay(idx) { state.activeWorkoutDayIdx = idx; renderAll(); }
+function selectWorkoutDay(idx) {
+  const other = idx !== state.activeWorkoutDayIdx;
+  state.activeWorkoutDayIdx = idx; renderAll();   // gün düğmeleri satırı yerini korur, seçilen görünür (dayChipsPlace)
+  if (other) animListIn(state.gymView === "program" ? "progExList" : "");   // v103 ANİM
+}
 
 function updateSetData(exIdx, sIdx, field, val) {
   const s = activeDay().exercises[exIdx].sets[sIdx];
@@ -533,12 +537,12 @@ function toggleSetDone(exIdx, sIdx) {
   if (s.done && ex.sets.every(x => x.done) && typeof animExDone === "function") animExDone(exIdx);   // v57 ANİM: hareket tamam
   if (s.done && ssG) {   // v75: grupta sıradaki harekete kaydır
     const p = ssPick(activeDay(), exIdx) || nextSetPtr(activeDay());
-    if (p && p.e !== exIdx && p.e >= ssG.first && p.e <= ssG.last) { scrollToExercise(p.e); if (typeof animNextCard === "function") animNextCard(p.e); }   /* v80 ANİM: hareket kartı geçişi */
-    else if (ex.sets.every(x => x.done) && p && p.e !== exIdx) { scrollToExercise(p.e); if (typeof animNextCard === "function") animNextCard(p.e); }
+    if (p && p.e !== exIdx && p.e >= ssG.first && p.e <= ssG.last) gymGoNext(p.e, s.pr);   /* v80 ANİM: hareket kartı geçişi */
+    else if (ex.sets.every(x => x.done) && p && p.e !== exIdx) gymGoNext(p.e, s.pr);
   } else if (s.done && ex.sets.every(x => x.done)) {
     const day = activeDay();
     const j = day.exercises.findIndex((o, i) => i > exIdx && o.sets.some(x => !x.done));
-    if (j >= 0) { scrollToExercise(j); if (typeof animNextCard === "function") animNextCard(j); }   /* v80 ANİM: hareket kartı geçişi */
+    if (j >= 0) gymGoNext(j, s.pr);   /* v80 ANİM: hareket kartı geçişi */
   } else if (s.done) nextSetReveal(exIdx);   // v96
 }
 
@@ -565,16 +569,25 @@ function removeLastSetFromExercise(exIdx) {
   deleteSet(exIdx, ex.sets.length - 1);   // v96: Geri al ile
 }
 
+// v103 ANİM: Programım'da satırların yeri değişince kalanlar yeni yerine kayar (sürükleyip bırakma, taşıma, kaldırma)
+function exRowsAt() { return animOK() ? new Map([...document.querySelectorAll("#progExList [data-ex-row]")].filter(r => r.offsetParent).map(r => [activeDay().exercises[+r.dataset.exRow], r.getBoundingClientRect().top])) : null; }
+function exRowsFlip(at) {
+  if (at && at.size) document.querySelectorAll("#progExList [data-ex-row]").forEach(r => {
+    const y = at.get(activeDay().exercises[+r.dataset.exRow]), d = y === undefined ? 0 : y - r.getBoundingClientRect().top;
+    if (Math.abs(d) > 1) animPlay(r, [{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 220, easing: ANIM_EASE });
+  });
+}
 function moveExercise(exIdx, dir) {
-  const arr = activeDay().exercises;
+  const arr = activeDay().exercises, at = exRowsAt();
   const j = exIdx + dir;
   if (j < 0 || j >= arr.length) return;
   [arr[exIdx], arr[j]] = [arr[j], arr[exIdx]];
   renderAll();
+  exRowsFlip(at);
 }
 
 function removeExercise(exIdx) {
-  const ex = activeDay().exercises[exIdx];
+  const ex = activeDay().exercises[exIdx], at = exRowsAt();
   snapshot();
   const day = activeDay(), sw = ex.sw && (day.swaps || []).find(x => x.id === ex.sw);
   day.exercises.splice(exIdx, 1);
@@ -584,6 +597,7 @@ function removeExercise(exIdx) {
   if (back) { sw.at = exIdx; swapSettle(day, [], sw.id); }
   if (!workoutInProgress()) state.workoutStartedAt = 0;
   renderAll();
+  exRowsFlip(at);
   offerUndo(t("\"{name}\" kaldırıldı", { name: exNameL(ex.name) }), null, back ? t("{ad} programa geri geldi", { ad: exNameL(sw.org.name) }) : "");
 }
 

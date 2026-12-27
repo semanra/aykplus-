@@ -79,7 +79,7 @@ try:
     # 1l) hareket kartı geçişi: hareket bitince sıradaki kart öne çıkar
     pg.evaluate("() => { state.gymView = 'today'; state.gymActive = true; ssUnlink(0); renderAll(); }"); pg.wait_for_timeout(300)
     pg.evaluate("() => { const ex = activeDay().exercises[0]; for (let i = 0; i < ex.sets.length - 1; i++) ex.sets[i].done = true; renderAll(); toggleSetDone(0, ex.sets.length - 1); }")
-    pg.wait_for_timeout(450)
+    pg.wait_for_timeout(700)   # v103: önce tik görülür (220 ms), sonra kaydırma (380 ms)
     check(pg.evaluate(RUNNING, "#exCard_1"), "1l: sıradaki hareket kartı öne çıkar")
     pg.evaluate("() => { stopTimer(); state.gymActive = false; activeDay().exercises.forEach(e => e.sets.forEach(s => s.done = false)); renderAll(); }"); pg.wait_for_timeout(300)
     # 1m) kas haritası: Hareketler görünümüne girince sırayla yanar (animFinishMap çağrılır)
@@ -119,10 +119,10 @@ try:
       const tg = sh.querySelector('.text-xl') || sh;
       const T = (yy) => ({ touches: [{ clientX: x, clientY: yy }], target: tg, cancelable: true, preventDefault() {} });
       sheetTouchStart(T(y)); sheetTouchMove(T(y + 20)); sheetTouchMove(T(y + 70));
-      const mid = ov.style.backgroundColor; sheetTouchEnd(); return [mid, ov.style.backgroundColor]; }""")
-    check(bg[0].startswith("rgba(0, 0, 0, 0.") and bg[0] != "rgba(0, 0, 0, 0.8)", f"1w: çekerken arka plan açılır ({bg[0]})")
+      const mid = getComputedStyle(ov, '::before').opacity; sheetTouchEnd(); return [mid, ov.style.getPropertyValue('--scrim-o')]; }""")
+    check(0.1 < float(bg[0]) < 0.99, f"1w: çekerken arka plan açılır ({bg[0]})")
     pg.wait_for_timeout(400)
-    check(pg.evaluate("document.getElementById('exSheet').style.backgroundColor") == "", "1x: bırakınca arka plan eski hâline döner")
+    check(pg.evaluate("document.getElementById('exSheet').style.getPropertyValue('--scrim-o')") == "", "1x: bırakınca arka plan eski hâline döner")
     pg.evaluate("closeModal('exSheet')"); pg.wait_for_timeout(300)
     # 3) çipler
     pg.evaluate("() => { state.gymView = 'today'; renderAll(); openExercisePicker(); }"); pg.wait_for_timeout(400)

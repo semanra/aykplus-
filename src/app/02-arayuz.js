@@ -31,22 +31,25 @@ function toast(msg, type = "ok", action = null) {
     const b = document.createElement("button");
     b.textContent = action.label;
     b.className = nm ? "n-btn shrink-0 h-11 px-4 rounded-full text-[13px]" : "t-btn shrink-0 h-11 px-4 rounded-xl text-[13px]";
-    b.onclick = () => { toastDrop(el); action.fn(); };
+    b.onclick = () => { toastDrop(el); action.fn(); };   // toastDrop dokunmayı hemen kapatır: ikinci dokunuş ikinci kez geri almaz
     el.append(body, b);
   }
   // v21: bildirimler üst üste yığılıp başlığı kapatmasın: aynı mesaj tekrarlanmaz, en fazla 2 tane görünür
-  [...wrap.children].forEach(c => { if (c.textContent === el.textContent || c.dataset.out) c.remove(); });
-  while (wrap.children.length >= 2) ([...wrap.children].find(c => !c.querySelector("button")) || wrap.firstElementChild).remove();   // "Geri al" düğmeli olan en son silinir
-  wrap.appendChild(el);
+  toastFlip(() => {
+    [...wrap.children].forEach(c => { if (c.textContent === el.textContent || c.dataset.out) c.remove(); });
+    while (wrap.children.length >= 2) ([...wrap.children].find(c => !c.querySelector("button")) || wrap.firstElementChild).remove();   // "Geri al" düğmeli olan en son silinir
+    wrap.appendChild(el);
+  });
   if (action && action.undo) el.dataset.undo = action.undo;   // v96
   toastPlace();
+  toastIn(el);
   const life = action ? 6000 : type === "pr" ? 3500 : 2400;
   setTimeout(() => toastDrop(el), life);
 }
 
 // v91: bir pencere (alttan açılan sayfa / onay penceresi) açıkken bildirim üste alınır; altta pencerenin Kaydet / Vazgeç düğmelerinin üstüne biniyordu
 function toastOverlayOpen() { return [...document.querySelectorAll('.fixed.inset-0[class*="bg-black/"]')].some(m => !m.classList.contains("hidden")); }
-function toastPlace() { const w = $("toastWrap"); if (w) w.classList.toggle("toast-top", toastOverlayOpen()); }
+function toastPlace() { const w = $("toastWrap"), top = toastOverlayOpen(); if (w && w.classList.contains("toast-top") !== top) toastFlip(() => w.classList.toggle("toast-top", top)); }
 
 window.addEventListener("error", e => { toast(t("Hata: {m}", { m: e.message || t("bilinmeyen") }), "error"); });
 
@@ -255,6 +258,8 @@ function finishTimer() {
   $("restPillTime").textContent = t("BİTTİ!");
   $("restPillTime").className = "t-display text-[30px] leading-none tabular-nums text-[var(--d-over)]";
   $("restPillInner").classList.add("timer-flash");
+  $("restMinus").disabled = true;
+  animPlay($("restPillTime"), [{ transform: "scale(.8)" }, { transform: "scale(1.12)", offset: 0.55 }, { transform: "none" }], { duration: 320, easing: "ease-out" });   // v103 ANİM
   if (typeof animRestPulse === "function") animRestPulse(0);   // v55 ANİM: dinlenme nabzı (0'da durur)
   toast(t("{ad} bitti!", { ad: timerLabelText(timer.label) }));
   const ask = effAsk;
@@ -264,7 +269,10 @@ function finishTimer() {
 }
 
 function adjustTimer(delta) {
-  if (!timer.running) return;
+  if (!timer.running) {   // v103: "BİTTİ!" dururken +15 yeni süre başlatır (eskiden hiçbir şey yapmıyordu)
+    if (delta > 0 && timer.finishedAt && !$("restRow").classList.contains("hidden")) startTimer(delta, timer.label);
+    return;
+  }
   timer.endAt += delta * 1000;
   timer.watch = false;   // v99: saatin sözü eski bitiş içindi; yeni süreyi duyunca yeniden üstlenir
   timerPersist();
@@ -284,6 +292,7 @@ function renderTimerUI(rem) {
   if ($("restRow").classList.contains("hidden")) { $("restRow").classList.remove("hidden"); effAskPaint(); }
   $("restPillLabel").textContent = timerLabelText(timer.label);
   $("restPillTime").textContent = fmtClock(rem);
+  $("restMinus").disabled = false;
   $("restPillTime").className = "t-display text-[30px] leading-none tabular-nums " + (rem <= 10 ? "text-[var(--d-over)]" : "text-[var(--t-acc-text)]");
   if (typeof animRestPulse === "function") animRestPulse(rem);   // v55 ANİM: dinlenme nabzı
 }

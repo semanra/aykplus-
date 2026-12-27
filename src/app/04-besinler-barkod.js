@@ -313,10 +313,10 @@ function selectFood(id) {
   if (document.activeElement === $("foodSearch")) $("foodSearch").blur();   // v96: seçince klavye iner
   const last = state.foodAmts && Object.prototype.hasOwnProperty.call(state.foodAmts, id) ? num(state.foodAmts[id], 0) : 0;   // v84: en son seçilen miktar
   foodUI.amt = last > 0 ? round1(last) : round1(num(f.def, 1));
-  renderFoodHead();
-  renderFoodList();
+  const q = `#foodList [data-food="${CSS.escape(id)}"]`;
+  keepPlace(q, () => { renderFoodHead(); renderFoodList(); });   // v103: üstteki açık kart kapanınca dokunulan satır parmağın altından kaçmaz
   const el = $("foodSelCard");
-  if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: animOK() ? "smooth" : "auto" });
 }
 // v22: Doğal birim (adet, dilim, parça...): gramla seçilen besinlerde "adet ile" sayaç. Varsayılan porsiyon doğal birimse o seçilir.
 const NATURAL_RX = /^1 (adet|dilim|parça|fileto|göğüs|baget|kanat|pirzola|köfte|yaprak|diş|sap|baş|koçan|çubuk|şerit|üst but)/;

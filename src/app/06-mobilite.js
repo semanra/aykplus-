@@ -230,7 +230,8 @@ function mobHomeHtml() {
     <div class="grid grid-cols-3 gap-2">${regs}</div>
   </div>`;
 }
-function mobOpenRoutine(rid) { if (!mobRoutine(rid)) return; mobUI.view = "routine"; mobUI.rid = rid; mobUI.edit = false; window.scrollTo(0, 0); renderMobility(); }
+function mobOpenRoutine(rid) { if (!mobRoutine(rid)) return; mobUI.view = "routine"; mobUI.rid = rid; mobUI.edit = false; window.scrollTo(0, 0); renderMobility(); animMobPush(1); }
+function animMobPush(dir) { const v = $("mobRoot").firstElementChild; if (v) animPush([...v.children].filter(c => !c.classList.contains("m-startbar")), dir); }   // v103 ANİM: iç ekranlar
 async function mobNewRoutine() {
   const v = await askText(t("Yeni rutin"), "", t("Örn. Sabah rutini"), "", t("Oluştur"));
   if (v == null || !String(v).trim()) return;
@@ -305,13 +306,17 @@ function mobDetailHtml() {
 }
 function mobOpen(id) {
   const r = mobRoutines().find(x => x.items.some(i => i.id === id)); if (!r) return;
-  mobUI.rid = r.id; mobUI.view = "detail"; mobUI.id = id; window.scrollTo(0, 0); renderMobility();
+  mobUI.y = mobUI.view === "routine" ? window.scrollY : 0;   // v103: geri dönünce listede kaldığı yer
+  mobUI.rid = r.id; mobUI.view = "detail"; mobUI.id = id; window.scrollTo(0, 0); renderMobility(); animMobPush(1);
 }
 // Detay/ekle → rutinin içi; rutinin içi → ana ekran
 function mobBack() {
+  const y = mobUI.view === "detail" ? mobUI.y || 0 : 0;
   if (mobUI.view === "routine" && !mobUI.edit) { mobUI.view = "home"; mobUI.rid = null; }
   else mobUI.view = "routine";
   mobUI.id = null; window.scrollTo(0, 0); renderMobility();
+  if (y) window.scrollTo(0, y);
+  animMobPush(-1);
 }
 function mobStep(id, field, d) {
   const it = mobFind(id); if (!it) return;
@@ -480,6 +485,8 @@ function mobSesLoad(pos) {
   if (!mobT.iv) mobT.iv = setInterval(mobTimerTick, 250);
   mobTimerRender();
   mobSayItem();
+  const nx = mobFindAny(S.ids[pos + 1]), src = nx && exImgSrc(nx.name);   // v103: sıradaki resim önceden hazır olsun, geçişte boş gelmesin
+  if (src) { const im = new Image(); im.src = src; if (im.decode) im.decode().catch(() => {}); }
 }
 function mobSesItemDone() {
   const S = mobT.ses, it = mobFindAny(mobT.id);
@@ -522,7 +529,7 @@ function mobTimerTick() {
   let changed = false;
   while (mobT && mobT.phase !== "reps" && mobT.phase !== "fin" && Date.now() >= mobT.endAt) {
     const late = Date.now() - mobT.endAt;
-    if (mobT.phase === "prep") { mobT.phase = "work"; mobT.endAt += mobT.sec * 1000; if (late < 2000) mobSay(t("Başla")); }
+    if (mobT.phase === "prep") { mobT.phase = "work"; mobT.t0 = mobT.endAt; mobT.endAt += mobT.sec * 1000; if (late < 2000) mobSay(t("Başla")); }
     else if (mobT.phase === "work") {
       if (!mobT.quiet && late < 2000) mobBeep();
       if (mobT.idx >= mobT.rounds.length - 1) {
@@ -532,7 +539,7 @@ function mobTimerTick() {
       mobT.phase = "switch"; mobT.endAt += MOB_SWITCH_SEC * 1000;
       if (late < 2000) { const nx = mobT.rounds[mobT.idx + 1]; mobSay(nx && nx.side === "Sol" ? t("Sola geç") : nx && nx.side === "Sağ" ? t("Sağa geç") : t("Sıradaki set")); }
     } else {
-      mobT.idx++; mobT.phase = "work"; mobT.endAt += mobT.sec * 1000;
+      mobT.idx++; mobT.phase = "work"; mobT.t0 = mobT.endAt; mobT.endAt += mobT.sec * 1000;
       if (late < 2000) mobSay(t("Başla"));
     }
     mobT.quiet = false;
@@ -632,6 +639,9 @@ function mobSesFinHtml() {
 }
 function mobTimerRender() {
   if (!mobT) return;
+  // v103: nefes her tutuşta "Nefes al" ile baştan başlar (t0); daire evre değişince zıplamadan eski ölçeğinden yenisine geçer
+  const core0 = document.querySelector("#mobTimer .m-breath .core"), tr0 = core0 && mobT.lastPh && mobT.lastPh !== mobT.phase && mobT.lastId === mobT.id && animOK() ? getComputedStyle(core0).transform : "";
+  mobT.lastPh = mobT.phase; mobT.lastId = mobT.id;
   const T = mobT, S = T.ses, snd = state.settings.mobSound !== false;
   if (T.phase === "fin") { $("mobTimer").innerHTML = mobSesFinHtml(); if (typeof animMobFin === "function") animMobFin(); return; }   // v57 ANİM: bitiş kutlaması
   const r = T.rounds[T.idx], next = T.rounds[T.idx + 1];
@@ -650,7 +660,7 @@ function mobTimerRender() {
   const n = S ? S.ids.length : 0;
   const top = S
     ? `<div class="flex-1 min-w-0 flex flex-col items-center gap-1.5"><span id="mobTProg" class="text-[13px] font-semibold text-[var(--t-muted)] truncate max-w-full">${esc(S.title)} · ${S.pos + 1} / ${n}</span>
-        <span class="block w-full max-w-[200px] h-1.5 rounded-full bg-[var(--t-elev)] overflow-hidden"><i class="block h-full bg-[var(--t-acc)]" style="width:${Math.round(S.pos / n * 100)}%"></i></span></div>`
+        <span class="block w-full max-w-[200px] h-1.5 rounded-full bg-[var(--t-elev)] overflow-hidden"><i id="mobTBar" class="block h-full bg-[var(--t-acc)]" style="width:${Math.round(S.pos / n * 100)}%"></i></span></div>`
     : `<span id="mobTRegion" class="text-[15px] text-[var(--t-muted)]">${esc(T.region)}</span>`;
   const g = S && it ? mobGuideL(it.name) : null;
   const guide = g
@@ -707,6 +717,8 @@ function mobTimerRender() {
       ${ctl}
       <div id="mobTRounds" class="m-rounds mt-3">${boxes}</div>
     </div>`;
+  if (S) animBar("mobTBar", S.t0, Math.round(S.pos / n * 100));   // v103 ANİM: çubuk
+  if (tr0) animPlay(document.querySelector("#mobTimer .m-breath .core"), [{ transform: tr0 === "none" ? "scale(1)" : tr0 }, { transform: "scale(.86)" }], { duration: 220, easing: ANIM_EASE });
   if (typeof animMobApply === "function") animMobApply();   // v57 ANİM: seans geçişi
 }
 

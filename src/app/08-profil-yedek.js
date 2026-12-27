@@ -125,8 +125,10 @@ function pfOpen(k) {
   if (k === "rem") { remFold = ""; remRender(); remScreenBack(); }   // v97
   if (pfFlat()) { const x = document.querySelector('#profilePage [data-pf-sec="' + k + '"]'); if (x) x.scrollIntoView({ block: "start" }); return; }
   $("pfScroll").scrollTop = 0;
+  pfPush(1);
 }
-function pfHome() { pfSec = ""; pfApplyView(); $("pfScroll").scrollTop = 0; }
+function pfPush(dir) { if (profileIsOpen() && !$("profilePage").getAnimations().length) animPush([$("pfScroll").firstElementChild, $("pfTitle")], dir); }   // v103 ANİM: bölümler; Profil'in kendisi kayarken oynamaz
+function pfHome() { pfSec = ""; pfApplyView(); $("pfScroll").scrollTop = 0; pfPush(-1); }
 function pfBack() {
   if (!pfSec || pfFlat()) { closeProfile(); return; }
   const a = document.activeElement;

@@ -649,6 +649,9 @@ function toggleMealEdit(mIdx) {
   if (openEditMeals.has(m.id)) openEditMeals.delete(m.id); else openEditMeals.add(m.id);
   animMealFlip(mIdx, renderAll);   // v103
 }
+// v103: miktar değişince üstte "Bugüne özel değişiklikler" kartı açılıp kapanıyor, sayfa 233 px zıplayıp ikinci dokunuş başka
+// düğmeye gidiyordu. Dokunulan öğün ekranda yerinde kalır (hareket ayarından bağımsız).
+function dayKeepPlace(mIdx, draw) { keepPlace(`#todayMeals [data-today-meal="${mIdx}"]`, draw); }
 function dayChangeAmount(mIdx, iIdx, dir) {
   const c = ensureDayCopy();
   const item = c[mIdx] && c[mIdx].items[iIdx];
@@ -657,7 +660,7 @@ function dayChangeAmount(mIdx, iIdx, dir) {
   const next = Math.max(0, round1(effAmount(item) + dir * (f ? num(f.step, 1) : 1)));
   if (next === 0) { dayRemoveItem(mIdx, iIdx); return; }
   item.amount = rawFromEff(f, next);
-  renderAll();
+  dayKeepPlace(mIdx, renderAll);
 }
 function daySetAmount(mIdx, iIdx, val) {
   const n = num(val, NaN);
@@ -666,7 +669,7 @@ function daySetAmount(mIdx, iIdx, val) {
   if (!item || item.est) return;
   if (!isFinite(n) || n <= 0) { dayRemoveItem(mIdx, iIdx); return; }
   item.amount = rawFromEff(getFoodDB()[item.foodId], round1(n));
-  renderAll();
+  dayKeepPlace(mIdx, renderAll);
 }
 function dayRemoveItem(mIdx, iIdx) {
   snapshot();
@@ -674,7 +677,7 @@ function dayRemoveItem(mIdx, iIdx) {
   if (!c[mIdx] || !c[mIdx].items[iIdx]) return;
   const it = c[mIdx].items.splice(iIdx, 1)[0];
   const f = it.est ? null : getFoodDB()[it.foodId];
-  renderAll();
+  dayKeepPlace(mIdx, renderAll);
   offerUndo(t("{ad} bugünden çıkarıldı", { ad: it.est ? it.est.name : f ? foodNameL(f) : t("Besin") }));
 }
 // Öğünün yarısı yendi: bugünkü miktarlar yarıya iner, öğün yendi işaretlenir

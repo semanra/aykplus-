@@ -214,13 +214,16 @@ function startWorkout() {
   if (!state.workoutStartedAt || (!workoutInProgress() && Date.now() - state.workoutStartedAt > MAX_WORKOUT_MIN * 60000)) state.workoutStartedAt = Date.now();
   window.scrollTo(0, 0);
   renderAll();
+  animGymPush(1);
 }
+// v103 ANİM: antrenmana giriş / çıkış. Üstte sabit duran satır kaymaz, yalnız içerik kayar
+function animGymPush(dir) { animPush([...$("gymRoot").children].filter(c => c.tagName !== "NAV" && getComputedStyle(c).position !== "sticky"), dir); }
 function dayChipName(name) { const a = name.split(":")[0], m = name.match(/ \(\d+\)$/); return m && !a.endsWith(m[0]) ? a + m[0] : a; }   // v97: "1. GÜN: Üst (2)" → "1. GÜN (2)", iki aynı düğme olmasın
-function exitActiveWorkout() { state.gymActive = false; window.scrollTo(0, 0); renderAll(); }
+function exitActiveWorkout() { state.gymActive = false; window.scrollTo(0, 0); renderAll(); animGymPush(-1); }
 
 function gymSubNav() {
-  return `<nav class="gym-subnav flex gap-5 border-b border-[var(--t-line)] -mx-0.5 px-0.5 overflow-x-auto no-scrollbar" aria-label="${t("Antrenman bölümleri")}">
-    ${GYM_VIEWS.map(([k, l]) => `<button onclick="setGymView('${k}')" ${state.gymView === k ? 'aria-current="page"' : ""} class="shrink-0 h-11 min-w-[44px] text-[15px] ${state.gymView === k ? "font-bold text-[var(--t-text)] border-b-2 border-[var(--t-acc-text)] -mb-px" : "font-medium t-muted"}">${t(l)}</button>`).join("")}
+  return `<nav class="gym-subnav flex gap-6 border-b border-[var(--t-line)] -mx-0.5 px-0.5 overflow-x-auto no-scrollbar" aria-label="${t("Antrenman bölümleri")}">
+    ${GYM_VIEWS.map(([k, l]) => `<button onclick="setGymView('${k}')" ${state.gymView === k ? 'aria-current="page"' : ""} class="shrink-0 h-11 min-w-[44px] text-[15px] ${state.gymView === k ? "font-extrabold text-[var(--t-text)] border-b-2 border-[var(--t-acc-text)] -mb-px" : "font-medium t-muted"}">${t(l)}</button>`).join("")}
   </nav>`;
 }
 
@@ -395,7 +398,7 @@ function gymActiveHtml() {
           </button>
         </div>
         ${last ? `<div class="text-[13px] t-muted">${t("Geçen sefer ({date}):", { date: fmtDate(last.ts) })} <span class="text-[var(--t-text2)] font-semibold">${esc(sessionSummary(last, canBodyweight(ex)))}</span></div>` : ""}
-        <div id="exRight_${exIdx}" class="text-[12px] t-dim">${esc(exRightText(ex))}</div>
+        <div id="exRight_${exIdx}" class="text-[12px] t-dim" style="min-height:1.5em">${esc(exRightText(ex))}</div>
         ${(ptr && ptr.e === exIdx) || ex.sets.some(s => s.done) ? levelsAskHtml(ex, exIdx) : ""}
         ${suggestionHtml(ex, exIdx)}
         <input type="text" value="${esc(exNote(ex.name))}" maxlength="300" aria-label="${t("Hareket notu")}" placeholder="${t("Not ekle (koltuk ayarı, tutuş...)")}" onchange="updateExerciseNote(${exIdx}, this.value)" class="t-note w-full text-[13px]" />
@@ -417,7 +420,7 @@ function gymActiveHtml() {
       </div>
       <button onclick="finishAndLogWorkout()" class="t-btn-outline h-11 px-4 rounded-full text-sm">${t("Bitir")}</button>
     </div>
-    <div class="h-1 rounded-full bg-[var(--t-elev)] overflow-hidden"><div id="gymProgBar" class="h-full bg-[var(--t-acc)] transition-all duration-300" style="width:0%"></div></div>
+    <div class="h-1 rounded-full bg-[var(--t-elev)] overflow-hidden"><div id="gymProgBar" class="h-full bg-[var(--t-acc)]" style="width:0%"></div></div>
     ${watchCardHtml()}
     ${cards || `<div class="t-card rounded-[22px] p-6 text-center text-sm t-muted">${t("Bu günde hareket yok. {prog} sekmesinden ekleyebilirsin.", { prog: `<button onclick="exitActiveWorkout(); setGymView('program')" class="t-accent font-semibold underline" style="color:#1FD1C1">${t("Programım")}</button>` })}</div>`}
     <button onclick="finishAndLogWorkout()" class="t-btn w-full min-h-[56px] py-2 px-3 leading-tight rounded-2xl text-[16px]">${t("✓ Antrenmanı Bitir ve Kaydet")}</button>
@@ -648,7 +651,9 @@ function renderGym() {
   const active = state.gymView === "today" && state.gymActive;
   let html = active ? gymActiveHtml()
     : gymSubNav() + (state.gymView === "program" ? gymProgramHtml() : state.gymView === "library" ? gymLibraryHtml() : state.gymView === "history" ? gymHistoryHtml() : gymTodayHtml());
+  const chips = dayChipsAt();
   $("gymRoot").innerHTML = html;
+  dayChipsPlace(chips);
   if (!active && state.gymView === "library") {   // v68: 3D kas haritası (çizim asenkron; önbellekte ise aynı karede)
     const r = state.libRange;
     drawBodyMap(r === "today" ? todayMuscleSets() : r === "program" ? programMuscleSets() : weeklyMuscleSets(weekStart()));
@@ -657,13 +662,31 @@ function renderGym() {
   if (active) swipeHintOnce();   // v96
   if (active && typeof animSuggIn === "function") animSuggIn();   // v57 ANİM: kilo önerisi (ilk göründüğünde)
 }
+// v103: gün düğmeleri satırı her çizimde başa sarıyordu, seçilen gün ekranın dışında kalıyordu. Kaydırması korunur, seçili gün ortalanır.
+function dayChipOn() { return document.querySelector(`#gymRoot button[onclick="selectWorkoutDay(${state.activeWorkoutDayIdx})"]`); }
+function dayChipsAt() {
+  const b = document.querySelector('#gymRoot button[onclick^="selectWorkoutDay("]');
+  return b && b.offsetParent ? { x: b.parentElement.scrollLeft, view: $("gymRoot").dataset.chipView } : null;
+}
+function dayChipsPlace(was) {
+  const key = state.gymView + "|" + state.activeWorkoutDayIdx + "|" + state.workoutDays.length, on = dayChipOn(), box = on && on.offsetParent ? on.parentElement : null;
+  $("gymRoot").dataset.chipView = key;
+  if (!box) return;
+  const same = was && String(was.view).split("|")[0] === state.gymView;
+  if (same) box.scrollLeft = was.x;
+  if (same && was.view === key) return;
+  const to = Math.max(0, on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2);
+  if (same && animOK()) box.scrollTo({ left: to, behavior: "smooth" }); else box.scrollLeft = to;
+}
 function updateActiveProgress() {
   const progEl = $("gymProgText");
   if (!progEl) return;
   let d = 0, n = 0;
   activeDay().exercises.forEach(ex => workSets(ex).forEach(s => { n++; if (s.done) d++; }));
   progEl.textContent = tn(n, "{d}/{n} set", { d });
-  $("gymProgBar").style.width = (n ? Math.round(d / n * 100) : 0) + "%";
+  const pct = n ? Math.round(d / n * 100) : 0;
+  $("gymProgBar").style.width = pct + "%";
+  animBar("gymProgBar", activeDay().id, pct);   // v103 ANİM: çubuk
   const el = $("gymElapsed");
   if (el) el.textContent = state.workoutStartedAt ? fmtDuration(Date.now() - state.workoutStartedAt) : "00:00";
 }
@@ -840,7 +863,7 @@ document.addEventListener("pointerdown", e => {
   const sy = window.scrollY;
   mealDrag = {
     kind: isMob ? "mob" : isEx ? "ex" : "meal", dayIdx: state.activeWorkoutDayIdx,
-    from, to: from, card, cards, startX: e.clientX, startY: e.clientY + sy,
+    from, to: from, card, cards, gap: isEx || isMob ? card.offsetHeight + cards[1].offsetTop - cards[0].offsetTop - cards[0].offsetHeight : 0, startX: e.clientX, startY: e.clientY + sy,
     centers: cards.map(c => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + sy + r.height / 2 }; })
   };
   card.style.transition = "none";
@@ -862,24 +885,41 @@ document.addEventListener("pointermove", e => {
   let best = mealDrag.from, bd = Infinity;
   mealDrag.centers.forEach((c, i) => { const d = Math.hypot(c.x - cx, c.y - cy); if (d < bd) { bd = d; best = i; } });
   if (best !== mealDrag.to) {
-    if (mealDrag.cards[mealDrag.to] && mealDrag.to !== mealDrag.from) mealDrag.cards[mealDrag.to].style.outline = "";
+    const { cards, from, gap } = mealDrag;
+    if (!isEx && cards[mealDrag.to] && mealDrag.to !== from) cards[mealDrag.to].style.outline = "";
     mealDrag.to = best;
-    if (best !== mealDrag.from) mealDrag.cards[best].style.outline = mealDrag.kind === "mob" ? "2px dashed var(--t-acc-text)" : isEx ? "2px dashed var(--t-acc-text)" : "2px dashed #22C55E";
+    if (!isEx) { if (best !== from) cards[best].style.outline = "2px dashed var(--n-accent)"; return; }
+    // v103: diğer satırlar kayarak yer açar; bırakılacak yer boş görünür
+    cards.forEach((c, i) => {
+      if (i === from) return;
+      const m = i > from && i <= best ? -gap : i < from && i >= best ? gap : 0;
+      c.style.transition = animOK() ? "transform .22s " + ANIM_EASE : "none";
+      c.style.transform = m ? `translateY(${m}px)` : "";
+    });
   }
 });
 function endMealDrag() {
   if (!mealDrag) return;
   const { from, to, card, cards, kind, dayIdx } = mealDrag;
   mealDrag = null;
-  card.style.transform = ""; card.style.zIndex = ""; card.style.boxShadow = ""; card.style.position = "";
-  cards.forEach(c => { c.style.outline = ""; });
-  if (to === from) return;
+  const top = card.getBoundingClientRect().top;
+  card.style.zIndex = ""; card.style.boxShadow = ""; card.style.position = "";
+  cards.forEach(c => { c.style.outline = ""; c.style.transform = ""; c.style.transition = ""; });
+  // v103: bırakılan satır parmağın altındaki yerden yuvasına oturur
+  const settle = el => {
+    const d = el && el.isConnected ? top - el.getBoundingClientRect().top : 0;
+    if (Math.abs(d) < 1) return;
+    const a = animPlay(el, [{ transform: `translateY(${d}px) scale(1.02)` }, { transform: "none" }], { duration: 220, easing: ANIM_EASE });
+    if (a) { el.style.position = "relative"; el.style.zIndex = "5"; a.onfinish = a.oncancel = () => { el.style.position = ""; el.style.zIndex = ""; }; }
+  };
+  if (to === from) { if (kind !== "meal") settle(card); return; }
   if (kind === "mob") {
     const list = mobItems();
     if (!list[from]) { renderAll(); return; }
     const [x] = list.splice(from, 1);
     list.splice(to, 0, x);
     renderAll();
+    settle(document.querySelectorAll("#mobList [data-mob-row]")[to]);
     toast(t("Hareket taşındı|mobilite"));
     return;
   }
@@ -889,6 +929,7 @@ function endMealDrag() {
     const [x] = day.exercises.splice(from, 1);
     day.exercises.splice(to, 0, x);
     renderAll();
+    settle(document.querySelector(`#progExList [data-ex-row="${to}"]`));
     toast(t("Hareket taşındı"));
     return;
   }
