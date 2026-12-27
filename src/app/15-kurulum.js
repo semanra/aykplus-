@@ -9,7 +9,7 @@
 // Hedefler tahmin kaldıysa settings.setupSkipped true olur; Bugün'deki #setupCard kurulumu sonradan açar (obLate: yalnız sorular; var olan
 // kayıt silinmez, tartı eklenir, örnekler yalnız boş bölüme konur).
 const OB_LOSE_PACE = { slow: 300, mid: 500, fast: 700 };   // kcal açık
-let obDraft = null, obStep = 1, obLate = false, obUnits0 = "", obSeq = [1, 2, 3, 4, 5, 6, 7];
+let obDraft = null, obStep = 1, obLate = false, obW0 = "", obSeq = [1, 2, 3, 4, 5, 6, 7];
 
 function obNewDraft() {
   return { sex: "", age: "", height: "", weight: "", goal: "", target: "", pace: "mid", act: "", exp: "", menu: true, prog: true, mob: true, lang: curLang(), units: isImperial() ? "imperial" : "metric", heightFt: "", heightIn: "" };
@@ -19,11 +19,12 @@ function openOnboarding(late) {
   if (obIsOpen()) return;
   obLate = late === true;
   obDraft = obNewDraft();
-  const bos = !state.meals.length && !state.restMeals.length && !state.workoutDays.some(d => d.exercises.length) && !state.mobilityRoutine.routines.length;
+  const wd = state.workoutDays, gunBos = !wd.length || (wd.length === 1 && !wd[0].exercises.length && ["1. Gün", t("1. Gün|varsayılan gün")].includes(wd[0].name));   // adını kendi koyduğu boş günler de onundur
+  const bos = !state.meals.length && !state.restMeals.length && !state.dayPlan && gunBos && !state.mobilityRoutine.routines.length;
   obSeq = obLate ? (bos ? [2, 3, 4, 5, 6, 7] : [2, 3, 4, 7]) : [1, 2, 3, 4, 5, 6, 7];
   if (obLate && !bos) obDraft.menu = obDraft.prog = obDraft.mob = false;
-  if (obLate && state.weightLogs.length) obDraft.weight = fmtNum(bodyKgToDisp(state.weight));
-  obUnits0 = state.settings.units;
+  obW0 = obLate && state.weightLogs.length ? fmtNum(bodyKgToDisp(state.weight)) : "";
+  obDraft.weight = obW0;
   obStep = obSeq[0];
   const el = $("onboard");
   if (el.getAnimations) el.getAnimations().forEach(a => a.cancel());
@@ -58,7 +59,9 @@ function syncOnboarding() {
 }
 
 // Sayılar (geçersiz → NaN). v53: her zaman kg / cm (imperial'de kutulardaki lb / ft + in çevrilir).
-function obVals() {
+function obWSame() { return obLate && obW0 !== "" && String(obDraft.weight).trim() === obW0; }   // hazır gelen kiloya dokunulmadı: yeni tartı değildir, kayıttaki kg aynen kalır
+function obVals() { const v = obValsRaw(); if (obWSame()) v.weight = state.weight; return v; }
+function obValsRaw() {
   const d = obDraft, n = v => String(v).trim() === "" ? NaN : num(v, NaN);
   if (d.units === "imperial") return { age: n(d.age), height: String(d.heightFt).trim() === "" ? NaN : ftInToCm(d.heightFt, d.heightIn), weight: bodyDispToKg(n(d.weight)), target: bodyDispToKg(n(d.target)) };
   return { age: n(d.age), height: n(d.height), weight: round1(n(d.weight)), target: round1(n(d.target)) };
@@ -261,7 +264,7 @@ function obStepHtml(n) {
         <button id="obSexFemale" type="button" class="${d.sex === "female" ? "on" : ""}" aria-pressed="${d.sex === "female"}" onclick="obPick('sex', 'female')">${esc(t("Kadın"))}</button>
         <button id="obSexMale" type="button" class="${d.sex === "male" ? "on" : ""}" aria-pressed="${d.sex === "male"}" onclick="obPick('sex', 'male')">${esc(t("Erkek"))}</button>
       </div></div>
-    ${obUnitsSeg(d)}
+    ${obLate ? "" : obUnitsSeg(d)}
     ${d.units === "imperial" ? `<div class="ob-grid2">${obField("obAge", t("Yaş"), "age", "30", "")}${obField("obWeight", t("Kilo"), "weight", "154", "lb")}</div>
     <div class="ob-group"><span class="t-field">${esc(t("Boy"))}</span><div class="ob-grid2">${obBox("obHeightFt", t("Boy (ft)"), "heightFt", "5", "ft")}${obBox("obHeightIn", t("Boy (in)"), "heightIn", "7", "in")}</div></div>`
     : `<div class="ob-grid2">${obField("obAge", t("Yaş"), "age", "30", "")}${obField("obHeight", t("Boy"), "height", "170", "cm")}</div>
@@ -356,8 +359,8 @@ function obWriteTargets(fresh) {
   if (d.goal === "gain") st.gainPace = d.pace;
   st.targetWeight = d.goal === "keep" ? v.weight : v.target;
   state.deficit = d.goal === "lose" ? OB_LOSE_PACE[d.pace] : 0;
-  obWriteWeight(v.weight, fresh);
-  st.setupSkipped = false;
+  if (!obWSame()) obWriteWeight(v.weight, fresh);
+  st.setupSkipped = false; st.setupMiss = [];
 }
 function obWriteWeight(kg, fresh) {
   const now = Date.now(), e = { date: fmtDateStore(now), weight: kg, ts: now }, wl = state.weightLogs, last = wl[wl.length - 1];
@@ -383,7 +386,7 @@ function obLand() {
 let obSkipping = false;
 function obSkip() {
   if (!obDraft || obSkipping) return;
-  if (obLate) { state.settings.units = obUnits0; obLeave(); renderAll(); return; }   // "Vazgeç": hiçbir şey yazılmaz
+  if (obLate) { obLeave(); renderAll(); return; }   // "Vazgeç": hiçbir şey yazılmaz
   const bitir = () => { obSkipping = false; if (obDraft) obSkipNow(); };
   if (!animOK()) { bitir(); return; }
   obSkipping = true;
@@ -395,17 +398,20 @@ function obSkip() {
 }
 function obSkipNow() {
   const d = obDraft, v = obVals(), st = state.settings;
-  const okW = v.weight >= 30 && v.weight <= 300;
+  const okW = v.weight >= 30 && v.weight <= 300, okA = v.age >= 12 && v.age <= 99;
+  const inc = String(d.heightIn).trim() === "" ? 0 : num(d.heightIn, NaN), okH = v.height >= 120 && v.height <= 230 && (d.units !== "imperial" || (Number.isInteger(num(d.heightFt, NaN)) && inc >= 0 && inc < 12));
   st.lang = d.lang === "en" ? "en" : "tr";
   st.units = d.units === "imperial" ? "imperial" : "metric";
   if (!obCheck(2) && !obCheck(3) && !obCheck(4)) obWriteTargets(true);
   else {   // yazılmış ve geçerli olanlar boşa gitmez; geri kalanı varsayılan
     if (d.sex) st.sex = d.sex;
-    if (v.age >= 12 && v.age <= 99) st.age = Math.round(v.age);
-    if (v.height >= 120 && v.height <= 230) st.height = obHeightCm(v);
+    if (okA) st.age = Math.round(v.age);
+    if (okH) st.height = obHeightCm(v);
     if (okW) { obWriteWeight(v.weight, true); st.targetWeight = Math.min(250, v.weight); }
     if (d.act) st.activity = d.act;
     st.setupSkipped = true;
+    st.setupMiss = [["sex", d.sex], ["age", okA], ["height", okH], ["weight", okW]].filter(x => !x[1]).map(x => x[0]);
+    if (!st.setupMiss.length) st.setupMiss = ["goal"];
   }
   obDayName();
   st.onboarded = true;
@@ -419,6 +425,7 @@ function finishOnboarding() {
   const tr = obTargets("train"), re = obTargets("rest"), st = state.settings, late = obLate;
   if (d.lang === "tr" || d.lang === "en") st.lang = d.lang;   // v46
   st.units = d.units === "imperial" ? "imperial" : "metric";   // v53
+  if (late) snapshot();
   obWriteTargets(!late);
   let menuFailed = false;
   if (d.menu) {
@@ -431,13 +438,22 @@ function finishOnboarding() {
   st.onboarded = true;
   obLand();
   if (menuFailed) toast(t("Örnek menü şu an hazırlanamadı; menünü kendin ekleyebilirsin."), "error");
-  else if (late) toast(t("Hedeflerin hesaplandı"));
+  else if (late) offerUndo(t("Hedeflerin hesaplandı"));
+}
+// Hedef hesabı için hâlâ örnek kalan bilgiler (settings.setupMiss). Kilo başka ekrandan da girilir: tartı varsa eksik sayılmaz.
+function setupLeft() { return state.settings.setupMiss.filter(k => k !== "weight" || !state.weightLogs.length); }
+// Profil'de değişen bilgi eksikler listesinden düşer; hepsi girilince kart kalkar
+function setupFilled(keys) {
+  const st = state.settings;
+  if (!st.setupSkipped) return;
+  st.setupMiss = st.setupMiss.filter(k => !keys.includes(k));
+  if (!setupLeft().length) st.setupSkipped = false;
 }
 // Bugün'ün en üstü: kurulum atlandıysa hedefler örnek değerlerledir, bunu söyle
 function renderSetupCard() {
   const el = $("setupCard");
   if (!el) return;
-  const on = state.settings.setupSkipped === true;
+  const on = state.settings.setupSkipped === true && setupLeft().length > 0;
   el.classList.toggle("hidden", !on);
   el.innerHTML = on ? `<div class="flex items-start gap-1"><div class="flex-1 min-w-0 pt-1"><p class="text-[15px] font-bold">${esc(t("Hedeflerin henüz sana göre değil"))}</p>
       <p class="text-[13px] n-muted mt-0.5">${esc(t("Kurulumu atladığın için örnek değerler kullanılıyor."))}</p></div>

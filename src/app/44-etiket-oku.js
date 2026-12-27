@@ -94,7 +94,8 @@ function parseLabelLines(lines) {
   });
   res.basis = col100 != null ? "100" : colServ != null ? "serv" : "";
   const colX = col100 != null ? col100 : colServ;
-  if (res.basis === "") res.unsure = true;
+  // Tek başlık "1 adet (200 g)" ise bu, tablonun değil paketin yazısı olabilir ("100 g" başlığı okunamadıysa): kullanıcıya sorulur
+  if (res.basis === "" || (res.basis === "serv" && !/(porsiyon|portion|serving|servis|per serve)/.test(bs.n))) res.unsure = true;
   // Satırdan sütundaki değeri seç: başlık varsa x'i en yakın sayı, yoksa ilk sayı
   const pick = nums => {
     if (!nums.length) return null;
@@ -102,7 +103,7 @@ function parseLabelLines(lines) {
     return nums.slice().sort((a, b) => Math.abs(a.x - colX) - Math.abs(b.x - colX))[0];
   };
   const degerMi = (r, k) => LBL_KEYS[k].yes.test(r.norm) && !LBL_KEYS[k].no.test(r.norm) && r.nums.some(n => n.unit !== "kcal" && n.unit !== "kj");
-  const alt = e0 < 0 ? rows : rows.slice(e0), tablo = ["p", "c", "f"].some(k => alt.some(r => degerMi(r, k))) ? alt : rows;
+  const alt = e0 < 0 ? rows : rows.slice(e0), tablo = ["p", "c", "f"].filter(k => alt.some(r => degerMi(r, k))).length >= 2 ? alt : rows;   // enerji en altta da yazılabilir
   ["p", "c", "f"].forEach(k => {
     const r = tablo.find(r => degerMi(r, k));
     if (!r) return;

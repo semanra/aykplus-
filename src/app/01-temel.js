@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = {
   units: "metric",   // v53: "metric" | "imperial" (yalnız gösterim/giriş; kayıt hep kg / cm; 26-birim.js)
   onboarded: true,   // v44: yeni kurulumda freshState() false yapar; var olan kayıt hep true
   setupSkipped: false,   // v100: kurulum atlandı, hedefler örnek değerlerle
+  setupMiss: [],         // v100: o hedeflerde örnek kalan bilgiler (cinsiyet, yaş, boy, kilo; hepsi girildiyse hedef)
   sex: "male", height: 170, age: 30, targetWeight: 70,
   waterTarget: 2.5, restSec: 90, sound: true, mobSound: true, mobVoice: false, warmupCard: true, mobSuggest: true, keepAwake: true,
   bodyFat: "", targetBodyFat: "",
@@ -528,6 +529,7 @@ function normalizeStateInner(raw) {
   if (!["low", "mid", "high"].includes(s.settings.activity)) s.settings.activity = "mid";
   if (typeof s.settings.onboarded !== "boolean") s.settings.onboarded = true;   // v44
   if (typeof s.settings.setupSkipped !== "boolean") s.settings.setupSkipped = false;   // v100
+  { const K = ["sex", "age", "height", "weight", "goal"], m = s.settings.setupMiss; s.settings.setupMiss = !s.settings.setupSkipped ? [] : Array.isArray(m) && m.some(k => K.includes(k)) ? K.filter(k => m.includes(k)) : K.slice(0, 4); }
   if (s.settings.lang !== "tr" && s.settings.lang !== "en") s.settings.lang = "tr";   // v46
   if (s.settings.units !== "metric" && s.settings.units !== "imperial") s.settings.units = "metric";   // v53
   s.settings.proteinHigh = s.settings.proteinHigh === true;

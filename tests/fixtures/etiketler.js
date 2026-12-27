@@ -30,6 +30,9 @@ const cases=[
  ["1 adet (35 g)",T([["","1 adet (35 g)"],["Enerji","142 kcal"],["Yağ","4,9 g"],["Karbonhidrat","12 g"],["Protein","10,5 g"]]),{k:142,f:4.9,p:10.5,basis:"serv",serv:35}],
  ["yağ satırı okunmamış",T([["İçindekiler: bitkisel yağ 12 g"],["","100 g"],["Enerji","405 kcal"],["Karbonhidrat","35 g"],["Protein","30 g"]]),{k:405,f:null,c:35,p:30}],
  ["yanlış okunan değer uyarılır",T([["","100 g"],["Enerji","470 kcal"],["Yağ","2 g"],["Karbonhidrat","63 g"],["Protein","6,2 g"]]),{k:470,clash:true}],
+ ["100 g başlığı okunmamış, paket yazısı var",T([["1 adet (200 g)"],["Enerji","61 kcal"],["Yağ","3,3 g"],["Karbonhidrat","4,7 g"],["Protein","3,5 g"]]),{k:61,p:3.5,unsure:true}],
+ ["enerji en altta",T([["","100 g"],["Yağ","21 g"],["Karbonhidrat","63 g"],["Protein","6,2 g"],["Enerji","470 kcal"],["İçindekiler: bitkisel yağ 12 g"]]),{k:470,f:21,c:63,p:6.2}],
+ ["porsiyon başlığı sorulmaz",T([["","1 porsiyon (30 g)"],["Enerji","114 kcal"],["Yağ","1,8 g"],["Karbonhidrat","2,1 g"],["Protein","22,5 g"]]),{basis:"serv",serv:30,unsure:false}],
  ["lifli ürün uyarılmaz",T([["","100 g"],["Enerji","380 kcal"],["Yağ","16 g"],["Karbonhidrat","42 g"],["Protein","33 g"]]),{k:380,clash:false}],
 ];
 return cases.map(([ad, o, w]) => { const r = parseLabelLines(o); return [ad, Object.keys(w).filter(x => r[x] !== w[x]).map(x => x + '=' + r[x] + ' (olması gereken ' + w[x] + ')').join(', ')]; });

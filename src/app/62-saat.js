@@ -526,7 +526,7 @@ function watchMob(op) {
   const d = new Date(at), h = dayStartHour();
   if (h && d.getHours() < h) d.setDate(d.getDate() - 1);
   const key = todayStr(d), r = mobRoutine(String(op.x || ""));
-  if (state.today && key > state.today) checkNewDay();   // uygulama gece açık kaldı: tik eski güne yazılmasın
+  if (state.today && key > state.today && checkNewDay()) { autoSelectNextDay(); autoSnapshot(); }   // uygulama gece açık kaldı: tik eski güne yazılmasın
   const it = r && r.items.find(i => i.id === op.s && mobNorm(i.name) === mobNorm(ex));
   if (it && key === state.today) { it.done = true; return; }   // gece arşivi günlüğe kendisi yazar
   const cur = Array.isArray(state.mobilityLog[key]) ? state.mobilityLog[key] : [];
@@ -547,7 +547,9 @@ function watchSuggest(d) {   // kaslara göre öneri; kimliği yoktur, biten har
 function watchMobPlan() {
   const g = watchSuggest(mobSuggestData());
   const rs = mobRoutines().filter(r => r.items.length).slice(0, 20).map(r => ({ id: r.id, ad: r.name.slice(0, 60), dk: mobRoutineMin(r), hr: r.items.slice(0, 60).map(i => watchMobItem(i, i.id)) }));
-  return g ? [g, ...rs] : rs;
+  const l = g ? [g, ...rs] : rs;
+  while (l.length > 1 && JSON.stringify(l).length > 24000) l.pop();   // paketin boyu sınırlı: çok fazla rutinde sondakiler saate gitmez
+  return l;
 }
 // "Bu hafta 3. gün · 4 gün üst üste": son = bu sayıların geçerli olduğu mantıksal günün bitişi (eski plan yarın yanlış sayı göstermesin)
 function watchMobWeek() {

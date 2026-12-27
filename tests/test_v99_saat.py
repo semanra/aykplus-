@@ -465,6 +465,8 @@ try:
 
     yeni(); r = run(pg, ESN + "mob('i1'); mob('sg', { s: '', x: '', ex: 'Pigeon Pose' }); watchSt().rst = Date.now(); await F.send(); return [tik(), F.left(), state.mobilityLog, normWatch(state.watch).rst === state.watch.rst && state.watch.rst > 0];")
     check(r[1] == 0 and r[2] == {} and r[3] is True and '1' not in r[0], "108 fabrika ayarından önce yapılmış esneme yeni kayda yazılmaz: " + str(r))
+    yeni(); r = run(pg, ESN + "const it = state.mobilityRoutine.routines[0].items[0]; state.mobilityRoutine.routines = Array.from({ length: 20 }, (_, i) => ({ id: 'mr' + i, name: 'Rutin ' + i, items: Array.from({ length: 60 }, (_, j) => ({ ...it, id: 'x' + i + '_' + j })) })); const p = await F.sync(); return [JSON.stringify(p.mob).length <= 24000, p.mob.length > 0, p.mob[0].id];")
+    check(r == [True, True, "mr0"], "109 çok fazla rutinde plan sınırda kalır, ilk rutinler gider: " + str(r))
     # yeniden açılış: kart ve kimlikler durur
     yeni(); run(pg, "F.op('set', { sid: 'sC', ...F.f(0, 0, 1), s: 'olmayan', d: 1 }); await F.send(); await F.sync(); window.__ids = JSON.stringify(state.workoutDays); sessionStorage.setItem('ids', window.__ids);")
     pg.reload(); boot(); ilk = run(pg, "return [F.box(), JSON.stringify(state.workoutDays) === sessionStorage.getItem('ids')];")

@@ -1,4 +1,4 @@
-# v100: etiket okuma doğruluğu: 29 örnek etiket (eğik fotoğraf, binlik nokta, içindekiler satırı, ölçek sütunu, ABD …). Bir değer yanlışsa hata.
+# v100: etiket okuma doğruluğu: 32 örnek etiket (eğik fotoğraf, binlik nokta, içindekiler satırı, ölçek sütunu, ABD …). Bir değer yanlışsa hata.
 import os, sys, subprocess, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ortak_tohum import TEST_INIT
@@ -15,7 +15,7 @@ try:
     pg = c.new_page(); pg.goto("http://localhost:8872/index.html"); pg.wait_for_function("window.aykBooted === true")
     r = pg.evaluate(open(os.path.join(HERE, "fixtures", "etiketler.js"), encoding="utf-8").read())
     for ad, hata in r: check(not hata, ad + (": " + hata if hata else ""))
-    check(len(r) == 29, "29 etiketin hepsi denendi")
+    check(len(r) == 32, "32 etiketin hepsi denendi")
     msg = pg.evaluate("(() => { switchTab('nutrition'); openCustomFoodModal(); ocrApply({ basis: '100', serv: null, unit: 'g', k: 470, p: 6, c: 63, f: 2, found: ['k','p','c','f'], unsure: false, clash: true }); return document.getElementById('cfOcrMsg').textContent; })()")
     check("tutmuyor" in msg, "uyuşmayan değerde uyarı yazılır")
     b.close()

@@ -41,7 +41,7 @@ try:
     pg.click("#setupGo")
     check(pg.get_attribute("#onboard", "data-step") == "2" and pg.inner_text("#obSkip") == "Vazgeç" and pg.locator(".ob-dot").count() == 4, "Bilgilerimi gir: yalnız sorular (4 adım), Vazgeç")
     pg.evaluate("renderAll()"); check(not pg.evaluate(OUT), "arkadaki çizim pencereyi kapatmaz")
-    pg.click("#obUnits [data-units-opt=imperial]"); pg.click("#obSexFemale"); pg.click("#obSkip")
+    check(pg.locator("#obUnits").count() == 0, "sonradan tamamlarken birim değişmez (Profil'den değişir)"); pg.click("#obSexFemale"); pg.click("#obSkip")
     check(pg.evaluate(OUT) and pg.evaluate("JSON.stringify([state.settings, state.weight, state.weightLogs, state.meals])") == before, "Vazgeç: kayıt birebir aynı")
     # tamamla: eski tartı silinmez
     pg.evaluate("state.weightLogs = [{date: '1 Oca', weight: 74, ts: Date.now() - 5 * 86400000}]; state.weight = 74; renderAll()")
@@ -60,7 +60,7 @@ try:
     check(s["sex"] == "female" and s["h"] == 165 and s["w"] == 72.5 and s["tw"] == 72.5 and s["log"] == [72.5] and s["age"] == 30 and s["sk"] is True, "yarıda: geçerli olan yazıldı, yaş 8 alınmadı %s" % s)
     # Profil'den girince kart kalkar
     pg.evaluate("openProfile(); document.getElementById('setAge').value = '34'; applyProfileFields()")
-    check(pg.evaluate("state.settings.setupSkipped") is False and pg.evaluate("state.settings.age") == 34, "Profil'den girilince kart kalkar")
+    check(pg.evaluate("[state.settings.setupSkipped, state.settings.setupMiss, state.settings.age]") == [False, [], 34], "eksik kalan tek bilgi Profil'den girilince kart kalkar")
     pg.context.close()
     # 4. Hedefler tam girildiyse kart çıkmaz
     pg = fresh()
@@ -68,6 +68,34 @@ try:
     pg.click("#obGoalKeep"); pg.click("#obNext"); pg.click("#obActMid"); pg.click("#obNext"); pg.click("#obSkip"); s = pg.evaluate(S)
     check(s["sk"] is False and s["age"] == 28 and s["act"] == "mid" and s["log"] == [80] and s["meals"] == 0, "5. adımda atla: hedefler gerçek, kart yok %s" % s)
     pg.context.close()
+    # Yalnız yaş girilince cinsiyet ve boy hâlâ örnektir: kart durur, hepsi girilince kalkar
+    pg = fresh(); pg.click("#obSkip")
+    P = "(a => { if (!profileIsOpen()) openProfile(); for (const [i, v] of a) document.getElementById(i).value = v; applyProfileFields(); return [state.settings.setupSkipped, state.settings.setupMiss]; })"
+    check(pg.evaluate(P + "([['setAge', '41']])") == [True, ["sex", "height", "weight"]], "yalnız yaş: kart durur")
+    check(pg.evaluate(P + "([['setHeight', '182'], ['setSex', 'female']])") == [True, ["weight"]], "kilo hâlâ örnek")
+    pg.evaluate("closeProfile(); state.weightLogs = [{ date: '1 Oca', weight: 81, ts: Date.now() }]; state.weight = 81; renderAll()")
+    check(not pg.is_visible("#setupCard"), "tartı başka ekrandan girilince kart kalkar")
+    check(pg.evaluate("[['x'], 5, undefined].map(m => normalizeState({ ...JSON.parse(JSON.stringify(state)), settings: { ...state.settings, setupSkipped: true, setupMiss: m } }).settings.setupMiss.length)") == [4, 4, 4], "bozuk liste: hepsi eksik sayılır")
+    pg.context.close()
+    # Dokunulmayan hazır kilo yeni tartı değildir; kullanıcının boş günleri silinmez; kaydetme geri alınır
+    for u, w in (("metric", 79.832), ("imperial", 80)):
+        pg = fresh(); pg.click("#obSkip")
+        pg.evaluate("([u, w]) => { state.settings.units = u; state.weight = w; state.weightLogs = [{ date: '1 Oca', weight: w, ts: Date.now() - 5 * 864e5 }]; state.workoutDays = [{ id: 'a', name: 'Göğüs günüm', exercises: [] }, { id: 'b', name: 'Sırt günüm', exercises: [] }]; renderAll(); }", [u, w])
+        once = pg.evaluate("JSON.stringify([state.settings, state.weight, state.weightLogs, state.workoutDays])")
+        pg.click("#setupGo"); check(pg.locator(".ob-dot").count() == 4, u + ": kendi günleri varken örnek adımı yok")
+        pg.click("#obSexFemale"); pg.fill("#obAge", "34")
+        if u == "metric": pg.fill("#obHeight", "165")
+        else: pg.fill("#obHeightFt", "5"); pg.fill("#obHeightIn", "5")
+        pg.click("#obNext"); pg.click("#obGoalKeep"); pg.click("#obNext"); pg.click("#obActLow"); pg.click("#obNext"); pg.click("#obFinish"); s = pg.evaluate(S)
+        check(s["w"] == w and s["log"] == [w] and s["tw"] == w and s["days"] == ["Göğüs günüm:0", "Sırt günüm:0"] and s["age"] == 34 and s["sk"] is False, "%s: dokunulmayan kilo aynen, günler duruyor %s" % (u, s))
+        pg.click("#toastWrap [data-undo] button"); check(pg.evaluate("JSON.stringify([state.settings, state.weight, state.weightLogs, state.workoutDays])") == once and pg.is_visible("#setupCard"), u + ": kaydetme geri alınır")
+        pg.context.close()
+    # Bugünün planında yemek varsa örnek menü adımı gelmez
+    pg = fresh(); pg.click("#obSkip"); pg.evaluate("state.dayPlan = { date: state.today, meals: [{ id: 'm', name: 'Öğün', items: [] }] }"); pg.click("#setupGo")
+    check(pg.locator(".ob-dot").count() == 4, "bugünün planı varken örnek adımı yok"); pg.context.close()
+    # 5 ft 18 in geçersizdir
+    pg = fresh("en-US"); pg.evaluate("obPickUnits('imperial'); obGo(2)"); pg.fill("#obHeightFt", "5"); pg.fill("#obHeightIn", "18"); pg.click("#obSkip")
+    check(pg.evaluate("[state.settings.height, state.settings.setupMiss.includes('height')]") == [170, True], "5 ft 18 in alınmaz"); pg.context.close()
     # 5. Kart kapatılır, geri alınır
     pg = fresh(); pg.click("#obSkip"); pg.click("#setupHide"); check(not pg.is_visible("#setupCard"), "kart kapatılır")
     pg.evaluate("doUndo()"); check(pg.is_visible("#setupCard"), "geri alınır")
