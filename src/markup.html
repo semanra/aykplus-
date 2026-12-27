@@ -38,7 +38,11 @@
     .rest-pill { position: fixed; left: 0; right: 0; bottom: var(--over-nav, calc(4.9rem + env(safe-area-inset-bottom, 0px))); z-index: 46; padding: 0 12px; }
     /* v90: bildirimler altta, menünün üstünde (üstte başlığı, Profil düğmesini ve alt sekmeleri 6 sn kapatıyordu); dinlenme sayacı açıkken onun üstünde */
     .toast-wrap { position: fixed; left: 0; right: 0; bottom: var(--over-nav, calc(4.9rem + env(safe-area-inset-bottom, 0px))); z-index: 80; pointer-events: none; flex-direction: column-reverse; }
-    #restPill:not(.hidden) ~ .toast-wrap { bottom: var(--over-pill, calc(9.6rem + env(safe-area-inset-bottom, 0px))); }
+    #restPill:not(.hidden) ~ .toast-wrap { bottom: calc(var(--over-pill, calc(9.6rem + env(safe-area-inset-bottom, 0px))) + var(--pill-x, 0px)); }
+    /* v103: "Set nasıl geçti?" sayacın altında; klavye açıkken yer kaplamaz */
+    #restAsk { padding: 8px 8px 4px 0; } #restRow:not(.hidden) + #restAsk { margin-top: 8px; border-top: 1px solid var(--t-line); }
+    html.kb-open #restAsk, html.kb-open #restPill.ask-only, html.kb-soon #restPill.ask-only { display: none; }
+    #gymRoot { padding-bottom: var(--pill-x, 0px); }
     .toast-wrap .toast span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     /* v42: Profil otomatik kaydediyor; "Kaydedildi" bildirimi üstteki Geri düğmesinin üstüne binmesin → Profil açıkken altta */
     body.pf-page .toast-wrap { top: auto; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); flex-direction: column-reverse; }
@@ -80,9 +84,9 @@
       --t-bg: #F5F4FA; --t-surface: #FFFFFF; --t-elev: #EFEDF7; --t-line: #E3E0EF; --t-nav: rgba(255, 255, 255, 0.96);
       --t-acc: #A364FF; --t-acc-rgb: 124, 44, 224; --t-on-acc: #17062E; --t-acc-text: #7420D6; --m-soft: #7420D6;
       --m-chk: #8E88AA; --m-grip: #8A84A6; }
-    html.light body.theme-prog, html.light body.pf-page {
+    html.light body.theme-prog, html.light body.pf-page, html.light #profilePage.ayk-out {
       --t-acc: #18181B; --t-acc-rgb: 24, 24, 27; --t-on-acc: #FFFFFF; --t-acc-text: #18181B; --t-knob-on: #FFFFFF; }
-    html.light body.pf-page { --t-bg: #F2F2F5; --t-surface: #FFFFFF; --t-elev: #EDEDF0; --t-line: #E2E2E7; --t-nav: rgba(255, 255, 255, 0.96); }
+    html.light body.pf-page, html.light #profilePage.ayk-out { --t-bg: #F2F2F5; --t-surface: #FFFFFF; --t-elev: #EDEDF0; --t-line: #E2E2E7; --t-nav: rgba(255, 255, 255, 0.96); }
     html:not(.light) { color-scheme: dark; }
     /* Başlıktaki tema düğmesi (Beslenme dışında Antrenman ailesi renkleri) */
     body:not(.theme-nutri) #nutriThemeBtn { background: var(--t-surface); border: 1px solid var(--t-line); color: var(--t-text2); }
@@ -185,6 +189,16 @@
     ::-webkit-scrollbar-thumb { background: var(--t-line3); border-radius: 4px; }
     @keyframes popIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
     .toast { animation: popIn .2s ease-out; }
+    @keyframes popUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-wrap:not(.toast-top) .toast { animation: popUp .24s cubic-bezier(.22, 1, .36, 1); }   /* v103: alttaki bildirim alttan gelir */
+    html:not(.anim-on) .toast, html:not(.anim-on) .timer-flash { animation: none !important; }
+    /* v103 ANİM (38-cila-anim.js): kapanan pencere yalnız görüntü olarak kısa süre kalır */
+    .ayk-out { display: flex !important; pointer-events: none !important; }
+    .ayk-lined { position: relative; border-bottom-color: transparent !important; }
+    .ayk-line { position: absolute; left: 0; right: 0; transform-origin: 0 50%; border-radius: 2px; pointer-events: none; }
+    /* basınca hafif solma: dokunuşun alındığı görülür (kaydırmaya başlarken yanmasın diye 40 ms bekler) */
+    html.anim-on :where(button, label.ft-rnd, [role="button"]) { transition: opacity .16s ease-out; }
+    html.anim-on :where(button, label.ft-rnd, [role="button"]):not(:disabled, .drag-handle):active { opacity: .6; transition: opacity .06s linear .04s; }
     @keyframes flashEnd { 0%,100% { background-color: var(--t-well); } 50% { background-color: var(--t-danger); } }
     .timer-flash { animation: flashEnd .5s ease-in-out 4; }
     /* v55 AÇILIŞ EKRANI "Portal Zoom" ("+" odaklı, ~1,45 sn). Yalnız CSS (JS kare döngüsü yok, açılışı engellemez).
@@ -343,6 +357,8 @@
     .m-breath .core b { font-size: 76px; line-height: 0.85; }
     .m-breath.ses { width: min(236px, 62vw, 30vh); height: min(236px, 62vw, 30vh); }
     .m-breath.ses .core b { font-size: 60px; }
+    /* v103: küçük iPhone'da (SE) hareketin resmi büyür, nefes dairesi biraz küçülür */
+    @media (max-height: 700px) { #mobTImg.tm-c { width: 150px; } .m-breath.ses { width: min(172px, 62vw, 26vh); height: min(172px, 62vw, 26vh); } .m-breath.ses .core b { font-size: 48px; } }
     .m-breath .core span { font-size: 15px; color: var(--t-acc-text); font-weight: 650; margin-top: 6px; }
     @keyframes mBreathe { 0%, 100% { transform: scale(0.86); } 40% { transform: scale(1.08); } }
     @media (prefers-reduced-motion: reduce) { .m-breath .core { animation: none; } }
@@ -354,9 +370,9 @@
     .m-add.in { background: transparent; border: 1.5px solid var(--t-acc-text); color: var(--t-acc-text); }
     /* v28/v29 "Grafit": Profil (body.pf-page) ve İlerleme (body.theme-prog) hiçbir bölüme ait değil → nötr yüzey + kırık beyaz vurgu.
        pf-page Mobilite'den açılsa da nötr yüzey kullanır (Profil her yerde aynı). */
-    body.theme-prog, body.pf-page {
+    body.theme-prog, body.pf-page, #profilePage.ayk-out {
       --t-acc: #F4F4F5; --t-acc-rgb: 244, 244, 245; --t-on-acc: #09090B; --t-acc-text: #F4F4F5; --t-knob-on: #09090B; }
-    body.pf-page {
+    body.pf-page, #profilePage.ayk-out {
       --t-bg: #000000; --t-surface: #141416; --t-elev: #1E1E21; --t-line: #2A2A2E; --t-nav: rgba(14, 14, 16, 0.97); }
     /* v29 İLERLEME TEMASI ("Grafit + kaynak renkleri"): Antrenman'ın siyah yüzeyleri; dokunulanlar kırık beyaz #F4F4F5,
        veriler kaynak sekmenin renginde. Sınıflar p-* (bkz. renderProgress). Tasarım: tasarimlar/ilerleme-B.html */
@@ -376,7 +392,7 @@
     .p-sec { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; min-height: 28px; }
     .p-sec h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .p-sec > span, .p-sec > button { white-space: nowrap; }
-    @media (max-width: 359px) { .p-sec { flex-wrap: wrap; } #restPillInner { padding-left: 12px; padding-right: 6px; gap: 6px; } #restPillInner .w-14 { width: 46px; } #restPillInner .px-4 { padding-left: 10px; padding-right: 10px; } }   /* v98: en küçük ekran, en büyük yazı */
+    @media (max-width: 359px) { .p-sec { flex-wrap: wrap; } #restPillInner { padding-left: 12px; padding-right: 6px; } #restRow { gap: 6px; } #restPillInner .w-14 { width: 46px; } #restPillInner .px-4 { padding-left: 10px; padding-right: 10px; } }   /* v98: en küçük ekran, en büyük yazı */
     .p-sdot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
     .p-dim { color: var(--t-dim); } .p-sm { font-size: 13px; } .p-k { font-size: 13px; color: var(--t-muted); }
     .p-fine { font-size: 12.5px; color: var(--t-dim); line-height: 1.45; margin-top: 10px; }
@@ -815,6 +831,10 @@
     input[data-ghost]:focus::placeholder { color: var(--t-faint2); opacity: .75; }
     input.kg-bw::placeholder { color: var(--t-text); opacity: 1; font-size: 15px; }
     input.kg-son::placeholder { color: var(--t-faint2); opacity: .75; }
+    /* v103: kütüphaneden çoklu seçim */
+    .pk-no { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 1.5px solid var(--w-faint); display: grid; place-items: center; font-size: 17px; line-height: 1; color: var(--w-btn-text); }
+    .pk-row.on { border-color: var(--w-acc); } .pk-row.on .pk-no { background: var(--w-btn); border-color: var(--w-btn); }
+    #pickerExtraBtn.pk-go { font-size: 16px; font-weight: 800; min-height: 52px; border-radius: 16px; }
     :root { --set-cols: 44px minmax(0,1fr) 76px 56px 44px; }
     @media (max-width: 359px) { :root { --set-cols: 44px minmax(0,1fr) calc(62px + (var(--fs, 1) - 1) * 24px) 46px 44px; } .set-prev-h { visibility: hidden; }
       .pv { display: block; font-size: 11px; letter-spacing: -.03em; line-height: 1.3; } .pv-btn { padding: 0; margin: 0; }
@@ -1420,7 +1440,8 @@
 
   <!-- YÜZEN DİNLENME SAYACI -->
   <div id="restPill" class="rest-pill hidden">
-    <div id="restPillInner" class="max-w-lg mx-auto flex items-center justify-between gap-2 pl-4 pr-2 py-2 bg-[var(--t-well)] border border-[var(--t-line)] rounded-2xl shadow-2xl">
+    <div id="restPillInner" class="max-w-lg mx-auto pl-4 pr-2 py-2 bg-[var(--t-well)] border border-[var(--t-line)] rounded-2xl shadow-2xl">
+      <div id="restRow" class="hidden flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div id="restPillLabel" class="text-[12px] font-bold tracking-wider text-[var(--t-muted)] truncate max-w-[150px]">DİNLENME</div>
         <div id="restPillTime" class="t-display text-[30px] leading-none tabular-nums text-[var(--t-acc-text)]">01:30</div>
@@ -1428,8 +1449,10 @@
       <div class="flex gap-1.5">
         <button onclick="adjustTimer(-15)" class="w-14 h-12 rounded-[14px] bg-[var(--t-elev)] text-[var(--t-text)] font-bold text-[15px]">−15</button>
         <button onclick="adjustTimer(15)" class="w-14 h-12 rounded-[14px] bg-[var(--t-elev)] text-[var(--t-text)] font-bold text-[15px]">+15</button>
-        <button onclick="stopTimer()" class="h-12 px-4 rounded-[14px] bg-[var(--t-text)] text-[var(--t-bg)] font-extrabold text-[15px]" data-t="Atla">Atla</button>
+        <button onclick="restSkip()" class="h-12 px-4 rounded-[14px] bg-[var(--t-text)] text-[var(--t-bg)] font-extrabold text-[15px]" data-t="Atla">Atla</button>
       </div>
+      </div>
+      <div id="restAsk" class="hidden"></div>
     </div>
   </div>
 
@@ -1536,6 +1559,7 @@
       </div>
       <div id="pickerList" class="flex-1 overflow-y-auto px-4 pb-3 space-y-1.5"></div>
       <div id="pickerExtraWrap" class="hidden p-3 border-t border-[var(--w-line)]">
+        <p id="pickerMultiNote" class="hidden text-[12px] text-[var(--w-muted)] text-center pb-2" aria-live="polite"></p>
         <button id="pickerExtraBtn" onclick="pickerExtra()" class="w-full w-btn text-xs font-semibold py-2.5 rounded-lg">Listede yok mu? Özel ekle</button>
       </div>
     </div>

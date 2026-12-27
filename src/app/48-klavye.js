@@ -51,7 +51,7 @@ function kbReveal() {
   const el = kb.el;
   if (!kb.open || !el || !el.isConnected) return;
   const r = el.getBoundingClientRect(), top = KB_VV.offsetTop, bot = top + KB_VV.height;
-  const pill = $("restPill") && !$("restPill").classList.contains("hidden") && el.closest("#gymRoot") ? 84 : 0;
+  const pill = $("restPill") && !$("restPill").classList.contains("hidden") && !$("restPill").classList.contains("ask-only") && el.closest("#gymRoot") ? 84 : 0;
   let lo = top + 64, hi = bot - 16 - pill;
   let box = el.parentElement;
   while (box && box !== document.body) {   // pencere / Profil içindeyse kendi kaydırılan kutusu

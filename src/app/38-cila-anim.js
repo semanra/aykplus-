@@ -4,6 +4,96 @@
 // Web Animations API (bitince öğede stil kalmaz). Her blok "v80 ANİM: <ad>" etiketli; çağrı yerleri typeof denetimli.
 // ============================================================================
 
+// ---- v103: çıkışlar. Girişler: 160–360 ms, ANIM_EASE / SHEET_EASE; çıkışlar daha kısa (140–220 ms) ve OUT_EASE ile hızlanarak.
+const OUT_EASE = "cubic-bezier(.4, 0, 1, 1)";
+
+/* v103 ANİM: pencere ve sayfa kapanışı */
+// Pencere kodda ANINDA kapanır (.hidden hemen eklenir; testler ve "açık mı" denetimleri değişmez). .ayk-out yalnız görüntüyü
+// kısa süre daha ekranda tutar: inert (dokunulmaz, odak ve klavye bırakılır). Süre bitince ya da yeniden açılınca kalkar.
+const animOuts = new Map();   // öğe → bitir()
+function animOut(el, play, ms, after) {
+  const fin = () => { if (animOuts.get(el) !== fin) return; animOuts.delete(el); el.classList.remove("ayk-out"); el.inert = false; anims.forEach(a => { try { a && a.cancel(); } catch (e) { /* yoksay */ } }); if (after) after(); };
+  el.classList.add("ayk-out"); el.inert = true;
+  const anims = play();
+  animOuts.set(el, fin);
+  setTimeout(fin, ms);
+}
+function animOutEnd(el) { const f = animOuts.get(el); if (f) f(); return !!f; }
+function animOutAll(but) { let n = 0; [...animOuts.keys()].forEach(el => { if (el !== but) { animOutEnd(el); n++; } }); return n; }
+// Alttan açılan pencere aşağı iner, ortadaki kart hafif küçülerek solar
+function overlayShow(m) { animOutEnd(m); m.classList.remove("hidden"); m.classList.add("flex"); }
+function overlayHide(m) {
+  const was = !m.classList.contains("hidden"), box = m.firstElementChild;
+  animOutEnd(m);
+  m.classList.add("hidden"); m.classList.remove("flex");
+  if (!was || !box || !animOK() || sheetDrag.closing || document.visibilityState !== "visible") return;
+  animOut(m, () => {
+    if (!(box.classList.contains("sheet") && box.getBoundingClientRect().bottom >= innerHeight - 2))
+      return [animPlay(m, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-out", fill: "forwards" }), animPlay(box, [{ transform: "none" }, { transform: "scale(.97)" }], { duration: 150, easing: OUT_EASE, fill: "forwards" })];
+    return [animPlay(m, [{ backgroundColor: getComputedStyle(m).backgroundColor }, { backgroundColor: "rgba(0,0,0,0)" }], { duration: 220, easing: "linear", fill: "forwards" }),
+      animPlay(box, [{ transform: "none" }, { transform: "translateY(100%)" }], { duration: 220, easing: OUT_EASE, fill: "forwards" })];
+  }, box.classList.contains("sheet") ? 220 : 150);
+}
+// Tam ekran sayfalar opaktır, saydamlaşmaz (iki ekranın yazısı üst üste binerdi): Profil sağdan (geri oku olan sayfa),
+// esneme seansı alttan gelir ve geldiği yöne gider. Arama yalnız kısa solar (klavye de kapanıyor).
+function animPageIn(el, from) { animPlay(el, [{ transform: from }, { transform: "none" }], { duration: 320, easing: SHEET_EASE }); }
+function pageHide(el, to, after) {
+  const was = !el.classList.contains("hidden");
+  animOutEnd(el);
+  el.classList.add("hidden"); el.classList.remove("flex");
+  if (!was || !animOK() || document.visibilityState !== "visible") { if (after) after(); return; }
+  const ms = to ? 220 : 110;
+  animOut(el, () => [animPlay(el, to ? [{ transform: "none" }, { transform: to }] : [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: to ? OUT_EASE : "linear", fill: "forwards" })], ms, after);
+}
+
+/* v103 ANİM: bildirim ve dinlenme çubuğu çıkışı */
+function toastDrop(el) {   // her bildirim buradan kalkar; giderken dokunulmaz
+  if (!el || el.dataset.out) return;
+  el.dataset.out = "1"; el.removeAttribute("data-undo"); el.inert = true; el.style.pointerEvents = "none";
+  const up = el.parentElement && el.parentElement.classList.contains("toast-top");
+  if (animPlay(el, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(${up ? -8 : 8}px)` }], { duration: 160, easing: OUT_EASE, fill: "forwards" })) setTimeout(() => el.remove(), 160);
+  else el.remove();
+}
+function animPillIn() { animPlay(document.getElementById("restPillInner"), [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: ANIM_EASE }); }
+function animPillGhost() { const p = document.getElementById("restPill"); return animOK() && !p.classList.contains("hidden") ? p.cloneNode(true) : null; }
+function animPillOut(g) {   // çubuk gizlendi: son hâlinin kopyası aşağı kayarak solar
+  if (!g || !document.getElementById("restPill").classList.contains("hidden")) return;
+  g.inert = true; g.setAttribute("aria-hidden", "true"); g.style.pointerEvents = "none";
+  document.body.appendChild(g);
+  animPlay(g, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px)" }], { duration: 170, easing: OUT_EASE, fill: "forwards" });
+  setTimeout(() => g.remove(), 170);
+}
+function animAskIn() { animPlay(document.getElementById("restAsk"), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: ANIM_EASE }); }
+// Zorluk seçilince etiketi set numarasının altında "pıt" ile belirir: cevabın nereye yazıldığı görülür
+function animEffLabel(exIdx, sIdx) { animPlay(document.querySelector(`#gymRoot [data-set-row="${exIdx}-${sIdx}"] [data-eff]`), [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.15)", offset: 0.6 }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" }); }
+
+/* v103 ANİM: alt sekme çizgisi */
+// Alt sekme değişince altındaki çizgi eski yerinden yenisine kayar. Menü her çizimde yenilendiği için yer önceden ölçülür.
+const NAV_ON = "#nutriNav .on, nav.gym-subnav [aria-current], #progNav .on";
+function navOnEl() { return [...document.querySelectorAll(NAV_ON)].find(e => e.offsetParent); }
+function animNavLine(render) {
+  const a = animOK() ? navOnEl() : null, r0 = a && a.getBoundingClientRect(), nav0 = a && a.closest("nav"), sc = nav0 ? nav0.scrollLeft : 0, cls = nav0 && (nav0.id || nav0.className);
+  render();
+  const b = r0 && navOnEl(), nav = b && b.closest("nav");
+  if (!b || (nav.id || nav.className) !== cls) return;
+  if (sc && nav !== nav0) nav.scrollLeft = sc;
+  const r1 = b.getBoundingClientRect();
+  if (r1.left < 0 || r1.right > innerWidth) nav.scrollLeft += r1.left < 0 ? r1.left - 16 : r1.right - innerWidth + 16;
+  const r = b.getBoundingClientRect(), dx = r0.left - r.left;
+  if (Math.abs(dx) < 1 || !r.width) return;
+  const line = document.createElement("i"), h = getComputedStyle(b);
+  line.className = "ayk-line"; line.style.height = h.borderBottomWidth; line.style.background = h.borderBottomColor; line.style.bottom = "-" + h.borderBottomWidth;
+  b.classList.add("ayk-lined"); b.appendChild(line);
+  animPlay(line, [{ transform: `translateX(${dx}px) scaleX(${r0.width / r.width})` }, { transform: "none" }], { duration: 260, easing: ANIM_EASE });
+  setTimeout(() => { line.remove(); b.classList.remove("ayk-lined"); }, 260);
+}
+
+/* v103 ANİM: silinen satırın yeri kapanır */
+function animGapClose(path, sel, H) {
+  let el = animFromPath(path);
+  for (let n = 0; el && n < 10; n++, el = el.nextElementSibling) if (el.matches(sel)) animPlay(el, [{ transform: `translateY(${H}px)` }, { transform: "none" }], { duration: 240, easing: ANIM_EASE });
+}
+
 /* v80 ANİM: yıldız */
 // Favori yıldızına dokununca yeniden çizilen yıldız kısa bir "pıt" ile büyüyüp oturur.
 function animStarPop(key) {

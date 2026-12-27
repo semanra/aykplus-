@@ -98,7 +98,7 @@ function setProgressView(v) {
   const prev = state.progressView;
   state.progressView = PROG_VIEWS.some(x => x[0] === v) ? v : "genel";
   window.scrollTo(0, 0);
-  renderAll();
+  animNavLine(renderAll);   // v103 ANİM: alt sekme çizgisi
   if (prev !== state.progressView && typeof animViewIn === "function") animViewIn($("pv_" + state.progressView));   // v57 ANİM: sekme geçişi
 }
 function progWeightGood(d) { const tgt = num(state.settings.targetWeight, 82); return state.weight > tgt ? d <= 0 : d >= 0; }

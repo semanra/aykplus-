@@ -265,7 +265,7 @@ function ftPush(view) {
   if (ftView()) ftView().scroll = $("ftBody").scrollTop;
   else ft.opener = document.activeElement;
   ft.stack.push(view);
-  ftPage(true);
+  ftPage(1);
 }
 async function ftBack(saved) {
   if (ft.busy) return;
@@ -274,9 +274,9 @@ async function ftBack(saved) {
   if (!view) return;
   if (view.type === "save" && !saved && (!(await askConfirm(t("Fotoğraf kaydedilmedi"), t("Çıkarsan bu fotoğraf kaybolur."), t("Çık|kaydetmeden"), true)) || ftView() !== view)) return;
   ft.stack.pop();
-  ftPage(true);
+  ftPage(-1);
 }
-function ftPage(animate = false) {
+function ftPage(animate = 0) {   // 1: ileri, -1: geri
   const page = $("fotoPage"), view = ftView();
   page.classList.toggle("hidden", !view);
   document.body.classList.toggle("ft-open", !!view);
@@ -298,7 +298,7 @@ function ftPage(animate = false) {
   if (animate) {
     $("ftTitle").focus({preventScroll:true});
     /* v55 ANİM: fotoğraf ekranı */
-    if (animOK()) animPlay($("ftBody"), [{opacity:.5,transform:"translateX(10px)"},{opacity:1,transform:"none"}], {duration:150});
+    if (animOK()) animPlay($("ftBody"), [{opacity:.4,transform:`translateX(${animate * 16}px)`},{opacity:1,transform:"none"}], {duration:200,easing:ANIM_EASE});
   }
 }
 function ftSheetOpen(kind, title, body) {

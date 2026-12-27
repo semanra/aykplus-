@@ -37,6 +37,7 @@ function renderAll() {
   if (profileIsOpen()) renderProfile();
   renderBanner();
   syncOnboarding();   // v44: kurulum ekranı kayda göre açılır/kapanır
+  effAskPaint();   // v103
   if (typeof animEmptyIn === "function") animEmptyIn();   /* v80 ANİM: boş ekran */
   saveState();
   nativeTimerNext();   // v96: kilit ekranındaki "Sıradaki" güncel kalsın

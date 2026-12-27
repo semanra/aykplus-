@@ -204,12 +204,16 @@ function exPickerGroups() {
   return out;
 }
 function openExercisePicker() {
-  openPicker(t("Hareket Kütüphanesi"), exPickerGroups(), it => openExerciseModal({ name: it.id, kind: detectKind(it.id) }),
+  openPicker(t("Hareket Kütüphanesi"), exPickerGroups(), null,
     { label: t("Listede yok mu? Özel hareket yaz"), onClick: () => openExerciseModal({ name: "", kind: "weight" }) },
     {
       equips: LIB_EQUIPS.map(e => [e, libEquipL(e)]), allEquipLabel: t("Tüm ekipman"),
       equipTest: (it, e) => libEquipsOf(it.id).includes(e),
       fav: { has: isFavExercise, toggle: n => { toggleFavExercise(n); picker.groups = exPickerGroups(); } },
+      multi: {
+        note: ids => t(ids.every(n => detectKind(n) === "weight") ? "Her biri 3 set, 8–12 tekrar. Sonra düzenleyebilirsin." : "Set, tekrar ve süreyi sonra düzenleyebilirsin."),
+        btn: n => tn(n, "{n} hareketi ekle"), done: addPickedExercises,
+      },
     });
 }
 

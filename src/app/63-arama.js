@@ -173,7 +173,7 @@ function openAra() {
   commitActiveInput();
   const el = $("araPage");
   $("araInp").value = "";
-  el.classList.remove("hidden"); el.classList.add("flex");
+  overlayShow(el);
   document.body.classList.add("ara-open");
   $("araInp").focus();   // dokunma anında: iPhone klavyeyi yalnız o zaman açar
   araDraw();
@@ -184,10 +184,9 @@ function closeAra() {
   if (!araIsOpen()) return;
   clearTimeout(araT);
   $("araInp").blur();
-  const el = $("araPage");
-  el.classList.add("hidden"); el.classList.remove("flex");
   document.body.classList.remove("ara-open");
-  $("araBody").innerHTML = ""; araActs = [];
+  araActs = [];
+  pageHide($("araPage"), "", () => { $("araBody").innerHTML = ""; });   // v103 ANİM
 }
 function araGo(i) {
   const fn = araActs[i];

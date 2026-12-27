@@ -15,6 +15,8 @@ if (glassPlugin()) { try { Promise.resolve(glassPlugin().hide()).catch(() => {})
 function navOnTop() {
   const nav = document.querySelector(".bottom-nav"), cl = document.documentElement.classList;
   if (!nav || cl.contains("kb-open") || cl.contains("kb-soon")) return false;
+  // v103: kayarak gelen tam ekran sayfa henüz menünün üstünde olmayabilir; kapanan pencere / sayfa inerken çubuk üstüne binmesin
+  if (["profilePage", "araPage", "mobTimer", "fotoPage"].some(id => $(id) && !$(id).classList.contains("hidden")) || document.querySelector("body > .ayk-out")) return false;
   const r = nav.getBoundingClientRect(), el = document.elementFromPoint(innerWidth / 2, r.top + r.height / 2);
   return !el || nav.contains(el);
 }

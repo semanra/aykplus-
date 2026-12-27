@@ -215,14 +215,14 @@ function openProfile(sec) {
   renderAbout();
   $("backupText").value = "";   // v58: bütün kaydı metne çevirmek Profil'i yavaşlatıyordu; kod yalnızca "Kodu kopyala"da üretilir
   renderProfile();
-  const el = $("profilePage");
-  el.classList.remove("hidden"); el.classList.add("flex");
+  const el = $("profilePage"), was = el.classList.contains("hidden");
+  overlayShow(el);
+  if (was) animPageIn(el, "translateX(100%)");   // v103 ANİM
   document.body.classList.add("pf-open", "pf-page");
   $("pfScroll").scrollTop = 0;
 }
 function hideProfile() {
-  const el = $("profilePage");
-  el.classList.add("hidden"); el.classList.remove("flex");
+  pageHide($("profilePage"), "translateX(100%)");   // v103 ANİM
   document.body.classList.remove("pf-open", "pf-page");
 }
 // v42: Profil otomatik kaydeder (alan kutudan çıkınca); "Kaydet" düğmesi ve "kaydedilmedi" uyarısı yok.

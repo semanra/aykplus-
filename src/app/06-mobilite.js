@@ -433,7 +433,9 @@ function mobFindAny(id) {
   return String(id).startsWith("sg_") ? mobSuggestItems.find(i => i.id === id) || null : null;   // v71: öneri seansının geçici öğeleri
 }
 function mobTimerOpen() {
-  const m = $("mobTimer"); m.classList.remove("hidden"); m.classList.add("flex");
+  const m = $("mobTimer"), was = m.classList.contains("hidden");
+  overlayShow(m);
+  if (was) animPageIn(m, "translateY(100%)");   // v103 ANİM
   document.body.classList.add("pf-open");
   if (!mobT.iv) mobT.iv = setInterval(mobTimerTick, 250);
   mobTimerRender();
@@ -552,7 +554,8 @@ function mobTimerClose() {
   const hadSes = !!(mobT && mobT.ses);
   mobT = null;
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ses yok */ }   // v40: kapatınca konuşma susar
-  const m = $("mobTimer"); m.classList.add("hidden"); m.classList.remove("flex"); m.innerHTML = "";
+  const m = $("mobTimer");
+  pageHide(m, "translateY(100%)", () => { m.innerHTML = ""; });   // v103 ANİM
   document.body.classList.remove("pf-open");
   updateWakeLock();
   if (hadSes) renderAll();

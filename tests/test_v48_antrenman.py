@@ -146,8 +146,9 @@ try:
     check(pg.evaluate("(() => { const h = warmupCardHtml(activeDay(), false); return /aria-label=\"Hide warm-up card\"/.test(h) && /Start warm-up/.test(h); })()"), "en: ısınma kartı düğmeleri")
     # aktif antrenman: set tamamla -> zorluk satırı
     gym("startWorkout()"); gym("toggleSetDone(0, 0)")
-    x = tr_free2("aktif antrenman", must=("PREVIOUS", "REPS", "How did set 1 go?", "(optional)", "Easy", "Moderate", "Hard", "Failure", "Complete set", "Finish and save workout", "Uncheck all sets", "EXERCISE 1 /", "Weight increments:"))
-    check(pg.evaluate("!!document.querySelector('[data-effort-row]')"), "en: zorluk satırı görünür")
+    x = tr_free2("aktif antrenman", must=("PREVIOUS", "REPS", "Complete set", "Finish and save workout", "Uncheck all sets", "EXERCISE 1 /", "Weight increments:"))
+    tr_free2("dinlenme çubuğu (v103)", ids=("restPill",), must=("How did set 1 go?", "(optional)", "Easy", "Moderate", "Hard", "Failure", "Skip"))
+    check(pg.evaluate("!!document.querySelector('#restAsk [data-effort-row]')"), "en: zorluk satırı görünür")
     # v60: kademe sorusu yalnız sıradaki harekette görünür; metnin İngilizcesi doğrudan işlevden denetlenir
     lq = pg.evaluate("(() => { const d = activeDay(); for (let i = 0; i < d.exercises.length; i++) { const h = levelsAskHtml(d.exercises[i], i); if (h) { const e = document.createElement('div'); e.innerHTML = h; return e.textContent.replace(/\s+/g, ' ').trim(); } } return ''; })()")
     check("increments?" in lq and not TR_CH.search(lq), "en: kademe sorusu: " + lq[:90])

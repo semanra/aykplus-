@@ -172,26 +172,27 @@ function animThemeIcon(btn) {
 // ============================================================================
 const ANIM_EASE = "cubic-bezier(.22, 1, .36, 1)";
 function animPlay(el, frames, opts) {
-  if (!el || typeof el.animate !== "function") return null;
+  if (!el || typeof el.animate !== "function" || !animOK()) return null;
   try { return el.animate(frames, opts); } catch (e) { return null; }
 }
 
 /* v57 ANİM: öğün yendi */
 // Bugün'de öğün "yendi" işaretlenince kart tek satıra kapanır, açılınca açılır (FLIP): çizimden önce satırların yeri
 // ölçülür, çizimden sonra aradaki fark transform ile kapatılır; açılan kart clip-path ile eski yüksekliğinden açılır.
-function animMealFlip(mIdx, render) {
-  const box = document.getElementById("todayMeals");
-  if (!animOK() || !box || state.activeTab !== "nutrition" || state.nutriView !== "today" || box.offsetParent === null) { render(); return; }
+// v103: Menülerim de aynı yoldan; uzayan HER kart açılarak gelir (öğün yenince sıradaki kendiliğinden açılır).
+function animMealFlip(mIdx, render, boxId = "todayMeals") {
+  const box = document.getElementById(boxId), attr = boxId === "todayMeals" ? "data-today-meal" : "data-meal-card";
+  if (!animOK() || !box || state.activeTab !== "nutrition" || box.offsetParent === null) { render(); return; }
   const before = {};
-  box.querySelectorAll("[data-today-meal]").forEach(el => { const r = el.getBoundingClientRect(); before[el.dataset.todayMeal] = { top: r.top, h: r.height }; });
+  box.querySelectorAll(`[${attr}]`).forEach(el => { const r = el.getBoundingClientRect(); before[el.getAttribute(attr)] = { top: r.top, h: r.height }; });
   render();
   const D = 300;
-  box.querySelectorAll("[data-today-meal]").forEach(el => {
-    const b = before[el.dataset.todayMeal];
+  box.querySelectorAll(`[${attr}]`).forEach(el => {
+    const b = before[el.getAttribute(attr)];
     if (!b) return;
     const r = el.getBoundingClientRect();
     const dy = Math.round(b.top - r.top), dh = Math.round(r.height - b.h);
-    if (String(mIdx) === el.dataset.todayMeal && Math.abs(dh) > 1) {
+    if (Math.abs(dh) > 1) {
       if (dh > 0) animPlay(el, [{ clipPath: `inset(0 0 ${dh}px 0)`, transform: `translateY(${dy}px)` }, { clipPath: "inset(0 0 0px 0)", transform: "none" }], { duration: D, easing: ANIM_EASE });
       else animPlay(el, [{ opacity: 0.35, transform: `translateY(${dy}px)` }, { opacity: 1, transform: "none" }], { duration: D, easing: ANIM_EASE });
     } else if (Math.abs(dy) > 0.5) animPlay(el, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: D, easing: ANIM_EASE });
@@ -301,7 +302,7 @@ const SHEET_EASE = "cubic-bezier(.32, .72, 0, 1)";
 function animSheetIn(overlay) {
   if (!animOK() || !overlay) return;
   const box = overlay.firstElementChild;
-  animPlay(overlay, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+  if (!animOutAll(overlay)) animPlay(overlay, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });   // v103: bir pencereden ötekine geçerken arka plan açılıp kapanmaz
   if (!box) return;
   if (box.classList.contains("sheet") && box.getBoundingClientRect().bottom >= innerHeight - 2) {
     animPlay(box, [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 360, easing: SHEET_EASE });
@@ -312,16 +313,16 @@ function animSheetIn(overlay) {
 const SHEET_NOSWIPE = new Set(["recipeModal", "freeMealModal", "editLogModal", "pastFoodModal"]);   // v85: düzelt / geçmiş güne ekle   // dışına dokununca da kapanmayan, kaydedilmemiş giriş tutan pencereler
 const SHEET_CLOSE_RX = /^\s*close(Modal\('\w+'\)|Barcode\(\))\s*;?\s*$/;
 function sheetCloseVia(overlay) {
-  if (overlay.id === "uiDialog") { if (uiDlg && uiDlg.dismissable) uiDialogDone(false); return; }
+  if (overlay.id === "uiDialog") { sheetDrag.closing = true; try { if (uiDlg && uiDlg.dismissable) uiDialogDone(false); } finally { sheetDrag.closing = false; } return; }
   const x = [...overlay.querySelectorAll("button[onclick]")].find(b => SHEET_CLOSE_RX.test(b.getAttribute("onclick")));
   const sw = sheetDrag.swallow;
   sheetDrag.swallow = 0;   // kendi kapatma tıklamamız yutulmasın
-  if (x) x.click();
-  else overlay.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  sheetDrag.closing = true;   // v103: parmakla zaten aşağı indi; kapanış ikinci kez oynamasın
+  try { if (x) x.click(); else overlay.dispatchEvent(new MouseEvent("click", { bubbles: true })); } finally { sheetDrag.closing = false; }
   sheetDrag.swallow = sw;
 }
 function sheetIsOpen(overlay) { return !!overlay && !overlay.classList.contains("hidden"); }
-const sheetDrag = { on: false, pend: false, sheet: null, ov: null, tg: null, x0: 0, y0: 0, dy: 0, pts: [], swallow: 0 };
+const sheetDrag = { on: false, pend: false, closing: false, bg: 0.8, sheet: null, ov: null, tg: null, x0: 0, y0: 0, dy: 0, pts: [], swallow: 0 };
 function sheetScrolled(from, sheet) {
   for (let n = from; n; n = n.parentElement) { if (n.scrollTop > 0) return true; if (n === sheet) break; }
   return false;
@@ -351,6 +352,12 @@ function sheetTouchMove(e) {
     if (sheetScrolled(sheetDrag.tg, sheetDrag.sheet)) { sheetDrag.pend = false; return; }
     sheetDrag.pend = false; sheetDrag.on = true; sheetDrag.y0 = p.clientY;
     sheetDrag.sheet.style.transition = "none";
+    // v103: pencere hâlâ açılırken tutulduysa kaldığı yerden parmağı izler (sıçramaz)
+    const y = new DOMMatrix(getComputedStyle(sheetDrag.sheet).transform).m42;
+    sheetDrag.sheet.getAnimations().forEach(a => a.cancel());
+    if (y > 0) sheetDrag.y0 -= y;
+    const c = getComputedStyle(sheetDrag.ov).backgroundColor.match(/[\d.]+(?=\))/);
+    sheetDrag.bg = c ? +c[0] || 0.8 : 0.8;
   }
   if (e.cancelable) e.preventDefault();
   const d = Math.max(0, p.clientY - sheetDrag.y0);
@@ -359,7 +366,7 @@ function sheetTouchMove(e) {
   if (sheetDrag.pts.length > 6) sheetDrag.pts.shift();
   sheetDrag.sheet.style.transform = d ? `translateY(${d}px)` : "";
   /* v80 ANİM: çekerken arka plan açılır */
-  if (animOK() && sheetDrag.ov) sheetDrag.ov.style.backgroundColor = `rgba(0,0,0,${(0.8 * Math.max(0.15, 1 - d / Math.max(300, sheetDrag.sheet.offsetHeight))).toFixed(3)})`;
+  if (animOK() && sheetDrag.ov) sheetDrag.ov.style.backgroundColor = `rgba(0,0,0,${(sheetDrag.bg * Math.max(0.15, 1 - d / Math.max(300, sheetDrag.sheet.offsetHeight))).toFixed(3)})`;
 }
 function sheetReset(sheet) { sheet.style.transition = ""; sheet.style.transform = ""; if (sheet.parentElement) { sheet.parentElement.style.transition = ""; sheet.parentElement.style.backgroundColor = ""; } }
 function sheetSnapBack(sheet, anim) {
@@ -386,6 +393,7 @@ function sheetTouchEnd() {
   if (!anim) { done(); return; }
   sheet.style.transition = "transform .2s cubic-bezier(.4, 0, 1, 1)";
   sheet.style.transform = `translateY(${Math.round(sheet.getBoundingClientRect().height + 40)}px)`;
+  ov.style.transition = "background-color .2s linear"; ov.style.backgroundColor = "rgba(0,0,0,0)";   // v103
   setTimeout(done, 200);
 }
 document.addEventListener("touchstart", sheetTouchStart, { passive: true });
@@ -438,7 +446,7 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopImmediatePropagation();
   if (animDelBusy) return;   // aynı anda ikinci silme (eski dizinlerle) yanlış satırı silmesin
   animDelBusy = true;
-  const path = animPath(row), tab = state.activeTab;
+  const path = animPath(row), tab = state.activeTab, H = row.offsetHeight;
   const a = animPlay(row, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-40%)" }], { duration: 180, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" });
   setTimeout(() => {
     animDelBusy = false;
@@ -450,6 +458,7 @@ document.addEventListener("click", e => {
     finally {
       if (row.isConnected && a) a.cancel();   // silme gerçekleşmediyse satır geri görünür
       animDelRet = path && undoSnap && undoSnap !== snapBefore ? { path, sel, tab, snap: undoSnap } : null;
+      if (animDelRet) animGapClose(path, sel, H);   // v103
     }
   }, 180);
 }, true);
@@ -596,7 +605,7 @@ function animMobApply() {
   if (!dir || !animOK()) return;
   const title = document.getElementById("mobTTitle");
   const reps = document.getElementById("mobTReps");
-  const els = [title && title.parentElement, document.getElementById("mobTCircle") || (reps && reps.parentElement), document.getElementById("mobTGuide")].filter(Boolean);
+  const els = [title && title.parentElement, document.getElementById("mobTImg"), document.getElementById("mobTCircle") || (reps && reps.parentElement), document.getElementById("mobTGuide")].filter(Boolean);
   els.forEach((el, i) => {
     el.classList.add("ayk-slide");
     animPlay(el, [{ opacity: 0, transform: `translateX(${dir * 48}px)` }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 30, easing: ANIM_EASE, fill: "backwards" });

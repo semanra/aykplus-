@@ -203,7 +203,7 @@ function setGymView(v) {
   state.gymView = GYM_VIEWS.some(x => x[0] === v) ? v : "today";
   if (prev !== state.gymView && state.gymView === "library" && typeof animBodyMapArmNext === "function") animBodyMapArmNext();   /* v80 ANİM: kas haritası */
   window.scrollTo(0, 0);
-  renderAll();
+  animNavLine(renderAll);   // v103 ANİM: alt sekme çizgisi
   if (prev !== state.gymView && typeof animGymViewIn === "function") animGymViewIn();   // v57 ANİM: sekme geçişi
 }
 function startWorkout() {
@@ -233,6 +233,24 @@ function estimateMinutes(day) {
   return Math.max(5, Math.round(sec / 60 / 5) * 5);
 }
 
+// v103: hareketsiz gün. Örnek program yalnız hiçbir günde hareket yokken önerilir (var olan programın yerine geçmez).
+function noExercisesYet() { return state.workoutDays.every(d => !d.exercises.length); }
+function emptyDayHtml() {
+  const sample = noExercisesYet();
+  return `<div data-empty-day class="space-y-3">
+      <p class="text-[14px] t-muted leading-snug">${t(sample ? "Bu günde henüz hareket yok. Kendi hareketlerini seç ya da hazır bir örnekle başla." : "Bu günde henüz hareket yok.")}</p>
+      <button onclick="openExercisePicker()" class="t-btn w-full h-14 rounded-2xl text-[17px] flex items-center justify-center gap-2">${svgI("plus", 20, 2.6)}${t("İlk hareketini ekle")}</button>
+      ${sample ? `<button onclick="startSampleProgram()" data-sample-prog class="t-btn-outline w-full min-h-[48px] rounded-2xl text-[15px]">${t("Örnek programla başla")}</button>
+      <p class="text-[13px] t-dim text-center [text-wrap:balance]">${t("3 gün, tüm vücut. İstediğin gibi değiştirirsin.")}</p>` : ""}</div>`;
+}
+function startSampleProgram() {
+  if (!noExercisesYet() || workoutInProgress()) return;
+  snapshot();
+  state.workoutDays = samplePrograms("new");
+  state.activeWorkoutDayIdx = 0;
+  renderAll();
+  offerUndo(t("3 günlük örnek program eklendi"));
+}
 function gymTodayHtml() {
   const day = workoutInProgress() ? workoutDay() : activeDay();
   const nIdx = nextDayIdx();
@@ -266,16 +284,14 @@ function gymTodayHtml() {
     <div class="t-card rounded-[22px] p-5 space-y-3.5">
       <div class="t-label ${inProg ? "" : "t-accent"}" style="${inProg ? "" : "color:var(--t-acc-text)"}">${inProg ? t("DEVAM EDEN ANTRENMAN") : state.activeWorkoutDayIdx === nIdx ? t("SIRADAKİ ANTRENMAN") : t("SEÇİLİ ANTRENMAN")}</div>
       <div class="t-display text-[34px] leading-none uppercase">${esc(day.name)}</div>
-      <div class="flex gap-4 t-muted text-sm">
+      ${day.exercises.length ? `<div class="flex gap-4 t-muted text-sm">
         <span><b class="text-[var(--t-text)]">${day.exercises.length}</b> ${tn(day.exercises.length, "hareket|antrenman")}</span><span><b class="text-[var(--t-text)]">${sets}</b> ${tn(sets, "set|sayı")}</span><span>~<b class="text-[var(--t-text)]">${estimateMinutes(day)}</b> ${t("dk")}</span>
-      </div>
+      </div>` : ""}
       ${muscles.length ? `<div class="flex flex-wrap gap-1.5">${muscles.map(m => `<span class="t-chip">${esc(muscleL(m))}</span>`).join("")}</div>` : ""}
       ${state.workoutDays.length > 1 && !inProg ? `<div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1">${dayChips}</div>` : ""}
-      <button onclick="startWorkout()" ${day.exercises.length ? "" : "disabled"} class="t-btn w-full h-14 rounded-2xl text-[17px] flex items-center justify-center gap-2.5 ${day.exercises.length ? "" : "opacity-40"}">
+      ${day.exercises.length ? `<button onclick="startWorkout()" class="t-btn w-full h-14 rounded-2xl text-[17px] flex items-center justify-center gap-2.5">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICON.play}"></path></svg>${inProg ? t("Antrenmana Devam Et") : t("Antrenmanı Başlat")}
-      </button>
-      ${day.exercises.length ? "" : `<div data-empty-day class="rounded-2xl bg-[var(--t-elev)] p-4 space-y-2.5 text-center"><p class="text-[14px] t-muted">${t("Bu günde henüz hareket yok.")}</p>
-        <button onclick="openExercisePicker()" class="t-btn-ghost w-full h-11 rounded-xl text-sm">${t("İlk hareketini ekle")}</button></div>`}
+      </button>` : emptyDayHtml()}
     </div>
     ${warmupCardHtml(day, inProg)}
     <div class="space-y-2.5">
@@ -298,10 +314,12 @@ function setEffort(exIdx, sIdx, v) {
   if (!s || !s.done || !EFFORT_LABELS[v]) return;
   if (s.e === v) delete s.e; else s.e = v;
   renderAll();
+  animEffLabel(exIdx, sIdx);   // v103 ANİM
 }
-function effortRowHtml(exIdx, s, i, no) {
-  return `<div class="px-1 pt-1 pb-1.5 space-y-1.5" data-effort-row="${exIdx}-${i}">
-      <div class="text-[12px] t-muted">${t("{n}. set nasıl geçti? <span class=\"t-dim\">(isteğe bağlı)</span>", { n: no })}</div>
+// v103: soru dinlenme çubuğunda (46-set-girisi.js effAskPaint) ve set penceresinde; satır arasına girip ✓ düğmelerini kaydırmaz
+function effortRowHtml(exIdx, s, i, no, close) {
+  return `<div class="space-y-1.5" data-effort-row="${exIdx}-${i}">
+      <div class="flex items-center justify-between gap-2 min-h-[20px]"><div class="text-[13px] t-muted">${t("{n}. set nasıl geçti? <span class=\"t-dim\">(isteğe bağlı)</span>", { n: no })}</div>${close || ""}</div>
       <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="${t("{n}. set zorluğu", { n: no })}">
         ${[1, 2, 3, 4].map(v => `<button onclick="setEffort(${exIdx}, ${i}, ${v})" aria-pressed="${s.e === v}" class="eff-btn h-11 rounded-xl text-[13px] ${s.e === v ? "font-extrabold text-black" : "font-semibold bg-[var(--t-elev)] text-[var(--t-text2)]"}" ${s.e === v ? `style="background:${EFFORT_COLORS[v]}"` : ""}>${effortL(v)}</button>`).join("")}
       </div>
@@ -331,17 +349,15 @@ function setRowHtml(ex, exIdx, s, i, ptr, prev) {
       ${check}
     </div>`);
   }
-  let lastDone = -1;
-  ex.sets.forEach((x, j) => { if (x.done && !isWarmSet(x)) lastDone = j; });
-  const effLbl = s.done && EFFORT_LABELS[s.e] ? `<span class="block font-sans text-[11px] font-bold leading-none mt-0.5" style="color:var(--eff-${s.e})">${effortL(s.e)}</span>` : "";
-  const nm = setNameL(ex, i), kb0 = kgBox(ex, i);
+  const effLbl = s.done && EFFORT_LABELS[s.e] ? `<span data-eff class="block font-sans text-[11px] font-bold leading-none mt-0.5" style="color:var(--eff-${s.e})">${effortL(s.e)}</span>` : "";
+  const nm = setNameL(ex, i), kb0 = kgBox(ex, i), rf = setRepsFill(ex, i);
   return swipe(`<div class="sw-row rounded-2xl ${rowCls}"><div class="grid items-center gap-1.5 h-14 px-1" style="grid-template-columns: ${SET_COLS}">
     ${setBadgeHtml(ex, exIdx, s, i, s.done || isNext, effLbl)}
     ${prevCellHtml(exIdx, s, i, prev, nm, canBodyweight(ex))}
     <input type="text" inputmode="decimal" aria-label="${esc(t("{set}: kilo", { set: nm }))}" data-ghost data-fk="w-${exIdx}-${i}-kg" value="${esc(kb0.v)}" placeholder="${esc(kb0.ph)}" onchange="updateSetData(${exIdx}, ${i}, 'kg', this.value)" class="t-input w-full ${kb0.cls}" />
-    <input type="text" inputmode="numeric" aria-label="${esc(t("{set}: tekrar", { set: nm }))}" data-ghost data-fk="w-${exIdx}-${i}-reps" value="${num(s.reps)}" onchange="updateSetData(${exIdx}, ${i}, 'reps', this.value)" class="t-input w-full" />
+    <input type="text" inputmode="numeric" aria-label="${esc(t("{set}: tekrar", { set: nm }))}" data-ghost data-fk="w-${exIdx}-${i}-reps" value="${rf ? "" : num(s.reps)}" placeholder="${rf || ""}" onchange="updateSetData(${exIdx}, ${i}, 'reps', this.value)" class="t-input w-full ${rf ? "kg-son" : ""}" />
     ${check}
-  </div>${s.done && i === lastDone ? effortRowHtml(exIdx, s, i, setNo(ex, i)) : ""}</div>`);
+  </div></div>`);
 }
 
 function gymActiveHtml() {
@@ -658,6 +674,7 @@ setInterval(() => { if (state.activeTab === "gym" && state.gymActive && document
 function openFinishSummary(li, prList) {
   const log = state.workoutLogs[li];
   if (!log) return;
+  document.querySelectorAll('#toastWrap [data-kind="pr"]').forEach(x => x.remove());   // v103: rekor özetin içinde yazıyor
   const vol = Math.round(wRaw(num(log.volume)));
   const stats = [
     { id: "finDur", label: t("Süre"), v: num(log.durationMin), txt: num(log.durationMin) ? fmtMinutes(num(log.durationMin)) : "—", fmt: v => fmtMinutes(v), unit: "" },
@@ -762,7 +779,8 @@ function openMealModal(mIdx) {
   mealEditIdx = mIdx == null ? -1 : mIdx;
   const m = mealEditIdx >= 0 ? curMeals()[mealEditIdx] : null;
   $("mealModalTitle").textContent = m ? t("Öğünü Düzenle") : (state.dayType === "rest" ? t("Dinlenme Günü Menüsüne Öğün Ekle") : t("Antrenman Günü Menüsüne Öğün Ekle"));
-  $("mmName").value = m ? m.title : t("{n}. Öğün: ", { n: String(curMeals().length + 1) });
+  $("mmName").value = m ? m.title : curMeals().length ? t("{n}. Öğün: ", { n: String(curMeals().length + 1) }) : "";   // v103: ilk öğünde kutu boş, örnek yazılı
+  $("mmName").placeholder = t("örn: Kahvaltı");
   $("mmTime").value = m && m.time ? m.time : "";
   $("mmNote").value = m ? (m.targetNote || "") : "";
   openModal("mealModal");
@@ -797,6 +815,11 @@ function saveMealModal() {
   }
   if (time) placeByTime(meals, target);
   closeModal("mealModal");
+  if (mealEditIdx < 0 && meals.length === 1) {   // v103: ilk öğün: boş kart yerine doğrudan besin arama
+    goAddFood(0, "menu");
+    toast(t("\"{m}\" eklendi. Şimdi besinlerini seç.", { m: title }));
+    return;
+  }
   renderAll();
   const idx = curMeals().indexOf(target);
   if (mealEditIdx < 0) setTimeout(() => { const el = document.querySelector(`[data-meal-card="${idx}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);

@@ -99,12 +99,26 @@ function calcItemMacros(item) {
 //        kiloya göre gramaj, gündüz teması, barkod
 // ============================================================================
 const NUTRI_VIEWS = [["today", "Bugün"], ["menus", "Menülerim"], ["foods", "Besinler"], ["history", "Geçmiş"]];
+// v103: Besinler'de bir öğüne besin eklenince, geri dönünce o öğün açık ve ekranda durur (liste başına dönüp aranmaz)
+let foodAdded = null;
+function foodAddedMark(meal, list) { if (meal && state.nutriView === "foods") foodAdded = { id: meal.id, view: list === curMeals() && foodUI.dest === "menu" ? "menus" : "today", at: Date.now() }; }
+function foodAddedShow(a) {
+  const menu = a.view === "menus", i = (menu ? curMeals() : dayMeals()).findIndex(m => m.id === a.id);
+  const el = i < 0 ? null : document.querySelector(menu ? `#mealsContainer [data-meal-card="${i}"]` : `#todayMeals [data-today-meal="${i}"]`);
+  if (!el) return;
+  const head = document.querySelector(".sticky-bar"), top = (head ? head.getBoundingClientRect().height : 0) + 12, r = el.getBoundingClientRect();
+  if (r.top < top || r.bottom > window.innerHeight - 100) window.scrollTo(0, Math.max(0, window.scrollY + r.top - top));
+}
 function setNutriView(v) {
   const prev = state.nutriView;
   foodUI.keep = null; foodUI.quickList = false;   // v96
   state.nutriView = NUTRI_VIEWS.some(x => x[0] === v) ? v : "today";
+  const added = foodAdded && foodAdded.view === state.nutriView && Date.now() - foodAdded.at < 10 * 60000 ? foodAdded : null;
+  if (state.nutriView !== "foods") foodAdded = null;
+  if (added) { if (added.view === "menus") openMenuMeals.add(added.id); else openDoneMeals.add(added.id); }
   window.scrollTo(0, 0);
-  renderAll();
+  animNavLine(renderAll);   // v103 ANİM: alt sekme çizgisi
+  if (added) foodAddedShow(added);
   if (prev !== state.nutriView && typeof animViewIn === "function") animViewIn($({ today: "nvToday", menus: "nvMenus", foods: "nvFoods", history: "nvHistory" }[state.nutriView]));   // v57 ANİM: sekme geçişi
 }
 // v31: Görünüm (Sistem / Koyu / Aydınlık). Etkin tema html.light sınıfıyla uygulanır; Beslenme'de nutri-light.
@@ -252,7 +266,7 @@ function openSwap(mIdx, iIdx, dest) {
 // ---------------------------------------------------------------------------
 // GENEL BESLENME ÇİZİMİ
 // ---------------------------------------------------------------------------
-const openDoneMeals = new Set();   // Bugün: açılmış "yenmiş" öğünler (kaydedilmez)
+const openDoneMeals = new Set();   // Bugün: açılmış öğünler (yenmiş ya da sırası gelmemiş; kaydedilmez)
 const openMenuMeals = new Set();   // Menülerim: açılmış öğünler (kaydedilmez)
 function toggleMealOpen(mIdx) {
   const m = dayMeals()[mIdx];
@@ -264,7 +278,7 @@ function toggleMenuMeal(mIdx) {
   const m = curMeals()[mIdx];
   if (!m) return;
   if (openMenuMeals.has(m.id)) openMenuMeals.delete(m.id); else openMenuMeals.add(m.id);
-  renderAll();
+  animMealFlip(mIdx, renderAll, "mealsContainer");   // v103
 }
 
 function mealTotals(meal) {
@@ -478,13 +492,23 @@ function renderTodayMeals() {
     const mt = mealTotals(meal);
     const isNext = mIdx === nextIdx;
     const last = mIdx === meals.length - 1;
-    const collapsed = meal.done && !openDoneMeals.has(meal.id);
+    const collapsed = !isNext && !openDoneMeals.has(meal.id);   // v103: yalnız sıradaki öğün açık; diğerleri tek satır, dokununca açılır
     const editing = openEditMeals.has(meal.id);
     const rail = `<div class="flex flex-col items-center w-11 shrink-0">
         <label class="w-11 h-11 flex items-center justify-center cursor-pointer"><input type="checkbox" ${meal.done ? "checked" : ""} onchange="toggleMealDone(${mIdx})" class="n-check" aria-label="${esc(t("{ad}: yedim", { ad: meal.title }))}" /></label>
         ${last ? "" : '<div class="w-[1.5px] flex-1 n-rail my-1 rounded-full"></div>'}
       </div>`;
     const time = meal.time ? esc(meal.time) : "";
+    if (collapsed && !editing && !meal.done) {
+      const sub = [time, fmtInt(mt.cal) + " kcal", changed.has(meal.id) ? t("bugüne özel") : ""].filter(Boolean).join(" · ");
+      return `<div class="flex gap-2" data-today-meal="${mIdx}">${rail}
+        <div class="n-card flex-1 min-w-0 rounded-[20px] mb-3 pr-2 flex items-center gap-2">
+          <button onclick="toggleMealOpen(${mIdx})" class="flex-1 min-w-0 min-h-[60px] py-2 pl-4 text-left" aria-expanded="false" aria-label="${esc(t("{ad} öğününü aç", { ad: meal.title }))}">
+            <div class="text-[15px] font-bold truncate">${esc(meal.title)}</div><div class="text-[13px] n-muted mt-0.5 truncate">${sub}</div></button>
+          ${meal.items.length ? `<button onclick="toggleMealDone(${mIdx})" class="n-btn-ghost shrink-0 h-11 px-4 rounded-full text-[13px]" aria-label="${esc(t("{ad}: yedim", { ad: meal.title }))}">${t("Yedim")}</button>`
+            : `<button onclick="goAddFood(${mIdx}, 'day')" class="n-btn-ghost shrink-0 h-11 px-3.5 rounded-full text-[13px] flex items-center gap-1">${svgI("plus", 16, 2.4)}${t("Besin")}</button>`}
+        </div></div>`;
+    }
     if (collapsed && !editing) {
       return `<div class="flex gap-2" data-today-meal="${mIdx}">${rail}
         <button onclick="toggleMealOpen(${mIdx})" class="flex-1 min-w-0 min-h-[52px] mb-3 flex items-center justify-between gap-3 text-left" aria-expanded="false" aria-label="${esc(t("{ad} öğününü aç", { ad: meal.title }))}">
@@ -514,17 +538,19 @@ function renderTodayMeals() {
               <div class="shrink-0 text-[13px] font-bold tabular-nums">${Math.round(mac.cal)} <span class="text-[12px] font-semibold n-dim">kcal</span></div>
               <button onclick="dayRemoveItem(${mIdx}, ${iIdx})" class="w-11 h-11 -my-2.5 -mr-2 shrink-0 rounded-full flex items-center justify-center n-over" aria-label="${esc(t("{ad} bugünden çıkar", { ad: foodNameL(f) }))}">${svgI("x", 18, 2.2)}</button>
             </div>
-            <div class="flex items-center justify-end gap-1 mt-1.5">
+            <div class="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1.5 mt-1.5">
+              ${canSwap ? `<button onclick="openSwap(${mIdx}, ${iIdx}, 'day')" class="n-chip swap !px-2.5 text-[13px] mr-auto shrink-0" aria-label="${esc(t("{ad} için ikame seç", { ad: foodNameL(f) }))}">⇄ ${t("İkame")}</button>` : ""}
+              <div class="flex items-center gap-1 shrink-0">
               <button onclick="dayChangeAmount(${mIdx}, ${iIdx}, -1)" class="n-btn-ghost w-11 h-11 shrink-0 rounded-xl flex items-center justify-center" aria-label="${esc(t("{ad} azalt", { ad: foodNameL(f) }))}">${svgI("minus", 18, 2.4)}</button>
               <input type="text" inputmode="decimal" data-ghost data-fk="damt-${mIdx}-${iIdx}" value="${esc(fmtNum(effAmount(item)))}" onchange="daySetAmount(${mIdx}, ${iIdx}, this.value)" class="n-amt shrink-0" aria-label="${esc(t("{ad} bugünkü miktarı", { ad: foodNameL(f) }))}" />
-              <span class="text-[12px] n-muted min-w-[40px] max-w-[76px] shrink-0 truncate">${esc(unitL(effAmount(item), f.unit))}</span>
+              <span class="text-[12px] n-muted ${canSwap ? "min-w-[24px]" : "min-w-[40px]"} max-w-[76px] shrink-0 truncate">${esc(unitL(effAmount(item), f.unit))}</span>
               <button onclick="dayChangeAmount(${mIdx}, ${iIdx}, 1)" class="n-btn-ghost w-11 h-11 shrink-0 rounded-xl flex items-center justify-center" aria-label="${esc(t("{ad} artır", { ad: foodNameL(f) }))}">${svgI("plus", 18, 2.4)}</button>
+              </div>
             </div>
           </div>`;
       }
       return `<div class="flex items-center justify-between gap-2 min-h-[44px] py-1">
           <div class="min-w-0 flex-1 text-[14px] leading-snug"><span class="font-semibold">${esc(foodNameL(f))}</span> <span class="n-muted whitespace-nowrap">· ${fmtNum(effAmount(item))} ${esc(unitL(effAmount(item), f.unit))}</span></div>
-          ${canSwap ? `<button onclick="openSwap(${mIdx}, ${iIdx}, 'day')" class="n-chip swap text-[12px]" aria-label="${esc(t("{ad} için ikame seç", { ad: foodNameL(f) }))}">⇄<span class="swap-txt"> ${t("İkame")}</span></button>` : ""}
           <span class="text-[13px] font-semibold n-muted tabular-nums w-10 text-right shrink-0">${Math.round(mac.cal)}</span>
         </div>`;
     }).join("");
@@ -538,7 +564,7 @@ function renderTodayMeals() {
           <button onclick="saveMealAsCombo(${mIdx}, 'day')" class="n-btn-ghost h-11 rounded-full text-[13px] flex items-center justify-center gap-1.5 ${last1 ? "" : "col-span-2"}">${svgI("star", 16)}${t("Kombo kaydet")}</button>
         </div>
       </div>` : "";
-    const headOpen = meal.done && !editing;
+    const headOpen = !isNext && !editing;
     return `<div class="flex gap-2" data-today-meal="${mIdx}">${rail}
       <div class="flex-1 min-w-0 pb-3">
         <div class="n-card ${isNext ? "n-next" : ""} rounded-[22px] p-4 space-y-2">
@@ -621,7 +647,7 @@ function toggleMealEdit(mIdx) {
   const m = dayMeals()[mIdx];
   if (!m) return;
   if (openEditMeals.has(m.id)) openEditMeals.delete(m.id); else openEditMeals.add(m.id);
-  renderAll();
+  animMealFlip(mIdx, renderAll);   // v103
 }
 function dayChangeAmount(mIdx, iIdx, dir) {
   const c = ensureDayCopy();

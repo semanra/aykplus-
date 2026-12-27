@@ -74,7 +74,9 @@ with sync_playwright() as p:
     pg.evaluate("openExercisePicker()"); pg.fill("#pickerSearch","kosu"); pg.wait_for_timeout(100)
     print("picker results:", pg.inner_text("#pickerList").replace("\n"," | ")[:200])
     pg.screenshot(path=""+SHOTS+"/4_picker.png")
-    pg.locator("#pickerList button").first.tap(); pg.wait_for_timeout(100)
+    pg.locator("#pickerList button").first.tap(); pg.click("#pickerExtraBtn"); pg.wait_for_timeout(200)   # v103: seçilir, alttaki düğmeyle eklenir
+    assert pg.evaluate("activeDay().exercises.slice(-1)[0].kind") == "cardio", "kütüphaneden eklenen koşu kardiyo olmalı"
+    pg.evaluate("openEditExercise(activeDay().exercises.length - 1)"); pg.wait_for_timeout(100)
     print("modal kind cardio visible:", pg.is_visible("#exSec_cardio"), pg.is_visible("#exSec_weight"))
     pg.screenshot(path=""+SHOTS+"/5_exmodal.png")
     pg.click("#exerciseModal >> text=Kaydet"); pg.wait_for_timeout(300)
@@ -94,7 +96,7 @@ with sync_playwright() as p:
     st=pg.evaluate("aykStoredState()")
     print("meal0 items:", [i["foodId"] for i in st["meals"][0]["items"]])
     # amount focus test (gramaj kutuları Menülerim'de, öğün açıkken)
-    pg.evaluate("setNutriView('menus'); toggleMenuMeal(0)"); pg.wait_for_timeout(100)
+    pg.evaluate("setNutriView('menus'); if (!openMenuMeals.has(curMeals()[0].id)) toggleMenuMeal(0)"); pg.wait_for_timeout(100)
     a0=pg.locator('[data-fk="amt-0-0"]'); a1=pg.locator('[data-fk="amt-0-1"]')
     a0.tap(); a0.fill("4"); a1.tap(); pg.wait_for_timeout(100)
     print("focused after re-render:", pg.evaluate("document.activeElement && document.activeElement.dataset.fk"))

@@ -34,6 +34,7 @@ try:
 
     # ---------- 1) Bugün'de düzenleme yalnızca bugünü etkiler
     check(st(pg).get("dayPlan") is None, "başlangıçta bugüne özel kopya yok")
+    pg.locator('[data-today-meal="1"] button[aria-expanded="false"]').click()   # v103: sırası gelmemiş öğün kısa durur, dokununca açılır
     pg.locator('[data-edit-btn="1"]').click(); pg.wait_for_timeout(80)
     check(pg.locator('[data-edit-panel="1"]').count() == 1 and "yalnızca bugünü" in pg.inner_text('[data-edit-panel="1"]'), "düzenle → bugün paneli açıldı")
     a_menu = menu0[1]["items"][1]["amount"]   # pirinç 90 g

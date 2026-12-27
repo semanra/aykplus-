@@ -31,6 +31,13 @@ function setKgFill(ex, i) {   // boş kutuya önerilen geçen seferki kilo (yoks
   if (isWarmSet(s) || !isObj(last) || last.kind !== "weight" || !Array.isArray(last.sets) || !last.sets.length) return 0;
   return Math.max(0, num((last.sets[last.sets.length - 1] || {}).kg));   // geçen seferkinden fazla set
 }
+// v103: kilo geçen seferden geliyorsa tekrar da oradan gelir (110 kg'ın yanında programdaki 6 yazmasın); elle yazılmışsa dokunulmaz
+function setRepsFill(ex, i) {
+  const s = ex.sets[i];
+  if (!(setKgFill(ex, i) > 0) || s.vt) return 0;
+  const h = historyFor(ex.name), p = prevSetOf(ex, h[h.length - 1], i);
+  return p ? Math.max(0, Math.round(num(p.reps))) : 0;
+}
 function kgBox(ex, i) {
   const s = ex.sets[i];
   if (num(s.kg) > 0) return { v: fmtWNum(num(s.kg)), ph: "", cls: "" };
@@ -104,6 +111,35 @@ function fillPrevSet(exIdx, sIdx) {
   renderAll();
   ["kg", "reps"].forEach(f => animValue(document.querySelector(`#gymRoot [data-fk="w-${exIdx}-${sIdx}-${f}"]`)));
 }
+
+// --- "Set nasıl geçti?" (v103): dinlenme çubuğunun içinde; dinlenme başlamayan sette (süperset, drop, son set) çubuk sayaçsız açılır ---
+let effAsk = null;   // { day, ex, s } son ✓'lenen çalışma seti (kaydedilmez)
+function effAskIdx() {
+  const a = effAsk;
+  if (!a || state.activeTab !== "gym" || state.gymView !== "today" || !state.gymActive || activeDay() !== a.day || !a.s.done || EFFORT_LABELS[a.s.e]) return null;
+  const e = a.day.exercises.indexOf(a.ex), i = e < 0 ? -1 : a.ex.sets.indexOf(a.s);
+  return i < 0 || isWarmSet(a.s) ? null : { e, i };
+}
+function effAskPaint(byTimer) {
+  const box = $("restAsk"), pill = $("restPill"), row = $("restRow"), p = effAskIdx(), timed = !row.classList.contains("hidden");
+  const was = !pill.classList.contains("hidden"), asked = !box.classList.contains("hidden"), g = was && !p && !timed && !byTimer ? animPillGhost() : null;
+  const key = p ? `${p.e}-${p.i}-${timed}-${curLang()}` : "";
+  if (p && box.dataset.k !== key) box.innerHTML = effortRowHtml(p.e, effAsk.s, p.i, setNo(effAsk.ex, p.i),
+    timed ? "" : `<button onclick="effAskClose()" aria-label="${t("Kapat")}" class="w-11 h-11 -my-3 -mr-1.5 shrink-0 flex items-center justify-center t-muted">${svgI("x", 18, 2.2)}</button>`);
+  if (!p) box.innerHTML = "";
+  box.dataset.k = key;
+  box.classList.toggle("hidden", !p);
+  pill.classList.toggle("ask-only", !!p && !timed);
+  pill.classList.toggle("hidden", !p && !timed);
+  // bildirimler ve sayfanın sonu, uzayan çubuğun üstünde kalsın
+  const x = p ? Math.max(0, $("restPillInner").offsetHeight - 66) : 0;
+  document.documentElement.style.setProperty("--pill-x", x + "px");
+  /* v103 ANİM: bildirim ve dinlenme çubuğu çıkışı */
+  if (!was && (p || timed)) animPillIn(); else if (p && !asked) animAskIn();
+  animPillOut(g);
+}
+function effAskClose() { effAsk = null; effAskPaint(); }
+function restSkip() { effAsk = null; stopTimer(); }   // "Atla": çubuk bütünüyle kapanır
 
 // --- silme ---
 function deleteSet(exIdx, sIdx) {
@@ -284,6 +320,7 @@ function openSetSheet(exIdx, sIdx) {
       ${cur === tp ? `<span class="t-accent">${svgI("check", 20, 2.6)}</span>` : ""}</button>`;
   $("exSheetBody").innerHTML = `
     <div class="px-1 pb-2"><div class="text-xl font-bold">${esc(setNameL(ex, sIdx))}</div><div class="text-[13px] t-muted">${esc(exNameL(ex.name))}</div></div>
+    ${s.done && !isWarmSet(s) ? `<div class="px-1 pb-3">${effortRowHtml(exIdx, s, sIdx, setNo(ex, sIdx)).replace(/onclick="setEffort\(\d+, \d+, (\d)\)"/g, 'onclick="sheetSetDo((e, i) => setEffort(e, i, $1))"')}</div>` : ""}
     ${["w", "", "f", "d"].map(opt).join("")}
     ${ex.sets.length > 1 ? `<button onclick="sheetSetDo(deleteSetAnim)" data-set-del class="w-full min-h-[60px] rounded-2xl px-2.5 py-2 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left text-[var(--t-danger-text)]">
       <span class="w-10 h-10 shrink-0 rounded-xl bg-[var(--t-danger-bg)] flex items-center justify-center">${svgI("trash", 20, 1.9)}</span><span class="text-[15px] font-semibold">${t("Seti sil")}</span></button>` : ""}

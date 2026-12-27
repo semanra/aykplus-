@@ -5,18 +5,38 @@ let picker = null;
 
 function openPicker(title, groups, onPick, extra, opts) {
   // v73: opts (isteğe bağlı) = { equips: [[anahtar, ad]], allEquipLabel, equipTest(it, e), fav: { has(ad), toggle(ad) } }; grupların isteğe bağlı key / pseudo alanı
-  picker = { groups, onPick, extra: extra || null, cat: "all", flat: [], opts: opts || {}, eq: "all" };
+  // v103: opts.multi = { note(ids), btn(n), done(ids) } → birden çok seçilir, alttaki düğmeyle eklenir
+  picker = { groups, onPick, extra: extra || null, cat: "all", flat: [], opts: opts || {}, eq: "all", sel: [] };
   $("pickerTitle").textContent = title;
   $("pickerSearch").value = "";
   $("pickerSearch").placeholder = t("Ara...");
-  $("pickerExtraWrap").classList.toggle("hidden", !extra);
-  if (extra) $("pickerExtraBtn").textContent = extra.label;
+  pickerFoot();
   renderPickerChips();
   renderPickerList();
   openModal("pickerModal");
   $("pickerList").scrollTop = 0;
 }
 
+function pickerFoot() {
+  const m = picker.opts.multi, n = picker.sel.length;
+  $("pickerExtraWrap").classList.toggle("hidden", !picker.extra && !n);
+  $("pickerMultiNote").classList.toggle("hidden", !n);
+  $("pickerExtraBtn").classList.toggle("pk-go", !!n);
+  if (n) { $("pickerMultiNote").textContent = m.note(picker.sel); $("pickerExtraBtn").textContent = m.btn(n); }
+  else if (picker.extra) $("pickerExtraBtn").textContent = picker.extra.label;
+}
+function pickerToggle(id) {
+  const i = picker.sel.indexOf(id);
+  if (i >= 0) picker.sel.splice(i, 1); else picker.sel.push(id);
+  // liste yeniden çizilmez (kaydırma ve arama kutusu yerinde kalır); aynı hareket iki bölümde olabilir
+  document.querySelectorAll("#pickerList [data-pick]").forEach(el => pickerMark(el, picker.sel.indexOf(picker.flat[+el.dataset.pick].id)));
+  pickerFoot();
+}
+function pickerMark(el, i) {
+  el.classList.toggle("on", i >= 0);
+  el.querySelector("button").setAttribute("aria-pressed", i >= 0);
+  el.querySelector(".pk-no").textContent = i >= 0 ? i + 1 : "";
+}
 function renderPickerChips() {
   const chip = (key, label) => {
     const on = picker.cat === key;
@@ -71,14 +91,15 @@ function renderPickerList() {
       shown++;
       const idx = picker.flat.push(it) - 1;
       const thumb = it.img ? exThumbHtml(it.img, "w-[64px] h-[36px]") : "";   // v63: hareket görseli (yoksa boş)
-      const main = `<button onclick="pickerChoose(${idx})" class="flex-1 min-w-0 text-left px-3 py-2.5 ${thumb ? "flex items-center gap-3" : ""}">
-        ${thumb}${thumb ? `<span class="flex-1 min-w-0">` : ""}
+      const multi = !!picker.opts.multi, at = multi ? picker.sel.indexOf(it.id) : -1, row = thumb || multi;
+      const main = `<button onclick="pickerChoose(${idx})" ${multi ? `aria-pressed="${at >= 0}"` : ""} class="flex-1 min-w-0 text-left px-3 py-2.5 ${row ? "flex items-center gap-3" : ""}">
+        ${multi ? `<span class="pk-no t-display" aria-hidden="true">${at >= 0 ? at + 1 : ""}</span>` : ""}${thumb}${row ? `<span class="flex-1 min-w-0">` : ""}
         <div class="text-sm font-medium text-[var(--w-text1)]">${esc(it.label)}</div>
         ${it.sub ? `<div class="text-[12px] text-[var(--w-muted)] mt-0.5">${esc(it.sub)}</div>` : ""}
-        ${thumb ? `</span>` : ""}
+        ${row ? `</span>` : ""}
       </button>`;
       const star = fav && it.fav ? (on => `<button onclick="pickerFav(${idx})" data-fav data-fav-key="${esc(exKey(it.fav))}" aria-pressed="${on}" aria-label="${esc(on ? t("Favorilerden çıkar") : t("Favorilere ekle"))}" class="w-11 shrink-0 flex items-center justify-center ${on ? "text-[var(--w-warn-text)]" : "text-[var(--w-dim)]"}"><svg width="20" height="20" viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${ICON.star}"/></svg></button>`)(fav.has(it.fav)) : "";
-      html += `<div class="bg-[var(--w-elev)] border border-[var(--w-line)] rounded-xl active:bg-[var(--w-elev2)] flex">${main}${star}</div>`;
+      html += `<div ${multi ? `data-pick="${idx}"` : ""} class="pk-row ${at >= 0 ? "on" : ""} bg-[var(--w-elev)] border border-[var(--w-line)] rounded-xl active:bg-[var(--w-elev2)] flex">${main}${star}</div>`;
     });
   });
   if (hidden) html += `<div class="text-[12px] text-[var(--w-dim)] text-center py-3">${tn(hidden, "{n} sonuç daha var; aramayı daralt.")}</div>`;
@@ -88,14 +109,15 @@ function renderPickerList() {
 function pickerChoose(idx) {
   const it = picker && picker.flat[idx];
   if (!it) return;
+  if (picker.opts.multi) { pickerToggle(it.id); return; }
   const cb = picker.onPick;
   closeModal("pickerModal");
   cb(it);
 }
 function pickerExtra() {
-  const ex = picker && picker.extra;
+  const ex = picker && picker.extra, ids = picker ? picker.sel.slice() : [], m = picker && picker.opts.multi;
   closeModal("pickerModal");
-  if (ex) ex.onClick();
+  if (ids.length) m.done(ids); else if (ex) ex.onClick();
 }
 
 
@@ -233,6 +255,23 @@ function readExLevels() {
     if (uniq.length >= 2) levels = { mode: "list", list: uniq, addon };
   }
   return { equip, levels };
+}
+// Kütüphaneden seçilen hareketi varsayılan set, tekrar ve dinlenmeyle hazırlar; kilo geçmişteki son çalışma kilosu (v103)
+function exFromLibrary(name) {
+  const kind = detectKind(name), v = { name, count: 3, target: "8–12", kg: kind === "weight" ? lastWorkKg(name) : 0, tcount: 3, sec: 45, min: 30, km: "", lvl: "" };
+  const ex = { name, kind, targetInfo: targetInfoFor(kind, v, null), note: "", sets: buildSets(kind, v) };
+  if (kind !== "cardio") ex.rest = state.settings.restSec;
+  return ex;
+}
+function addPickedExercises(ids) {
+  snapshot();
+  const list = activeDay().exercises, at = list.length;
+  list.push(...ids.map(exFromLibrary));
+  renderAll();
+  offerUndo(tn(ids.length, "{n} hareket eklendi"));
+  const row = state.gymView === "program" ? document.querySelector(`[data-ex-row="${at}"]`) : null;   // uzun günde eklenenler listenin sonunda kalır: ekrana getir
+  if (row) row.scrollIntoView({ block: "center" });
+  if (typeof animFlashEx === "function") animFlashEx(ids.map((x, i) => at + i));
 }
 function readExModal() {
   return {
@@ -464,12 +503,20 @@ function markSetDone(exIdx, sIdx, live, at) {
   woSetDone(day, ex, sIdx, !s.done, at);
   if (s.done && !state.workoutStartedAt) state.workoutStartedAt = Date.now();
   if (!s.done && !live && !workoutInProgress()) state.workoutStartedAt = 0;
+  if (s.done) effAsk = ex.kind === "weight" && !isWarmSet(s) && !EFFORT_LABELS[s.e] ? { day, ex, s } : null;   // v103
   if (s.done) {
     if (!live && typeof nativeHaptic === "function") nativeHaptic("set");   // v89: iPhone uygulamasında hafif titreşim
   }
   prRefresh(ex);
   // ters sırayla işaretlemede (önce 100, sonra 90) hafif set için bildirim çıkmaz
   if (s.done && s.pr && !ex.sets.some(o => o !== s && o.done && !isWarmSet(o) && e1rm(o.kg, o.reps) >= e1rm(s.kg, s.reps))) toast(trFill(wTxt(t("YENİ REKOR! {name}: {kg} kg × {reps} (1RM ~{rm} kg)", { kg: fmtWNum(num(s.kg)), reps: String(num(s.reps)), rm: String(Math.round(wRaw(e1rm(s.kg, s.reps)))) })), { name: exNameL(ex.name) }), "pr");
+}
+// Yeniden çizimde üstteki içerik uzar/kısalırsa (öneri kartı kalkar, "Tahmini 1RM" gelir) sel öğesi parmağın altında kalır (v103)
+function keepPlace(sel, draw) {
+  const a = document.querySelector(sel), y0 = a ? a.getBoundingClientRect().top : 0;
+  draw();
+  const b = a && document.querySelector(sel), d = b ? b.getBoundingClientRect().top - y0 : 0;
+  if (Math.abs(d) > 1) window.scrollBy(0, d);
 }
 function toggleSetDone(exIdx, sIdx) {
   const ex = activeDay().exercises[exIdx], s = ex.sets[sIdx];
@@ -481,7 +528,7 @@ function toggleSetDone(exIdx, sIdx) {
     if (rest > 0) startTimer(rest, "Dinlenme • " + ex.name);
     else if (rest < 0 && timer.running && String(timer.label).startsWith("Dinlenme")) stopTimer();
   }
-  renderAll();
+  keepPlace(`#gymRoot [data-set-row="${exIdx}-${sIdx}"]`, renderAll);
   if (s.done && typeof animSetTick === "function") animSetTick(exIdx, sIdx, !!s.pr);   // v55 ANİM: set tiki (+ rekor parıltısı)
   if (s.done && ex.sets.every(x => x.done) && typeof animExDone === "function") animExDone(exIdx);   // v57 ANİM: hareket tamam
   if (s.done && ssG) {   // v75: grupta sıradaki harekete kaydır

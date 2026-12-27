@@ -110,8 +110,10 @@ try:
     pg.locator("#pickerList button[data-fav]").first.click(); pg.wait_for_timeout(150)
     check(len(pg.evaluate("state.favExercises")) == 1 and pg.is_visible("#pickerModal"), "3g: seçicide yıldız favoriye ekler, pencere açık kalır")
     pg.locator("#pickerList button[onclick^=pickerChoose]").nth(2).click(); pg.wait_for_timeout(250)
-    check(pg.is_visible("#exerciseModal"), "3h: hareket seçilince ekleme penceresi açılır")
-    pg.evaluate("closeModal('exerciseModal')")
+    check(pg.is_visible("#pickerModal") and pg.inner_text("#pickerExtraBtn") == "1 hareketi ekle", "3h: hareket seçilince pencere açık kalır, ekleme düğmesi çıkar (v103)")
+    n = pg.evaluate("activeDay().exercises.length"); pg.click("#pickerExtraBtn"); pg.wait_for_timeout(250)
+    check(pg.is_hidden("#pickerModal") and pg.evaluate("activeDay().exercises.length") == n + 1, "3i: seçilen hareket güne eklendi")
+    pg.evaluate("activeDay().exercises.pop(); renderAll()")
     # 4) kayıt
     pg.evaluate("() => { state.favExercises = ['Face Pull (Rope)', 'face pull (rope)', 5, '', null, '  Lat Pulldown (Wide Grip / Geniş Tutuş) ']; const s = normalizeState(JSON.parse(JSON.stringify(state))); window.__fx = s.favExercises; }")
     check(pg.evaluate("window.__fx") == ["Face Pull (Rope)", "Lat Pulldown (Wide Grip / Geniş Tutuş)"], f"4a: favExercises temizlenir {pg.evaluate('window.__fx')}")

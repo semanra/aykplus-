@@ -134,6 +134,7 @@ try:
       if (ms.length > 1) toggleMealDone(1);
       const c = ensureDayCopy(); if (c[0].items.length) dayChangeAmount(0, 0, 1);
       if (c.length > 2) c[2].items.push({ foodId: '_est', amount: 1, est: { name: 'Pizza', cal: 800, p: 30, c: 90, f: 30 } });
+      if (c.length > 2) openDoneMeals.add(c[2].id);   // v103: sırası gelmemiş öğün kısa durur
       renderAll();
     }""")
     view("today")

@@ -119,7 +119,7 @@ try:
     pg.evaluate("toggleMealDone(0); revertDayToMenu()"); pg.wait_for_timeout(450)
     # ---------- 7) besin ekleme ----------
     pg.evaluate("openEditMeals.clear(); dayMeals().forEach(m => m.done = false); renderAll()")
-    pg.evaluate("quickAdd(1, 'ceviz', 20, ensureDayCopy())")
+    pg.evaluate("openDoneMeals.add(dayMeals()[1].id); quickAdd(1, 'ceviz', 20, ensureDayCopy())")   # v103: öğün açıkken
     check(pg.locator('#todayMeals [data-today-meal="1"] .n-div > .ayk-new').count() == 1, "7) eklenen kalem vurgulandı")
     check(wa(pg, '#todayMeals [data-today-meal="1"] .n-div > *') >= 1, "7) eklenen kalem kayarak geliyor")
     newtxt = pg.evaluate("document.querySelector('#todayMeals [data-today-meal=\"1\"] .n-div > .ayk-new').textContent")

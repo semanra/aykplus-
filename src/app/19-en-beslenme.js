@@ -60,6 +60,7 @@ Object.assign(EN, {
   "{ad} öğününü kapat": "Collapse {ad}",
   "yendi": "eaten", "bugüne özel": "today only",
   "TAMAMLANDI": "COMPLETED", "SIRADAKİ": "UP NEXT", "BUGÜNE ÖZEL": "TODAY ONLY",
+  "örn: Kahvaltı": "e.g. Breakfast", "\"{m}\" eklendi. Şimdi besinlerini seç.": "\"{m}\" added. Now pick your foods.",
   "· tahmini · {p} g P": "· estimated · {p} g P",
   "{ad} çıkar": "Remove {ad}",
   "{ad} bugünden çıkar": "Remove {ad} from today",

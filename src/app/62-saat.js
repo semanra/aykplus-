@@ -770,7 +770,7 @@ function watchPlan() {
     mob: watchMobPlan(), mh: watchMobWeek(),
     days: state.workoutDays.map(d => ({ id: String(d.id), dn: d.name.slice(0, 60), ...watchDaySuggest(d), ex: d.exercises.map(ex => { const last = historyFor(ex.name).slice(-1)[0]; return {
       x: ex.id, ex: ex.name, l: exNameL(ex.name), kd: ex.kind, rest: num(ex.rest ?? state.settings.restSec, 90), ...(ex.ss ? { ss: ex.ss } : {}), ...watchExInfo(ex),
-      sets: ex.sets.map((s, i) => { const pv = watchPrev(ex, last, i); return { s: s.id, d: s.done ? 1 : 0, ...(pv ? { pv } : {}), ...(s.at ? { at: s.at } : {}), ...(s.vt ? { vt: s.vt } : {}), ...(s.tp ? { tp: s.tp } : {}), ...(ex.kind === "weight" ? { kg: num(s.kg) || setKgFill(ex, i), reps: num(s.reps), ...(s.z ? { z: 1 } : {}) } : ex.kind === "time" ? { sec: num(s.sec) } : { min: num(s.min) }) }; })
+      sets: ex.sets.map((s, i) => { const pv = watchPrev(ex, last, i); return { s: s.id, d: s.done ? 1 : 0, ...(pv ? { pv } : {}), ...(s.at ? { at: s.at } : {}), ...(s.vt ? { vt: s.vt } : {}), ...(s.tp ? { tp: s.tp } : {}), ...(ex.kind === "weight" ? { kg: num(s.kg) || setKgFill(ex, i), reps: setRepsFill(ex, i) || num(s.reps), ...(s.z ? { z: 1 } : {}) } : ex.kind === "time" ? { sec: num(s.sec) } : { min: num(s.min) }) }; })
     }; }) }))
   };
   // Saate giden paketin boyu sınırlı: çok büyük programda, sırada veya sürmekte olmayan günlerin yalnız ek bilgileri çıkar; setler hep gider

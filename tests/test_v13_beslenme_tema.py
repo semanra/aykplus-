@@ -95,6 +95,7 @@ try:
     # ---------- İkame
     before = st(pg)["meals"][1]["items"][0]
     kcal_before = pg.evaluate("calcItemMacros(curMeals()[1].items[0]).cal")
+    pg.evaluate("openEditMeals.add(dayMeals()[1].id); renderAll()")   # v103: İkame düğmesi "Düzenle"de
     pg.locator("#todayMeals [onclick=\"openSwap(1, 0, 'day')\"]").click(); pg.wait_for_timeout(100)
     check(pg.evaluate("$('pickerModal').classList.contains('nm')") and "yerine" in pg.inner_text("#pickerTitle"), "ikame penceresi açıldı (beslenme temasında)")
     opts = pg.locator("#pickerList button").all_inner_texts()

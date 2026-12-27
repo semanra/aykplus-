@@ -20,9 +20,10 @@ function woPr(ex) {
 let lastAtPrev = null;   // v98: ✓ yanlışlıkla konup kaldırılırsa önceki son set saati geri gelir
 // Seti "yapıldı" / "yapılmadı" hâline getirir. Rekoru çağıran hesaplatır (woPr / prRefresh). at = basıldığı an (yoksa şimdi).
 function woSetDone(day, ex, i, done, at) {
-  const s = ex.sets[i], fill = done ? setKgFill(ex, i) : 0;
+  const s = ex.sets[i], fill = done ? setKgFill(ex, i) : 0, fillR = done ? setRepsFill(ex, i) : 0;
   if (!done) watchForget([s]);   // v99: kaldırılan işaret saatten geri gelmez
   if (fill > 0) s.kg = fill;   // v96: silik görünen geçen seferki kilo
+  if (fillR > 0) s.reps = fillR;   // v103: ve tekrarı
   s.done = done;
   s.at = Math.round(Math.min(num(at, 0) || Date.now(), Date.now()));   // işaretin değiştiği an
   s.pr = false;

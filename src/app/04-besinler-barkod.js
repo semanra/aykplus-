@@ -806,6 +806,7 @@ function quickAdd(mIdx, foodId, amount, meals) {
   if (existing) existing.amount = isScalable(f) && scaleK() !== 1 ? existing.amount + raw : round1(existing.amount + raw);
   else list[mIdx].items.push({ foodId, amount: raw });
   if (typeof animMarkItem === "function") animMarkItem(list[mIdx], foodId);   // v57 ANİM: besin ekleme
+  foodAddedMark(list[mIdx], list);   // v103
   state.recentFoods = [foodId, ...state.recentFoods.filter(id => id !== foodId)].slice(0, 8);
   renderAll();
 }

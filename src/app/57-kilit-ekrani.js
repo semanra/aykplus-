@@ -39,7 +39,7 @@ function setValL(ex, i) {
   if (ex.kind !== "weight") return t("{n} dk", { n: fmtNum(num(s.min)) });
   const kg = num(s.kg) || setKgFill(ex, i);
   // kilo hiç girilmemişse "0 kg" görünür ki eksik olduğu anlaşılsın; vücut ağırlığıyla yapılabilen harekette yalnız tekrar
-  return kg > 0 || !canBodyweight(ex) ? `${fmtW(kg)} × ${num(s.reps)}` : tn(num(s.reps), "{n} tekrar");
+  return kg > 0 || !canBodyweight(ex) ? `${fmtW(kg)} × ${setRepsFill(ex, i) || num(s.reps)}` : tn(num(s.reps), "{n} tekrar");
 }
 function liveSetCount(ex, i) {   // "2/4": ısınma ve çalışma setleri ayrı sayılır
   const w = ex.kind === "weight" && isWarmSet(ex.sets[i]);
@@ -65,11 +65,12 @@ function livePlan() {
   while (steps.length < LIVE_MAX) {
     const p = nextSetPtr(d);
     if (!p) break;
-    const ex = d.exercises[p.e], val = setValL(ex, p.s), fill = setKgFill(ex, p.s);
+    const ex = d.exercises[p.e], val = setValL(ex, p.s), fill = setKgFill(ex, p.s), fillR = setRepsFill(ex, p.s);
     if (prev) prev.nb = t("Sıradaki: {x}", { x: [prevName === ex.name ? "" : exNameL(ex.name), ex.kind === "cardio" ? "" : setNameL(ex, p.s), val].filter(Boolean).join(" · ") }).slice(0, 60);
     const st = { id: liveSetId(d, p.e, p.s), ex: exNameL(ex.name).slice(0, 60), set: liveSetL(ex, p.s), n: liveSetCount(ex, p.s), val: val.slice(0, 30), rest: 0, lb: "Dinlenme • " + ex.name, nt: "", nb: "" };
     st.nt = t("{ad} bitti!", { ad: timerLabelText(st.lb) }).slice(0, 80);
     if (fill > 0) ex.sets[p.s].kg = fill;
+    if (fillR > 0) ex.sets[p.s].reps = fillR;
     ex.sets[p.s].done = true;
     st.rest = Math.max(0, restAfterSet(d, p.e, p.s));
     steps.push(st); prev = st; prevName = ex.name;
