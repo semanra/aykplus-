@@ -7,20 +7,20 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar. Ekrandaki yazı buradaki
 
 - [x] Sürüm numaraları: `src/markup.html` + `sw.js` v104, `project.pbxproj` MARKETING_VERSION 1.3 (sekiz yerde).
 - [x] `test:hepsi` 228/228, `kontrol --hizli`, `bozuk_veri`, `html_enjeksiyon`, `sim:zaman`, `sim:saat` (28 Aralık).
-- [ ] `sim` ve `sim:dokunma` sonuna kadar.
-- [ ] İmzasız `ios-derleme-kontrol` (derleme 16'dan sonra `SaatEkranDiger.swift`'te bir satır değişti).
+- [x] `sim` 100/100, `sim:dokunma` iki motorda 12/12 (28 Aralık).
+- [x] İmzasız `ios-derleme-kontrol`: derleme 17 başarılı, 16 dk (28 Aralık). Aralık'ın 250 ücretsiz dakikasından yaklaşık 53'ü kaldı.
 - [ ] 1.1'in durumu: Apple kabul ederse 1.1 yayına girer, bu sürüm onun üstüne gelir. Kabul etmezse 1.1 bırakılır, bu sürüm beklemez. App Store Connect reddedilmiş 1.1 dururken yeni sürüm açtırmazsa var olan kaydın numarası 1.3 yapılır (denenmedi, ekranda bakılır).
 
-## A. Apple Developer
+## A. Apple Developer (yapıldı, 28 Aralık)
 
 1. Yeni App ID `com.aykplus.app.watchkitapp`: HealthKit + App Groups (`group.com.aykplus.app`).
 2. Yeni App ID `com.aykplus.app.watchkitapp.kadran`: yalnız App Groups (aynı grup).
 3. İkisi için App Store profili. Eski iki kimliğe dokunulmaz: iCloud ayarı bozulursa kullanıcı yedekleri çalışmaz.
 
-## B. Codemagic
+## B. Codemagic (yapıldı, 28 Aralık: `ayk_saat_v104`, `ayk_saat_kadran_v104`)
 
 4. İki yeni profil "AYK ASC" bağlantısından alınır; adları `codemagic.yaml` → `ios-testflight` profil listesine eklenir.
-5. `ios-testflight` akışında watchOS kurulumu, "saat pakette mi" denetimi ve 60 dakikalık sınır hazır; yalnız iki profil adı eksik. **Bunlar olmadan dal `main`'e girmez** (acil iPhone düzeltmesi de çıkamazdı).
+5. `ios-testflight` akışında watchOS kurulumu, "saat pakette mi" denetimi ve 60 dakikalık sınır hazır; profil adları da eklendi. İmza ilk kez 7. adımda denenir.
 
 ## C. `main`
 
@@ -29,7 +29,8 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar. Ekrandaki yazı buradaki
 ## D. App Store
 
 7. `ios-testflight` derlemesi. İmza hatası ilk kez burada çıkar.
-8. App Store Connect → sürüm 1.3 → derlemeyi seç → açıklama, "Yenilikler", inceleme notu, iPhone ve Apple Watch görüntüleri. App Privacy: "Data Not Collected" kalır (nabız, antrenman ve fotoğraflar yalnız cihazda ve Apple Sağlık'ta).
+8. **Mağaza sayfası kullanıcıyla birlikte yapılır: buraya gelince dur, haber ver, önce plan sun** (kullanıcı, 28 Aralık).
+   App Store Connect → sürüm 1.3 → derlemeyi seç → açıklama, "Yenilikler", inceleme notu, iPhone ve Apple Watch görüntüleri. App Privacy: "Data Not Collected" kalır (nabız, antrenman ve fotoğraflar yalnız cihazda ve Apple Sağlık'ta).
 9. Son onay → inceleme.
 10. Yayından sonra `docs/PLAN-watch.md` §10 listesi gerçek saatte denenir.
 
