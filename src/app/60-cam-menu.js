@@ -77,7 +77,7 @@ function glassFail(e) {   // eski iPhone ya da hata: bugünkü menü
 function glassBoot() {
   const P = glassPlugin();
   if (!P) return;
-  try { if (P.addListener) P.addListener("tab", r => { if (r && TABS.includes(r.key)) switchTab(r.key); }); } catch (e) { /* yoksay */ }
+  try { if (P.addListener) P.addListener("tab", r => { if (r && TABS.includes(r.key)) navTap(r.key); }); } catch (e) { /* yoksay */ }
   const opt = { attributes: true, attributeFilter: ["class", "style"] }, watch = el => { if (el.nodeType === 1 && !el.matches(".bottom-nav, script, style")) glassWatch.observe(el, opt); };
   glassWatch = new MutationObserver(list => {
     list.forEach(m => m.addedNodes.forEach(watch));

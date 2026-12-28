@@ -384,6 +384,8 @@
     .m-breath.ses .core b { font-size: 60px; }
     /* v103: küçük iPhone'da (SE) hareketin resmi büyür, nefes dairesi biraz küçülür */
     @media (max-height: 700px) { #mobTImg.tm-c { width: 150px; } .m-breath.ses { width: min(172px, 62vw, 26vh); height: min(172px, 62vw, 26vh); } .m-breath.ses .core b { font-size: 48px; } }
+    .m-breath { cursor: pointer; } .m-breath.held .core { animation-play-state: paused; } .m-breath.held .o { opacity: .45; }
+    .m-breath .core i { margin-top: 6px; color: var(--t-acc-text); opacity: .8; } .m-breath.held .core i { opacity: 1; }
     .m-breath .core span { font-size: 15px; color: var(--t-acc-text); font-weight: 650; margin-top: 6px; }
     @keyframes mBreathe { 0%, 100% { transform: scale(0.86); } 40% { transform: scale(1.08); } }
     @media (prefers-reduced-motion: reduce) { .m-breath .core { animation: none; } }
@@ -1490,13 +1492,13 @@
   <!-- ALT NAVİGASYON -->
   <div class="bottom-nav px-3 pt-2">
     <div class="max-w-lg mx-auto grid grid-cols-4">
-      <button id="navBtnNutrition" onclick="switchTab('nutrition')" class="nav-btn">
+      <button id="navBtnNutrition" onclick="navTap('nutrition')" class="nav-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3.2 2.2-3.2 5.2S15 12 17 12v9"></path></svg><span data-t="Beslenme">Beslenme</span></button>
-      <button id="navBtnGym" onclick="switchTab('gym')" class="nav-btn">
+      <button id="navBtnGym" onclick="navTap('gym')" class="nav-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"></path></svg><span data-t="Antrenman">Antrenman</span></button>
-      <button id="navBtnMobility" onclick="switchTab('mobility')" class="nav-btn">
+      <button id="navBtnMobility" onclick="navTap('mobility')" class="nav-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"></circle><path d="M4 9.5l8 2 8-2M12 11.5v4.5M8 21l4-5 4 5"></path></svg><span data-t="Mobilite">Mobilite</span></button>
-      <button id="navBtnProgress" onclick="switchTab('progress')" class="nav-btn">
+      <button id="navBtnProgress" onclick="navTap('progress')" class="nav-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg><span data-t="İlerleme">İlerleme</span></button>
     </div>
   </div>

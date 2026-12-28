@@ -479,13 +479,14 @@ function mobSesStartIds(title, ids, rid) {
 }
 function mobSesLoad(pos) {
   const S = mobT.ses;
+  if (mobT.hold) { mobHoldEnd(); updateWakeLock(); }   // duraklatılmışken önceki / atla
   if (typeof animMobMark === "function") animMobMark(S.pos, pos);   // v57 ANİM: seans geçişi (ileri / geri)
   S.pos = pos;
   const it = mobFindAny(S.ids[pos]);
   if (!it) { if (pos + 1 < S.ids.length) return mobSesLoad(pos + 1); return mobSesFinish(); }
   const time = it.mode === "time";
   Object.assign(mobT, { id: it.id, name: it.name, region: mobRegionL(it.region), sec: it.sec, sets: it.sets, reps: it.reps, rounds: mobRoundsOf(it), idx: 0,
-    phase: time ? "prep" : "reps", endAt: time ? Date.now() + MOB_SWITCH_SEC * 1000 : 0, quiet: false, s10: -1 });
+    phase: time ? "prep" : "reps", endAt: time ? Date.now() + MOB_SWITCH_SEC * 1000 : 0, quiet: false, s10: -1, hold: 0 });
   if (!mobT.iv) mobT.iv = setInterval(mobTimerTick, 250);
   mobTimerRender();
   mobSayItem();
@@ -516,6 +517,7 @@ function mobSesSkip() {
 }
 function mobSesGuide() { if (!mobT || !mobT.ses) return; mobT.ses.guideOpen = !mobT.ses.guideOpen; mobTimerRender(); }
 function mobSesFinish() {
+  if (mobT.hold) mobHoldEnd();
   clearInterval(mobT.iv); mobT.iv = 0;
   mobT.phase = "fin";
   mobSay(t("{ad} bitti. Tebrikler.", { ad: mobT.ses.title }));
@@ -528,8 +530,34 @@ function mobSesFinishClose() {
   if (rid && mobRoutine(rid) && state.activeTab === "mobility") { mobUI.view = "routine"; mobUI.rid = rid; mobUI.edit = false; }
   renderAll();
 }
-function mobTimerTick() {
+// v103: daireye dokununca süre durur, yeniden dokununca kaldığı yerden sürer. hold = durduğu an; sürünce bütün anlar o kadar ileri kayar.
+function mobNow() { return mobT.hold || Date.now(); }
+function mobHoldToggle() {
   if (!mobT || mobT.phase === "reps" || mobT.phase === "fin") return;
+  if (mobT.hold) mobHoldEnd();
+  else {
+    mobTimerTick();   // süre tam bu anda bittiyse önce evre değişsin
+    if (!mobT || mobT.phase === "reps" || mobT.phase === "fin") return;
+    mobT.hold = Date.now();
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ses yok */ }
+  }
+  mobHoldPaint(); updateWakeLock();
+}
+function mobHoldEnd() {
+  const d = Date.now() - mobT.hold;
+  mobT.hold = 0; mobT.endAt += d; mobT.t0 += d;
+  if (mobT.ses) mobT.ses.off = (mobT.ses.off || 0) + d;   // seansın dakikasına sayılmasın
+}
+function mobHoldPaint() {   // yeniden çizmeden: daire olduğu yerde donar / sürer
+  const c = $("mobTCircle"); if (!c) return;
+  c.classList.toggle("held", !!mobT.hold);
+  c.setAttribute("aria-label", mobT.hold ? t("Devam et") : t("Duraklat"));
+  $("mobTHold").innerHTML = svgI(mobT.hold ? "play" : "pause", 18);
+  $("mobTBreath").textContent = mobHoldLabel();
+}
+function mobHoldLabel() { return mobT.hold ? t("Durdu") : mobT.phase === "work" ? mobBreathLabel() : t("Hazırlan"); }
+function mobTimerTick() {
+  if (!mobT || mobT.hold || mobT.phase === "reps" || mobT.phase === "fin") return;
   let changed = false;
   while (mobT && mobT.phase !== "reps" && mobT.phase !== "fin" && Date.now() >= mobT.endAt) {
     const late = Date.now() - mobT.endAt;
@@ -571,8 +599,8 @@ function mobTimerClose() {
   updateWakeLock();
   if (hadSes) renderAll();
 }
-function mobTimerAdjust(d) { if (!mobT || mobT.phase === "reps") return; mobT.endAt = Math.max(Math.min(mobT.endAt, Date.now()), mobT.endAt + d * 1000); if (mobT.endAt <= Date.now()) mobT.quiet = true; mobTimerTick(); }
-function mobTimerSkip() { if (!mobT) return; mobT.endAt = Date.now(); mobT.quiet = true; mobTimerTick(); }
+function mobTimerAdjust(d) { if (!mobT || mobT.phase === "reps") return; if (mobT.hold) { mobT.endAt = Math.max(Math.min(mobT.endAt, mobT.hold + 1000), mobT.endAt + d * 1000); mobTimerUpdate(); return; } mobT.endAt = Math.max(Math.min(mobT.endAt, Date.now()), mobT.endAt + d * 1000); if (mobT.endAt <= Date.now()) mobT.quiet = true; mobTimerTick(); }
+function mobTimerSkip() { if (!mobT) return; if (mobT.hold) { mobHoldEnd(); updateWakeLock(); } mobT.endAt = Date.now(); mobT.quiet = true; mobTimerTick(); }
 function mobTimerSound() { state.settings.mobSound = state.settings.mobSound === false; saveState(); mobTimerRender(); }
 // v40: SESLİ YÖNLENDİRME (isteğe bağlı, varsayılan kapalı). speechSynthesis yoksa ya da iOS konuşturmazsa sessizce atlanır.
 function mobSay(text) {
@@ -612,18 +640,18 @@ function mobTimerVoice() {
   mobTimerRender();
   if (state.settings.mobVoice) mobSayItem(); else try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
 }
-function mobBreathLabel() { return ((Date.now() - mobT.t0) % 10000) < 4000 ? t("Nefes al") : t("Nefes ver"); }
+function mobBreathLabel() { return ((mobNow() - mobT.t0) % 10000) < 4000 ? t("Nefes al") : t("Nefes ver"); }
 function mobTimerUpdate() {
   if (!mobT) return;
-  const left = (mobT.endAt - Date.now()) / 1000;
+  const left = (mobT.endAt - mobNow()) / 1000;
   if (mobT.phase === "work" && mobT.sec >= 20 && left <= 10 && left > 8 && mobT.s10 !== mobT.idx) { mobT.s10 = mobT.idx; mobSay(t("Son 10 saniye")); }
   const el = $("mobTTime"); if (el) el.textContent = mobFmt(left);
-  const b = $("mobTBreath"); if (b && mobT.phase === "work") b.textContent = mobBreathLabel();
+  const b = $("mobTBreath"); if (b && !mobT.hold && mobT.phase === "work") b.textContent = mobBreathLabel();
 }
 function mobRoundLabel(x) { return x.side ? t("{taraf} {n}", { taraf: mobSideL(x.side), n: x.set }) : t("Set {n}", { n: x.set }); }
 function mobSesFinHtml() {
   const S = mobT.ses, w = mobWeekStats();
-  const min = Math.max(1, Math.round((Date.now() - S.t0) / 60000));
+  const min = Math.max(1, Math.round((Date.now() - S.t0 - (S.off || 0)) / 60000));
   const rows = S.ids.map(id => { const it = mobFindAny(id); return it ? { name: it.name, ok: S.doneIds.includes(id), sk: S.skipped.includes(id) } : null; }).filter(Boolean);
   const shown = rows.slice(0, 5), more = rows.length - shown.length;
   return `<div id="mobTFin" class="w-full max-w-lg flex flex-col items-center text-center pt-14 pb-4">
@@ -677,9 +705,9 @@ function mobTimerRender() {
   const center = reps
     ? `<div class="text-center mt-6"><b id="mobTReps" class="t-display text-[104px] leading-[0.85]">${T.reps}</b>
         <span class="block text-[16px] font-bold text-[var(--t-acc-text)] mt-2">${mobUpper(r.side ? t("Tekrar · {taraf} taraf", { taraf: mobSideL(r.side) }) : t("Tekrar"))}</span></div>`
-    : `<div id="mobTCircle" class="m-breath ${S ? "ses" : ""} mt-4 ${work ? "" : "pause"}">
+    : `<div id="mobTCircle" role="button" tabindex="0" onclick="mobHoldToggle()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); mobHoldToggle(); }" aria-label="${T.hold ? t("Devam et") : t("Duraklat")}" class="m-breath ${S ? "ses" : ""} mt-4 ${work ? "" : "pause"} ${T.hold ? "held" : ""}">
         <span class="o o1"></span><span class="o o2"></span>
-        <div class="core" style="animation-delay:-${(Date.now() - T.t0) % 10000}ms"><b id="mobTTime" class="t-display">${mobFmt((T.endAt - Date.now()) / 1000)}</b><span id="mobTBreath">${work ? mobBreathLabel() : t("Hazırlan")}</span></div>
+        <div class="core" style="animation-delay:-${(mobNow() - T.t0) % 10000}ms"><b id="mobTTime" class="t-display">${mobFmt((T.endAt - mobNow()) / 1000)}</b><span id="mobTBreath">${mobHoldLabel()}</span><i id="mobTHold" aria-hidden="true">${svgI(T.hold ? "play" : "pause", 18)}</i></div>
       </div>
       ${S ? "" : `<div class="text-[13.5px] text-[var(--t-dim)] mt-1 text-center">${work ? t("4 sn al, 6 sn ver. Her verişte biraz daha derine.") : t("Sıradaki tur birazdan kendiliğinden başlar.")}</div>`}`;
   const ctl = !S

@@ -384,6 +384,8 @@
     .m-breath.ses .core b { font-size: calc(60px * var(--fs-d, 1)); }
     /* v103: küçük iPhone'da (SE) hareketin resmi büyür, nefes dairesi biraz küçülür */
     @media (max-height: 700px) { #mobTImg.tm-c { width: 150px; } .m-breath.ses { width: min(172px, 62vw, 26vh); height: min(172px, 62vw, 26vh); } .m-breath.ses .core b { font-size: calc(48px * var(--fs-d, 1)); } }
+    .m-breath { cursor: pointer; } .m-breath.held .core { animation-play-state: paused; } .m-breath.held .o { opacity: .45; }
+    .m-breath .core i { margin-top: 6px; color: var(--t-acc-text); opacity: .8; } .m-breath.held .core i { opacity: 1; }
     .m-breath .core span { font-size: calc(15px * var(--fs, 1)); color: var(--t-acc-text); font-weight: 650; margin-top: 6px; }
     @keyframes mBreathe { 0%, 100% { transform: scale(0.86); } 40% { transform: scale(1.08); } }
     @media (prefers-reduced-motion: reduce) { .m-breath .core { animation: none; } }
@@ -1490,13 +1492,13 @@
   <!-- ALT NAVİGASYON -->
   <div class="bottom-nav px-3 pt-2">
     <div class="max-w-lg mx-auto grid grid-cols-4">
-      <button id="navBtnNutrition" onclick="switchTab('nutrition')" class="nav-btn">
+      <button id="navBtnNutrition" onclick="navTap('nutrition')" class="nav-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3.2 2.2-3.2 5.2S15 12 17 12v9"></path></svg><span data-t="Beslenme">Beslenme</span></button>
-      <button id="navBtnGym" onclick="switchTab('gym')" class="nav-btn">
+      <button id="navBtnGym" onclick="navTap('gym')" class="nav-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"></path></svg><span data-t="Antrenman">Antrenman</span></button>
-      <button id="navBtnMobility" onclick="switchTab('mobility')" class="nav-btn">
+      <button id="navBtnMobility" onclick="navTap('mobility')" class="nav-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"></circle><path d="M4 9.5l8 2 8-2M12 11.5v4.5M8 21l4-5 4 5"></path></svg><span data-t="Mobilite">Mobilite</span></button>
-      <button id="navBtnProgress" onclick="switchTab('progress')" class="nav-btn">
+      <button id="navBtnProgress" onclick="navTap('progress')" class="nav-btn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg><span data-t="İlerleme">İlerleme</span></button>
     </div>
   </div>
@@ -4431,7 +4433,7 @@ function beep(force) {
 let wakeLock = null, wakeBusy = false;
 async function updateWakeLock() {
   if (!("wakeLock" in navigator) || wakeBusy) return;
-  const want = state.settings.keepAwake && (state.activeTab === "gym" || !!mobT) && document.visibilityState === "visible";
+  const want = state.settings.keepAwake && (state.activeTab === "gym" || !!(mobT && !mobT.hold)) && document.visibilityState === "visible";
   wakeBusy = true;
   try {
     if (want && !wakeLock) {
@@ -4690,6 +4692,12 @@ function switchTab(tab) {
   renderAll();
   if (changed && typeof animTabIn === "function") animTabIn(tab);   // v57 ANİM: sekme geçişi
   updateWakeLock();
+}
+
+// v103: alt menüde açık sekmeye yeniden dokununca sayfa başa döner (yalnız menüden; kodun çağırdığı switchTab kaydırmaz)
+function navTap(tab) {
+  if (tab !== state.activeTab) { switchTab(tab); return; }
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: animOK() ? "smooth" : "auto" });
 }
 
 function applyTabVisibility() {
@@ -6299,7 +6307,7 @@ function renderNutriHistory() {
     return `<div class="n-card rounded-[20px] p-4 space-y-2.5" data-history-day="${esc(r.key)}">
         <div class="flex items-center justify-between gap-2">
           <div class="text-[15px] font-bold">${r.live ? t("Bugün") : esc(dayLabel(r.key))}${r.live ? ` <span class="text-[12px] font-semibold n-accent">${t("· devam ediyor")}</span>` : ""}</div>
-          ${r.dayType ? `<span class="text-[12px] font-semibold n-muted">${r.dayType === "rest" ? t("Dinlenme") : t("Antrenman")}</span>` : ""}
+          <span class="flex items-center gap-1.5 shrink-0">${r.dayType ? `<span class="text-[12px] font-semibold n-muted">${r.dayType === "rest" ? t("Dinlenme") : t("Antrenman")}</span>` : ""}${typeof pdPlusHtml === "function" ? pdPlusHtml(r) : ""}</span>
         </div>
         ${r.live || dayHasFood(r) ? "" : `<div class="text-[13px] n-muted">${t("Öğün kaydı yok")}</div>`}
         <div class="${r.live || dayHasFood(r) ? "flex" : "hidden"} items-baseline gap-1.5"><span class="t-display text-[26px] leading-none tabular-nums ${hc === "far" ? "n-over" : ""}">${fmtInt(kc)}</span>
@@ -7964,13 +7972,14 @@ function mobSesStartIds(title, ids, rid) {
 }
 function mobSesLoad(pos) {
   const S = mobT.ses;
+  if (mobT.hold) { mobHoldEnd(); updateWakeLock(); }   // duraklatılmışken önceki / atla
   if (typeof animMobMark === "function") animMobMark(S.pos, pos);   // v57 ANİM: seans geçişi (ileri / geri)
   S.pos = pos;
   const it = mobFindAny(S.ids[pos]);
   if (!it) { if (pos + 1 < S.ids.length) return mobSesLoad(pos + 1); return mobSesFinish(); }
   const time = it.mode === "time";
   Object.assign(mobT, { id: it.id, name: it.name, region: mobRegionL(it.region), sec: it.sec, sets: it.sets, reps: it.reps, rounds: mobRoundsOf(it), idx: 0,
-    phase: time ? "prep" : "reps", endAt: time ? Date.now() + MOB_SWITCH_SEC * 1000 : 0, quiet: false, s10: -1 });
+    phase: time ? "prep" : "reps", endAt: time ? Date.now() + MOB_SWITCH_SEC * 1000 : 0, quiet: false, s10: -1, hold: 0 });
   if (!mobT.iv) mobT.iv = setInterval(mobTimerTick, 250);
   mobTimerRender();
   mobSayItem();
@@ -8001,6 +8010,7 @@ function mobSesSkip() {
 }
 function mobSesGuide() { if (!mobT || !mobT.ses) return; mobT.ses.guideOpen = !mobT.ses.guideOpen; mobTimerRender(); }
 function mobSesFinish() {
+  if (mobT.hold) mobHoldEnd();
   clearInterval(mobT.iv); mobT.iv = 0;
   mobT.phase = "fin";
   mobSay(t("{ad} bitti. Tebrikler.", { ad: mobT.ses.title }));
@@ -8013,8 +8023,34 @@ function mobSesFinishClose() {
   if (rid && mobRoutine(rid) && state.activeTab === "mobility") { mobUI.view = "routine"; mobUI.rid = rid; mobUI.edit = false; }
   renderAll();
 }
-function mobTimerTick() {
+// v103: daireye dokununca süre durur, yeniden dokununca kaldığı yerden sürer. hold = durduğu an; sürünce bütün anlar o kadar ileri kayar.
+function mobNow() { return mobT.hold || Date.now(); }
+function mobHoldToggle() {
   if (!mobT || mobT.phase === "reps" || mobT.phase === "fin") return;
+  if (mobT.hold) mobHoldEnd();
+  else {
+    mobTimerTick();   // süre tam bu anda bittiyse önce evre değişsin
+    if (!mobT || mobT.phase === "reps" || mobT.phase === "fin") return;
+    mobT.hold = Date.now();
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ses yok */ }
+  }
+  mobHoldPaint(); updateWakeLock();
+}
+function mobHoldEnd() {
+  const d = Date.now() - mobT.hold;
+  mobT.hold = 0; mobT.endAt += d; mobT.t0 += d;
+  if (mobT.ses) mobT.ses.off = (mobT.ses.off || 0) + d;   // seansın dakikasına sayılmasın
+}
+function mobHoldPaint() {   // yeniden çizmeden: daire olduğu yerde donar / sürer
+  const c = $("mobTCircle"); if (!c) return;
+  c.classList.toggle("held", !!mobT.hold);
+  c.setAttribute("aria-label", mobT.hold ? t("Devam et") : t("Duraklat"));
+  $("mobTHold").innerHTML = svgI(mobT.hold ? "play" : "pause", 18);
+  $("mobTBreath").textContent = mobHoldLabel();
+}
+function mobHoldLabel() { return mobT.hold ? t("Durdu") : mobT.phase === "work" ? mobBreathLabel() : t("Hazırlan"); }
+function mobTimerTick() {
+  if (!mobT || mobT.hold || mobT.phase === "reps" || mobT.phase === "fin") return;
   let changed = false;
   while (mobT && mobT.phase !== "reps" && mobT.phase !== "fin" && Date.now() >= mobT.endAt) {
     const late = Date.now() - mobT.endAt;
@@ -8056,8 +8092,8 @@ function mobTimerClose() {
   updateWakeLock();
   if (hadSes) renderAll();
 }
-function mobTimerAdjust(d) { if (!mobT || mobT.phase === "reps") return; mobT.endAt = Math.max(Math.min(mobT.endAt, Date.now()), mobT.endAt + d * 1000); if (mobT.endAt <= Date.now()) mobT.quiet = true; mobTimerTick(); }
-function mobTimerSkip() { if (!mobT) return; mobT.endAt = Date.now(); mobT.quiet = true; mobTimerTick(); }
+function mobTimerAdjust(d) { if (!mobT || mobT.phase === "reps") return; if (mobT.hold) { mobT.endAt = Math.max(Math.min(mobT.endAt, mobT.hold + 1000), mobT.endAt + d * 1000); mobTimerUpdate(); return; } mobT.endAt = Math.max(Math.min(mobT.endAt, Date.now()), mobT.endAt + d * 1000); if (mobT.endAt <= Date.now()) mobT.quiet = true; mobTimerTick(); }
+function mobTimerSkip() { if (!mobT) return; if (mobT.hold) { mobHoldEnd(); updateWakeLock(); } mobT.endAt = Date.now(); mobT.quiet = true; mobTimerTick(); }
 function mobTimerSound() { state.settings.mobSound = state.settings.mobSound === false; saveState(); mobTimerRender(); }
 // v40: SESLİ YÖNLENDİRME (isteğe bağlı, varsayılan kapalı). speechSynthesis yoksa ya da iOS konuşturmazsa sessizce atlanır.
 function mobSay(text) {
@@ -8097,18 +8133,18 @@ function mobTimerVoice() {
   mobTimerRender();
   if (state.settings.mobVoice) mobSayItem(); else try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
 }
-function mobBreathLabel() { return ((Date.now() - mobT.t0) % 10000) < 4000 ? t("Nefes al") : t("Nefes ver"); }
+function mobBreathLabel() { return ((mobNow() - mobT.t0) % 10000) < 4000 ? t("Nefes al") : t("Nefes ver"); }
 function mobTimerUpdate() {
   if (!mobT) return;
-  const left = (mobT.endAt - Date.now()) / 1000;
+  const left = (mobT.endAt - mobNow()) / 1000;
   if (mobT.phase === "work" && mobT.sec >= 20 && left <= 10 && left > 8 && mobT.s10 !== mobT.idx) { mobT.s10 = mobT.idx; mobSay(t("Son 10 saniye")); }
   const el = $("mobTTime"); if (el) el.textContent = mobFmt(left);
-  const b = $("mobTBreath"); if (b && mobT.phase === "work") b.textContent = mobBreathLabel();
+  const b = $("mobTBreath"); if (b && !mobT.hold && mobT.phase === "work") b.textContent = mobBreathLabel();
 }
 function mobRoundLabel(x) { return x.side ? t("{taraf} {n}", { taraf: mobSideL(x.side), n: x.set }) : t("Set {n}", { n: x.set }); }
 function mobSesFinHtml() {
   const S = mobT.ses, w = mobWeekStats();
-  const min = Math.max(1, Math.round((Date.now() - S.t0) / 60000));
+  const min = Math.max(1, Math.round((Date.now() - S.t0 - (S.off || 0)) / 60000));
   const rows = S.ids.map(id => { const it = mobFindAny(id); return it ? { name: it.name, ok: S.doneIds.includes(id), sk: S.skipped.includes(id) } : null; }).filter(Boolean);
   const shown = rows.slice(0, 5), more = rows.length - shown.length;
   return `<div id="mobTFin" class="w-full max-w-lg flex flex-col items-center text-center pt-14 pb-4">
@@ -8162,9 +8198,9 @@ function mobTimerRender() {
   const center = reps
     ? `<div class="text-center mt-6"><b id="mobTReps" class="t-display text-[104px] leading-[0.85]">${T.reps}</b>
         <span class="block text-[16px] font-bold text-[var(--t-acc-text)] mt-2">${mobUpper(r.side ? t("Tekrar · {taraf} taraf", { taraf: mobSideL(r.side) }) : t("Tekrar"))}</span></div>`
-    : `<div id="mobTCircle" class="m-breath ${S ? "ses" : ""} mt-4 ${work ? "" : "pause"}">
+    : `<div id="mobTCircle" role="button" tabindex="0" onclick="mobHoldToggle()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); mobHoldToggle(); }" aria-label="${T.hold ? t("Devam et") : t("Duraklat")}" class="m-breath ${S ? "ses" : ""} mt-4 ${work ? "" : "pause"} ${T.hold ? "held" : ""}">
         <span class="o o1"></span><span class="o o2"></span>
-        <div class="core" style="animation-delay:-${(Date.now() - T.t0) % 10000}ms"><b id="mobTTime" class="t-display">${mobFmt((T.endAt - Date.now()) / 1000)}</b><span id="mobTBreath">${work ? mobBreathLabel() : t("Hazırlan")}</span></div>
+        <div class="core" style="animation-delay:-${(mobNow() - T.t0) % 10000}ms"><b id="mobTTime" class="t-display">${mobFmt((T.endAt - mobNow()) / 1000)}</b><span id="mobTBreath">${mobHoldLabel()}</span><i id="mobTHold" aria-hidden="true">${svgI(T.hold ? "play" : "pause", 18)}</i></div>
       </div>
       ${S ? "" : `<div class="text-[13.5px] text-[var(--t-dim)] mt-1 text-center">${work ? t("4 sn al, 6 sn ver. Her verişte biraz daha derine.") : t("Sıradaki tur birazdan kendiliğinden başlar.")}</div>`}`;
   const ctl = !S
@@ -10772,7 +10808,7 @@ const ICON = {
   search: "M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4",
   flame: "M12 3c.8 3.4 5 5.4 5 10.2A5 5 0 0 1 12 18.5a5 5 0 0 1-5-5.2c0-1.9.9-3.1 1.9-4.2.2 1.3.8 2 1.6 2.4C10.2 8.3 10.7 5.3 12 3z", bolt: "M13 3L5.5 13.5H11L10 21l8-11h-5.6z", timer: "M12 9v4.5l2.8 1.7M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM9.5 2.5h5",
   grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5",
-  x: "M6 6l12 12M18 6L6 18", copy: "M9 9h11v11H9zM15 9V4H4v11h5", chevD: "M6 9l6 6 6-6",
+  x: "M6 6l12 12M18 6L6 18", pause: "M9 6v12M15 6v12", copy: "M9 9h11v11H9zM15 9V4H4v11h5", chevD: "M6 9l6 6 6-6",
   // v15
   star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
   cart: "M3 4h2.2l2.3 10.5h10.3l2.1-7.5H6.4M9.5 20a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zM17 20a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z",
@@ -14578,6 +14614,7 @@ Object.assign(EN, {
   "{taraf} taraf · {n}. tur / {sets}": "{taraf} side · round {n} of {sets}",
   "Sola geç · {x}": "Switch to left · {x}", "Sağa geç · {x}": "Switch to right · {x}", "Sıradaki set · {x}": "Next set · {x}",
   "Tekrar · {taraf} taraf": "Reps · {taraf} side",
+  "Duraklat": "Pause", "Durdu": "Paused",   // v103
   "4 sn al, 6 sn ver. Her verişte biraz daha derine.": "Breathe in for 4 sec, out for 6. Go a little deeper with each breath out.",
   "Sıradaki tur birazdan kendiliğinden başlar.": "The next round starts on its own in a moment.",
   "Önceki": "Back", "Önceki hareket": "Previous move", "Bu hareketi atla": "Skip this move",
@@ -20058,12 +20095,16 @@ function pdRemove(i) {
   offerUndo(t("Eklenen kayıt çıkarıldı"));
 }
 // Geçmiş kartındaki satır + düğme
+// v103: öğün kaydı olan günde yalnız başlıktaki küçük "+" (pdPlusHtml); kaydı olmayan günde yazılı büyük düğme
+function pdPlusHtml(r) {
+  return r.live || !dayHasFood(r) ? "" : `<button onclick='openPastDay(${esc(JSON.stringify(r.key))})' data-pd-open="${esc(r.key)}" class="w-11 h-11 -my-2.5 -mr-2 shrink-0 rounded-full flex items-center justify-center n-accent" aria-label="${esc(t("Yediğini ekle"))}">${svgI("plus", 20, 2.2)}</button>`;
+}
 function pdCardHtml(r) {
   if (r.live) return "";
   const list = Array.isArray(r.added) ? r.added : [];
   const s = pdSum(list);
   return `${list.length ? `<div class="text-[12px] n-muted" data-pd-note>${esc(tn(list.length, "Sonradan eklenen {n} kayıt · {k} kcal", { k: fmtInt(s.k) }))}</div>` : ""}
-    <button onclick='openPastDay(${esc(JSON.stringify(r.key))})' data-pd-open="${esc(r.key)}" class="n-btn-ghost w-full h-11 rounded-full text-[13px] flex items-center justify-center gap-1.5">${svgI("plus", 16, 2.4)}${t("Yediğini ekle")}</button>`;
+    ${dayHasFood(r) ? "" : `<button onclick='openPastDay(${esc(JSON.stringify(r.key))})' data-pd-open="${esc(r.key)}" class="n-btn-ghost w-full h-11 rounded-full text-[13px] flex items-center justify-center gap-1.5">${svgI("plus", 16, 2.4)}${t("Yediğini ekle")}</button>`}`;
 }
 // ============================================================================
 // v86 (Aşama B) — iPhone uygulaması (Capacitor) yardımcıları.
@@ -23329,7 +23370,7 @@ function glassFail(e) {   // eski iPhone ya da hata: bugünkü menü
 function glassBoot() {
   const P = glassPlugin();
   if (!P) return;
-  try { if (P.addListener) P.addListener("tab", r => { if (r && TABS.includes(r.key)) switchTab(r.key); }); } catch (e) { /* yoksay */ }
+  try { if (P.addListener) P.addListener("tab", r => { if (r && TABS.includes(r.key)) navTap(r.key); }); } catch (e) { /* yoksay */ }
   const opt = { attributes: true, attributeFilter: ["class", "style"] }, watch = el => { if (el.nodeType === 1 && !el.matches(".bottom-nav, script, style")) glassWatch.observe(el, opt); };
   glassWatch = new MutationObserver(list => {
     list.forEach(m => m.addedNodes.forEach(watch));

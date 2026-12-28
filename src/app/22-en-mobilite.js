@@ -79,6 +79,7 @@ Object.assign(EN, {
   "{taraf} taraf · {n}. tur / {sets}": "{taraf} side · round {n} of {sets}",
   "Sola geç · {x}": "Switch to left · {x}", "Sağa geç · {x}": "Switch to right · {x}", "Sıradaki set · {x}": "Next set · {x}",
   "Tekrar · {taraf} taraf": "Reps · {taraf} side",
+  "Duraklat": "Pause", "Durdu": "Paused",   // v103
   "4 sn al, 6 sn ver. Her verişte biraz daha derine.": "Breathe in for 4 sec, out for 6. Go a little deeper with each breath out.",
   "Sıradaki tur birazdan kendiliğinden başlar.": "The next round starts on its own in a moment.",
   "Önceki": "Back", "Önceki hareket": "Previous move", "Bu hareketi atla": "Skip this move",

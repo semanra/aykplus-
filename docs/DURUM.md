@@ -12,6 +12,11 @@ Son güncelleme: 28 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 
 ## Bekleyen işler (sırayla)
 
+**Sıra (kullanıcı kararı, 28 Aralık):** (1) v103'ün son testleri ve kaydı → (2) gönderme: 1.1'in durumu, sonra yeni sürüm → (3) mağaza sayfası baştan → Apple onayından sonra depoyu gizleme → (4) **en son, bütün enerjiyle 3D figür** (temel artık kas modeli, `scripts/animasyon/kas/`). 23 ve 24 numara (kukla) yedek yol, şimdi kodlanmıyor.
+
+**Tek sürüm (kullanıcı kararı, 28 Aralık):** Apple Watch (1.2) ile 1.3 ayrı ayrı değil, birlikte tek App Store sürümü olarak gider (dal `v100-esneme`). `docs/YAYIN-1.2-adimlar.md`'deki adımlar geçerli, metinler birleştirilecek.
+**Yayından önce eklenecekler (kullanıcı kararı, 28 Aralık):** öğünü tek cümleyle yazma · "bugün vaktim az" · iki salon · esneklik ölçümü · Strong / Hevy geçmişini alma. Önce örnek görseller; beğenilince kod. **Sağ / sol ayrı kayıt istenmedi.**
+
 1. **1.1'in sonucu:** Reddedilirse düzeltme `main`'den çıkar, bu yüzden `main` temiz tutulur. Ret kod değil bilgi isteği de olabilir: 1.0, 7 Aralık'ta 2.1 ile reddedildi (cihazda ekran kaydı + 7 cevap istendi); kullanıcı kayıt göndermemeyi seçti, cevaplar yazıyla verildi. Yine istenirse kullanıcıya sor. Yayına girince aşağıdaki telefon listesi denenir.
 2. **1.2: Apple Watch** (dal `v99-saat`). Plan ve kararlar `docs/PLAN-watch.md`, kod kuralları `.claude/rules/saat.md`.
    - 1–7. adımlar bitti (derleme 10: çekirdek testleri 41/41, bütün ekranların görüntüsü çekildi, değişenlere bakıldı).
@@ -22,7 +27,7 @@ Son güncelleme: 28 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
    - Dal, saat uygulamasının Apple profili Codemagic'e eklenmeden `main`'e girmez: `ios-testflight` imzada durur, acil iPhone düzeltmesi de çıkamaz.
    - Kararlar: tasarım A "Sayı önde", animasyonlu · esneme ekranları ve özetteki "Esneme · 8 dk" düğmesi 1.3'te, elektrik mor · öndeki hareket yarımken son hareket bitince dinlenme başlar · deneme yayından sonra sahibinin saatinde (watchOS 27.2.1).
    - 1.2 ile ayrıca: küçük animasyonlar, 90/90 Hip Switch görseli (190), Mobilite'de elektrik mor, telefondaki dört eski hatanın düzeltmesi.
-   - **1.3 = v100 + v101 + v102 (dal `v100-esneme`, 27 Aralık):** saatte rehberli esneme, kurulumda "Atla", etiket okuma, uygulamada arama, **Yapay zekâna sor (1.4)**, **değişim fotoğrafları (1.5)** ve 55 maddelik cila kodlandı; ayrıntı `docs/SURUM-GECMISI.md`. Üçünün tek App Store sürümü (1.3) olması önerildi, sürüm numarası dalda 1.3 / v102; **kullanıcı onaylamadı, sorulacak.** 1.2'den önce çıkmaz. Kodda "1.4 / 1.5" geçen yerler bu planın adım adlarıdır.
+   - **1.3 = v100 + v101 + v102 (dal `v100-esneme`, 27 Aralık):** saatte rehberli esneme, kurulumda "Atla", etiket okuma, uygulamada arama, **Yapay zekâna sor (1.4)**, **değişim fotoğrafları (1.5)** ve 55 maddelik cila kodlandı; ayrıntı `docs/SURUM-GECMISI.md`. Üçünün tek App Store sürümü (1.3) olması önerildi, sürüm numarası dalda 1.3 / v102; **kullanıcı onayladı (28 Aralık), saat de içinde.** Kodda "1.4 / 1.5" geçen yerler bu planın adım adlarıdır.
    - 1.3 gerçek saatte denenecek: bilek aşağıdayken taraf ve son titreşim · antrenmanı kaydedip hemen "Esneme" · esnerken başka uygulamada antrenman başlatmak · Digital Crown ile çıkıp dönmek · 1 saatlik sınır · VoiceOver ile tam seans.
 3. **Kodu gizleme (kullanıcı kararı, 28 Aralık: mağazaya gönderilip Apple onayladıktan sonra; web sürümünü kullanan yok, gerek kalmadı):** 1.1 birkaç gün sorunsuz çalışınca, onayla. Depo gizli olur; yeni, herkese açık `aykplus-` deposunda yalnız `privacy.html`, `support.html`, `icon.png` durur, adresler aynı kalır. Yeni depoya `index.html` konmaz: telefondaki eski web uygulaması onu açar ve verilere ulaşılamaz. Adımlar `docs/YOL-HARITASI-appstore.md`. Sahibin web verisi yedekli.
 4. **Onayla silinebilir:** `v98-derleme` dalı; Codemagic'teki geçersiz `ayk_appstore` ve `ayk_sayac` profilleri (geçerli olanlar `ayk_appstore_v98`, `ayk_sayac_v98`).
@@ -41,15 +46,15 @@ Son güncelleme: 28 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
    - **Kullanıcının kararı (27 Aralık):** 4. tur kötüleşmiş, 3D'de 16 numara (3. tur) daha iyi; en beğendiği ise 6 numara (Flow videosu). 3D'nin eksiği: kaslar oyulmuş değil boyanmış, kas hareketi yok. 6'nın üstüne kredisiz mor kas parlaması eklendi (`22 90-90, 6 numara + mor kas parlaması.mp4`, yöntem `scripts/animasyon/flow/BENIOKU.md`); **notu bekleniyor**. Beğenirse ana yol Flow + bu parlama; her Flow üretimi yine onayla. 3D için iki seçenek açık, karar kullanıcının: Astra'nın önerdiği 2 saatlik karın kabartması denemesi (boyasız), ya da kasları oyulmuş hazır model (ücretli, lisansı doğrulanmadı).
    - **Figür ertelendi (kullanıcı kararı, 27 Aralık):** önce uygulama. Devam edilirse temel 3. tur.
    - **Gece araştırması (28 Aralık, kullanıcı istedi; yalnız araştırma ve örnek, uygulamaya bir şey girmedi):**
-     - **Yeni yol, "kukla":** uygulamadaki iki pozlu çizim kodla bükülüp hareket ettiriliyor; tarz birebir korunuyor, kredi harcanmıyor. Goblet squat ve lateral raise örnekleri masaüstünde (23 ve 24 numara), yöntem `scripts/animasyon/kukla/BENIOKU.md`. Gövdenin döndüğü hareketlere (90/90) uymaz. **Kullanıcının notu bekleniyor.**
+     - **Yeni yol, "kukla":** uygulamadaki iki pozlu çizim kodla bükülüp hareket ettiriliyor; tarz birebir korunuyor, kredi harcanmıyor. Goblet squat ve lateral raise örnekleri masaüstünde (23 ve 24 numara), yöntem `scripts/animasyon/kukla/BENIOKU.md`. Gövdenin döndüğü hareketlere (90/90) uymaz. **Kullanıcı: "hiç fena olmamış, kullanılabilir" (28 Aralık).** Öneri: uygulamaya video koymadan, var olan resmi telefonda aynı ağla bükmek (dosya küçük kalır, iki temada saydam). **Kullanıcı kararı: yedekte kalsın, odak 3D figür.**
      - **Flow daha ucuz olabilir:** 360p'de 3 sn = 3 kredi, 1080p'ye büyütme ücretsiz görünüyor (denenmedi, ince çizgiler bozulabilir). Dönen hareketler için aday. Deneme onay ister.
-     - **3D figür:** `human-muscle-rig` (model CC BY 4.0, 13,1 MB, kasları ayrı, squat klibi hazır) denenebilir; indirme onayı ister. 90/90'da kalçada hacim kaybı bildirilmiş.
-     - **Uygulama fikirleri (konuşulacak):** öğünü tek cümleyle yazma · "bugün vaktim az" · sağ / sol ayrı kayıt · iki salon · esneklik ölçümü · Strong / Hevy geçmişini alma. Önerilmeyenler: fotoğraftan kalori, hazır olma puanı, kamerayla tekrar sayma.
+     - **Yeni 3D figür (kullanıcı indirmeye izin verdi):** `human-muscle-rig` (CC BY 4.0, künye şart) uygulama resimlerinin tarzında çizdirildi; kaslar gerçekten ayrı. Yöntem `scripts/animasyon/kas/BENIOKU.md`, örnek masaüstünde 25 numara. **Kullanıcının notu bekleniyor.**
+     - **Uygulama fikirleri:** seçildi, yukarıda. Önerilmeyenler: fotoğraftan kalori, hazır olma puanı, kamerayla tekrar sayma.
    - **Kestirmeler: kapandı (26 Aralık, kullanıcı kararı).** 1.4 yalnız kopyala-yapıştırla yapılacak. Neden: iPhone 13 Pro'da (iOS 27.2.1) "Ask ChatGPT" eyleminin mesaj alanı yok ve cevabı geri vermiyor; "Use Model" çıkmıyor. "Ask Claude" denenmedi.
 7. **Büyük cila (kullanıcı kararı, 25 Aralık):** bütün geliştirmeler bitince, çok sayıda ajanla (ultracode) eksikler, animasyonlar, pratiklik ve yaratıcı öneriler taranır. Önce liste ve örnekler, kullanıcı seçince kod.
    - **Hata taraması bitti (27 Aralık):** 55+ küçük düzeltme v102'de. Derleme 16 başarılı (saat çekirdeği, iPhone, 230 saat görüntüsü). `test:hepsi` (iki motor), `kontrol`, 100 kullanıcı simülasyonu geçti. Derleme 16'dan sonra yalnız saatin özet düğmesi değişti (40 mm İngilizcede "Stretch 8 min"), derlenmedi: sonraki Swift işiyle birlikte. Codemagic Aralık: 180 / 250 dk kullanıldı (bir kontrol derlemesi artık ~26 dk); 1.2 yayını için dakika ayır.
    - **Görsel cila kodlandı (28 Aralık, v103):** kullanıcı 5 önerinin 4'ünü ve küçük düzen önerilerini seçti; su ve takviye öğünlerin üstünde kalıyor. Hareket, dokunma ve görünüm maddeleri `docs/SURUM-GECMISI.md`'de.
-   - **Sorulacak üç küçük seçim:** esnemede daireye dokununca duraklatma · Geçmiş'te kaydı olan günde büyük "Yediğini ekle" yerine küçük "+" · açık sekmeye yeniden dokununca sayfanın başa dönmesi.
+   - **Üç küçük ek kodlandı (kullanıcı onayı, 28 Aralık):** esnemede daireye dokununca duraklatma · Geçmiş'te küçük "+" · açık sekmeye yeniden dokununca başa dönme.
 8. **Mağaza sayfası baştan:** ciladan sonra, bütün görüntüler (iPhone + saat).
 
 Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden kullanılmıyor. Mac'i sahibi eline geçince söyleyecek (sorma).
@@ -81,7 +86,7 @@ Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden
 
 ## Durdurulan
 
-- **Figür ve hareket videoları (kullanıcı kararı, 27 Aralık):** ertelendi, önce uygulama bitecek. Dönülünce temel **3. tur** (16 numaralı video; betikler `d020f0d`, veriler masaüstünde `AYK-animasyon-deneme/opus`), 4. tur değil. En beğenilen görünüm 6 numara (Flow); 22 numaranın notu alınmadı. Ayrıntı yukarıda, 6. maddedeki "Figür" satırlarında.
+- **Figür ve hareket videoları (kullanıcı kararı, 27 ve 28 Aralık):** uygulama ve mağaza bitince ilk iş. Dönülünce temel, gerçek kaslı yeni model (`scripts/animasyon/kas/BENIOKU.md`); eskisi 3. tur (16 numaralı video; betikler `d020f0d`). En beğenilen görünüm 6 numara (Flow); 22 ve 25 numaranın notu alınmadı. Ayrıntı yukarıda, 6. maddedeki "Figür" satırlarında.
 - **Hareket animasyonları (3D figür):** 16 Aralık 2026'da kullanıcı durdurdu. Betikler `scripts/animasyon/`. Ücretli video yolu (Higgsfield, yaklaşık 65–125 $) maliyet yüzünden iptal; uygulama para kazanırsa yeniden bakılabilir.
 
 ## Tekrar sorulabilir
@@ -92,5 +97,6 @@ Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden
 
 - Yakılan kaloriye göre değişen günlük kalori hedefi.
 - Antrenman saatine göre öğün kaydırma.
+- Sağ ve sol tarafı ayrı kaydetme (28 Aralık).
 - Pişmiş / çiğ dönüştürücü ("şimdilik olmasın").
 - Diğerleri: `CLAUDE.md` §8.

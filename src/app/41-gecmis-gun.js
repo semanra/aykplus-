@@ -138,10 +138,14 @@ function pdRemove(i) {
   offerUndo(t("Eklenen kayıt çıkarıldı"));
 }
 // Geçmiş kartındaki satır + düğme
+// v103: öğün kaydı olan günde yalnız başlıktaki küçük "+" (pdPlusHtml); kaydı olmayan günde yazılı büyük düğme
+function pdPlusHtml(r) {
+  return r.live || !dayHasFood(r) ? "" : `<button onclick='openPastDay(${esc(JSON.stringify(r.key))})' data-pd-open="${esc(r.key)}" class="w-11 h-11 -my-2.5 -mr-2 shrink-0 rounded-full flex items-center justify-center n-accent" aria-label="${esc(t("Yediğini ekle"))}">${svgI("plus", 20, 2.2)}</button>`;
+}
 function pdCardHtml(r) {
   if (r.live) return "";
   const list = Array.isArray(r.added) ? r.added : [];
   const s = pdSum(list);
   return `${list.length ? `<div class="text-[12px] n-muted" data-pd-note>${esc(tn(list.length, "Sonradan eklenen {n} kayıt · {k} kcal", { k: fmtInt(s.k) }))}</div>` : ""}
-    <button onclick='openPastDay(${esc(JSON.stringify(r.key))})' data-pd-open="${esc(r.key)}" class="n-btn-ghost w-full h-11 rounded-full text-[13px] flex items-center justify-center gap-1.5">${svgI("plus", 16, 2.4)}${t("Yediğini ekle")}</button>`;
+    ${dayHasFood(r) ? "" : `<button onclick='openPastDay(${esc(JSON.stringify(r.key))})' data-pd-open="${esc(r.key)}" class="n-btn-ghost w-full h-11 rounded-full text-[13px] flex items-center justify-center gap-1.5">${svgI("plus", 16, 2.4)}${t("Yediğini ekle")}</button>`}`;
 }

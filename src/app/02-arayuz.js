@@ -171,7 +171,7 @@ function beep(force) {
 let wakeLock = null, wakeBusy = false;
 async function updateWakeLock() {
   if (!("wakeLock" in navigator) || wakeBusy) return;
-  const want = state.settings.keepAwake && (state.activeTab === "gym" || !!mobT) && document.visibilityState === "visible";
+  const want = state.settings.keepAwake && (state.activeTab === "gym" || !!(mobT && !mobT.hold)) && document.visibilityState === "visible";
   wakeBusy = true;
   try {
     if (want && !wakeLock) {
@@ -430,6 +430,12 @@ function switchTab(tab) {
   renderAll();
   if (changed && typeof animTabIn === "function") animTabIn(tab);   // v57 ANİM: sekme geçişi
   updateWakeLock();
+}
+
+// v103: alt menüde açık sekmeye yeniden dokununca sayfa başa döner (yalnız menüden; kodun çağırdığı switchTab kaydırmaz)
+function navTap(tab) {
+  if (tab !== state.activeTab) { switchTab(tab); return; }
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: animOK() ? "smooth" : "auto" });
 }
 
 function applyTabVisibility() {

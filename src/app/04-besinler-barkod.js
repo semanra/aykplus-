@@ -451,7 +451,7 @@ function renderNutriHistory() {
     return `<div class="n-card rounded-[20px] p-4 space-y-2.5" data-history-day="${esc(r.key)}">
         <div class="flex items-center justify-between gap-2">
           <div class="text-[15px] font-bold">${r.live ? t("Bugün") : esc(dayLabel(r.key))}${r.live ? ` <span class="text-[12px] font-semibold n-accent">${t("· devam ediyor")}</span>` : ""}</div>
-          ${r.dayType ? `<span class="text-[12px] font-semibold n-muted">${r.dayType === "rest" ? t("Dinlenme") : t("Antrenman")}</span>` : ""}
+          <span class="flex items-center gap-1.5 shrink-0">${r.dayType ? `<span class="text-[12px] font-semibold n-muted">${r.dayType === "rest" ? t("Dinlenme") : t("Antrenman")}</span>` : ""}${typeof pdPlusHtml === "function" ? pdPlusHtml(r) : ""}</span>
         </div>
         ${r.live || dayHasFood(r) ? "" : `<div class="text-[13px] n-muted">${t("Öğün kaydı yok")}</div>`}
         <div class="${r.live || dayHasFood(r) ? "flex" : "hidden"} items-baseline gap-1.5"><span class="t-display text-[26px] leading-none tabular-nums ${hc === "far" ? "n-over" : ""}">${fmtInt(kc)}</span>
