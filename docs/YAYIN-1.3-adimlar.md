@@ -22,19 +22,21 @@ Girişleri (şifre, doğrulama kodu) kullanıcı yapar. Ekrandaki yazı buradaki
 4. İki yeni profil "AYK ASC" bağlantısından alınır; adları `codemagic.yaml` → `ios-testflight` profil listesine eklenir.
 5. `ios-testflight` akışında watchOS kurulumu, "saat pakette mi" denetimi ve 60 dakikalık sınır hazır; profil adları da eklendi. İmza ilk kez 7. adımda denenir.
 
-## C. `main`
+## C. `main` (yapıldı, 28 Aralık: 72a3d38)
 
 6. `main`'e gönderme; canlıda sürüm, `privacy.html`, `support.html` kontrolü.
 
 ## D. App Store
 
-7. `ios-testflight` derlemesi. İmza hatası ilk kez burada çıkar.
+7. `ios-testflight` derlemesi: yapıldı (28 Aralık, derleme 10, 7 dk 44 sn, saat imzası çalıştı).
 8. **Mağaza sayfası kullanıcıyla birlikte yapılır: buraya gelince dur, haber ver, önce plan sun** (kullanıcı, 28 Aralık).
    App Store Connect → sürüm 1.3 → derlemeyi seç → açıklama, "Yenilikler", inceleme notu, iPhone ve Apple Watch görüntüleri. App Privacy: "Data Not Collected" kalır (nabız, antrenman ve fotoğraflar yalnız cihazda ve Apple Sağlık'ta).
 9. Son onay → inceleme.
 10. Yayından sonra `docs/PLAN-watch.md` §10 listesi gerçek saatte denenir.
 
 ## Metinler (birleşik taslak, 28 Aralık; hiçbiri kullanıcıya gösterilip onaylanmadı)
+
+**Güncel metinler `scripts/magaza/paket.py` içinde** (tanıtım metni, Yenilikler, açıklama, anahtar kelimeler; TR + EN, sınırları orada denetlenir). Aşağıdakilerden yalnız inceleme notu geçerli.
 
 **Yenilikler, TR:**
 AYK+ artık Apple Watch'ta (watchOS 11 ve üstü). Setini bileğinden tek dokunuşla tamamla, dinlenme bitince bileğin titreşsin, esneme rutinini saatten izle. Telefon yanında değilse setlerin saatte bekler, sonra kendiliğinden geçer. İzin verirsen nabzını görürsün ve antrenmanın Apple Sağlık'a yazılır.

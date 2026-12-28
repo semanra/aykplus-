@@ -7,7 +7,8 @@ Son güncelleme: 28 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 | Ne | Sürüm | Tarih |
 |---|---|---|
 | App Store (uygulama no 6840189919) | 1.0.1 (içinde v96) | 24 Aralık 2026 |
-| Web sürümü (GitHub Pages, `main` = cbcb850) | v98 | 24 Aralık 2026 |
+| Web sürümü (GitHub Pages, `main` = 72a3d38) | v104 | 28 Aralık 2026 |
+| App Store 1.3 (derleme 10) | Yüklendi, incelemeye gönderilmedi | 28 Aralık 2026 |
 | App Store 1.1 (v97 + v98, derleme 9) | **Reddedildi (24 Aralık, 2.5.1: Apple Sağlık arayüzde yeterince belirtilmiyor).** 28 Aralık'ta cevap yazıldı (hata düzeltmesi olarak geçmesi istendi, görünürlük sonraki sürümde sözü verildi); Apple'ın cevabı bekleniyor | — |
 
 ## Bekleyen işler (sırayla)
@@ -15,7 +16,7 @@ Son güncelleme: 28 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 **Sıra (kullanıcı kararı, 28 Aralık):** (1) v103'ün son testleri ve kaydı → (2) gönderme: 1.1'in durumu, sonra yeni sürüm → (3) mağaza sayfası baştan → Apple onayından sonra depoyu gizleme → (4) **en son, bütün enerjiyle 3D figür** (temel artık kas modeli, `scripts/animasyon/kas/`). 23 ve 24 numara (kukla) yedek yol, şimdi kodlanmıyor.
 
 **Tek sürüm (kullanıcı kararı, 28 Aralık):** Apple Watch (1.2) ile 1.3 ayrı ayrı değil, birlikte tek App Store sürümü olarak gider (dal `v100-esneme`). `docs/YAYIN-1.3-adimlar.md`'de birleşik adımlar ve metin taslakları var.
-**Yayından önce eklenenler (v104, 28 Aralık):** öğünü tek cümleyle yazma · "bugün vaktim az" · iki salon · esneklik ölçümü · Apple Sağlık satırının görünür olması kodlandı. Dört denetimin bulguları düzeltildi, `test:hepsi` 228/228. Simülasyonlar ve imzasız derleme 17 temiz; saatin iki App ID'si ve profili hazır. **Kalan:** `main`, imzalı yükleme, mağaza sayfası (kullanıcıyla birlikte, önce plan), inceleme. **İstenmedi:** Strong / Hevy geçmişini alma, sağ / sol ayrı set kaydı.
+**Yayından önce eklenenler (v104, 28 Aralık):** öğünü tek cümleyle yazma · "bugün vaktim az" · iki salon · esneklik ölçümü · Apple Sağlık satırının görünür olması kodlandı. Dört denetimin bulguları düzeltildi, `test:hepsi` 228/228. Simülasyonlar ve imzasız derleme 17 temiz; saatin iki App ID'si ve profili hazır. `main` ve imzalı yükleme (`ios-testflight`, derleme 10) yapıldı. **Mağaza paketi hazır, kullanıcının beğenisi bekleniyor:** kampanya "Kaldır. Ye. Esne. +" (fikir Astra, uygulama Claude, müzik Gemini), masaüstünde `AYK+ 1.3 magaza paketi/ONIZLEME.html`; üretim `scripts/magaza/` → `cekim.py`, `vitrin.py`, `ses4.py`, `video4.py`, `paket.py`. **Kalan:** beğeni → App Store Connect'e girme → inceleme (ayrı onay). **İstenmedi:** Strong / Hevy geçmişini alma, sağ / sol ayrı set kaydı.
 
 1. **1.1'in sonucu:** Apple cevabı kabul etmezse 1.1 bırakılır, düzeltme (Sağlık satırı) yeni sürümle gider; incelemeye yazılan notta satırın yeri anlatılır. O zamana kadar `main` temiz tutulur. Ret kod değil bilgi isteği de olabilir: 1.0, 7 Aralık'ta 2.1 ile reddedildi (cihazda ekran kaydı + 7 cevap istendi); kullanıcı kayıt göndermemeyi seçti, cevaplar yazıyla verildi. Yine istenirse kullanıcıya sor. Yayına girince aşağıdaki telefon listesi denenir.
 2. **1.2: Apple Watch** (dal `v99-saat`). Plan ve kararlar `docs/PLAN-watch.md`, kod kuralları `.claude/rules/saat.md`.
