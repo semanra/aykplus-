@@ -6,6 +6,7 @@ paths:
   - "src/app/12-*.js"
   - "src/app/19-*.js"
   - "src/app/24-*.js"
+  - "src/app/71-*.js"
   - "src/data.js"
   - "scripts/usda/**"
   - "foods.js"
@@ -45,3 +46,4 @@ paths:
 - **Arama kipi (v96, `49-besin-arama.js`):** `#nvFoods.fs-on / .fs-focus` (kutu odakta: başlık, tür ve kategoriler gizli); boş aramada `foodUI.quickList` (son + sık). `foodUI.keep` = ekleme sırasında liste sırası donar. `quickAddFood(id)` miktarı `foodQuickAmt` (son miktar veya porsiyon), yalnız seçili hedefe (bugün / menü) yazar.
 - **Öğün kartları (v103):** Bugün'de yalnız sıradaki öğün açıktır, ötekiler tek satır (dokununca açılır: `openDoneMeals`). İkame yalnız düzenlemede. Besin ekleyince o öğüne dönülür (`foodAdded`, `foodAddedShow`). İlk öğünde ad kutusu boştur, kaydedince besin arama açılır. Su ve takviye öğünlerin ÜSTÜNDE kalır (kullanıcı kararı, 27 Aralık).
 - **Miktar ve silme (v103):** `dayChangeAmount` / `daySetAmount` / `dayRemoveItem` çizimi `dayKeepPlace` ile yapar (üstteki "Bugüne özel" kartı açılınca düğme parmağın altından kaçıyordu, ikinci dokunuş başka öğünü açıyordu).
+- **Ne yedin? (v104, `71-ne-yedin.js`):** cümle telefonda okunur (internet ve yapay zekâ yok). Sıra: `state.foodPicks` (kullanıcının daha önce seçtiği) → `NY_WORDS` (günlük ad → yenmiş / pişmiş besin; `?` hep sorar, `!` birime göre kendisi seçer) → ad arama. Emin olunmayan hiçbir şey sessizce eklenmez: sorar ya da "bulunamadı" der. Yazılmayan miktar kesikli kutuda gösterilir. "Ek öğün" (`meal_yd…`) yalnız günün planına, yenmiş olarak yazılır; planlı öğüne eklenince her zamanki "Yedim" gerekir. Yeni günlük ad = `NY_WORDS`'e satır + `test_v104_ne_yedin.py`'ye cümle.

@@ -17,8 +17,7 @@ function progPack(days) {
   return {
     app: "AYK+", type: "program", v: PROG_VER,
     days: days.slice(0, PROG_MAX_DAYS).map(d => {
-      const cp = clone({ exercises: d.exercises, swaps: d.swaps || [] });
-      swapSettle(cp, []);   // bugünlük değiştirilen hareket asıl hâliyle gider
+      const cp = dayPlain(d);   // bugünlük değiştirilen hareket asıl hâliyle gider
       const groups = [];
       return {
         name: String(d.name || "").slice(0, 60),

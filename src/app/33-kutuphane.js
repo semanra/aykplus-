@@ -296,6 +296,7 @@ function swapExercise(exIdx, newName) {
   if (!sets.length) sets = kind === "weight" ? makeWeightSets(1, "", kg, 10) : kind === "time" ? makeTimeSets(1, 30) : [makeCardioRow()];
   let keepAdd = keepOld && todo.length ? real.length - todo.length : 0;
   const nx = { name: newName, kind, targetInfo: kind === ex.kind ? ex.targetInfo || "" : "", note: "", sets };
+  if (ex.tr !== undefined) nx.tr = ex.tr;   // v104: kısaltılmış antrenmandaki yeri (69-vaktim-az.js)
   if (kind !== "cardio") {
     if (real.length < workSets(ex).length) syncTargetCount(nx);
     nx.rest = ex.rest != null && ex.kind !== "cardio" ? ex.rest : state.settings.restSec;
@@ -335,6 +336,7 @@ function swapPending(day) {
 // Değişiklikleri programa işler: keep'teki kimliklerde yeni hareket kalır, ötekilerde asıl hareket döner; her değişiklik
 // yeniden TEK satır olur. only verilirse yalnız o değişiklik. Geçmişe yazılan kayıtlara dokunmaz.
 function swapSettle(day, keep, only) {
+  if (!only) trimRestore(day);   // v104: "bugün vaktim az" ile çıkarılanlar yerine döner
   (day.swaps || []).forEach(sw => {
     if (only && sw.id !== only) return;
     const exs = day.exercises, rows = exs.filter(x => x.sw === sw.id);
@@ -353,7 +355,7 @@ function swapSettle(day, keep, only) {
       out = sw.org;
       out.sets.forEach(s => { s.done = false; s.pr = false; delete s.e; delete s.at; delete s.vt; });
       if (left && exKey(left.name) === exKey(out.name) && left.kind === out.kind) {   // antrenmanda değiştirilen ayarlar (dinlenme, kademe) kalır
-        const { name, kind, sets, targetInfo, ss, ssW, sw: id, swR, ...ayar } = left;
+        const { name, kind, sets, targetInfo, ss, ssW, sw: id, swR, tr, ...ayar } = left;
         Object.assign(out, ayar);
       }
     }

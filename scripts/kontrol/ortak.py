@@ -154,6 +154,14 @@ SCREENS = [
   ("yz-takildi", "yzOpen('progress'); yzAsk('stuck')"),
   ("yz-program", "yzOpen('gym'); yzTake('AYK+ PROGRAM\\n# İtiş\\nBarbell Bench Press | 4x8\\nzxqv makinesi | 3x12')"),
   ("yz-menu", "closeModal('yzModal'); switchTab('nutrition'); setNutriView('today'); yzOpen('nutrition'); yzTake('AYK+ MENÜ\\n# Kahvaltı\\nYulaf Ezmesi | 80 g\\n# Öğle\\nzxqv sosu | 50 g')"),
+  # v104: ne yedin, vaktim az, iki salon, esneklik ölçümü
+  ("yeni-ne-yedin", "closeModal('yzModal'); nyOpen('2 yumurta, 1 dilim ekmek, 200 g yoğurt, zzqq')"),
+  ("yeni-ne-yedin-sonuc", "nyCheck()"),
+  ("yeni-vaktim-az", "closeModal('yzModal'); switchTab('gym'); setGymView('today'); openTrim()"),
+  ("yeni-salon", "closeModal('exSheet'); state.gyms = [{ id: 'main', name: 'Salon' }, { id: 'g1', name: 'Ev' }]; state.gymId = 'main'; renderAll(); openGymPick()"),
+  ("yeni-esneklik-olc", "document.querySelectorAll('.fixed.inset-0.flex').forEach(m => m.id && closeModal(m.id)); state.gyms = []; switchTab('mobility'); flexOpen(0)"),
+  ("yeni-esneklik-gelisim", "const g = n => todayStr(new Date(Date.now() - n * 864e5)); state.flexLog = [{ d: g(60), reach: 14, ankR: 6, ankL: 5, shR: 10, shL: 14 }, { d: g(30), reach: 8, ankR: 9, ankL: 8, shR: 10, shL: 14 }]; renderAll(); flexOpen(1, true)"),
+  ("yeni-esneklik-kart", "closeModal('flexModal'); window.scrollTo(0, 99999)"),
 ]
 # v59: gerçek Profil düzeni ekranları yalnız görünür alan çekilir (sabit katman; arkadaki sayfa tam sayfa çekimine karışır)
 # v95: ekran çekiminden önce bütün görseller yüklensin ve çizilsin (loading="lazy" / decoding="async" olanlar dahil); yoksa aynı kodda sahte piksel farkı çıkıyordu

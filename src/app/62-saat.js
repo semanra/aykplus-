@@ -218,7 +218,7 @@ function watchById(id) {
     const i = ex.sets.findIndex(s => s.id === id);
     if (i >= 0) return { day, ex, i, s: ex.sets[i] };
   }
-  return null;
+  return id && trimHas(id) ? watchById(id) : null;   // v104: "vaktim az" ile çıkarılmış set saatte yapıldı
 }
 function watchBoxPut(it, sid, day, dn, more) {
   const W = watchSt(), i = W.box.findIndex(b => b.s === it.s && b.sid === sid);
@@ -270,10 +270,12 @@ function watchLate(D, it, ask) {
   watchBoxPut(it, D.sid, String(log.dayId || ""), String(log.dayName || ""), { log: D.id, ...(v ? { was: v[1] } : {}) });
 }
 function watchAdd(op, o) {   // saatte "+ Set" / "+ Isınma"
+  trimHas(op.x);
   const day = watchDayOf(o.day), ex = day && day.exercises.find(e => e.id === op.x);
   if (!ex || !watchIdOk(op.s) || state.workoutDays.some(d => d.exercises.some(e => e.sets.some(s => s.id === op.s)))) return;
   const warm = op.tp === "w" && ex.kind === "weight", src = warm ? ex.sets.filter(isWarmSet).pop() : ex.sets[ex.sets.length - 1], it = watchItem({ ...op, ex: ex.name, kd: ex.kind });
-  const s = { ...(src ? clone(src) : ex.kind === "weight" ? { kg: 0, reps: 10, target: (workSets(ex)[0] || {}).target || "8–12" } : {}), done: false, id: op.s };
+  const back = warm ? null : trimTake(day, ex);   // v104: kısaltılmış harekette çıkarılmış set geri gelir (yoksa bitince fazladan set kalırdı)
+  const s = { ...(back || (src ? clone(src) : ex.kind === "weight" ? { kg: 0, reps: 10, target: (workSets(ex)[0] || {}).target || "8–12" } : {})), done: false, id: op.s };
   ["pr", "e", "at", "vt", "z", "tp"].forEach(k => delete s[k]);
   if (it.vt > 0) { if (ex.kind === "weight") { s.kg = it.kg; s.reps = it.reps; } else if (ex.kind === "time") s.sec = it.sec; else s.min = it.min; }
   if (warm) { s.tp = "w"; ex.sets.splice(ex.sets.filter(isWarmSet).length ? ex.sets.lastIndexOf(src) + 1 : 0, 0, s); } else ex.sets.push(s);
@@ -684,6 +686,7 @@ function watchBoxLog(b, D, logId) {
   if (b.was && !ses) return false;
   if (!ses) {
     ses = { ts: log.ts, logId: log.id, kind: b.kd, name: b.ex, sets: [] };
+    if (log.g && gymSplit({ name: b.ex, kind: b.kd })) ses.g = log.g;   // v104: iki salon
     const mg = muscleOf({ name: b.ex, kind: b.kd });
     if (mg) ses.muscle = mg;
     pushByTs(exHist(key, true), ses, "exerciseHistory");
@@ -743,7 +746,7 @@ function watchExInfo(ex) {
   }
   if (sg && sg.type !== "hold" && sg.kg > 0) o.sg = { kg: sg.kg, reps: sg.reps };
   if (canBodyweight(ex)) o.bw = 1;
-  if (historyFor(ex.name).length) o.e1 = round2(bestHistE1RM(ex.name));   // saatin özetindeki rekor (kural: woPr); geçmişi olmayan harekette rekor yok
+  if (historyFor(ex).length) o.e1 = round2(bestHistE1RM(ex));   // saatin özetindeki rekor (kural: woPr); geçmişi olmayan harekette rekor yok
   return o;
 }
 function watchPrev(ex, last, i) {   // geçen seferki, ekranda yazacağı gibi
@@ -768,7 +771,7 @@ function watchPlan() {
     open: o ? { sid: o.sid, al: o.al, day: o.day, st: o.st, ends: timer.running && String(timer.label).startsWith("Dinlenme") ? timer.endAt : 0 } : null,
     done: W.done.slice(-20).map(d => [d.sid, ...d.al]),
     mob: watchMobPlan(), mh: watchMobWeek(),
-    days: state.workoutDays.map(d => ({ id: String(d.id), dn: d.name.slice(0, 60), ...watchDaySuggest(d), ex: d.exercises.map(ex => { const last = historyFor(ex.name).slice(-1)[0]; return {
+    days: state.workoutDays.map(d => ({ id: String(d.id), dn: d.name.slice(0, 60), ...watchDaySuggest(d), ex: d.exercises.map(ex => { const last = historyFor(ex).slice(-1)[0]; return {
       x: ex.id, ex: ex.name, l: exNameL(ex.name), kd: ex.kind, rest: num(ex.rest ?? state.settings.restSec, 90), ...(ex.ss ? { ss: ex.ss } : {}), ...watchExInfo(ex),
       sets: ex.sets.map((s, i) => { const pv = watchPrev(ex, last, i); return { s: s.id, d: s.done ? 1 : 0, ...(pv ? { pv } : {}), ...(s.at ? { at: s.at } : {}), ...(s.vt ? { vt: s.vt } : {}), ...(s.tp ? { tp: s.tp } : {}), ...(ex.kind === "weight" ? { kg: num(s.kg) || setKgFill(ex, i), reps: setRepsFill(ex, i) || num(s.reps), ...(s.z ? { z: 1 } : {}) } : ex.kind === "time" ? { sec: num(s.sec) } : { min: num(s.min) }) }; })
     }; }) }))

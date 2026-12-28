@@ -75,7 +75,7 @@ function openModal(id) {
 function closeModal(id) { overlayHide($(id)); toastPlace(); if (progPending) progRetry(); }
 document.addEventListener("click", e => {
   const el = e.target;
-  if (el && el.id && ["customFoodModal", "pickerModal", "exerciseModal", "chartModal", "calModal", "recapModal", "exSheet", "mealModal", "shopModal", "finishModal", "programModal", "exInfoModal", "yzModal"].includes(el.id)) closeModal(el.id);
+  if (el && el.id && ["customFoodModal", "pickerModal", "exerciseModal", "chartModal", "calModal", "recapModal", "exSheet", "mealModal", "shopModal", "finishModal", "programModal", "exInfoModal", "yzModal", "flexModal"].includes(el.id)) closeModal(el.id);
   if (el && el.id === "docModal") closeDocPage();   // v93
 });
 
@@ -378,6 +378,7 @@ function resetDaily() {
   state.meals.forEach(m => { m.done = false; });
   state.restMeals.forEach(m => { m.done = false; });
   mobAllItems().forEach(i => { i.done = false; });
+  trimExpire();   // v104: dünkü "vaktim az" bugüne kalmaz
 }
 
 function checkNewDay() {

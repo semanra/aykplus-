@@ -359,7 +359,9 @@ function saveExerciseModal() {
   }
 
   const ex = activeDay().exercises[exModal.idx];
-  const o = exModal.orig;
+  const o = exModal.orig, gymWas = kind === o.kind && gymSplit(ex) ? gymTake(ex) : null;   // v104
+  if (kind !== o.kind || (kind === "weight" && v.count !== o.count) || (kind === "time" && v.tcount !== o.tcount)) trimForget(activeDay(), ex);   // v104
+  else { const c = trimCutOf(activeDay(), ex); if (c) { c.n = v.name; if (kind === "weight") c.s.forEach(s => { s.target = v.target; }); else if (kind === "time" && v.sec !== o.sec) c.s.forEach(s => { s.sec = v.sec; s.target = v.sec + " sn"; }); } }
   ex.name = v.name;
   if (kind !== o.kind) {
     ex.kind = kind;
@@ -380,6 +382,7 @@ function saveExerciseModal() {
   if (kind !== "cardio") ex.rest = v.rest; else delete ex.rest;
   applyExExtras(ex, v);
   if (!(kind === "cardio" && kind === o.kind && v.min === o.min && String(v.km) === String(o.km) && ex.targetInfo)) ex.targetInfo = targetInfoFor(kind, v, kind === "cardio" ? null : ex);   // kutularda son yapılan değer var: dokunulmadıysa hedef değişmez
+  if (kind === o.kind) gymEquip(ex, gymWas, v.kg !== o.kg);   // v104
   prRefresh(ex);   // v99
   closeModal("exerciseModal");
   toast(t("Hareket güncellendi"));
@@ -394,10 +397,11 @@ function e1rm(kg, reps) {
   if (kg <= 0 || reps <= 0) return 0;
   return reps === 1 ? kg : kg * (1 + reps / 30);
 }
-function historyFor(name) { return exHist(exKey(name)) || []; }
+// x: hareketin kendisi (yalnız seçili salondaki geçmişi, 70-salon.js) ya da adı (grafik, liste)
+function historyFor(x) { return gymHist(x, exHist(exKey(typeof x === "string" ? x : x.name)) || []); }
 // v60: geçmişte bu hareketle kaldırılan son çalışma kilosu (en son ağırlık seansının en büyük kilosu; yoksa 0)
-function lastWorkKg(name) {
-  const h = historyFor(name);
+function lastWorkKg(x) {
+  const h = historyFor(typeof x === "string" ? { name: x, kind: "weight" } : x);
   for (let i = h.length - 1; i >= 0; i--) {
     const s = h[i];
     if (!isObj(s) || s.kind === "cardio" || s.kind === "time" || !Array.isArray(s.sets)) continue;
@@ -406,9 +410,9 @@ function lastWorkKg(name) {
   }
   return 0;
 }
-function bestHistE1RM(name) {
+function bestHistE1RM(ex) {
   let best = 0;
-  historyFor(name).forEach(s => (s.sets || []).forEach(x => { const v = e1rm(x.kg, x.reps); if (v > best) best = v; }));
+  historyFor(ex).forEach(s => (s.sets || []).forEach(x => { const v = e1rm(x.kg, x.reps); if (v > best) best = v; }));
   return best;
 }
 function cardioTotals(sets, onlyDone) {
@@ -557,8 +561,9 @@ function updateExerciseNote(exIdx, val) {   // v78: not harekete bağlı (bütü
 
 function addSetToExercise(exIdx) {
   const ex = activeDay().exercises[exIdx];
-  const last = ex.sets[ex.sets.length - 1];
-  if (ex.kind === "cardio") ex.sets.push(makeCardioRow(last ? last.min : 10, "", last ? last.lvl : ""));
+  const last = ex.sets[ex.sets.length - 1], back = trimTake(activeDay(), ex);
+  if (back) ex.sets.push(back);
+  else if (ex.kind === "cardio") ex.sets.push(makeCardioRow(last ? last.min : 10, "", last ? last.lvl : ""));
   else if (ex.kind === "time") ex.sets.push({ sec: last ? last.sec : 45, target: (last ? last.sec : 45) + " sn", done: false });
   else ex.sets.push({ kg: last ? last.kg : 0, reps: last ? last.reps : 10, target: last ? last.target : "8–12", done: false });
   syncTargetCount(ex);
@@ -615,8 +620,7 @@ async function copyWorkoutDay() {
   const d = activeDay();
   const name = await uiAsk({ title: t("Günü kopyala"), message: t("Kopyanın adını yaz."), input: { value: t("{name} (kopya)", { name: d.name }) }, ok: t("Kopyala") });
   if (!name || !name.trim()) return;
-  const cp = clone({ exercises: d.exercises, swaps: d.swaps || [] });
-  swapSettle(cp, []);   // v96: bugünlük değişiklik kopyaya asıl hareketle geçer
+  const cp = dayPlain(d);   // v96: bugünlük değişiklik kopyaya asıl hareketle geçer
   const exs = cp.exercises, ssMap = {};
   exs.forEach(ex => {
     (ex.sets || []).forEach(s => { s.done = false; s.pr = false; delete s.e; });

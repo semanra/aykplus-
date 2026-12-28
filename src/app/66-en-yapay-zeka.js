@@ -73,7 +73,7 @@ Object.assign(EN, {
   "iPhone yapıştırmak için izin sorabilir.": "iPhone may ask for permission to paste.", "Yapıştır": "Paste",
   "AYK+ metni bulunamadı": "AYK+ text not found", "Panoda metin yok. Önce sohbetteki AYK+ metnini kopyala.": "There is no text to paste. Copy the AYK+ text in the chat first.",
   "Sohbette kod kutusundaki AYK+ metnini kopyalayıp yeniden dene. Yoksa yapay zekâya \"AYK+ biçiminde yaz\" de.": "Copy the AYK+ text from the code block in the chat and try again. If there isn't one, tell the AI \"write it in the AYK+ format\".",
-  "“{ad}” hangisi?": "Which one is “{ad}”?", "Programında var": "In your program", "Yazıldığı gibi ekle": "Add as written", "Kütüphaneden seç": "Choose from library",
+  "“{ad}” hangisi?": "Which “{ad}”?", "Programında var": "In your program", "Yazıldığı gibi ekle": "Add as written", "Kütüphaneden seç": "Choose from library",
   "Çıkan": "Removed", "Eklenen": "Added", "Değişen": "Changed", "Hareketlerin sırası değişiyor.": "The order of the exercises changes.", "yeni gün": "new day",
   "Değişiklik yok": "No changes", "Gelen metin programınla aynı.": "The text matches your program.",
   "Program önizlemesi": "Program preview", "Nasıl eklensin?": "How should it be added?", "Şimdiki programın yerine koy": "Replace current program", "Eski günlerin yerine koy": "Replace the old days", "Sona ekle": "Add to the end",

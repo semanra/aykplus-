@@ -8,16 +8,16 @@ Son güncelleme: 28 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 |---|---|---|
 | App Store (uygulama no 6840189919) | 1.0.1 (içinde v96) | 24 Aralık 2026 |
 | Web sürümü (GitHub Pages, `main` = cbcb850) | v98 | 24 Aralık 2026 |
-| App Store 1.1 (v97 + v98, derleme 9) | **İncelemede** (24 Aralık'ta gönderildi); onaylanınca kendiliğinden herkese yayınlanır | — |
+| App Store 1.1 (v97 + v98, derleme 9) | **Reddedildi (24 Aralık, 2.5.1: Apple Sağlık arayüzde yeterince belirtilmiyor).** 28 Aralık'ta cevap yazıldı (hata düzeltmesi olarak geçmesi istendi, görünürlük sonraki sürümde sözü verildi); Apple'ın cevabı bekleniyor | — |
 
 ## Bekleyen işler (sırayla)
 
 **Sıra (kullanıcı kararı, 28 Aralık):** (1) v103'ün son testleri ve kaydı → (2) gönderme: 1.1'in durumu, sonra yeni sürüm → (3) mağaza sayfası baştan → Apple onayından sonra depoyu gizleme → (4) **en son, bütün enerjiyle 3D figür** (temel artık kas modeli, `scripts/animasyon/kas/`). 23 ve 24 numara (kukla) yedek yol, şimdi kodlanmıyor.
 
 **Tek sürüm (kullanıcı kararı, 28 Aralık):** Apple Watch (1.2) ile 1.3 ayrı ayrı değil, birlikte tek App Store sürümü olarak gider (dal `v100-esneme`). `docs/YAYIN-1.2-adimlar.md`'deki adımlar geçerli, metinler birleştirilecek.
-**Yayından önce eklenecekler (kullanıcı kararı, 28 Aralık):** öğünü tek cümleyle yazma · "bugün vaktim az" · iki salon · esneklik ölçümü · Strong / Hevy geçmişini alma. Önce örnek görseller; beğenilince kod. **Sağ / sol ayrı kayıt istenmedi.**
+**Yayından önce eklenenler (v104, 28 Aralık):** öğünü tek cümleyle yazma · "bugün vaktim az" · iki salon · esneklik ölçümü · Apple Sağlık satırının görünür olması kodlandı. **İstenmedi:** Strong / Hevy geçmişini alma, sağ / sol ayrı set kaydı.
 
-1. **1.1'in sonucu:** Reddedilirse düzeltme `main`'den çıkar, bu yüzden `main` temiz tutulur. Ret kod değil bilgi isteği de olabilir: 1.0, 7 Aralık'ta 2.1 ile reddedildi (cihazda ekran kaydı + 7 cevap istendi); kullanıcı kayıt göndermemeyi seçti, cevaplar yazıyla verildi. Yine istenirse kullanıcıya sor. Yayına girince aşağıdaki telefon listesi denenir.
+1. **1.1'in sonucu:** Apple cevabı kabul etmezse 1.1 bırakılır, düzeltme (Sağlık satırı) yeni sürümle gider; incelemeye yazılan notta satırın yeri anlatılır. O zamana kadar `main` temiz tutulur. Ret kod değil bilgi isteği de olabilir: 1.0, 7 Aralık'ta 2.1 ile reddedildi (cihazda ekran kaydı + 7 cevap istendi); kullanıcı kayıt göndermemeyi seçti, cevaplar yazıyla verildi. Yine istenirse kullanıcıya sor. Yayına girince aşağıdaki telefon listesi denenir.
 2. **1.2: Apple Watch** (dal `v99-saat`). Plan ve kararlar `docs/PLAN-watch.md`, kod kuralları `.claude/rules/saat.md`.
    - 1–7. adımlar bitti (derleme 10: çekirdek testleri 41/41, bütün ekranların görüntüsü çekildi, değişenlere bakıldı).
    - 8. adım bitti (derleme 11: kadran kısayolu, çift dokunma, karttan geçiş derlendi, görüntülerine bakıldı).
@@ -70,7 +70,7 @@ Ertelenen: App Store puan isteği. TestFlight Apple tarafındaki hata yüzünden
 
 **1.2 telefonda denenecek:** telefon kilitliyken ve uygulama kapalıyken saatten set · telefonu yeniden başlatıp kilidi açmadan set · saat uygulamasını silip yeniden kurunca planın gelmesi · iPad'de açılış. **Saatte (benzeticide denenemez):** dinlenme titreşimi, Sağlık izinli ve izinsiz, bilek aşağıda · bildirim izni ikinci kez soruluyor mu · nabız geliyor mu · antrenman Sağlık'ta tek ve doğru süreyle mi · AYK+ sürerken Apple Antrenman uygulamasını başlatınca setler sürüyor mu.
 
-**1.3 telefonda denenecek:** değişim fotoğrafı: kamera ve galeri (HEIC, 48 MP), kamera iznini reddetme, fotoğraf açıkken yavaşça yukarı çekip uygulama değiştiriciye bakma (bulanık perde görünmeli), sil → Geri al · Yapay zekâna sor: ChatGPT, Claude ve Gemini'ye kopyala-yapıştır, cevabı önizleme · gerçek etiket fotoğrafı · arama ve "Atla" · gerçek saatte esneme listesi yukarıda.
+**1.3 telefonda denenecek:** İlerleme → Genel'de Apple Sağlık "Aç" (izin penceresi, sayı) · "Ne yedin?"e klavyenin mikrofonuyla söyleme · değişim fotoğrafı: kamera ve galeri (HEIC, 48 MP), kamera iznini reddetme, fotoğraf açıkken yavaşça yukarı çekip uygulama değiştiriciye bakma (bulanık perde görünmeli), sil → Geri al · Yapay zekâna sor: ChatGPT, Claude ve Gemini'ye kopyala-yapıştır, cevabı önizleme · gerçek etiket fotoğrafı · arama ve "Atla" · gerçek saatte esneme listesi yukarıda.
 
 ## Bilinen küçük eksikler
 

@@ -25,8 +25,8 @@ src/app/NN-*.js      ← uygulama mantığı; ad sırasıyla birleştirilir (üs
                        07 ilerleme · 08 profil/yedek · 09 kas/plaka/koç · 10 antrenman · 11–12 mutfak/besin veritabanı
                        13 renderAll + başlat · 14–15 örnek içerik/kurulum · 16–25 dil · 26 birim · 27+ adı içeriğini söyler
                        46 set girişi · 47 iki poz · 48 klavye · 49 besin arama kipi
-                       42 yerel · 43 iCloud · 44 etiket okuma · 45 sayaç · 57 kilit ekranı · 58 widget · 59 Sağlık · 60 cam menü: yalnız iPhone (Swift karşılıkları ios/App/) · 61 antrenman çekirdeği (ekransız kurallar) · 62 Apple Watch'tan gelenler · 63 uygulamada ara (yeni özellik = `araFeats()` satırı) · 64–66 yapay zekâna sor · 67–68 değişim fotoğrafları
-img/                 ← hareket görselleri, 3D kas haritası, ölçü rehberi (üretim: scripts/gorsel/)
+                       42 yerel · 43 iCloud · 44 etiket okuma · 45 sayaç · 57 kilit ekranı · 58 widget · 59 Sağlık · 60 cam menü: yalnız iPhone (Swift karşılıkları ios/App/) · 61 antrenman çekirdeği (ekransız kurallar) · 62 Apple Watch'tan gelenler · 63 uygulamada ara (yeni özellik = `araFeats()` satırı) · 64–66 yapay zekâna sor · 67–68 değişim fotoğrafları · 69 bugün vaktim az · 70 iki salon · 71 ne yedin (cümleyle öğün) · 72 esneklik ölçümü · 73 v104 İngilizcesi
+img/                 ← hareket görselleri, 3D kas haritası, ölçü rehberi, esneklik (üretim: scripts/gorsel/)
 scripts/             ← build, native (www/), kontrol, usda, simge, gorsel, magaza, video, gizli_tara
 tests/               ← Playwright (Python) testleri; tests/sim/ sanal kullanıcı simülasyonları
 docs/                ← DURUM, SURUM-GECMISI, YOL-HARITASI-appstore, MAGAZA-asama6, planlar, analizler

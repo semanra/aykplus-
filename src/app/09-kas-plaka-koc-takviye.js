@@ -114,7 +114,7 @@ function overloadSuggestion(ex) {
   if (ex.sets.some(s => s.done)) return null;
   const range = parseRepRange(ex);
   if (!range) return null;
-  const hist = historyFor(ex.name).filter(h => h.kind === "weight");
+  const hist = historyFor(ex).filter(h => h.kind === "weight");
   const last = hist[hist.length - 1];
   if (!last || !last.sets || !last.sets.length) return null;
   if (ex.sugDismiss === last.ts) return null;
@@ -176,7 +176,7 @@ function overloadSuggestion(ex) {
 const DELOAD_WINDOW_MS = 21 * 24 * 3600000;
 function deloadInfo(ex) {
   if (ex.kind !== "weight") return null;
-  const hist = historyFor(ex.name).filter(h => h.kind === "weight" && h.sets && h.sets.length);
+  const hist = historyFor(ex).filter(h => h.kind === "weight" && h.sets && h.sets.length);
   if (!hist.length) return null;
   const now = Date.now(), from = now - DELOAD_WINDOW_MS;
   const win = hist.filter(h => h.ts >= from), before = hist.filter(h => h.ts < from);
@@ -360,7 +360,7 @@ function openPlateTool(exIdx) {
   const ex = activeDay().exercises[exIdx];
   const wk = workSets(ex), next = wk.find(s => !s.done) || wk[0] || ex.sets[0];   // v96: çalışma kilosu (ısınma seti değil)
   // v60: setlerde kilo yoksa geçmişteki son çalışma kilosu (eskiden 0 → "bardan hafif")
-  const W = num(next && next.kg) || Math.max(...ex.sets.map(s => num(s.kg)), 0) || lastWorkKg(ex.name);
+  const W = num(next && next.kg) || Math.max(...ex.sets.map(s => num(s.kg)), 0) || lastWorkKg(ex);
   const lv = usesLevels(ex);
   plateCtx = { name: ex.name, exIdx, levels: lv ? levelListOf(ex) : null, lv };
   $("chartTitle").textContent = exNameL(ex.name);
@@ -616,6 +616,7 @@ function doUndo() {
   renderAll();
   if (typeof animUndoReturn === "function") animUndoReturn(snapUsed);   // v57 ANİM: silme ve geri al
   if (profileIsOpen()) fillProfileFields();   // v42: Profil otomatik kaydında Geri al kutuları da geri getirir
+  if (!$("flexModal").classList.contains("hidden")) flexDraw();   // v104
   toast(t("Geri alındı"));
 }
 

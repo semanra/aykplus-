@@ -26,7 +26,7 @@ function kgTxt(kg, bw) { return bw && !(num(kg) > 0) ? t("Vücut") : fmtWNum(num
 function setKgFill(ex, i) {   // boş kutuya önerilen geçen seferki kilo (yoksa 0)
   const s = ex.sets[i];
   if (ex.kind !== "weight" || !s || num(s.kg) > 0 || s.z || s.done || canBodyweight(ex)) return 0;
-  const h = historyFor(ex.name), last = h[h.length - 1], p = prevSetOf(ex, last, i);
+  const h = historyFor(ex), last = h[h.length - 1], p = prevSetOf(ex, last, i);
   if (p) return Math.max(0, num(p.kg));
   if (isWarmSet(s) || !isObj(last) || last.kind !== "weight" || !Array.isArray(last.sets) || !last.sets.length) return 0;
   return Math.max(0, num((last.sets[last.sets.length - 1] || {}).kg));   // geçen seferkinden fazla set
@@ -35,7 +35,7 @@ function setKgFill(ex, i) {   // boş kutuya önerilen geçen seferki kilo (yoks
 function setRepsFill(ex, i) {
   const s = ex.sets[i];
   if (!(setKgFill(ex, i) > 0) || s.vt) return 0;
-  const h = historyFor(ex.name), p = prevSetOf(ex, h[h.length - 1], i);
+  const h = historyFor(ex), p = prevSetOf(ex, h[h.length - 1], i);
   return p ? Math.max(0, Math.round(num(p.reps))) : 0;
 }
 // Silik tekrar önerisi kilo yazılınca düşer; ekranda görünen sayı kayda geçsin diye önce okunur (repsFillAll), sonra yazılır.
@@ -118,7 +118,7 @@ function carrySetKg(exIdx, sIdx, oldKg) {
 }
 function fillPrevSet(exIdx, sIdx) {
   const ex = activeDay().exercises[exIdx], s = ex && ex.sets[sIdx];
-  const h = ex ? historyFor(ex.name) : [];
+  const h = ex ? historyFor(ex) : [];
   const p = s && prevSetOf(ex, h[h.length - 1], sIdx);
   if (!p || s.done) return;
   delete s.z;
@@ -341,7 +341,7 @@ function openSetSheet(exIdx, sIdx) {
     ${ex.sets.length > 1 ? `<button onclick="sheetSetDo(deleteSetAnim)" data-set-del class="w-full min-h-[60px] rounded-2xl px-2.5 py-2 flex items-center gap-3.5 bg-[var(--t-elev0)] text-left text-[var(--t-danger-text)]">
       <span class="w-10 h-10 shrink-0 rounded-xl bg-[var(--t-danger-bg)] flex items-center justify-center">${svgI("trash", 20, 1.9)}</span><span class="text-[15px] font-semibold">${t("Seti sil")}</span></button>` : ""}
     <button onclick="closeModal('exSheet')" class="w-full h-[52px] rounded-2xl bg-[var(--t-elev2)] font-bold text-[15px] mt-2">${t("Kapat")}</button>`;
-  openModal("exSheet");
+  exSheetName(); openModal("exSheet");
 }
 function setSetType(exIdx, sIdx, tp) {
   const ex = activeDay().exercises[exIdx], s = ex && ex.sets[sIdx];
@@ -425,7 +425,7 @@ function openQuickTimer() {
     <div class="px-1 pb-2"><div class="text-xl font-bold">${t("Sayaç")}</div><div class="text-[13px] t-muted">${t("Setlerden bağımsız; süreyi seç, hemen başlar.")}</div></div>
     <div class="grid grid-cols-3 gap-2" id="quickTimes">${QUICK_TIMES.map(s => `<button onclick="closeModal('exSheet'); startTimer(${s}, 'Sayac')" data-quick-sec="${s}" class="h-16 rounded-2xl bg-[var(--t-elev0)] t-display text-[24px] tabular-nums">${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</button>`).join("")}</div>
     <button onclick="closeModal('exSheet')" class="w-full h-[52px] rounded-2xl bg-[var(--t-elev2)] font-bold text-[15px] mt-2">${t("Kapat")}</button>`;
-  openModal("exSheet");
+  exSheetName(); openModal("exSheet");
   if (animOK()) document.querySelectorAll("#quickTimes button").forEach((el, i) => animPlay(el, [{ opacity: 0, transform: "scale(.85)" }, { opacity: 1, transform: "none" }], { duration: 220, delay: 80 + i * 30, easing: "ease-out", fill: "backwards" }));
 }
 

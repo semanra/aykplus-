@@ -1,0 +1,35 @@
+// v104 — Kısa antrenman, iki salon, öğünü cümleyle yazma, esneklik ölçümü (EN)
+Object.assign(EN, {
+  // 69-vaktim-az.js
+  "Vaktim az": "Shorten", "Bugün vaktim az": "Short on time today", "Yalnız bu antrenman kısalır, programın değişmez.": "Only today changes. Your program stays the same.",
+  "Aynen kalıyor": "Staying the same", "Seti azalıyor": "Fewer sets", "Bugün atlanıyor": "Skipped today", "normalde ~{m} dk": "usually ~{m} min",
+  "{n} dakikaya kısalt": "Shorten to {n} min", "Bugün {n} dakika": "{n} minutes today", "{n} azaldı": "{n} shortened", "{n} atlandı": "{n} skipped",
+  "Tam hâline dön": "Back to full", "Bugün {a} set, normalde {b}": "{a} today, usually {b} sets", "Antrenman tam hâline döndü": "Full workout restored",
+  // 70-salon.js
+  "Salon|onarım": "Gym", "Spor salonu|salon": "Gym", "Salon: {ad}": "Gym: {ad}", "{ekipman} · {salon}": "{ekipman} · {salon}", "Burada ilk kez.": "First time here.",
+  "Son antrenman {date}": "Last workout {date}", "Henüz antrenman yok": "No workouts yet", "Nerede çalışıyorsun?": "Where are you training?",
+  "Makine ve kablo kiloların her salonda ayrı tutulur. Bar ve dambıl kiloların ortaktır.": "Machine and cable weights are kept separately for each gym. Barbell and dumbbell weights are shared.",
+  "Salonları düzenle": "Edit gyms", "İkinci salon": "Second gym", "Evde ya da başka yerde de çalışıyorsan ekle. Makine kiloların karışmaz.": "Add one if you also train at home or elsewhere. Machine weights stay separate.",
+  "Salonlarım": "My gyms", "Salon ekle": "Add gym", "Bu yerin adını yaz.": "Name this place.", "Örn: Ev": "E.g. Home", "{ad} eklendi. Antrenman → Bugün'de seçersin.": "{ad} added. Choose it in Training → Today.",
+  "Bugüne kadarki kiloların burada": "Has all your weights so far", "Makine kiloların burada ayrı tutulur": "Machine weights are kept separately here",
+  "{ad}: adını değiştir": "Rename {ad}", "{ad} salonunu sil": "Delete {ad}", "Salonun adı": "Gym name", "Salon silinsin mi?": "Delete this gym?",
+  "{ad} seçeneklerden kalkar. Orada yaptığın antrenmanlar Geçmiş'te durur.": "{ad} is removed from your gyms. Workouts you did there stay in History.",
+  // 71-ne-yedin.js
+  "Ne yedin?": "What did you eat?", "2 yumurta, 1 muz": "2 eggs, 1 banana", "2 yumurta, 1 dilim ekmek, 200 g yoğurt": "2 eggs, 1 slice of bread, 200 g yogurt",
+  "Yaz ya da klavyenin mikrofonuna söyle.": "Type, or tap the keyboard mic and say it.", "Miktara dokunup değiştirebilirsin.": "Tap an amount to change it.", "Kontrol et": "Review", "Yazdıklarında besin bulunamadı.": "No food found in what you typed.",
+  "{ad}: ne kadar?": "{ad}: how much?", "{ad}: hangisi?": "{ad}: which one?", "{ad}: listede yok": "{ad}: not in the list", "“{ad}” listede yok": "“{ad}” isn't in the list", "Listeden seç": "Pick from list",
+  "varsayılan miktar": "default amount", "son kullandığın miktar": "your last amount", "{ad}: başka besin seç": "{ad}: choose another food", "Miktar yaz": "Add amount", "“{ad}” · {birim} olarak yaz": "“{ad}” · enter in {birim}",
+  "Hangi öğüne?": "Which meal?", "Yeni öğün": "New meal", "Yediğin sayılır, bugünün toplamına hemen eklenir.": "Counted as eaten and added to today's total right away.", "{n} g protein": "{n} g protein",
+  "Önce miktarı eksik olan besinin miktarını yaz.": "First add the missing amount.", "Ek öğün|cümle": "Extra meal", "{m}: {k} kcal eklendi": "{m}: {k} kcal added",
+  // 59-saglik.js
+  "Bugünkü aktif enerjini burada gösterir.": "Shows today's active energy here.", "Aç|ayar": "Turn on", "Apple Sağlık'ı aç": "Turn on Apple Health", "Apple Sağlık · Henüz veri yok": "Apple Health · No data yet", "Apple Sağlık, yedek dosyası, iç yedekler": "Apple Health, backup file, internal backups",
+  // 70-salon.js (denetim)
+  "Salon değişsin mi?": "Switch gym?", "Bugün yaptığın setler {ad} salonuna yazılır.": "The sets you did today will be saved to {ad}.", "Önce buradaki antrenmanını bitir.": "Finish your workout here first.",
+  // 72-esneklik.js
+  "Öne uzanma": "Seated reach", "Arka bacak ve bel": "Hamstrings and lower back", "Parmak ucu ile ayak ucu arası": "Fingertips to toes", "Aradaki mesafe": "Distance", "Isındıktan sonra yere otur. Bacakların düz, ayak uçların tavana baksın.": "After warming up, sit with your legs straight and toes pointing up.", "Mezurayı bacağının yanına ser, 0 ayak ucu hizasında olsun. Dizlerini bükmeden uzan, 2 saniye kal.": "Lay the tape beside your leg with 0 level with your toes. Reach without bending your knees. Hold 2 seconds.", "Parmak ucunun hizasındaki sayıyı yaz. Ayak ucuna değiyor ya da geçiyorsan 0 yaz.": "Enter the number level with your fingertips. If you reach or pass your toes, enter 0.",
+  "Diz duvara değerken ayak ucu ile duvar arası": "Toes to wall, with your knee touching the wall", "Öndeki ayağa göre": "Front foot", "Duvarın önünde tek diz üstüne çök, öndeki ayağın ucu duvara baksın.": "Kneel on one knee facing a wall, front toes pointing at it.", "Topuğun yerde, dizin ayak ucunla aynı yönde duvara değsin. Değiyorsa ayağını biraz geri al, değmiyorsa yaklaştır.": "Keep your heel down and touch the wall with your knee, in line with your toes. If it touches, move your foot back a little; if not, move closer.", "Dizin değdiği en uzak yerde ayak ucundan duvara ölç, sonra ayak değiştir.": "At the farthest spot where it still touches, measure toes to wall, then switch feet.",
+  "Omuz|esneklik": "Shoulders", "Omuz ve arka kol": "Shoulders and triceps", "İki elin arası": "Between your hands", "Üstteki kola göre": "Top arm", "Mezuranın 0 ucunu bir elinle başının arkasında tut, kalanını sırtına sarkıt. Öbür elinle alttan yakala.": "Hold the 0 end of a soft tape behind your head and let it hang down your back. Grab it from below with your other hand.", "Ellerini yaklaştırabildiğin kadar yaklaştır; mezurayı çekerek zorlama.": "Bring your hands as close as you can. Don't pull on the tape to force it.", "Alttaki elini açmadan mezurayı öne al, tuttuğun yerdeki sayıyı yaz. Sonra kol değiştir. Ellerin değiyorsa 0 yaz.": "Keep your lower grip, bring the tape forward and enter the number there. Then switch arms. If your hands touch, enter 0.",
+  "İlk ölçüm yapıldı": "First measurement done", "Henüz ölçülmedi": "Not measured yet", "İlk ölçümle aynı": "Same as first", "{n} gelişti": "Improved {n}", "İlk: {n}": "First: {n}", "Esnekliğini ölç": "Measure your flexibility", "Ayda bir, 3 kolay ölçüm. Bir mezura yeter.": "Once a month, 3 easy checks. All you need is a tape measure.",
+  "Esneklik": "Flexibility", "sağ · sol": "right · left", "Son ölçüm: {d}": "Last measured: {d}", "Yeniden ölç": "Measure again", "{ad}: nasıl ölçülür": "{ad}: how to measure", "Bugünkü ölçüm": "Today", "Zorlama; ağrı olursa bırak.": "Don't force it. Stop if it hurts.", "Son ölçüm": "Last measurement", "{d} ölçümünü sil": "Delete measurement from {d}", "Nasıl ölçülür?": "How to measure", "Önceki ölçümler": "Past measurements", "Geç|ölçüm": "Skip",
+  "0 ile {n} arasında bir sayı yaz.": "Enter a number between 0 and {n}.", "Önce ölçtüğün sayıyı yaz.": "Enter your measurement first.", "Ölçüm kaydedildi": "Measurement saved", "Ölçüm silindi": "Measurement deleted",
+});

@@ -69,7 +69,7 @@ try:
         c.close()
     # ===== 5) Apple Sağlık =====
     c, pg = page(fake(ios=18)); pg.evaluate("switchTab('progress')"); pg.wait_for_timeout(150)
-    check(pg.evaluate("[!!$('pHealth'), __g.asked, __g.reads, state.settings.healthEnergy]") == [False, 0, 0, False], "kapalı başlar: satır yok, izin sorulmaz, okunmaz")
+    check(pg.evaluate("[!!$('pHealth'), __g.asked, __g.reads, state.settings.healthEnergy]") == [True, 0, 0, False] and 'Apple Sağlık' in pg.inner_text('#pHealth') and pg.is_visible('#pHealthOn'), "kapalı başlar: Apple Sağlık satırı ve Aç görünür, izin sorulmaz, okunmaz")
     before = pg.evaluate("JSON.stringify(getTargets())"); pg.evaluate("() => { window.AYK_PF_FLAT = false; openProfile(); pfOpen('data'); }")
     check(pg.is_visible("#pfHealth") and not pg.is_visible("#pfHealthNote") and pg.is_visible("#pfH6"), "Profil → Veri ve yedekleme: bölüm en üstte, not gizli")
     pg.click("label:has(#setHealth)"); pg.wait_for_function("__g.asked === 1 && __g.reads >= 1", timeout=3000); check(pg.is_visible("#pfHealthNote") and pg.evaluate("state.settings.healthEnergy"), "açınca iPhone izni sorulur, not görünür")
@@ -80,9 +80,11 @@ try:
     n = pg.evaluate("__g.reads"); pg.evaluate("() => { for (let i = 0; i < 5; i++) renderAll(); }"); pg.wait_for_timeout(150); check(pg.evaluate("__g.reads") == n, "her çizimde yeniden okunmaz")
     pg.evaluate("() => { __g.kcal = null; healthAt = 0; renderAll(); }"); pg.wait_for_function("$('pHealth').textContent.includes('—')", timeout=3000); check("Henüz veri yok" in pg.inner_text("#pHealth") and "kcal" not in pg.inner_text("#pHealth"), "veri yoksa çizgi, sıfır değil")
     check(pg.evaluate("() => { const s = clone(state); s.settings.healthEnergy = 'evet'; return normalizeState(s).settings.healthEnergy; }") is False, "bozuk ayar kapalı sayılır")
-    pg.evaluate("() => { __g.ask = true; healthAt = 0; renderAll(); }"); pg.wait_for_function("!$('pHealth') && !state.settings.healthEnergy", timeout=3000); check(True, "izin hiç sorulmamış telefonda (yedekten dönüş) ayar kapanır")
+    pg.evaluate("() => { __g.ask = true; healthAt = 0; renderAll(); }"); pg.wait_for_function("$('pHealthOn') && !state.settings.healthEnergy", timeout=3000); check(True, "izin hiç sorulmamış telefonda (yedekten dönüş) ayar kapanır")
     pg.evaluate("() => { __g.ask = false; __g.denied = true; openProfile(); pfOpen('data'); }"); pg.click("label:has(#setHealth)"); pg.wait_for_function("!state.settings.healthEnergy && !$('setHealth').checked", timeout=3000); check("Apple Sağlık açılamadı" in pg.inner_text("#toastWrap"), "Sağlık açılamazsa söylenir, ayar kapanır")
-    pg.evaluate("() => { pfHome(); $('pfSearch').value = 'sağlık'; pfSearchInput(); }"); check("Aktif enerjiyi göster" in pg.inner_text("#pfSearchRes"), "ayar aramada bulunur"); c.close()
+    pg.evaluate("() => { __g.denied = false; __g.kcal = 300; __g.asked = 0; pfHome(); }"); check("Apple Sağlık" in pg.inner_text("#pfNavDataSub"), "Profil listesinde Apple Sağlık yazar")
+    pg.evaluate("closeProfile()"); pg.evaluate("healthAt = 0"); pg.click("#pHealthOn"); pg.wait_for_function("__g.asked === 1 && $('pHealth').textContent.includes('300')", timeout=3000); check(pg.evaluate("state.settings.healthEnergy"), "İlerleme'deki Aç: izin sorar, sayı aynı satıra gelir")
+    pg.evaluate("() => { openProfile(); pfHome(); $('pfSearch').value = 'sağlık'; pfSearchInput(); }"); check("Aktif enerjiyi göster" in pg.inner_text("#pfSearchRes"), "ayar aramada bulunur"); c.close()
     c, pg = page(fake(ios=18, health=False)); pg.evaluate("() => { state.settings.healthEnergy = true; switchTab('progress'); openProfile(); pfOpen('data'); }"); check(not pg.is_visible("#pfHealth") and not pg.evaluate("!!$('pHealth')"), "Sağlık olmayan iPad: bölüm ve satır yok"); c.close()
     # 320 px, büyük yazı, İngilizce
     c, pg = page(fake(ios=18), "light", "en-US", 320, 640); pg.evaluate("() => { state.settings.lang = 'en'; state.settings.textSize = 'xlarge'; state.settings.healthEnergy = true; switchTab('progress'); }"); pg.wait_for_function("$('pHealth') && $('pHealth').textContent.includes('412')", timeout=3000)

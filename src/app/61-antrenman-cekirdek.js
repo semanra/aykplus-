@@ -7,8 +7,8 @@
 // Hareketin rekor işaretlerini yeniden hesaplar; işareti değişen setlerin sırasını döndürür. Kural: bkz. prRefresh (05)
 function woPr(ex) {
   if (ex.kind !== "weight") return [];
-  const hist = historyFor(ex.name).length > 0, changed = [];
-  let best = bestHistE1RM(ex.name);
+  const hist = historyFor(ex).length > 0, changed = [];
+  let best = bestHistE1RM(ex);
   ex.sets.forEach((s, i) => {
     const cur = s.done && !isWarmSet(s) ? e1rm(s.kg, s.reps) : 0, pr = hist && cur > best + 0.01;
     best = Math.max(best, cur);
@@ -24,7 +24,7 @@ function woSetDone(day, ex, i, done, at) {
   if (!done) watchForget([s]);   // v99: kaldırılan işaret saatten geri gelmez
   if (fill > 0) s.kg = fill;   // v96: silik görünen geçen seferki kilo
   if (fillR > 0) s.reps = fillR;   // v103: ve tekrarı
-  s.done = done;
+  s.done = done; delete s.gk;   // gk: 70-salon
   s.at = Math.round(Math.min(num(at, 0) || Date.now(), Date.now()));   // işaretin değiştiği an
   s.pr = false;
   if (!done) delete s.e; else if (s.tp === "f") s.e = 4;   // v96: tükeniş seti
@@ -77,14 +77,16 @@ function woFinish(day, { ts, startedAt, keep, o, rec = day }) {
     const sess = { ts, logId, kind: ex.kind, name: ex.name, sets };
     const warmDone = ex.kind === "weight" ? ex.sets.filter(s => s.done && isWarmSet(s)) : [];
     if (warmDone.length) sess.warm = warmDone.map(s => ({ kg: num(s.kg), reps: num(s.reps) }));   // v96
-    const mg = muscleOf(ex);
+    const mg = muscleOf(ex), gk = gymKeyOf(ex);
     if (mg) sess.muscle = mg;
+    if (gk) sess.g = gk;   // v104: öteki salonun makinesi
     pushByTs(arr, sess, "exerciseHistory");   // v36: hiç silinmez
   });
   const dur0 = st ? Math.round((ts - st) / 60000) : 0;
   const durMin = st && Date.now() - ts > LATE_FINISH_MS ? Math.max(dur0, Math.round(cardioMinOf(tot.cMin))) : dur0;   // v99: geç kaydedilen antrenman, içindeki kardiyodan kısa olamaz
   const li = pushByTs(state.workoutLogs, {
     id: logId, ts, date: fmtDateStore(ts, true), dayId: day.id, dayName: day.name, sets: tot.sets,
+    ...(gymsOn() && state.gymId !== "main" ? { g: state.gymId } : {}),
     durationMin: durMin >= 1 && durMin <= MAX_WORKOUT_MIN ? durMin : 0,
     volume: isImperial() ? round2(tot.vol) : Math.round(tot.vol),   // lb'de kg'a yuvarlanınca 1.000 lb, 1.001 görünüyordu
     cardioMin: round1(tot.cMin), cardioKm: Math.round(tot.cKm * 100) / 100, prs: tot.prs,

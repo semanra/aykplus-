@@ -232,6 +232,7 @@ function mobHomeHtml() {
     <div class="mt-2.5">${yzRowHtml("mobility", t("Sana göre bir rutin hazırlasın."))}</div>
     <div class="m-lbl">${t("Bölgeler · son çalışma")}</div>
     <div class="grid grid-cols-3 gap-2">${regs}</div>
+    ${flexHomeHtml()}
   </div>`;
 }
 function mobOpenRoutine(rid) { if (!mobRoutine(rid)) return; mobUI.view = "routine"; mobUI.rid = rid; mobUI.edit = false; window.scrollTo(0, 0); renderMobility(); animMobPush(1); }

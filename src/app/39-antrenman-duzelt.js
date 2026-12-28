@@ -130,7 +130,7 @@ function recalcLogSummary(log) {
     const kind = s.kind || "weight";
     let best = 0, hadPrev = false;
     if (kind === "weight") (exHist(key) || []).forEach((o, j) => {
-      if (j === idx || !isObj(o) || !Array.isArray(o.sets)) return;
+      if (j === idx || !isObj(o) || !Array.isArray(o.sets) || (o.g || "") !== (s.g || "")) return;   // v104: salonların rekoru ayrı
       if (num(o.ts) < num(s.ts) || (num(o.ts) === num(s.ts) && j < idx)) { hadPrev = true; o.sets.forEach(x => { best = Math.max(best, e1rm(x && x.kg, x && x.reps)); }); }
     });
     s.sets.forEach(x => {

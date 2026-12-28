@@ -278,11 +278,12 @@ function yzPickAll(i) {
   const done = it => { if (yzIn2 !== v) return; if (!x.opts.includes(it.id)) x.opts = [it.id, ...x.opts].slice(0, 3); x.pick = it.id; x.sel = true; x.fresh = false; v.draw(true); };
   if (v.type === "prog") openPicker(t("Hareket Kütüphanesi"), exPickerGroups(), done);
   else if (v.type === "rut") openPicker(t("Hareket seç"), [...MOB_REGION_KEYS, ""].map(k => ({ label: mobRegionL(k) || t("Diğer (bilek, ön kol)"), short: mobRegionL(k) || t("Diğer"), items: mobLibAll().filter(m => m.region === k).map(m => ({ id: m.m.name, label: mobNameL(m.m.name), img: m.m.name })) })).filter(g => g.items.length), done);
-  else {
-    const db = getFoodDB(), cats = new Map();
-    Object.keys(db).forEach(id => { const f = db[id]; if (isHiddenFood(f) || !x.unitOk(f)) return; const c = t(stripEmoji(f.cat || "Diğer")); if (!cats.has(c)) cats.set(c, []); cats.get(c).push({ id, label: foodNameL(f), sub: `${fmtInt(kcalPerUnit(f) * x.g)} kcal` }); });
-    openPicker(t("Besin seç"), [...cats].map(([c, items]) => ({ label: c, short: c.replace(/\s*[&/].*$/, ""), items })), done);
-  }
+  else yzFoodPicker(x.unitOk, (id, f) => `${fmtInt(kcalPerUnit(f) * x.g)} kcal`, done);
+}
+function yzFoodPicker(unitOk, sub, done) {
+  const db = getFoodDB(), cats = new Map();
+  Object.keys(db).forEach(id => { const f = db[id]; if (isHiddenFood(f) || !unitOk(f)) return; const c = t(stripEmoji(f.cat || "Diğer")); if (!cats.has(c)) cats.set(c, []); cats.get(c).push({ id, label: foodNameL(f), sub: sub(id, f) }); });
+  openPicker(t("Besin seç"), [...cats].map(([c, items]) => ({ label: c, short: c.replace(/\s*[&/].*$/, ""), items })), done);
 }
 
 // ---- PROGRAM
@@ -390,7 +391,7 @@ function yzProgGo() {
   if (v.whole) { const built = v.days.map((d, i) => { const o = mk(d, i); if (d.to >= 0) { const s = state.workoutDays[d.to]; o.id = s.id; if (s.lastAt) o.lastAt = s.lastAt; } return o; }); state.workoutDays = built; state.activeWorkoutDayIdx = 0; }
   else {
     const made = days.map(mk);   // önce hepsi kurulur: başka güne taşınan hareket ayarlarını eski gününden alır
-    days.forEach((d, i) => { if (d.to < 0) { state.workoutDays.push(made[i]); return; } const day = state.workoutDays[d.to]; day.exercises = made[i].exercises; delete day.swaps; });
+    days.forEach((d, i) => { if (d.to < 0) { state.workoutDays.push(made[i]); return; } const day = state.workoutDays[d.to]; day.exercises = made[i].exercises; delete day.swaps; delete day.trim; });
   }
   state.workoutDays.forEach(ssCleanDay);
   autoSelectNextDay();

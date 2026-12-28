@@ -376,7 +376,7 @@ function sessionPr(key, sess, beforeTs) {
   const cur = e1rm(best.kg, best.reps);
   let prev = 0;
   (exHist(key) || []).forEach(o => {
-    if (o === sess || o.kind !== "weight" || !(num(o.ts) < beforeTs)) return;
+    if (o === sess || o.kind !== "weight" || (o.g || "") !== (sess.g || "") || !(num(o.ts) < beforeTs)) return;
     (o.sets || []).forEach(s => { prev = Math.max(prev, e1rm(s.kg, s.reps)); });
   });
   if (!(prev > 0) || !(cur > prev)) return null;

@@ -33,6 +33,12 @@ RICH = r"""() => {
     state.watch = { ep: 'ep1', seen: [{ w: 'saat1', n: 12 }], open: { sid: 'acik1', al: ['acik0'], day: String(d.id), st: now - 36e5, fin: now - 6e5 }, no: [['x1', now - 9e5]],
       done: [{ sid: 'bitti1', al: [], id: 'l5', v: [['a1', '80|8', now - D, 0, now - D]] }], same: [['acik0', 'acik1']], wait: [{ sid: 'bekle1', day: String(d.id), dn: d.name, st: now - 72e5, end: now - 36e5, sets: [it(0, 'w1'), it(0, 'w2')] }],
       box: [{ ...it(0, 'b1'), sid: 'acik1', day: String(d.id), dn: d.name }, { ...it(0, 'b2'), sid: 'bitti1', day: String(d.id), dn: d.name, log: 'l5', was: '75|8' }] }; }
+  // v104: iki salon, vaktim az, ne yedin, esneklik
+  state.gyms = [{ id: "main", name: "Salon" }, { id: "g1", name: "Ev" }]; state.gymId = "g1"; state.workoutLogs[5].g = "g1"; state.exerciseHistory[exKey("Lat Pulldown")][5].g = "g1";
+  { const d = activeDay(), e = d.exercises[0]; e.gy = { g1: { k: [50, 50], r: [8, 8], w: [], wr: [], lv: { mode: "step", start: 5, step: 5, addon: 0 }, ld: 1 } };
+    const o = trimOpts(d); if (o.length) trimApply(d, o[0].min || o[0]); }
+  state.foodPicks = { ekmek: "yulaf", süt: "custom_abc" };
+  state.flexLog = [{ d: key(now - 40 * D), reach: 14, ankR: 6, ankL: 5, shR: 10, shL: 14 }, { d: key(now - 2 * D), reach: 8, ankR: 9 }];
   renderAll();
   return aykStoredState();
 }"""
@@ -72,7 +78,9 @@ VISIT = r"""async () => {
     "switchTab('progress'); setProgressView('genel')", "setProgressView('kilo')", "setProgressView('guc')", "setProgressView('beslenme')",
     "switchTab('gym'); openExSheet(0)", "closeModal('exSheet'); openExInfo((activeDay().exercises[0] || { name: 'x' }).name)", "closeModal('exInfoModal'); if (state.workoutDays.some(d => d.exercises.length)) { openProgSend(); progRead(JSON.stringify(progPack(state.workoutDays))); closeModal('programModal'); }",   // v97
     "openProfile()", "window.Capacitor = { isNativePlatform: () => true, Plugins: {} }; try { pfOpen('rem'); REM_KEYS.forEach(k => { remR(k).on = true; }); remRender(); if (remPlan().some(x => !x.title || !x.body || !(x.at > Date.now()))) throw new Error('bozuk hatırlatma'); } finally { delete window.Capacitor; }",   // v97
-    "hideProfile(); switchTab('nutrition'); openShopList()", "closeModal('shopModal'); checkNewDay()"
+    "hideProfile(); switchTab('nutrition'); openShopList()", "closeModal('shopModal'); checkNewDay()",
+    "nyOpen('2 yumurta, ekmek, süt'); nyCheck(); closeModal('yzModal')", "switchTab('mobility'); flexOpen(0); flexOpen(1, true); closeModal('flexModal')",   // v104
+    "switchTab('gym'); setGymView('today'); if (activeDay().exercises.length) openTrim(); closeModal('exSheet'); openGymPick(); closeModal('exSheet'); gymSet('main'); gymSet('g1')", "openProfile(); pfOpen('train'); hideProfile()"
   ];
   for (const s of steps) { try { new Function(s)(); } catch (e) { errs.push(s.slice(0, 40) + " → " + String(e && e.message || e).slice(0, 120)); } }
   return errs;

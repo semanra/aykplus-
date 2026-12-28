@@ -41,6 +41,7 @@ function fillProfileFields(skipId) {
   document.querySelectorAll("[data-web-only]").forEach(el => el.classList.toggle("hidden", isNative()));   // v92
   $("setDayStart").value = String(dayStartHour());
   healthUI();   // v98
+  gymsUI();   // v104
   updateBfHint();
 }
 const PRIVACY_NOTE = "Verilerin yalnızca bu telefonda; uygulamanın bir sunucusu yok. Barkod okuttuğunda barkod numarası Open Food Facts'e gönderilir; bu istekle telefonun internet adresi (IP) de onlara ulaşır.";   // v58

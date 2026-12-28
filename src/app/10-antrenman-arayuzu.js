@@ -29,7 +29,7 @@ function levelsToList(L) {
   // v53: imperial'de lb'de girilmiş kademeler 3 ondalık kg; adım birikmesin diye her kademe start + i × step
   const imp = isImperial(), rr = imp ? round3 : round2;
   let base = [];
-  if (L.mode === "list") base = (L.list || []).map(v => rr(num(v, -1))).filter(v => v >= 0);
+  if (L.mode === "list") base = (Array.isArray(L.list) ? L.list : []).map(v => rr(num(v, -1))).filter(v => v >= 0);
   else {
     const st = num(L.start, 0), sp = num(L.step, 0);
     if (sp > 0 && imp) for (let i = 0, v = st; v <= 500 && base.length < 250; v = rr(st + ++i * sp)) base.push(rr(v));
@@ -49,7 +49,7 @@ function inferLevels(ex) {
   const imp = isImperial(), toD = v => imp ? num(kgToDisp(v)) : round2(num(v)), fromD = v => imp ? dispToKg(v) : v;
   const lo = imp ? 2 : 1, hi = imp ? 55 : 25;
   const vals = new Set();
-  historyFor(ex.name).forEach(h => (h.sets || []).forEach(s => { const v = toD(s.kg); if (v > 0) vals.add(v); }));
+  historyFor(ex).forEach(h => (h.sets || []).forEach(s => { const v = toD(s.kg); if (v > 0) vals.add(v); }));
   ex.sets.forEach(s => { const v = toD(s.kg); if (v > 0) vals.add(v); });
   const arr = [...vals].sort((a, b) => a - b);
   if (arr.length < 3) return null;
@@ -229,12 +229,7 @@ function gymSubNav() {
 
 function estimateMinutes(day) {
   if (!day.exercises.length) return 0;
-  let sec = 0;
-  day.exercises.forEach(ex => {
-    if (ex.kind === "cardio") ex.sets.forEach(r => { sec += num(r.min) * 60; });
-    else ex.sets.forEach(s => { const r = num(ex.rest ?? state.settings.restSec, 90); sec += isWarmSet(s) ? 30 + Math.min(r, 60) : (ex.kind === "time" ? num(s.sec, 40) : 40) + r; });
-  });
-  return Math.max(5, Math.round(sec / 60 / 5) * 5);
+  return minRound(daySec(day.exercises.map(ex => ({ ex, sets: ex.sets }))));   // 69-vaktim-az.js
 }
 
 // v103: hareketsiz gün. Örnek program yalnız hiçbir günde hareket yokken önerilir (var olan programın yerine geçmez).
@@ -286,13 +281,14 @@ function gymTodayHtml() {
     <div class="grid grid-cols-7 gap-1.5">${strip}</div>
     ${watchCardHtml()}
     <div class="t-card rounded-[22px] p-5 space-y-3.5">
-      <div class="t-label ${inProg ? "" : "t-accent"}" style="${inProg ? "" : "color:var(--t-acc-text)"}">${inProg ? t("DEVAM EDEN ANTRENMAN") : state.activeWorkoutDayIdx === nIdx ? t("SIRADAKİ ANTRENMAN") : t("SEÇİLİ ANTRENMAN")}</div>
+      <div class="tm-row"><div class="t-label ${inProg ? "" : "t-accent"}" style="${inProg ? "" : "color:var(--t-acc-text)"}">${inProg ? t("DEVAM EDEN ANTRENMAN") : state.activeWorkoutDayIdx === nIdx ? t("SIRADAKİ ANTRENMAN") : t("SEÇİLİ ANTRENMAN")}</div>${gymPillHtml()}</div>
       <div class="t-display text-[34px] leading-none uppercase">${esc(day.name)}</div>
-      ${day.exercises.length ? `<div class="flex gap-4 t-muted text-sm">
+      ${day.exercises.length ? `<div class="tm-row"><div class="flex gap-4 t-muted text-sm">
         <span><b class="text-[var(--t-text)]">${day.exercises.length}</b> ${tn(day.exercises.length, "hareket|antrenman")}</span><span><b class="text-[var(--t-text)]">${sets}</b> ${tn(sets, "set|sayı")}</span><span>~<b class="text-[var(--t-text)]">${estimateMinutes(day)}</b> ${t("dk")}</span>
-      </div>` : ""}
+      </div>${trimBtnHtml(day, inProg)}</div>` : ""}
       ${muscles.length ? `<div class="flex flex-wrap gap-1.5">${muscles.map(m => `<span class="t-chip">${esc(muscleL(m))}</span>`).join("")}</div>` : ""}
       ${state.workoutDays.length > 1 && !inProg ? `<div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1">${dayChips}</div>` : ""}
+      ${trimStripHtml(day)}
       ${day.exercises.length ? `<button onclick="startWorkout()" class="t-btn w-full h-14 rounded-2xl text-[17px] flex items-center justify-center gap-2.5">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICON.play}"></path></svg>${inProg ? t("Antrenmana Devam Et") : t("Antrenmanı Başlat")}
       </button>` : emptyDayHtml()}
@@ -372,7 +368,7 @@ function gymActiveHtml() {
   const ssI = ssInfo(day);   // v75
   const cards = day.exercises.map((ex, exIdx) => {
     const ssg = ssI[exIdx];
-    const hist = historyFor(ex.name);
+    const hist = historyFor(ex);
     const last = hist[hist.length - 1];
     const eq = equipOf(ex);
     const allDone = ex.sets.length && ex.sets.every(s => s.done);
@@ -390,8 +386,9 @@ function gymActiveHtml() {
             <div class="flex flex-wrap gap-1.5">
               ${ex.targetInfo ? `<span class="t-chip-accent">${esc(targetL(ex.targetInfo))}</span>` : ""}
               ${muscleOf(ex) ? `<span class="t-chip">${esc(muscleL(muscleOf(ex)))}</span>` : ""}
-              ${eq && eq !== "plates" ? `<span class="t-chip">${equipL(eq, true)}</span>` : ""}
+              ${eq && eq !== "plates" ? gymChipHtml(ex, eq) : ""}
               ${ex.kind !== "weight" ? `<span class="t-chip">${ex.kind === "cardio" ? t("Kardiyo") : t("Süreli")}</span>` : ""}
+              ${trimChipHtml(day, ex)}
             </div>
           </div>
           ${exImgSrc(ex.name) ? `<button data-ex-img data-ex-thumb="${exIdx}" onclick="openExSheet(+this.dataset.exThumb)" aria-label="${esc(t("{ad} görseli", { ad: exNameL(ex.name) }))}" class="ex-thumb shrink-0 w-[78px] h-11 -mr-1">${exImgTag(ex.name, "w-full h-full object-contain")}</button>` : ""}
@@ -399,7 +396,7 @@ function gymActiveHtml() {
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
           </button>
         </div>
-        ${last ? `<div class="text-[13px] t-muted">${t("Geçen sefer ({date}):", { date: fmtDate(last.ts) })} <span class="text-[var(--t-text2)] font-semibold">${esc(sessionSummary(last, canBodyweight(ex)))}</span></div>` : ""}
+        ${last ? `<div class="text-[13px] t-muted">${t("Geçen sefer ({date}):", { date: fmtDate(last.ts) })} <span class="text-[var(--t-text2)] font-semibold">${esc(sessionSummary(last, canBodyweight(ex)))}</span></div>` : gymFirstHtml(ex)}
         <div id="exRight_${exIdx}" class="text-[12px] t-dim" style="min-height:1.5em">${esc(exRightText(ex))}</div>
         ${(ptr && ptr.e === exIdx) || ex.sets.some(s => s.done) ? levelsAskHtml(ex, exIdx) : ""}
         ${suggestionHtml(ex, exIdx)}
@@ -424,6 +421,7 @@ function gymActiveHtml() {
     </div>
     <div class="h-1 rounded-full bg-[var(--t-elev)] overflow-hidden"><div id="gymProgBar" class="h-full bg-[var(--t-acc)]" style="width:0%"></div></div>
     ${watchCardHtml()}
+    ${trimStripHtml(day)}
     ${cards || `<div class="t-card rounded-[22px] p-6 text-center text-sm t-muted">${t("Bu günde hareket yok. {prog} sekmesinden ekleyebilirsin.", { prog: `<button onclick="exitActiveWorkout(); setGymView('program')" class="t-accent font-semibold underline" style="color:var(--t-acc-text)">${t("Programım")}</button>` })}</div>`}
     <button onclick="finishAndLogWorkout()" class="t-btn w-full min-h-[56px] py-2 px-3 leading-tight rounded-2xl text-[16px]">${t("✓ Antrenmanı Bitir ve Kaydet")}</button>
     <button onclick="uncheckAllSets()" class="t-btn-ghost w-full h-11 rounded-xl text-sm">${t("Tikleri sıfırla")}</button>`;
@@ -471,6 +469,7 @@ function gymProgramHtml() {
     </div>
     <div class="space-y-2">
       <div class="flex items-baseline justify-between"><span class="t-label">${t("HAREKETLER")}</span><span class="text-xs t-dim">${day.exercises.length ? tn(day.exercises.length, "{n} hareket · ~{min} dk", { min: estimateMinutes(day) }) : tn(0, "{n} hareket")}</span></div>
+      ${trimStripHtml(day)}
       ${day.exercises.length > 1 ? `<div class="text-xs t-dim">${t("Sırayı değiştirmek için soldaki tutamacı basılı tutup sürükle.")}</div>` : ""}
       <div id="progExList" class="space-y-2">${rows || `<div class="t-card-flat rounded-2xl p-6 text-center text-sm t-muted">${t("Bu günde henüz hareket yok.")}</div>`}</div>
     </div>
@@ -653,6 +652,7 @@ function gymHistoryHtml() {
 }
 
 function renderGym() {
+  trimExpire();   // v104
   ssCleanAll();   // v75: sıra değişince / silinince süperset grupları düzelir
   if (!GYM_VIEWS.some(x => x[0] === state.gymView)) state.gymView = "today";
   const active = state.gymView === "today" && state.gymActive;
@@ -798,7 +798,7 @@ function openExSheet(exIdx) {
       <span class="w-10 h-10 shrink-0 rounded-xl bg-[var(--t-danger-bg)] flex items-center justify-center">${svgI("trash", 20, 1.9)}</span>
       <span class="flex-1 flex flex-col gap-0.5"><span class="text-[15px] font-semibold">${t("Hareketi kaldır")}</span><span class="text-xs t-muted">${t("6 saniye içinde geri alınabilir")}</span></span></button>
     <button onclick="closeModal('exSheet')" class="w-full h-[52px] rounded-2xl bg-[var(--t-elev2)] font-bold text-[15px] mt-2">${t("Kapat")}</button>`;
-  openModal("exSheet");
+  exSheetName(); openModal("exSheet");
 }
 
 // ---------------------------------------------------------------------------

@@ -181,6 +181,60 @@
     .t-seg { background: var(--t-surface); border: 1px solid var(--t-line); border-radius: 14px; padding: 3px; display: grid; gap: 3px; }
     .t-seg > button { min-height: 44px; border-radius: 11px; font-size: 14px; font-weight: 600; color: var(--t-muted); }
     .t-seg > button.on { background: var(--t-text); color: var(--t-bg); font-weight: 800; }
+    /* v104: "bugün vaktim az" (69-vaktim-az.js) ve salon seçimi (70-salon.js) */
+    .tm-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; row-gap: 12px; }
+    .tm-hit { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; flex-shrink: 0; max-width: 100%; }
+    .tm-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; max-width: 100%; padding: 0 12px; border-radius: 999px; border: 1px solid var(--t-line2); color: var(--t-text2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .tm-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-radius: 16px; padding: 4px 6px 4px 12px; min-height: 56px; }
+    .tm-strip .l { flex: 1 1 150px; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; text-align: left; }
+    .tm-strip b { display: block; font-size: 14px; font-weight: 650; line-height: 1.25; color: var(--t-text); }
+    .tm-strip small { display: block; font-size: 12.5px; color: var(--t-muted); line-height: 1.3; }
+    .tm-strip .r { margin-left: auto; min-height: 44px; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--t-acc-text); flex-shrink: 0; }
+    /* v104: esneklik ölçümü */
+    .es-in { background: var(--t-surface); border-radius: 22px; overflow: hidden; } html.light .es-in { box-shadow: 0 1px 2px rgba(9, 9, 11, .06); }
+    .es-row { width: 100%; min-height: 64px; padding: 10px 14px 10px 16px; display: flex; align-items: center; gap: 12px; text-align: left; border-top: 1px solid var(--t-line); color: var(--t-text); } .es-row:first-child { border-top: 0; }
+    .es-row .n { flex: 1; min-width: 0; } .es-row .n b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; } .es-row .n small { display: block; font-size: 12.5px; color: var(--t-muted); margin-top: 2px; } .es-row .n small.up { color: var(--t-acc-text); font-weight: 650; }
+    .es-row .p-spark { width: 62px; height: 26px; flex: none; }
+    .es-v { flex: none; text-align: right; min-width: 80px; } .es-v b { font-size: 25px; line-height: 1; } .es-v i { font-style: normal; font-size: 12.5px; color: var(--t-muted); margin-left: 3px; } .es-v small { display: block; font-size: 12px; color: var(--t-dim); margin-top: 1px; }
+    .es-ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--t-line); font-size: 12.5px; color: var(--t-muted); } .es-ft button { min-height: 44px; padding: 0 16px; border-radius: 14px; background: rgba(var(--t-acc-rgb), .15); color: var(--m-soft, var(--t-acc-text)); font-size: 14px; font-weight: 700; flex: none; white-space: nowrap; }
+    .es-hd { display: flex; align-items: flex-start; gap: 8px; padding: 0 0 12px 4px; } .es-hd > div { flex: 1; } .es-hd p { font-size: 13px; color: var(--t-muted); margin: 2px 0 0; } .es-hd .c { font-size: 13px; color: var(--t-muted); font-weight: 650; padding-top: 12px; flex: none; } .es-x { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--t-elev); color: var(--t-muted); display: grid; place-items: center; }
+    .es-art { border-radius: 18px; background: var(--t-elev); overflow: hidden; line-height: 0; } .es-art svg { width: 100%; height: auto; max-height: 25vh; display: block; } .es-q { font: 800 24px -apple-system, "Segoe UI", sans-serif; }
+    .es-st { margin: 14px 4px 0; padding: 0; list-style: none; display: grid; gap: 9px; } .es-st li { display: flex; gap: 11px; font-size: 15px; line-height: 1.4; color: var(--t-text1); } .es-st li i { flex: none; width: 23px; height: 23px; border-radius: 50%; background: rgba(var(--t-acc-rgb), .16); color: var(--m-soft, var(--t-acc-text)); font-style: normal; font-size: 12.5px; font-weight: 700; display: grid; place-items: center; }
+    .es-nt { font-size: 13px; color: var(--t-muted); margin: 12px 4px 0; line-height: 1.4; } .es-lb { display: block; font-size: 13px; font-weight: 600; color: var(--t-muted); margin: 16px 4px 7px; } .es-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .es-bx { position: relative; display: block; } #flexBody .es-bx input { width: 100%; height: 58px; border: 1px solid transparent; border-radius: 16px; text-align: center; font-size: 25px; font-weight: 750; padding: 0 44px; background: var(--t-elev) !important; color: var(--t-text); } #flexBody .es-bx.two input { padding: 0 38px 0 52px; } #flexBody .es-bx input:focus { border-color: var(--t-acc-text); outline: none; }
+    .es-bx .u, .es-bx .s { position: absolute; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--t-muted); font-weight: 600; pointer-events: none; } .es-bx .u { right: 16px; } .es-bx .s { left: 16px; }
+    @media (max-width: 359px) { #flexBody .es-bx.two input { font-size: 19px; padding: 0 34px 0 50px; } .es-bx.two .u { right: 10px; } .es-bx.two .s, .es-bx.two .u { font-size: 12px; } .es-bx.two .s { left: 10px; } .yz-opt { flex-wrap: wrap; } .yz-opt > .flex-1 { flex-basis: 60%; } }
+    @media (max-height: 700px) { #flexBody.run { display: flex; flex-direction: column; } #flexBody.run > * { flex-shrink: 0; } #flexBody.run .es-st, #flexBody.run .es-nt { order: 2; } #flexBody.run .es-lb { margin-top: 12px; } }   /* küçük telefonda sayı kutusu resmin hemen altında */
+    .es-bt { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+    .es-tl { background: var(--t-elev); border-radius: 18px; padding: 12px 14px; } .es-tl .k { display: flex; justify-content: space-between; align-items: center; min-height: 26px; font-size: 13px; color: var(--t-muted); font-weight: 600; } .es-tl .v { margin-top: 8px; font-size: 15px; color: var(--t-muted); } .es-tl .v b { font-size: 36px; line-height: 1; color: var(--t-text); } .es-tl .d { font-size: 13px; font-weight: 600; color: var(--t-muted); margin-top: 4px; } .es-tl .d.up { color: var(--t-acc-text); font-weight: 650; } .es-tl .p-spark { width: 66px; height: 26px; }
+    .es-fold { width: 100%; min-height: 48px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 600; color: var(--t-text); border-top: 1px solid var(--t-line); } .es-fold span { display: flex; align-items: center; gap: 8px; color: var(--t-muted); font-weight: 500; font-size: 13px; } .es-fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .es-old { display: flex; align-items: center; gap: 10px; min-height: 46px; padding-left: 4px; font-size: 14px; color: var(--t-muted); } .es-old b { color: var(--t-text); font-weight: 600; } .es-old button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--t-dim); }
+    /* v104: Ne yedin? */
+    .ny-in { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 56px; border-radius: 999px; padding: 0 6px 0 18px; text-align: left; background: var(--n-card); border: 1px solid var(--n-line2); }
+    .ny-hint { margin-left: 10px; } @media (max-width: 359px) { .ny-hint { display: none; } }
+    .ny-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 100%; padding: 3px 12px 3px 9px; border-radius: 16px; font-size: 13px; font-weight: 600; background: var(--n-accent-soft); color: var(--n-text); } .ny-chip svg { color: var(--n-accent-text); flex: none; }
+    .ny-chip.w { background: var(--t-warn-bg); color: var(--t-warn-text); box-shadow: inset 0 0 0 1px var(--t-warn-line); } .ny-chip.w svg { color: var(--t-warn-text); }
+    .ny-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ny-2 button { min-height: 44px; border-radius: 12px; font-size: 13px; font-weight: 600; background: var(--pg-row); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px; } .ny-2 svg { flex: none; }
+    .ny-g { max-width: 124px; overflow-wrap: anywhere; } .yz-g.ny-def { background: transparent; border: 1.5px dashed var(--t-warn-text); color: var(--t-warn-text); }
+    .ny-sel { position: relative; display: flex; align-items: center; min-height: 48px; border-radius: 14px; background: var(--pg-row); padding: 0 12px 0 14px; gap: 8px; } .ny-sel select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; } .ny-sel:focus-within { outline: 2px solid var(--n-accent); }
+    .gy-row { width: 100%; min-height: 60px; border-radius: 16px; padding: 8px 10px; display: flex; align-items: center; gap: 14px; background: var(--t-elev0); text-align: left; }
+    .gy-row[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--t-acc-text); }
+    .gy-row b, .gy-pf b { display: block; font-size: 15px; font-weight: 600; color: var(--t-text); }
+    .gy-row small, .gy-pf small { display: block; font-size: 12.5px; color: var(--t-muted); }
+    .gy-ic { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: var(--t-elev2); color: var(--t-acc-text); display: flex; align-items: center; justify-content: center; }
+    .gy-pf { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 6px 10px 16px; }
+    .gy-pf + .gy-pf { border-top: 1px solid var(--t-line); }
+    .gy-b { width: 44px; height: 44px; margin-right: -4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--t-muted); }
+    .gy-add { width: 100%; min-height: 52px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--t-line); font-size: 15px; font-weight: 600; color: var(--t-text); }
+    .tm-chip { display: inline-flex; align-items: center; gap: 5px; }
+    .tm-grp { border-radius: 16px; background: var(--t-elev0); padding: 4px 14px; }
+    .tm-li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; line-height: 1.25; }
+    .tm-li + .tm-li { border-top: 1px solid var(--t-line); }
+    .tm-li span:last-child { flex-shrink: 0; font-size: 13px; color: var(--t-muted); font-variant-numeric: tabular-nums; }
+    .tm-li span:last-child b { color: var(--t-acc-text); }
+    .tm-h { display: flex; justify-content: space-between; padding: 10px 4px 6px; font-size: 13px; font-weight: 650; color: var(--t-muted); }
+    .tm-sum { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; padding: 12px 4px 0; }
+    .tm-foot { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; padding-top: 14px; }
     .t-field { display: block; font-size: 13px; color: var(--t-muted); margin-bottom: 6px; font-weight: 600; }
     input.t-in, select.t-in { width: 100%; background: var(--t-elev2); border: 0; color: var(--t-text); border-radius: 12px; height: 48px; padding: 0 12px; font-size: 17px; }
     [data-el-set] input.t-in { padding: 0 4px; }
@@ -1304,6 +1358,13 @@
         </div>
       </section>
 
+      <!-- v104: öğünü tek cümleyle yaz (71-ne-yedin.js) -->
+      <button type="button" id="nyBox" onclick="nyOpen()" aria-haspopup="dialog" class="ny-in">
+        <span class="n-accent shrink-0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"></path></svg></span>
+        <span class="flex-1 min-w-0 truncate"><b class="text-[16px] font-bold" data-t="Ne yedin?">Ne yedin?</b><span class="ny-hint text-[14px] n-muted" data-t="2 yumurta, 1 muz">2 yumurta, 1 muz</span></span>
+        <span class="w-11 h-11 rounded-full n-btn flex items-center justify-center shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+      </button>
+
       <!-- v24: Su + takviye rutini (iPhone'da alt alta, iPad'de yan yana) -->
       <div class="n-hs-grid">
         <section id="waterCard" class="n-card rounded-[22px] p-4 flex flex-col gap-3" aria-label="Günlük su" data-t-aria="Günlük su">
@@ -1699,6 +1760,14 @@
 
   <!-- v97: programı gönder / program ekle (55-program-ekrani.js) -->
   <input id="progFile" type="file" accept=".aykprogram,application/json,application/octet-stream" class="hidden" onchange="progFile(event)" />
+  <!-- v104: esneklik ölçümü (72-esneklik.js) -->
+  <div id="flexModal" class="fixed inset-0 bg-black/70 hidden items-end justify-center z-50">
+    <div role="dialog" aria-labelledby="flexTitle" class="sheet w-full max-w-lg bg-[var(--t-surface)] border-t border-[var(--t-line)] rounded-t-[28px] text-[var(--t-text)] flex flex-col" style="max-height: 88vh;">
+      <div class="w-10 h-1.5 rounded-full bg-[var(--t-line2)] mx-auto mt-2.5 mb-3 shrink-0"></div>
+      <div id="flexBody" class="flex-1 min-h-0 overflow-y-auto px-4 pb-3"></div>
+      <div id="flexFoot" class="shrink-0 px-4 pt-3 pb-4 border-t border-[var(--t-line)]"></div>
+    </div>
+  </div>
   <div id="programModal" class="fixed inset-0 bg-black/70 hidden items-end justify-center z-50">
     <div role="dialog" aria-labelledby="progTitle" class="sheet pg-sheet w-full max-w-lg border-t border-[var(--t-line)] rounded-t-[28px] text-[var(--t-text)] flex flex-col" style="max-height: 88vh;">
       <div class="w-10 h-1.5 rounded-full bg-[var(--t-line2)] mx-auto mt-2.5 mb-3 shrink-0"></div>
@@ -2014,7 +2083,7 @@
           </button>
           <button type="button" class="pf-row" data-pf-open="data" onclick="pfOpen('data')">
             <span class="pf-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.8"></ellipse><path d="M5 6v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6M5 12v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6"></path></svg></span>
-            <span class="min-w-0 flex-1"><b data-t="Veri ve yedekleme">Veri ve yedekleme</b><small data-t="Yedek dosyası, iç yedekler, kayıt alanı">Yedek dosyası, iç yedekler, kayıt alanı</small></span><i id="pfNavBkDot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--t-line2)]" aria-hidden="true"></i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[var(--t-dim)]" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+            <span class="min-w-0 flex-1"><b data-t="Veri ve yedekleme">Veri ve yedekleme</b><small id="pfNavDataSub" data-t="Yedek dosyası, iç yedekler, kayıt alanı">Yedek dosyası, iç yedekler, kayıt alanı</small></span><i id="pfNavBkDot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--t-line2)]" aria-hidden="true"></i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[var(--t-dim)]" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
           </button>
           <button type="button" class="pf-row" data-pf-open="about" onclick="pfOpen('about')">
             <span class="pf-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5M12 7.8v.2"></path></svg></span>
@@ -2197,7 +2266,12 @@
         <div class="pf-sec space-y-6" data-pf-sec="train">
         <section class="space-y-2.5" aria-labelledby="pfHTrain">
           <div id="pfHTrain" class="t-label pf-dup" data-t="ANTRENMAN VE MOBİLİTE">ANTRENMAN VE MOBİLİTE</div>
+          <div id="pfGymsBox" class="hidden"></div>
           <div class="t-card rounded-[22px] overflow-hidden">
+            <div id="pfGymRow" class="flex items-center justify-between gap-3 min-h-[60px] px-4 py-2.5" data-pf-row>
+              <span class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="İkinci salon">İkinci salon</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Evde ya da başka yerde de çalışıyorsan ekle. Makine kiloların karışmaz.">Evde ya da başka yerde de çalışıyorsan ekle. Makine kiloların karışmaz.</span></span>
+              <button type="button" onclick="gymAdd()" class="t-btn-ghost min-h-[44px] px-4 rounded-xl text-[14px] shrink-0" data-t="Ekle">Ekle</button>
+            </div>
             <div class="flex items-center justify-between gap-3 min-h-[60px] px-4 py-2.5 border-t border-[var(--t-line)] first:border-t-0" data-pf-row>
               <label for="setRest" class="min-w-0"><span class="block text-[15px] font-semibold text-[var(--t-text)]" data-t="Varsayılan dinlenme">Varsayılan dinlenme</span><span class="block text-[13px] text-[var(--t-dim)]" data-t="Saniye. Hareketin kendi süresi yoksa kullanılır.">Saniye. Hareketin kendi süresi yoksa kullanılır.</span></label>
               <input id="setRest" type="text" inputmode="numeric" class="t-in text-center font-bold" style="width: 84px;" />
@@ -2359,7 +2433,7 @@
         </div>
 
         <div id="pfFoot" class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v103</span>
+          <span class="text-[12px] text-[var(--t-dim)]">AYK+ v104</span>
           <button onclick="resetToDefaults()" class="h-11 px-4 rounded-xl text-[13px] font-semibold bg-[var(--t-danger-bg)] text-[var(--t-danger-text)]" data-t="Fabrika ayarlarına sıfırla">Fabrika ayarlarına sıfırla</button>
         </div>
       </div>

@@ -6,6 +6,8 @@ paths:
   - "src/app/21-*.js"
   - "src/app/3[0-9]-*.js"
   - "src/app/5[1356]-*.js"
+  - "src/app/69-*.js"
+  - "src/app/70-*.js"
   - "src/app/45-*.js"
   - "tests/test_v10*.py"
   - "tests/test_v23*.py"
@@ -36,3 +38,5 @@ paths:
 - **Antrenman çekirdeği (v99, `61-antrenman-cekirdek.js`):** set tamamlama (`woSetDone`), kilo taşıma (`woCarry`), rekor (`woPr`), toplam (`woTotals`) ve kaydetme (`woFinish`) kuralları yalnız orada; gün parametredir, ekran / soru / sayaç yoktur. Ekrandaki ✓, kilit ekranı ve saat aynı işlevleri çağırır; kuralı başka yerde yeniden yazma.
 - **Rekor tek kural (v99):** `prRefresh(ex)` (= `woPr` + yıldız); `s.pr`'yi başka yerde hesaplama. ✓, kilo / tekrar düzeltme, silme, geri alma, tür ve "Hareketi düzenle" sonrası çağrılır; satır sırasına göre sayar, "Antrenmanı düzelt" (`recalcLogSummary`) ile aynı.
 - **Günü uygulama değiştiriyorsa `setDayIdx(i)` (v99, `50-kisayol.js`):** açık hareket menüsü, seçici, plaka aracı, düzenleme penceresi ve soru kapanır; hepsi ekrandaki günün sırasına bağlıdır. `state.activeWorkoutDayIdx`'e kendiliğinden yazan yeni kod bunu kullanır.
+- **Bugün vaktim az (v104, `69-vaktim-az.js`):** yalnız BUGÜNKÜ antrenmanı kısaltır. `day.trim = { d, min, out: [{ p, ex }], cut: [{ p, n, k, ti, g, s }] }`: çıkarılan hareketler ve setler burada bekler, bitince / gün değişince / "Tam hâline dön" ile yerine konur. Programı kopyalayan, dışa veren, hareket adı değiştiren veya temizleyen yeni kod `day.trim.out`'taki hareketleri de hesaba katar.
+- **İki salon (v104, `70-salon.js`):** `state.gyms` boşsa tek salon (hiçbir şey görünmez). Ayrı tutulan yalnız kademeli makineler (`gymSplit(ex)`); bar, dambıl, plakalı ortak. Seans ve günlük kaydında `g` = öbür salonun kimliği (yoksa ana salon); öbür salonun kiloları `ex.gy[id]`'de bekler. **Geçmişi okuyan yeni kod ad yerine hareketi verir:** `historyFor(ex)` salona göre süzer; ad verilirse bu salon, yoksa ilk salon, o da yoksa kaydın olduğu salon gelir (kayıt varken boş dönmez). Salon değişimi `gymAllEx()` üzerinden saklanan önceki programlara ve `day.trim`'de bekleyen setlere de uygulanır; hareketin ekipmanını değiştiren kod önce `gymTake`, sonra `gymEquip` çağırır.

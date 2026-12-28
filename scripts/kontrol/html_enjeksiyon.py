@@ -34,6 +34,9 @@ SETUP = r"""(P) => {
   state.weightLogs.push({ date: P.wdate, weight: 97, ts: now - D });
   state.foodSnap["kayip_besin"] = { n: P.snap, u: "g", p: 0.1, c: 0.1, f: 0.1, k: 1, d: 100 };
   state.meals[1].items.push({ foodId: "kayip_besin", amount: 50 });
+  // v104
+  state.gyms = [{ id: "main", name: P.gyma }, { id: "g1", name: P.gymb }]; state.gymId = "g1"; state.foodPicks = { ekmek: "custom_x" };
+  { const d = state.workoutDays[0]; d.trim = { d: todayStr(), min: 30, out: [{ p: 1, ex: { ...clone(d.exercises[0]), id: "exout", name: P.trimex } }], cut: [] }; }
   renderAll();
 }"""
 STEPS = [
@@ -52,9 +55,11 @@ STEPS = [
   "mobTimerClose(); switchTab('progress'); setProgressView('genel')",
   "setProgressView('kilo')", "setProgressView('guc')", "setProgressView('beslenme')", "openProfile()",
   REM_ON + "pfOpen('rem'); ['am', 'mid', 'pm'].forEach(k => { state.settings.reminders[k].on = true; }); remPick('pm', state.supplementList.length - 1); remTap('pm')", REM_OFF,   # v97
+  "hideProfile(); switchTab('gym'); setGymView('today'); openTrim()", "closeModal('exSheet'); openGymPick()", "closeModal('exSheet'); window.AYK_PF_FLAT = false; openProfile(); pfOpen('train')",   # v104
+  "hideProfile(); switchTab('nutrition'); setNutriView('today'); nyOpen(state.meals[0].title + ', 100 g ekmek')", "nyCheck()", "closeModal('yzModal'); switchTab('mobility'); flexOpen(1, true)", "closeModal('flexModal')",
   "hideProfile(); offerUndo(state.meals[0].title + ' silindi')", "void uiAsk({ title: state.meals[0].title, message: state.workoutDays[0].name, ok: 'Tamam' })",
 ]
-FIELDS = ["food", "cat", "recipe", "meal", "note", "est", "combo", "day", "ex", "exnote", "logday", "supp", "suppTime", "suppUnit", "suppNote", "mob", "mobnote", "mobroutine", "miss", "wdate", "snap", "watchex", "watchday"]
+FIELDS = ["food", "cat", "recipe", "meal", "note", "est", "combo", "day", "ex", "exnote", "logday", "supp", "suppTime", "suppUnit", "suppNote", "mob", "mobnote", "mobroutine", "miss", "wdate", "snap", "watchex", "watchday", "gyma", "gymb", "trimex"]
 
 def main():
     from playwright.sync_api import sync_playwright

@@ -60,7 +60,7 @@ function exerciseChartHtml(name, accent) {
     <div class="flex justify-between gap-2 text-xs bg-[var(--w-elev0)] border border-[var(--w-line)] rounded-lg px-2.5 py-1.5">
       <span class="text-[var(--w-muted)] shrink-0">${fmtDate(h.ts)}</span><span class="text-[var(--t-text2)] text-right truncate">${esc(sessionSummary(h))}</span>
     </div>`).join("");
-  return `<div class="text-[12px] text-[var(--w-muted)] mb-1">${t(ser.metric)}</div>${lineChart(ser.points.slice(-30), ser.color, ser.unit, exNameL(name) + ", " + t(ser.metric))}
+  return `<div class="text-[12px] text-[var(--w-muted)] mb-1">${t(ser.metric)}</div>${gymCapHtml(name)}${lineChart(ser.points.slice(-30), ser.color, ser.unit, exNameL(name) + ", " + t(ser.metric))}
     <div class="text-[12px] font-bold text-[var(--w-dim)] uppercase tracking-wide mt-3 mb-1.5">${t("Son kayıtlar")}</div><div class="space-y-1">${rows}</div>`;
 }
 
@@ -422,14 +422,14 @@ function progGucHtml() {
       : `<div class="p-lowd"><div><b>${esc(exNameL(name))}</b><span>${tn(pts.length, "{n} seans · grafik için en az 4 gerekir")}</span></div>
           <div class="p-lowd-v"><b class="t-display">${fmtNum(best)}</b><span>${esc(t(ser.unit))}</span>${pts.length >= 2 ? pDelta(pts[pts.length - 1].y - pts[0].y, "", pts[pts.length - 1].y >= pts[0].y) : ""}</div></div>`;
     const recentRows = hist.slice().reverse().slice(0, 5).map(h => `<div class="p-row"><span class="p-dim">${fmtDate(h.ts)}</span><span class="p-row-r p-trunc">${esc(sessionSummary(h))}</span></div>`).join("");
-    exCard = `<div class="p-card" id="pExChart">${pSec(t("Hareket ilerlemesi"), PC.tq)}<div class="p-chips">${chips}</div>${sel}
+    exCard = `<div class="p-card" id="pExChart">${pSec(t("Hareket ilerlemesi"), PC.tq)}<div class="p-chips">${chips}</div>${sel}${gymCapHtml(name)}
       ${chart}${ser.metric === "Tahmini 1RM" ? `<p class="p-fine">${t("Tahmini 1RM = tek tekrarda kaldırabileceğin kilo (en iyi setinden hesaplanır).")}</p>` : ""}
       <details class="p-det"><summary>${t("Son kayıtlar")}</summary><div class="p-rows">${recentRows}</div></details></div>`;
   }
   // En iyiler (ağırlık hareketleri, tahmini 1RM)
   const prs = [];
   keys.forEach(k => {
-    const h = state.exerciseHistory[k];
+    const h = historyFor(k);   // v104: iki salonda yapılan makinede seçili salon
     if (h[h.length - 1].kind !== "weight") return;
     let best = null; const perSess = [];
     h.forEach(sess => {

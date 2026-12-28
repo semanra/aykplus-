@@ -355,6 +355,7 @@ function normalizeStateInner(raw) {
   s.meals = normMealList(s.meals);   // v25
   if (Array.isArray(s.workoutDays)) s.workoutDays = s.workoutDays.filter(isObj);   // v25: boş gün kaydı açılışı bozmasın
   if (!Array.isArray(s.workoutDays) || s.workoutDays.length === 0) s.workoutDays = clone(DEFAULT_STATE.workoutDays);
+  gymClean(s);   // v104: iki salon
   const gunDuzelt = day => {
     if (!Array.isArray(day.exercises)) day.exercises = [];
     day.exercises = day.exercises.filter(isObj);   // v35: boş/bozuk hareket kaydı bütün veriyi okunamaz yapmasın
@@ -362,6 +363,8 @@ function normalizeStateInner(raw) {
     day.exercises.forEach(normalizeExercise);
     if ("lastAt" in day && !(typeof day.lastAt === "number" && isFinite(day.lastAt) && day.lastAt > 1.5e12)) delete day.lastAt;   // v98: son setin saati
     swapCleanDay(day);   // v96: bugünlük değiştirilen hareketler
+    trimCleanDay(day);   // v104: bugünlük kısaltma
+    [...day.exercises, ...(day.swaps || []).map(x => x.org), ...(day.trim ? day.trim.out.map(o => o.ex) : [])].forEach(gymCleanEx);   // v104: salonlar
     ssCleanDay(day);   // v75: süperset grupları
   };
   s.workoutDays.forEach(gunDuzelt);
@@ -398,6 +401,7 @@ function normalizeStateInner(raw) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) rl[k] = v.filter(x => typeof x === "string" && x);
     });
     s.mobilityRoutineLog = rl; }
+  flexClean(s);   // v104: esneklik ölçümleri
   if (!isObj(s.mobilityLog)) s.mobilityLog = {};
   if (!Array.isArray(s.workoutLogs)) s.workoutLogs = [];
   if (!Array.isArray(s.weightLogs)) s.weightLogs = [];
@@ -438,6 +442,7 @@ function normalizeStateInner(raw) {
   if (!Array.isArray(s.favFoods)) s.favFoods = [];
   s.favFoods = [...new Set(s.favFoods.filter(x => typeof x === "string" && x))].slice(0, 300);
   // v84: besin başına en son seçilen miktar (Besinler kartı bir dahakine bununla açılır); en fazla 200 besin, en yenisi sonda
+  nyPicksClean(s);   // v104: "Ne yedin?"de kelimeye seçilen besin
   { const fa = {}; if (isObj(s.foodAmts)) Object.keys(s.foodAmts).forEach(k => { const v = num(s.foodAmts[k], NaN); if (k && k !== "__proto__" && isFinite(v) && v > 0 && v <= 5000) fa[k] = round1(v); });
     const ks = Object.keys(fa); ks.slice(0, Math.max(0, ks.length - 200)).forEach(k => delete fa[k]); s.foodAmts = fa; }
   // v78: hareket notları { exKey: metin } (boş atılır, en fazla EX_NOTE_MAX karakter)

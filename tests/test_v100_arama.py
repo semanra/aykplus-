@@ -23,6 +23,7 @@ BEKLE = {
   "prog": "state.gymView === 'program' && !state.gymActive", "psend": "!programModal.classList.contains('hidden')", "padd": "window.__secildi === 1", "lib": "state.gymView === 'library'",
   "cal": "!calModal.classList.contains('hidden')", "share": "!shareModal.classList.contains('hidden') && !!document.querySelector('#shareTrack img[src]')", "mob": "state.activeTab === 'mobility'", "mnew": "state.activeTab === 'mobility' && !!uiDlg",
   "weight": "state.progressView === 'kilo' && state.activeTab === 'progress'", "strength": "state.progressView === 'guc'", "measure": "!chartModal.classList.contains('hidden') && !!document.getElementById('ms_bel')", "recap": "!recapModal.classList.contains('hidden')",
+  "say": "state.activeTab === 'nutrition' && !!document.getElementById('nyInp') && !yzModal.classList.contains('hidden')", "short": "!exSheet.classList.contains('hidden') && exSheet.textContent.includes('dk')", "gyms": "profileIsOpen() && pfSec === 'train'", "flex": "state.activeTab === 'mobility' && !flexModal.classList.contains('hidden')",   # v104
   "target": "profileIsOpen() && pfSec === 'body'", "lang": "pfSec === 'app' && pfLang.classList.contains('pf-flash')", "backup": "profileIsOpen() && pfSec === 'data'", "restore": "pfSec === 'data'", "csv": "pfSec === 'data' && pfCsv.classList.contains('pf-flash')", "theme": "pfSec === 'app' && pfTheme.classList.contains('pf-flash')" }
 try:
   with sync_playwright() as p:
