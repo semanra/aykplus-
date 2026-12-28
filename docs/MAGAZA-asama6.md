@@ -24,7 +24,7 @@ Ad kontrolü (30 Kasım 2026): App Store'da "AYK+" adıyla başka uygulama bulun
 
 ### TR
 
-AYK+ beslenmeni, antrenmanını ve mobiliteni tek yerde toplar. Hesap açman gerekmez, reklam yoktur, verilerin hiçbir sunucuya gitmez.
+AYK+ beslenmeni, antrenmanını ve mobiliteni tek yerde toplar. Hesap açman gerekmez, reklam yoktur, verilerin bize hiç ulaşmaz.
 
 BESLENME
 • Hedefine göre kalori ve makro hesabı: kilo ver, koru ya da al
@@ -67,7 +67,7 @@ AYK+ genel bilgi amaçlıdır, tıbbi tavsiye yerine geçmez. Beslenme ya da egz
 
 ### EN
 
-AYK+ brings your nutrition, training and mobility together in one place. No account to create, no ads, and your data never goes to any server.
+AYK+ brings your nutrition, training and mobility together in one place. No account to create, no ads, and we never receive your data.
 
 NUTRITION
 • Calorie and macro targets for your goal: lose, maintain or gain
