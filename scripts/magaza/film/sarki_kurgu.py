@@ -36,13 +36,15 @@ def kur(ad):
         y2 = np.stack([fftconvolve(kuru[:, j], ir[:, j]) for j in (0, 1)], 1); y2 *= .75 * np.sqrt((kuru ** 2).mean()) / np.sqrt((y2[:SR // 2] ** 2).mean()); o[c:c + q] *= np.linspace(1, 0, q)[:, None] ** 1.5; o[c + q:] = 0
         n = min(len(y2), len(o) - h + on); o[h - on:h - on + n] += y2[:n]
     o = o[:N]; q = int(.9 * SR); o[-q:] *= np.cos(np.linspace(0, np.pi / 2, q))[:, None] ** 1.3; o[:48] *= np.linspace(0, 1, 48)[:, None]
-    ham = KOK / f"sarki/{ad}-ham.wav"; son = KOK / f"sarki/{ad}-film.wav"
+    son = KOK / f"sarki/{ad}-film.wav"; return son, usta(o, KOK / f"sarki/{ad}-ham.wav", son)
+def usta(o, ham, son):   # −14 LUFS, tepe −1,9 dB
     ff("-f", "f32le", "-ar", SR, "-ac", 2, "-i", "-", "-c:a", "pcm_f32le", ham, giris=o.astype(np.float32).tobytes()); kaz = -14 - olc(ham)[0]
     for _ in range(4):
         ff("-i", ham, "-af", f"volume={kaz:.2f}dB,aresample=192000,alimiter=limit=.8:attack=4:release=90:level=0,aresample=48000", "-c:a", "pcm_s16le", son); L = olc(son)
         if abs(L[0] + 14) < .1: break
         kaz += -14 - L[0]
-    ham.unlink(); return son, L, kaz
+    ham.unlink(); return L
+def koy(ses, dil, hedef): ff("-i", KOK / f"film/akis-{dil}.mp4", "-i", ses, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", 48000, "-movflags", "+faststart", hedef)
 def olc(f):
     t = ff("-nostats", "-i", f, "-af", "ebur128=peak=true", "-f", "null", "-").stderr.decode(errors="ignore").split("Summary:")[1]
     return [float(re.search(d + r":\s+(-?[\d.]+)", t)[1]) for d in ("I", "LRA", "Peak")]
@@ -50,6 +52,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("no", nargs="*"); ap.add_argument("--dil", nargs="*", default=["tr"]); a = ap.parse_args()
     for ad in SARKI:
         if a.no and ad[0] not in a.no: continue
-        ses, L, kaz = kur(ad); print(f"{ad}: {L[0]} LUFS, değişim {L[1]}, tepe {L[2]} dB, kazanç {kaz:.1f}")
-        for d in a.dil:
-            ff("-i", KOK / f"film/akis-{d}.mp4", "-i", ses, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", 48000, "-movflags", "+faststart", KOK / f"sarki/{ad}-{d}.mp4")
+        ses, L = kur(ad); print(f"{ad}: {L[0]} LUFS, değişim {L[1]}, tepe {L[2]} dB")
+        for d in a.dil: koy(ses, d, KOK / f"sarki/{ad}-{d}.mp4")
