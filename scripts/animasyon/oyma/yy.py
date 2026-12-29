@@ -1,0 +1,2 @@
+import sys; from PIL import Image
+a=Image.open('v6_0.png').convert('RGB'); i=Image.open(sys.argv[1]).convert('RGBA'); s=i.width/1280; b=Image.new('RGB',i.size,(14,16,15)); b.paste(i,(0,0),i); k=(240,40,1040,720); K=tuple(int(q*s) for q in k); A=a.crop(k).resize((K[2]-K[0],K[3]-K[1]),Image.LANCZOS); C=b.crop(K); w=Image.new('RGB',(2*C.width,C.height)); w.paste(A,(0,0)); w.paste(C,(C.width,0)); w.save(sys.argv[2])

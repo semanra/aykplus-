@@ -26,9 +26,9 @@ def egri(p,n=400):
     p=np.array(p,float); t,_=splprep(p.T,s=0,k=min(3,len(p)-1)); return np.stack(splev(np.linspace(0,1,n),t),1)
 def ort(g,m,s):
     a=cv2.GaussianBlur((g*m).astype(np.float32),(0,0),s); b=cv2.GaussianBlur(m.astype(np.float32),(0,0),s); return a/np.maximum(b,1e-3)
-def yuk(v,G=6.0,GE=1.5,IN=.95,OL=1.7):
+def yuk(v,kolsuz=True,G=6.0,GE=1.5,IN=.95,OL=1.7):
     g=cv2.cvtColor(cv2.imread(f"figur-{v}.jpg"),cv2.COLOR_BGR2GRAY).astype(np.float32)/255; m=(cv2.imread(f"mas-{v}.png",0)>0).astype(np.float32); kol=None
-    if v=="yan":
+    if v=="yan" and kolsuz:
         k=np.zeros(g.shape,np.uint8); cv2.fillPoly(k,[KOL],1); kol=cv2.dilate(k,np.ones((5,5)))>0; KM[0]=cv2.GaussianBlur(cv2.dilate(k,np.ones((13,13))).astype(np.float32),(0,0),8); e=np.zeros_like(k); cv2.fillPoly(e,[np.array([[518,560],[672,470],[672,632],[640,700],[640,900],[522,900],[518,820]],np.int32)],1); m=np.where(kol,((e>0)|(m>0)&(np.indices(g.shape)[1]>545)|(np.indices(g.shape)[0]<620)&(m>0)),m).astype(np.float32)
     g0=cv2.bilateralFilter(g,5,.05,2); sag=m.copy(); yu=None
     if kol is not None: sag=m*(~kol)
@@ -48,6 +48,7 @@ def yuk(v,G=6.0,GE=1.5,IN=.95,OL=1.7):
     h=G*gob+GE*np.clip(genis,-2,2)+IN*np.clip(ince,-1.8,1.1)-OL*keskin
     return h.astype(np.float32),m,np.clip(ince,-2,1.5)-1.3*keskin
 if __name__=="__main__":
+    h,m,t=yuk("yan",False); k=np.zeros(m.shape,np.uint8); cv2.fillPoly(k,[np.array([[604,285],[650,285],[700,330],[706,385],[690,470],[684,545],[660,610],[606,725],[590,870],[500,870],[478,765],[530,725],[552,690],[588,590],[606,520],[592,420],[572,370],[580,310]],np.int32)],1); np.save("yuk-yankol.npy",h); np.save("ton-yankol.npy",t); cv2.imwrite("mas2-yankol.png",(m*k*255).astype("uint8"))
     out=[]
     for v in("on","arka","yan"):
         h,m,t=yuk(v); np.save(f"yuk-{v}.npy",h); (np.save("kolyan.npy",KM[0]) if v=="yan" else None); np.save(f"ton-{v}.npy",t.astype("f4")); cv2.imwrite(f"mas2-{v}.png",(m*255).astype("uint8"))

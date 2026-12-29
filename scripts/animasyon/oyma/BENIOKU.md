@@ -11,3 +11,13 @@ Hedef görünüm 6 numara. Hazır model yok, indirme yok, ücret yok, şort yok.
 7. `ciz.py`: mat gri çizim, zemin isteğe bağlı.
 
 **Bilinen kusurlar:** çömelmede kalça kıvrımının yanında U biçimli sıkışma; bacağın iç yüzü ve ayak bileği içi düz (o yönden resim yok); uyluk yanında hafif enine iz; 90/90'da ayak yere tam değmiyor; parlama ve hareket henüz yok.
+
+## Bütün figür, 6 numaranın 90/90 oturuşu (29 Aralık akşam)
+
+1. `fit_ust.py`, `bas.py` (Astra yazdı): üst gövde, kol, el ve başı 6 numaranın siluetine oturtur → `fit2.npz`, `bas.npz`; bunlardan `govde2.npz` kurulur.
+2. `kol_uzat.py 1.20 govde3.npz`: kol 6 numarada daha uzun; uzatma yalnız duruş ve et hesabında (kabartma eski ağda kalır).
+3. `poz6.py govde3.npz p.npz 45,-36`: 6 numaranın ilk karesindeki kamera ve kemik dönüşleri. Kamera 10° yukarıdan; daha alçak alınırsa eller ve ayaklar yere oturmaz. Uyluk dönüşü yalnız kökte, diz sabit.
+4. `et.py govde3.npz p.npz e.npz .018 7 1`, sonra `esle6.py e.npz p.npz y.npz nokta6.json .4`: resimdeki noktaları 6 numaradaki yerlerine çeker (ortalama fark 14,7 → 3,3 piksel; 1280 genişlikte).
+5. `cizT.sh y.npz p.npz cikti.png 2560 0 -.45` çizer; `yy.py` yan yana koyar, `izgara.py` ölçü ızgarasıyla karşılaştırır.
+
+**Dikkat:** `esle6.py` yalnız bu duruş ve bu kamera içindir; başka duruş için noktalar yeniden okunur. **Kusurlar:** arka ayak bileği buruşuk, kasıktaki kabarıklık 6 numaradakinden silik, sol uylukta terzi kası oluğu 6 numaradan aşağıda (yaklaşık 40 piksel), diz kapakları daha belirsiz.
