@@ -69,7 +69,7 @@ Kullanıcı 3. tura 6,9 verdi: popo sivri, renk göz yorucu, lifler ve el/ayak g
 - **`isik.py`:** Astra'nın sürümü; kas ortası parlak, hale dar. `et` = renk gücü.
 - **`nabiz4.py ÖNEK AÇI çıktı.mp4 [mor] [dongu]`:** ışık harekete bağlı. Squat'ta ayakta sönük, dipte tam; `dongu` 90/90'ın tam döngüsü, iki uçta kısa bekleme.
 - **Açılar:** squat `60:1.6:4.7:.90`, `90:1.4:…`, `140:1.4:…` (`LENS=82`); 90/90 `40:2.9:5.2:.36`, `8:3.0:5.2:.36` (`LENS=108`, `TDD=td_h.npy`). Yüksek kamera kolları ayırır ve kaldırılan uyluğun "kesik" görünmesini önler.
-- **Astra'yı yapımda kullanma:** ayrı kopya klasör + `codex exec --sandbox workspace-write -C klasör`; ağ ve Blender yok, ölçülebilir sınırlar verilir, sonuç önce ölçülür sonra yan yana çizilir.
+- **Astra'yı yapımda kullanma:** ayrı kopya klasör + `codex exec --sandbox workspace-write -C klasör`; ağ yok; Blender'ı kendisi çalıştırıp resmine bakabiliyor (29 Aralık'ta denendi: `blender.exe -b --factory-startup`, `view_image`), ölçülebilir sınırlar verilir, sonuç önce ölçülür sonra yan yana çizilir.
 - **Zemin (`gorunum5.py`):** ışık havuzu + temas gölgesi (AO). Zemin fazla koyu olunca gölge görünmüyor ve figür havada duruyor sanılıyor.
 - **Işık ve lif:** `isik.py`'de ince ayrıntı ayrı toplanır (`fine`) ve tavan .86'dır; yükseltilirse lifler ışığın içinde kaybolur.
 - **Eleştiriyi önce ölç:** "topuk havada" (ölçü 3 mm) ve "gövde donuk" (ölçü: göğüs 27°, baş 48°, leğen 59° dönüyor) yanlış çıktı. "90/90 ortasında diz düz" de yanlış (ölçü: hep 89–105°); ön kamera (8°) uyluğu kısaltıp bacağı düz gösteriyor, sonraki turda açı değişmeli. Aynı işe verilen puanlar ±0,4 oynuyor.
