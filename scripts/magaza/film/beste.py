@@ -1,5 +1,5 @@
 """Artının sesi: filme nota nota yazılmış müzik. Kaldır = Re, Ye = La, Esne = Mi; logoda üçü tek akor.
-python scripts/magaza/film/beste.py [agir surukle | akustik elektronik karma] [--dil tr en]   Ölçü başları film vuruşu 1, 5, 9 … 45"""
+python scripts/magaza/film/beste.py [birlesik temiz agir surukle | akustik elektronik karma] [--dil tr en]   Ölçü başları film vuruşu 1, 5, 9 … 45"""
 import argparse, json, subprocess
 from functools import lru_cache
 import numpy as np
@@ -113,6 +113,77 @@ def ciddi(tur):
     e("kapak", 45, 0, 0, 1); e("darbe", 45, 0, 0, 1); e("bas", 45, 38, 3.8, 1); e("esne", 45, 64, 3.7, .9)
     for n in (38, 50, 57): e("zemin", 45, n, 3.7, .95)
     return [x for x in p if not (43.45 < x[1] < 44.2)]
+def temiz(_):
+    """İkisinin ortası: ciddi ama temiz ve modern. Akılda kalan cümle orta perdede hep aynı (Re-La-Mi), altında bas yürür; zemin yalnız esnemede ve sonda"""
+    p = []; e = lambda *a: p.append(a)
+    e("kanca", 0, 50, .5, 1); e("kaldir", 0, 50, 1.4, 1); e("darbe", 0, 0, 0, .8); e("kanca", 1.25, 57, .5, 1); e("tel", 1.25, 57, .4, .9); e("kanca", 2.45, 64, .5, .8); e("yay", 2.45, 64, 2.2, .9)
+    HK = ((0, 62), (3, 69), (6, 64), (10, 62), (13, 57)); G = {5: .7, 9: .85, 29: .7, 33: .85, 37: .95, 41: 1}
+    for b0, ak in CIDDI:
+        if b0 not in G: continue
+        k, g = KC[ak], G[b0]; dolu = b0 != 5 and b0 != 29
+        for i, n in HK: e("kanca", b0 + i / 4, n, .5, g * (1 if i in (0, 3, 6) else .75))
+        for i in (0, 6) if dolu else (0,): e("kaldir", b0 + i / 4, k + 12 if k > 33 else k + 24, 1.1, g * .8)
+        if b0 in (37, 41):   # son yükseliş: yay sekizlikler
+            for i in range(0, 16, 2): e("tel", b0 + i / 4, 57 if i % 4 else 50, .25, .45 + .025 * i + (.1 if b0 == 41 else 0))
+        for i, d in ((0, 1.3), (6, .8), (10, 1.3)): e("bas", b0 + i / 4, k if k > 33 else k + 12, d, g * .9)
+        for i, v in ((0, 1), (6, .7), (10, .85)) if dolu else ((0, 1), (10, .7)): e("darbe", b0 + i / 4, 0, 0, g * v)
+        if b0 != 5:
+            for i in (4, 12) if dolu else (12,): e("sak", b0 + i / 4, 0, 0, g * .85)
+            for i in range(2, 16, 4) if b0 in (9, 29) else range(0, 16, 2): e("sis", b0 + i / 4, 0, 0, .8 if i % 4 == 2 else .5)
+    e("kapak", 5, 0, 0, .55); e("kapak", 16.1, 0, 0, .5)
+    # Rekor
+    for n in (50, 57, 64): e("kanca", 12.8, n, 1, 1); e("kaldir", 12.8, n, 2.6, .8)
+    e("bas", 12.8, 43, 2.2, .8); e("darbe", 12.8, 0, 0, .9); e("yay", 13, 69, 2.6, .6)
+    # Kaslar: cümle basamak basamak açılır
+    for i, (n, m) in enumerate(((55, 60), (57, 62), (60, 64), (62, 67))):
+        for j, v in ((0, 1), (.75, .6)): e("kanca", 17 + i + j, m, .5, (.65 + .1 * i) * v)
+        e("kaldir", 17 + i, n, .9, .6 + .1 * i); e("darbe", 17 + i, 0, 0, .4 + .12 * i); i and e("sis", 17.5 + i, 0, 0, .7)
+    e("bas", 17, 36, 1.8, .75); e("bas", 19, 36, 1.8, .85)
+    # Esneme
+    for b, n, d, g in ((21, 62, 1.6, .85), (22.5, 65, 2.6, 1), (25, 64, 3.9, .95)): e("yay", b, n, d, g)
+    for b, n in ((21, 46), (25, 41)): e("bas", b, n, 1.6, .7); e("bas", b + 2, n, 1.6, .55); e("zemin", b, n + 12, 3.9, .6); e("zemin", b, 57 if b > 21 else 62, 3.9, .45)
+    for b, n in ((21, 62), (22.5, 69), (25, 64), (26.5, 69)): e("kanca", b, n, .5, .3)
+    # Eklendi, halka, hafta
+    for b, n, g in ((33.75, 69, .7), (35.5, 69, .9), (35.5, 64, .9), (39, 62, .8), (39.25, 69, .8), (39.5, 76, .8)): e("kanca", b, n, .5, g)
+    e("yay", 35.75, 62, 1.3, .5); e("yay", 37, 60, 3.9, .55); e("yay", 41, 64, 2.6, .8)
+    for i in range(6): e("sak", 42.25 + i / 4, 0, 0, .25 + .1 * i)
+    # Kapanış
+    for b, n in ((44.25, 50), (44.5, 57), (44.75, 64)): e("kanca", b, n, .5, 1); e("tel", b, n, .4, .8)
+    for n in (50, 57, 64): e("kanca", 45, n, 2, .9); e("kaldir", 45, n, 3.5, .9)
+    e("darbe", 45, 0, 0, 1); e("bas", 45, 38, 3.4, 1); e("yay", 45, 64, 3.6, .8); e("zemin", 45, 50, 3.6, .7); e("zemin", 45, 57, 3.6, .7)
+    return [x for x in p if not (43.9 < x[1] < 44.2)]
+def ustu():
+    """5-karma parçasının üstüne, film anlarına oturan sesler (parça yarım ses yukarıda: notalar +1)"""
+    p = []; e = lambda r, b, n, d, g: p.append((r, b, n + 1 if n else 0, d, g))
+    e("kaldir", 0, 50, 1.6, 1); e("darbe", 0, 0, 0, .8); e("tel", 1.25, 57, .4, 1); e("kaldir", 1.25, 57, .8, .7); e("yay", 2.45, 64, 2.1, 1)
+    e("kapak", 5, 0, 0, .7)
+    for n in (50, 57, 64): e("kaldir", 12.8, n, 2.8, .9)
+    e("darbe", 12.8, 0, 0, .8); e("yay", 13, 57, 2.6, .5); e("kapak", 16.1, 0, 0, .7); e("bas", 12.8, 38, 2.4, .8)
+    for b, n, d, g in ((21, 62, 1.6, .7), (22.5, 69, 2.6, .8), (25, 65, 1.6, .7), (26.5, 62, 1.6, .7)): e("yay", b, n, d, g)
+    for b, g in ((29, .8), (31.5, .6)): e("darbe", b, 0, 0, g); e("bas", b, 38, 1.6, g * .8)
+    e("sak", 32, 0, 0, .7); [e("sis", 30 + i / 2, 0, 0, .7) for i in range(6)]
+    for i, n in enumerate((50, 52, 57, 62)): e("kaldir", 17 + i, n, .9, .6 + .1 * i); e("tel", 17 + i, n, .35, .5 + .1 * i)
+    for b, n, g in ((33.75, 57, .7), (35.5, 57, .8), (35.5, 64, .8), (39, 50, .7), (39.25, 57, .7), (39.5, 64, .8)): e("tel", b, n, .4, g); e("kaldir", b, n, .8, g)
+    for b, n in ((44.25, 50), (44.5, 57), (44.75, 64)): e("tel", b, n, .4, 1); e("kaldir", b, n, .7, .9)
+    for n in (38, 50, 57): e("kaldir", 45, n, 3.6, 1)
+    e("darbe", 45, 0, 0, .9); e("bas", 45, 38, 3.2, .8); e("yay", 45, 64, 4, 1); e("zemin", 45, 50, 4, 1); e("zemin", 45, 57, 4, 1); e("kaldir", 46, 62, 2.5, .8); e("kapak", 45, 0, 0, .8)
+    return p
+def modern(rol, n, dur, g):
+    f = 440 * 2 ** ((n - 69) / 12); z = lambda s: np.arange(int(s * SR)) / SR
+    if rol == "kanca":   # susturulmuş, koyu tel benzeri vuruş: açılıp hemen kapanan süzgeç
+        t = z(.9 if dur < 1 else 2.2); d = .13 if dur < 1 else .6; R = []
+        for q in (-5, 5):
+            y = dalga(f * 2 ** (q / 1200), t, "testere") + .6 * dalga(f * 2 ** (-q / 2400), t, "kare"); hi, lo = suz(y, "low", min(8000, f * 7 + 500), 2), suz(y, "low", f * 2.2 + 120, 2); R.append(hi * np.exp(-t / .035) + lo * np.exp(-t / d))
+        y = np.stack(R, 1) * np.minimum(1, t / .0015)[:, None]; return [(esit(y), 0, 0, .2), (np.concatenate([np.zeros((int(.75 * V * SR), 2)), esit(y)]) * np.array([.4, 1]), -15, .3, .3)]
+    if rol == "bas": t = z(dur * V + .12); y = np.tanh(1.5 * (np.sin(2 * np.pi * f * t) + .22 * np.sin(4 * np.pi * f * t))) * np.minimum(1, t / .006) * np.exp(-t / 1.4); return [(esit(sus(np.stack([y, y], 1), dur * V, .1)), -1, 0, 0)]
+    if rol == "darbe": t = z(.3); fz = 2 * np.pi * np.cumsum(50 + 150 * np.exp(-t / .018)) / SR; y = np.tanh(2 * np.sin(fz) * np.exp(-t / .1)); y += .3 * suz(rng.standard_normal(len(t)), "band", (1500, 5000)) * np.exp(-t / .003); return [(esit(np.stack([y, y], 1)), 1, 0, 0)]
+    if rol == "sak": return [(suz(vur("Claps", ["SoloClap_vl4", "SoloClap_vl3"], .92), "high", 500), -5, .06, .22), (sentez("sap", 0, 0, g)[0][0], -11, 0, .15)]
+    if rol == "sis": return [(s, -15, -.2, .03) for s, *_ in sentez("sis", 0, 0, g)]
+    if rol == "tel": return [(suz(cal("spic", n, g, .35, .12), "high", 110), -4, .1, .12)]
+    if rol == "kaldir": return [(suz(cal("pizzT", n, g, max(dur, .8), .5), "high", 70), -2, -.1, .16)]
+    if rol == "yay": return [(suz(cal("susvib", n, 1, dur, .6), "high", 160), 0, -.05, .3)]
+    if rol == "zemin": return [(s, -9, 0, .3) for s, *_ in sentez("zemin", n, dur, g)]
+    return [(s, d - 4, y, r) for s, d, y, r in sentez(rol, n, dur, g)]
 def koyu(rol, n, dur, g):   # gerçek teller + pes elektronik
     if rol == "tel": return [(cal("spic", n, g, .5, .18), -1, .12 if n > 50 else -.12, .16)]
     if rol == "darbe": return [(s, -1, 0, .05) for s, *_ in sentez("tok", 0, 0, g)] + [(vur("Frame Drum", ["HDrumL_Hit_v3"], .62), -5, 0, .25)]
@@ -190,34 +261,40 @@ def karma(rol, n, dur, g):   # gerçek tel ve yay önde, elektronik zemin ve dav
     if rol == "kaldir": a += [(s, db - 7, y, r) for s, db, y, r in sentez(rol, n, dur, g)]
     if rol == "esne": a += [(s, db - 8, y, r) for s, db, y, r in sentez(rol, n, dur, g)]
     return a
-ROL_DB = dict(tel=-1, darbe=1, vurus=-2, kaldir=0, bas=-3, ye=-1.5, esne=1, zemin=0, parla=0, tik=-1, tus=0, kapak=1, tok=0, sap=-2, sis=0)
+ROL_DB = dict(kanca=0, yay=-1, sak=-1, tel=-1, darbe=1, vurus=-2, kaldir=0, bas=-3, ye=-1.5, esne=1, zemin=0, parla=0, tik=-1, tus=0, kapak=1, tok=0, sap=-2, sis=0)
 @lru_cache(None)
 def hedef():   # dengeli bir parçanın üçte bir oktav eğrisi: bugünkü Gemini parçalarının ortalaması
-    return np.mean([egri(oku(K.KOK / f"sarki/{a}-film.wav")[1]) for a in K.SARKI], 0)
+    return np.mean([egri(oku(K.KOK / f"sarki/{a}-film.wav")[1]) for a in list(K.SARKI)[:4]], 0)
 MER = 32 * 2 ** (np.arange(27) / 3)
 def egri(x):
     f = np.fft.rfftfreq(8192, 1 / SR); P = np.mean([np.abs(np.fft.rfft(x[i:i + 8192].mean(1) * np.hanning(8192))) ** 2 for i in range(0, len(x) - 8192, 4096)], 0); y = np.array([10 * np.log10(P[(f >= c / 2 ** (1 / 6)) & (f < c * 2 ** (1 / 6))].sum() + 1e-9) for c in MER]); return y - 10 * np.log10((10 ** (y / 10)).sum())
 def dengele(x, oran=.75, sinir=9):   # yavaş değişen tek eğriyle ton dengesi
     k = np.clip((hedef() - egri(x)) * oran, -sinir, sinir); k = np.convolve(np.pad(k, 1, mode="edge"), (.25, .5, .25), "valid"); n = 2 ** int(np.ceil(np.log2(len(x) + SR))); f = np.fft.rfftfreq(n, 1 / SR); g = 10 ** (np.interp(np.log2(np.maximum(f, 1)), np.log2(MER), k) / 20); h = np.fft.irfft(g, n); h = np.roll(h, 2048)[:4096] * np.hanning(4096); return np.stack([fftconvolve(x[:, j], h)[2048:2048 + len(x)] for j in (0, 1)], 1)
 def yap(ad):
-    f = dict(akustik=akustik, elektronik=sentez, karma=karma).get(ad, koyu); nota_ = partisyon() if ad in ("akustik", "elektronik", "karma") else ciddi(ad); kuru = np.zeros((N + 4 * SR, 2)); yan = kuru.copy(); alt = kuru.copy(); kick = []
+    f = dict(akustik=akustik, elektronik=sentez, karma=karma).get(ad, modern if ad in ("temiz", "birlesik") else koyu); nota_ = partisyon() if ad in ("akustik", "elektronik", "karma") else ustu() if ad == "birlesik" else (temiz if ad == "temiz" else ciddi)(ad); kuru = np.zeros((N + 4 * SR, 2)); yan = kuru.copy(); alt = kuru.copy(); kick = []
     for rol, b, n, dur, g in nota_:
         for s, db, yon, r in f(rol, n, dur, g):
             i = round(b * V * SR); kz = 10 ** ((db + ROL_DB[rol]) / 20) * g ** 1.3; y = s * kz * np.array([np.sqrt((1 - yon) / 2), np.sqrt((1 + yon) / 2)]) * 1.41; m = min(len(y), len(kuru) - i)
-            (alt if rol in ("esne", "zemin", "bas", "kaldir", "tel") else kuru)[i:i + m] += y[:m]; yan[i:i + m] += y[:m] * r
+            (alt if rol in ("esne", "yay", "kanca", "zemin", "bas", "kaldir", "tel") else kuru)[i:i + m] += y[:m]; yan[i:i + m] += y[:m] * r
         if rol in ("tok", "darbe"): kick.append(b)
     if ad != "akustik":   # davul vururken zemin hafif çekilir
         t = np.arange(len(kuru)) / SR; e = np.ones(len(kuru))
         for b in kick: u = t - b * V; e = np.where((u >= 0) & (u < .3), np.minimum(e, 1 - .4 * np.exp(-np.maximum(u, 0) / .09)), e)
         alt *= e[:, None]
-    sn = dict(akustik=.9, elektronik=1.7, karma=1.3).get(ad, 2.1); t = np.arange(int(sn * 1.3 * SR)) / SR; ir = suz(rng.standard_normal((len(t), 2)), "low", 6500, 1) * (10 ** (-3 * t / sn))[:, None]; ir[:int(.014 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum(0))
+    sn = dict(akustik=.9, elektronik=1.7, karma=1.3, temiz=1.2, birlesik=1.2).get(ad, 2.1); t = np.arange(int(sn * 1.3 * SR)) / SR; ir = suz(rng.standard_normal((len(t), 2)), "low", 6500, 1) * (10 ** (-3 * t / sn))[:, None]; ir[:int(.014 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum(0))
     yan = suz(yan, "high", 180); o = kuru + alt + np.stack([fftconvolve(yan[:, j], ir[:, j])[:len(yan)] for j in (0, 1)], 1) * 1.6; o = suz(o, "high", 32)[:N]
+    if ad == "birlesik":   # altta parça, üstte film sesleri
+        y = oku(K.kur("5-karma")[0])[1][:N]; t = np.arange(N) / SR / V; ara = lambda x, d: np.interp(t, x, d)[:, None]
+        y = y * 10 ** (ara((0, 4.9, 5, 9, 12.9, 13, 16, 20.9, 21, 28, 28.95, 29, 32.9, 33, 44.9, 45, 49), (2, 2, -1.5, -1, 0, 3, 0, 0, 3, 3, 3, 5, 5, 0, .5, 0, 0)) / 20)
+        kap = ara((20.6, 21.2, 27.5, 28, 33, 33.4, 36.5, 37), (0, 1, 1, 0, 0, .55, .55, 0)); y = y * (1 - kap) + suz(y, "low", 1500) * kap   # esneme ve yazma: üst tınılar geri çekilir
+        gor = ara((0, 12.6, 12.8, 14, 16, 21, 43.5, 44.2, 49), (-5, -5, -2, -4, -5, -5, -5, -2, -2)); o = y + o * (np.sqrt((y ** 2).mean()) / np.sqrt((o ** 2).mean())) * 10 ** (gor / 20)
+        o = o - .3 * suz(o, "band", (180, 350), 1)   # kutu gibi tınlayan bölge
     o = dengele(o)
-    if nota_ and ad not in ("akustik", "elektronik", "karma"):   # bölüm düzeyi: ritimli yerler önde, esneme geride
+    if nota_ and ad not in ("akustik", "elektronik", "karma", "temiz", "birlesik"):   # bölüm düzeyi: ritimli yerler önde, esneme geride
         o *= 10 ** (np.interp(np.arange(len(o)) / SR / V, (0, 4.8, 5, 8.8, 9, 12.6, 16, 20.8, 21.1, 28.7, 29, 32.8, 33, 44.9, 45, 49), (1, 1, 3, 3, 1.5, 0, 2.5, 2.5, -2.5, -2.5, 3, 3, 1, 0, 1, 1)) / 20)[:, None]
-    q = int(.7 * SR); o[-q:] *= np.cos(np.linspace(0, np.pi / 2, q))[:, None] ** 1.3; o /= np.abs(o).max() * 1.2; h, s = K.KOK / f"sarki/beste-{ad}-ham.wav", K.KOK / f"sarki/beste-{ad}.wav"; return s, K.usta(o, h, s)
+    q = int((.45 if ad == "birlesik" else .7) * SR); o[-q:] *= np.cos(np.linspace(0, np.pi / 2, q))[:, None] ** 1.3; o /= np.abs(o).max() * 1.2; h, s = K.KOK / f"sarki/beste-{ad}-ham.wav", K.KOK / f"sarki/beste-{ad}.wav"; return s, K.usta(o, h, s)
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("tur", nargs="*"); ap.add_argument("--dil", nargs="*", default=["tr"]); a = ap.parse_args()
-    for ad in a.tur or ["agir", "surukle"]:
+    for ad in a.tur or ["temiz"]:
         s, L = yap(ad); print(ad, L)
         for d in a.dil: K.koy(s, d, K.KOK / f"sarki/beste-{ad}-{d}.mp4")

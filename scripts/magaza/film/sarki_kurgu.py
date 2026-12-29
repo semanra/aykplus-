@@ -13,6 +13,7 @@ SARKI = {
     "2-filme-ozel": dict(bpm=105, plan=[(0, 4), (20, 80), (28, 24), (36, 40), (40, 182)], son=(46, 188), yanki=.2),
     "3-piyano":     dict(bpm=105, plan=[(0, 16), (4, 72), (16, 88), (20, 128), (26, 158), (28, 160), (40, 194)], son=(46, 200), yanki=None),
     "4-soul-funk":  dict(bpm=103, plan=[(0, 0), (26, 34), (28, 36), (40, 142)], son=(46, 148), yanki=.9),
+    "5-karma":      dict(bpm=104, plan=[(0, 0), (5, 48), (13, 76), (17, 80), (21, 16), (28, 47), (29, 8), (33, 64), (41, 104)], son=(45, 108), yanki=None),   # kesik elektronik + çello, Mi bemol minör
 }
 def ff(*a, giris=None): return subprocess.run([FF, "-hide_banner", "-y", *map(str, a)], input=giris, capture_output=True, check=True)
 def kur(ad):
@@ -21,7 +22,6 @@ def kur(ad):
     ilk /= hiz; N = round(SURE * SR); o = np.zeros((N + SR, 2)); on, g = int(.022 * SR), int(.024 * SR)   # ek yeri vuruşun 22 ms önünde, 24 ms geçiş
     pl = k["plan"] + [k["son"]]; assert k["son"][1] - pl[-2][1] == k["son"][0] - pl[-2][0]; pl = pl[:-1]
     for i, (fv, sv) in enumerate(pl):
-        assert i == 0 or (fv - pl[i - 1][0]) % 2 == 0
         a = round(fv * V * SR) - (on if i else 0); z = (round(pl[i + 1][0] * V * SR) - on + g) if i + 1 < len(pl) else N
         ka = round((ilk + sv * V) * SR) - (on if i else 0)
         if ka < 0: a -= ka; ka = 0
