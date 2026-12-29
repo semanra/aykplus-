@@ -81,11 +81,9 @@ def ipad(s):   # 1032×1376: yan yana / çapraz düzen, iPad'in kendi ekranları
     P.append((INK, s.b(t("Verilerin senin.", "Your data is yours."), 44, 50, t(180, 170), "#fff") + s.alt(t("Hesap yok.<br>Reklam yok.<br>Verilerin iPad’inde.", "No account.<br>No ads.<br>Your data, on your iPad."), 50, 270, "#fff", 46, "line-height:1.45")
       + s.crop("14-gizlilik", 44, 600, 944, 312, 170, 105, 480, "48px") + s.yazi(48, 1090, 560, "mono-beyaz")))
     return P
-def ust(s):   # App Store üst görseli 3840×1646 (iOS 27+); yazılar güvenli alanda: x 548–1372, y 246–577 (yarım ölçek)
-    t = s.t
-    return [(T, blok(820, 0, 265, 823, G) + blok(1085, 0, 835, 823, V)
-      + s.b(t("Kaldır.", "Lift."), t(560, 668), 250, t(104, 94)) + s.b(t("Ye.", "Eat."), 838, 250, t(104, 94)) + s.b(t("Esne.", "Stretch."), 1103, 250, t(104, 94)) + s.yazi(1106, 500, 190)
-      + s.crop("06-antrenman", 60, 390, 742, 433, 18, 357, 354, "26px 26px 0 0") + s.crop("01-beslenme", 838, 390, 230, 230, 29, 268, 132, "26px", "background-color:#0d2417") + s.saat("esneme", 1420, 180, 420))]
+def ust(s):   # App Store üst görseli 3840×1646 (iOS 27+): yalnız ad (kullanıcı: sade, isme uygun); logo güvenli alanda: x 548–1372, y 246–577 (yarım ölçek)
+    serit = lambda x, c: f'<div class="f" style="left:{x}px;top:-10px;width:90px;height:843px;background:{c};transform:skewX(-12.7deg)"></div>'   # üç bölümün rengi, logonun eğimiyle
+    return [(INK, serit(1490, T) + serit(1602, G) + serit(1714, V) + s.yazi(560, 293, 800, ""))]
 SIRA = (1, 4, 6, 3, 7, 2, 8, 5, 9, 10)   # mağazadaki sıra (ilk üçü üç ayrı neden söylesin: üç iş tek uygulama, tek cümleyle öğün, 30 dakika)
 BOY = {"iphone": (440, 956, 3, "phone", iphone), "ipad": (1032, 1376, 2, "ipad", ipad), "ust": (1920, 823, 2, "phone", ust)}
 def uret(p, lang, boy, yalniz):
