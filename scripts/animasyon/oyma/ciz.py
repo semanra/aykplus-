@@ -1,0 +1,24 @@
+"""blender -b --factory-startup -P ciz.py -- din.npz durus.npz h.npy cikti.png aci:yuk:uzak:hedefz[:hedefy] W H ornek"""
+import bpy,sys,numpy as np,math
+from mathutils import Vector
+a=sys.argv[sys.argv.index("--")+1:]; D=np.load(a[0]); Q=D["Q"]; K=np.load(a[1]); h,to=np.load(a[2]); P=K["P"]+K["N"]*(h*.001)[:,None]
+sc=bpy.context.scene; [bpy.data.objects.remove(o) for o in list(sc.objects)]
+me=bpy.data.meshes.new("f"); me.vertices.add(len(P)); me.vertices.foreach_set("co",P.astype("f4").ravel()); me.loops.add(Q.size); me.loops.foreach_set("vertex_index",Q.ravel()); me.polygons.add(len(Q)); me.polygons.foreach_set("loop_start",np.arange(0,Q.size,4)); me.update(calc_edges=True); me.shade_smooth()
+ka=me.attributes.new("kav","FLOAT","POINT"); ka.data.foreach_set("value",np.clip(.62+.24*to+.03*h,0,1).astype("f4"))
+o=bpy.data.objects.new("f",me); sc.collection.objects.link(o)
+m=bpy.data.materials.new("m"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n["Principled BSDF"]; b.inputs["Roughness"].default_value=.50; b.inputs["Specular IOR Level"].default_value=.35
+at=n.new("ShaderNodeAttribute"); at.attribute_name="kav"; r=n.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].color=(.035,.036,.039,1); r.color_ramp.elements[1].color=(.36,.365,.37,1); r.color_ramp.elements[1].position=.80; l.new(at.outputs["Fac"],r.inputs[0]); l.new(r.outputs[0],b.inputs["Base Color"]); so=me.attributes.new("sol","FLOAT","POINT"); z0=D["P"][:,2]; ZA,ZU=float(a[8]) if len(a)>8 else .50,float(a[9]) if len(a)>9 else 1.30; sv=np.clip((z0-ZA+.05)/.07,0,1)*np.clip((ZU+.05-z0)/.07,0,1); so.data.foreach_set("value",(sv*sv*(3-2*sv)).astype("f4"))
+s_=n.new("ShaderNodeAttribute"); s_.attribute_name="sol"; em=n.new("ShaderNodeBsdfTransparent"); mx=n.new("ShaderNodeMixShader"); ge=n.new("ShaderNodeNewGeometry"); mt=n.new("ShaderNodeMath"); mt.operation="SUBTRACT"; mt.use_clamp=True; l.new(s_.outputs["Fac"],mt.inputs[0]); l.new(ge.outputs["Backfacing"],mt.inputs[1]); l.new(mt.outputs[0],mx.inputs[0]); l.new(em.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],n["Material Output"].inputs[0]); me.materials.append(m)
+c=bpy.data.cameras.new("c"); co=bpy.data.objects.new("c",c); sc.collection.objects.link(co); sc.camera=co; c.lens=85
+q=[float(x) for x in a[4].split(":")]; az,el,uz,hz=q[:4]; hy=q[4] if len(q)>4 else 0; T=Vector((0,hy,hz)); A,E=math.radians(az),math.radians(el); co.location=T+Vector((math.sin(A)*math.cos(E),-math.cos(A)*math.cos(E),math.sin(E)))*uz; co.rotation_euler=(T-co.location).to_track_quat("-Z","Y").to_euler()
+def isik(yer,guc,boy):
+    L=bpy.data.lights.new("l","AREA"); L.energy=guc; L.size=boy; lo=bpy.data.objects.new("l",L); sc.collection.objects.link(lo); R=Vector((math.cos(A),math.sin(A),0)); U=Vector((math.sin(A),-math.cos(A),0)); lo.location=T+R*yer[0]+U*yer[1]+Vector((0,0,yer[2])); lo.rotation_euler=(T-lo.location).to_track_quat("-Z","Y").to_euler()
+isik((-1.0,1.5,2.4),135,.9); isik((2.4,1.4,.5),20,2.2); isik((1.5,-1.9,1.6),75,.7); isik((-1.9,-1.6,1.0),45,.7)
+if len(a)>11: # zemin + koyu fon
+    zz=float(a[11]); f=bpy.data.meshes.new("z"); f.from_pydata([(-30,-30,zz),(30,-30,zz),(30,30,zz),(-30,30,zz)],[],[(0,1,2,3)]); fo=bpy.data.objects.new("z",f); sc.collection.objects.link(fo); fm=bpy.data.materials.new("z"); fm.use_nodes=True; q_=fm.node_tree.nodes["Principled BSDF"]; q_.inputs["Base Color"].default_value=(.012,.0125,.013,1); q_.inputs["Roughness"].default_value=.55; q_.inputs["Specular IOR Level"].default_value=.25; f.materials.append(fm)
+w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(.03,.032,.036,1)
+sc.render.engine="CYCLES"; sc.cycles.samples=int(a[7]); sc.cycles.use_denoising=True; sc.view_settings.view_transform="AgX"; sc.view_settings.look="AgX - High Contrast"; sc.view_settings.exposure=float(a[10]) if len(a)>10 else .1; sc.render.film_transparent=True; sc.render.image_settings.color_mode='RGBA'
+try:
+    pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="CUDA"; pr.get_devices(); [setattr(d,"use",d.type=="CUDA") for d in pr.devices]; sc.cycles.device="GPU"
+except Exception as e: print("gpu",e)
+sc.render.resolution_x,sc.render.resolution_y=int(a[5]),int(a[6]); sc.render.filepath=a[3]; bpy.ops.render.render(write_still=True)
