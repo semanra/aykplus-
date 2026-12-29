@@ -29,4 +29,4 @@ Hedef görünüm 6 numara. Hazır model yok, indirme yok, ücret yok, şort yok.
 3. `ISIK=6 bash ciz_s.sh s0.npz p12.npz cikti.png 2560 -.42` (yüzey değişmediyse `HIZLI=1`): `kare.py` kasları 6 numaranın karesinden okur (görünmeyen yer ayaktaki haritadan gelir) → `kutle.py` kütle ekler (elle çizilmiş alanlar) → `kaldir.py` ayağı en sonda yere oturtur → `ciz.py`.
 4. `kes.py cikti.png`: göğüs, el, bacak, ayak yakın planları (k1–k4) ve s1.
 
-Oyma köşelere yazılır (`uK_h.npy`), başka duruşta da kullanılır. **Kusurlar:** sağ yandan kalça kıvrımında yırtık gibi oluk; sol uyluğun kalçaya bağlandığı yerde fazla kıvrım; iki uyluk arasındaki arka kas eksik; arka ayak 6 numaradakinden yaklaşık 3 cm yukarıda; ayakta sol ve sağ bacak oyması aynı değil (kare iki bacağı farklı gösteriyor).
+Oyma köşelere yazılır (`uK_h.npy`), başka duruşta da kullanılır. **Kusurlar:** sağ yandan kalça kıvrımında yırtık gibi oluk; sol uyluğun kalçaya bağlandığı yerde fazla kıvrım; iki uyluk arasındaki arka kas eksik; arka ayak 6 numaradakinden yaklaşık 3 cm yukarıda; öndeki (sol) ayak yerden 38 mm havada; ayakta sol ve sağ bacak oyması aynı değil (kare iki bacağı farklı gösteriyor).
