@@ -18,5 +18,8 @@ fark=np.array(hed)-S@X; dz=S@z; b=np.stack([fark[:,0]/f*dz,-fark[:,1]/f*dz],1)
 kap=float(sys.argv[5]) if len(sys.argv)>5 else 3.; M=(kap*(Lb.T@Lb)+.002*(L.T@L)+1e-5*sp.identity(n)+S.T@sp.diags(K**2*.02)@S).tocsc(); s=sl.splu(M); dd=s.solve(np.asarray(S.T@(K[:,None]**2*.02*b)))
 print("nokta",len(K),"önce %.1f px, sonra %.1f px"%(np.linalg.norm(fark,axis=1).mean(),np.linalg.norm((S@dd-b)/dz[:,None]*f,axis=1).mean()),"en çok kayma %.0f mm"%(np.linalg.norm(dd,axis=1).max()*1000)); h=np.linalg.norm((S@dd-b)/dz[:,None]*f,axis=1); print("kötü",[(N["piksel"]+N["dinlenme"])[i][0] for i in np.argsort(-h)[:6]],np.sort(-h)[:6].round(1))
 Y=V+dd[:,:1]*r+dd[:,1:]*u
-t=.012; Y[:,2]=np.where(Y[:,2]<t,t*np.exp(np.clip((Y[:,2]-t)/t/3,-6,0)),Y[:,2])  # zemine yumuşak basma
+# kıvrımda ezilen yeri gevşet
+Lk=lambda X:np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1)/L0; Wu=sp.diags(1/np.asarray((W>0).sum(1)).ravel())@(W>0).astype(float)
+for _ in range(25): e=Lk(Y); s_=np.ones(n)*9; np.minimum.at(s_,E[:,0],e); np.minimum.at(s_,E[:,1],e); g=np.clip((.5-s_)/.25,0,1)*(V0[:,2]>.55)*(V0[:,2]<1.05); g=Wu@g; Y=Y+(.5*g)[:,None]*(Wu@Y-Y)
+# zemine oturtma en sonda: kaldir.py
 np.savez(sys.argv[3],V=Y[None].astype("f4"))

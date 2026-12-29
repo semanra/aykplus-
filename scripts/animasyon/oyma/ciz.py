@@ -1,10 +1,10 @@
 """blender -b --factory-startup -P ciz.py -- din.npz durus.npz h.npy cikti.png aci:yuk:uzak:hedefz[:hedefy] W H ornek"""
-import bpy,sys,numpy as np,math
+import bpy,sys,os,numpy as np,math
 from mathutils import Vector
 a=sys.argv[sys.argv.index("--")+1:]; D=np.load(a[0]); Q=D["Q"]; K=np.load(a[1]); h,to=np.load(a[2]); P=K["P"]+K["N"]*(h*.001)[:,None]
 sc=bpy.context.scene; [bpy.data.objects.remove(o) for o in list(sc.objects)]
 me=bpy.data.meshes.new("f"); me.vertices.add(len(P)); me.vertices.foreach_set("co",P.astype("f4").ravel()); me.loops.add(Q.size); me.loops.foreach_set("vertex_index",Q.ravel()); me.polygons.add(len(Q)); me.polygons.foreach_set("loop_start",np.arange(0,Q.size,4)); me.update(calc_edges=True); me.shade_smooth()
-ka=me.attributes.new("kav","FLOAT","POINT"); ka.data.foreach_set("value",np.clip(.62+.24*to+.03*h,0,1).astype("f4"))
+ka=me.attributes.new("kav","FLOAT","POINT"); ka.data.foreach_set("value",np.clip(.62+(.30 if os.environ.get("ISIK")=="6" else .24)*to+.03*np.minimum(h,3),0,1).astype("f4"))
 o=bpy.data.objects.new("f",me); sc.collection.objects.link(o)
 m=bpy.data.materials.new("m"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n["Principled BSDF"]; b.inputs["Roughness"].default_value=.50; b.inputs["Specular IOR Level"].default_value=.35
 at=n.new("ShaderNodeAttribute"); at.attribute_name="kav"; r=n.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].color=(.035,.036,.039,1); r.color_ramp.elements[1].color=(.335,.35,.34,1); r.color_ramp.elements[1].position=.80; l.new(at.outputs["Fac"],r.inputs[0]); l.new(r.outputs[0],b.inputs["Base Color"]); so=me.attributes.new("sol","FLOAT","POINT"); z0=D["P"][:,2]; ZA,ZU=float(a[8]) if len(a)>8 else .50,float(a[9]) if len(a)>9 else 1.30; sv=np.clip((z0-ZA+.05)/.07,0,1)*np.clip((ZU+.05-z0)/.07,0,1); so.data.foreach_set("value",(sv*sv*(3-2*sv)).astype("f4"))
@@ -18,9 +18,10 @@ if a[4].startswith("k"): # 6 numaranın kamerası: k6:f:yükselti(rad):uzaklık:
     f_,e_,d_,h_=[float(x) for x in a[4].split(":")[1:]]; T=Vector((0,0,h_)); A,E=0.,e_; co.location=T+Vector((0,-math.cos(E),math.sin(E)))*d_; co.rotation_euler=(T-co.location).to_track_quat("-Z","Y").to_euler(); c.sensor_fit="HORIZONTAL"; c.sensor_width=36; c.lens=36*f_/1280; T=Vector((0,-.1,.35))
 def isik(yer,guc,boy):
     L=bpy.data.lights.new("l","AREA"); L.energy=guc; L.size=boy; lo=bpy.data.objects.new("l",L); sc.collection.objects.link(lo); R=Vector((math.cos(A),math.sin(A),0)); U=Vector((math.sin(A),-math.cos(A),0)); lo.location=T+R*yer[0]+U*yer[1]+Vector((0,0,yer[2])); lo.rotation_euler=(T-lo.location).to_track_quat("-Z","Y").to_euler()
-isik((-1.0,1.5,2.4),135,.9); isik((2.4,1.4,.5),20,2.2); isik((1.5,-1.9,1.6),75,.7); isik((-1.9,-1.6,1.0),45,.7)
+if os.environ.get("ISIK")=="6": isik((-.55,1.6,2.35),108,.8); isik((2.2,1.7,.5),13,1.4); isik((-2.0,1.5,.5),15,1.2); isik((1.5,-1.9,1.6),20,.9); isik((-1.9,-1.6,1.0),12,.9)
+else: isik((-1.0,1.5,2.4),135,.9); isik((2.4,1.4,.5),20,2.2); isik((1.5,-1.9,1.6),75,.7); isik((-1.9,-1.6,1.0),45,.7)
 if len(a)>11: # zemin + koyu fon
-    zz=float(a[11]); f=bpy.data.meshes.new("z"); f.from_pydata([(-30,-30,zz),(30,-30,zz),(30,30,zz),(-30,30,zz)],[],[(0,1,2,3)]); fo=bpy.data.objects.new("z",f); sc.collection.objects.link(fo); fm=bpy.data.materials.new("z"); fm.use_nodes=True; q_=fm.node_tree.nodes["Principled BSDF"]; q_.inputs["Base Color"].default_value=(.016,.0172,.0165,1); q_.inputs["Roughness"].default_value=1; q_.inputs["Specular IOR Level"].default_value=0; f.materials.append(fm)
+    zz=float(a[11]); f=bpy.data.meshes.new("z"); f.from_pydata([(-30,-30,zz),(30,-30,zz),(30,30,zz),(-30,30,zz)],[],[(0,1,2,3)]); fo=bpy.data.objects.new("z",f); sc.collection.objects.link(fo); fm=bpy.data.materials.new("z"); fm.use_nodes=True; q_=fm.node_tree.nodes["Principled BSDF"]; q_.inputs["Base Color"].default_value=(.016,.0172,.0165,1); q_.inputs["Roughness"].default_value=1; q_.inputs["Specular IOR Level"].default_value=0; q_.inputs["Emission Color"].default_value=(.85,1,.93,1); q_.inputs["Emission Strength"].default_value=.011 if os.environ.get("ISIK")=="6" else 0; f.materials.append(fm)
 w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(.03,.032,.036,1)
 sc.render.engine="CYCLES"; sc.cycles.samples=int(a[7]); sc.cycles.use_denoising=True; sc.view_settings.view_transform="AgX"; sc.view_settings.look="AgX - High Contrast"; sc.view_settings.exposure=float(a[10]) if len(a)>10 else .1; sc.render.film_transparent=True; sc.render.image_settings.color_mode='RGBA'
 try:
