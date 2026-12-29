@@ -3,7 +3,7 @@ python scripts/magaza/film/sarki_kurgu.py [1 2 3 4] [--dil tr en]"""
 import argparse, re, subprocess, wave
 from pathlib import Path
 import imageio_ffmpeg, numpy as np
-from scipy.signal import fftconvolve
+from scipy.signal import butter, fftconvolve, sosfiltfilt
 import sarki_olc as S, sarki_olcu as U
 FF = imageio_ffmpeg.get_ffmpeg_exe(); KOK = Path(__file__).resolve().parents[3] / "build/magaza/v6"; SR, BPM, SURE = 48000, 104, 848 / 30; V = 60 / BPM
 # (film vuruşu, şarkı vuruşu); son satır kapanıştaki son vuruş. Film: 4 başlık · 13 rekor · 15 kaslar · 21 esneme · 29,5 besin · 39 hafta · 44 kapanış · 46 logo
@@ -14,6 +14,9 @@ SARKI = {
     "3-piyano":     dict(bpm=105, plan=[(0, 16), (4, 72), (16, 88), (20, 128), (26, 158), (28, 160), (40, 194)], son=(46, 200), yanki=None),
     "4-soul-funk":  dict(bpm=103, plan=[(0, 0), (26, 34), (28, 36), (40, 142)], son=(46, 148), yanki=.9),
     "5-karma":      dict(bpm=104, plan=[(0, 0), (5, 48), (13, 76), (17, 80), (21, 16), (28, 47), (29, 8), (33, 64), (41, 104)], son=(45, 108), yanki=None),   # kesik elektronik + çello, Mi bemol minör
+    # sözsüz ritimler. bogul = (film vuruşu, bitiş, Hz): ses o aralıkta duvarın arkasına çekilir
+    "9-ritim":      dict(bpm=102, plan=[(0, 19), (5, 0), (13, 24), (16, 23), (17, 16), (21, 8), (29, 0), (37, 16)], son=(45, 24), yanki=None, bogul=[(21, 28.9, 420)]),
+    "10-ritim":     dict(bpm=105, plan=[(0, 26), (2, 1), (5, 4), (13, 12), (21, 20), (29, 28), (36, 11), (37, 4), (43, 33)], son=(45, 35), yanki=.9, bogul=[(13, 16, 500), (21, 28.9, 420)]),
 }
 def ff(*a, giris=None): return subprocess.run([FF, "-hide_banner", "-y", *map(str, a)], input=giris, capture_output=True, check=True)
 def kur(ad):
@@ -35,7 +38,10 @@ def kur(ad):
         ir = r.standard_normal((len(t), 2)) * (10 ** (-3 * t / 5))[:, None]; ir = np.stack([np.convolve(ir[:, j], np.ones(7) / 7, "same") for j in (0, 1)], 1); ir[:int(.012 * SR)] = 0
         y2 = np.stack([fftconvolve(kuru[:, j], ir[:, j]) for j in (0, 1)], 1); y2 *= .75 * np.sqrt((kuru ** 2).mean()) / np.sqrt((y2[:SR // 2] ** 2).mean()); o[c:c + q] *= np.linspace(1, 0, q)[:, None] ** 1.5; o[c + q:] = 0
         n = min(len(y2), len(o) - h + on); o[h - on:h - on + n] += y2[:n]
-    o = o[:N]; q = int(.9 * SR); o[-q:] *= np.cos(np.linspace(0, np.pi / 2, q))[:, None] ** 1.3; o[:48] *= np.linspace(0, 1, 48)[:, None]
+    o = o[:N]; vu = np.arange(N) / SR / V
+    for a, z, hz in k.get("bogul", []):
+        e = np.interp(vu, (a - .05, a + .4, z - .5, z), (0, 1, 1, 0))[:, None]; o = o * (1 - e) + 1.25 * sosfiltfilt(butter(2, hz, "low", fs=SR, output="sos"), o, axis=0) * e
+    q = int(.9 * SR); o[-q:] *= np.cos(np.linspace(0, np.pi / 2, q))[:, None] ** 1.3; o[:48] *= np.linspace(0, 1, 48)[:, None]
     son = KOK / f"sarki/{ad}-film.wav"; return son, usta(o, KOK / f"sarki/{ad}-ham.wav", son)
 def usta(o, ham, son):   # −14 LUFS, tepe −1,9 dB
     ff("-f", "f32le", "-ar", SR, "-ac", 2, "-i", "-", "-c:a", "pcm_f32le", ham, giris=o.astype(np.float32).tobytes()); kaz = -14 - olc(ham)[0]
@@ -51,6 +57,6 @@ def olc(f):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("no", nargs="*"); ap.add_argument("--dil", nargs="*", default=["tr"]); a = ap.parse_args()
     for ad in SARKI:
-        if a.no and ad[0] not in a.no: continue
+        if a.no and ad.split("-")[0] not in a.no: continue
         ses, L = kur(ad); print(f"{ad}: {L[0]} LUFS, değişim {L[1]}, tepe {L[2]} dB")
         for d in a.dil: koy(ses, d, KOK / f"sarki/{ad}-{d}.mp4")
