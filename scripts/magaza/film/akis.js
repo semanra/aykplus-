@@ -45,7 +45,9 @@ ciz(b => { const d = dok.find(d => b > d.b - .55 && b < d.b + .22); nokta.style.
 // ---- Olaylar: [vuruş, iş]. Dokunuş = nokta + 2 kare sonra gerçek düğmeye tıklama
 const DON = [];   // uygulama saatinin durduğu aralıklar (kapak örterken): sayılar kapak kalkınca başlar
 const olay = []; const isle = (b, f) => olay.push({ b, f }); const VK = BPM / 60 / FPS;
-const bas = (b, s, son) => { dok.push({ b, s }); isle(b + 2 * VK, async () => { const e = q(s); if (!e) throw new Error("düğme yok: " + s); e.click(); if (son) await son(A()); }); };
+// Basma tepkisi: uygulamanın kendi ":active" kuralları .film-bas sınıfına kopyalanır (betikle tıklama :active'i tetiklemez)
+function basKurali() { const d = A().document; if (d.getElementById("filmBas")) return; const y = []; for (const ss of d.styleSheets) { let r; try { r = ss.cssRules; } catch (e) { continue; } for (const k of r) if (k.selectorText && k.selectorText.includes(":active")) y.push(k.cssText.replaceAll(":active", ".film-bas")); } const st = d.createElement("style"); st.id = "filmBas"; st.textContent = y.join("\n"); d.head.appendChild(st); }
+const bas = (b, s, son) => { dok.push({ b, s }); isle(b - 2 * VK, () => { basKurali(); const e = q(s); if (e) e.classList.add("film-bas"); }); isle(b + 2 * VK, async () => { const e = q(s); if (!e) throw new Error("düğme yok: " + s); e.classList.remove("film-bas"); e.click(); if (son) await son(A()); }); };
 const metin = (s, m) => a => [...a.document.querySelectorAll(s)].find(e => e.textContent.includes(m) && e.offsetParent);
 const sek = i => `#tabBar button:nth-of-type(${i})`;
 // Kaydırma: kare içinde de ilerler
@@ -92,7 +94,8 @@ olay.sort((a, b) => a.b - b.b); let oi = 0; const an = new Map();
 function animler(t) {   // CSS geçişi / animasyonu: film zamanına bağla
   for (const d of [A().document, document]) d.getAnimations().forEach(x => { let k = an.get(x); if (!k) { x.pause(); k = { t0: t }; an.set(x, k); } const c = x.effect.getComputedTiming(), son = c.endTime; const u = t - k.t0; if (u >= son && isFinite(son)) { try { x.finish(); } catch (e) { x.cancel(); } } else x.currentTime = u; });
 }
-window.olaylar = async n => { const b = n * VK; let is = 0; while (oi < olay.length && olay[oi].b <= b + 1e-6) { const o = olay[oi++]; await o.f(); is = 1; } return is; };
+window.olaylar = async n => { const b = n * VK; let is = 0; while (oi < olay.length && olay[oi].b <= b + 1e-6) { const o = olay[oi++]; await o.f(); animler(uygMs(n)); is = 1; }   // kısa geçişler (sekme 180 ms) gerçek beklemede bitmesin: hemen film saatine bağlanır
+  return is; };
 const uyg = b => b - DON.reduce((a, [x, y]) => a + cl(b, x, y) - x, 0);   // film vuruşu → uygulama vuruşu
 window.uygMs = n => uyg(n * VK) / VK * 1000 / FPS;
 window.adim = (n, s) => { const b = (n + s) * VK, bu = (n + s * .35) * VK; cizim.forEach(f => f(f.uyg ? bu : b)); animler(uyg(bu) / VK * 1000 / FPS); };   // uygulamanın kendi hareketinde bulanıklık üçte bir
