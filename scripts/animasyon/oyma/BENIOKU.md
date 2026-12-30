@@ -95,3 +95,14 @@ Kullanıcı B'yi seçti. Çalışma kopyası `oyma60/`, bitmiş hâlin yedeği `
 4. Çizim: `gor.sh`, `acik.sh`, `hepsi60.sh 1|2`, sonra `teslim60.py KLASOR`. Blender'ı hep `blender_kilit.sh` ile çalıştır (aynı anda bir tane).
 
 **Kalan kusurlar:** öndeki ayağın parmak ucu yerden ~1 cm yukarıda; orta anda uyluk ile karın kıvrımın içinde ~1,5 cm iç içe (dışarıdan görünmüyor); orta anda baş ~6 cm alçalıyor; diz ve kaval 44 kadar keskin değil; topuğun dış kenarı arkadan hafif köşeli. **Hareket yapılmadı.**
+
+## Oturuş düzeltmeleri (31 Aralık gecesi, 69-75 numara)
+
+Kullanıcı 63-68'de kalça, kasık, diz arkası ve topuğu sorunlu buldu (Orca oturumu iletti). Bitmiş hâlin yedeği `oyma/yedek_B69`, önceki hâl `oyma/yedek_B63`.
+
+1. **İskelet birlikte çözülür:** `iskelet3.py` başlangıç ve orta anı aynı anda çözer; topuk iki pozda aynı noktada (fark en çok 1 cm), uyluk 409 ve kaval 549 mm her pozda aynı. **Bu yüzden başlangıç pozu 63-68'dekinden farklı:** leğen 32° dönük, iki ayak da önde. Eski duruşta arkadaki ayak geriye katlıydı, topuk üstünde dönerek orta ana geçemezdi.
+2. **Et:** `et2.py` (zemin teması, `WC=2.5` hacim koruma) → `elyer.py` (iki pozda da kolu rahat bırakan ortak el yeri) → `duz3.py` (üst gövde, eller, baş) → `irilik2.py` → `kivrim.py` (kaba eti yassıltır ve yana yayar, kasık ve aşili gevşetir) → `bitis.py` (ayna). Hepsi: `python iskelet3.py && bash tam.sh && python bitis.py`; yalnız son aşama: `bash tam.sh son`.
+3. **Yüzey:** kalça lifleri, orta kalça ve TFL sınırı, diz arkası kirişleri (Astra; kullanım sınırına takılıp yarım kaldı, güçlendirme ve topuk Opus). Ayaktaki gövde artık `D_0_T.npz` (`topuk_duz.py`).
+4. Çizim: `gri.sh`, `yakin70.sh`, `hepsi70.sh 1|2|3`, sonra `teslim70.py KLASOR`.
+
+**Kalan kusurlar:** orta anda kaba et yandan hâlâ dar (temas 29 × 9 cm); uyluk ile karın ve bükülü diz arkasında kıvrımın içinde ~12 mm iç içe geçme (`ice.py`: orta 16.548, başlangıç 4.386 nokta; 63'te 4.434 ve 804 idi, yani sayı arttı); orta anda aşil üstünde küçük çentik (bilek ~50° uzanıyor); arkadaki ayağın topuğu havada; kalça gövdeye göre sade. `ITME=8` iç içe geçmeyi azaltır ama kasığı buruşturur. **Hareket yapılmadı.**

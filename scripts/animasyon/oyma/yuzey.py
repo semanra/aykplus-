@@ -167,7 +167,7 @@ for _ in range(200):
     if ek is not None: ek=.3*ek+.7*(alt_ag@ek)
 if ek is not None: duz[alt]+=ek*sm(.16,.134,P[alt,2])
 for _ in range(8): R=.3*R+.7*(G_@R)
-yeni=duz-e("OYUK",1.5)*G+e("KAS",1.8)*(kas-.55)+KB; H[0]=H[0]*(1-R)+yeni*R; H[1]*=1-R; np.save(ye+"_h.npy",H.astype("f4"))
+yeni=duz-e("OYUK",1.5)*G+e("KAS",1.8)*(kas-.55)+KB; H[0]=H[0]*(1-R)+yeni*R; H[1]*=1-R
 s=dict(M)
 # Bant ve topuk dışında lifler ile fotoğraf tonunu koru.
 lif=(1-.87*yay(bi)*R)*(1-.72*yay(topuk)*R)
@@ -176,5 +176,124 @@ s.update(YS=R.astype("f4"),YT=((-e("GOLGE",.33)*S+.03)*R).astype("f4"))
 for i,(a,u) in enumerate(GR):
     s[f"YD{i}"]=a.astype("f4")
     s[f"YG{i}"]=(u*R).astype("f4")
+
+# BOLGE6
+def kalca():
+    # İki tarafta da aynı dinlenme koordinatları. Gövde ve kol ayrı kalır.
+    j=np.flatnonzero((abs(P[:,0])<.21)&(P[:,2]>.83)&(P[:,2]<1.19)&(P[:,1]>-.12))
+    x,y,z=P[j].astype(float).T*1000
+    x=abs(x)
+    u=x+.75*(100-y)*sm(70,150,x)
+    # Sakrum kenarının içini ve uyluğun arka yüzündeki başlangıçları koru.
+    def sinir(a,b):
+        return CubicSpline(a,b,bc_type="natural")(u.clip(a[0],a[-1]))
+    ust=sinir([0,12,22,38,60,97,140,196,245],
+              [1044,1084,1106,1131,1152,1158,1152,1128,1095])
+    alt=sinir([0,45,98,148,199,245],[955,935,925,910,888,912])
+    m=sm(3,12,x)*sm(16,42,y+sm(110,168,x)*49)*sm(246,217,u)
+    m*=sm(-5,10,ust-z)*sm(-15,18,z-alt)
+    # Aynalı, alçak frekanslı ana biçim. Eski yüzeyden gelen kabartma,
+    # renk ve lif dokusu aynı geçiş alanında kaybolur.
+    taban=.5*(duz[j]+duz[mi[j]])
+    h=np.zeros_like(u)
+    ton=np.zeros_like(u)
+    sd=np.full(len(j),12.)
+    guc=np.zeros_like(u)
+    def lif(d,t,g,r):
+        # Dar çizgi ile çok daha geniş, sığ bir kabartıyı ayrı hesapla.
+        h[:]+=r*t*(.23*tepe(d/10)-1.06*tepe(d/3.6))
+        ton[:]+=t*r*(.011*tepe(d/10)-.078*tepe(d/4.4))
+        sec=(abs(d)<abs(sd))&(t>0)
+        sd[sec]=d[sec]
+        guc[sec]=g*t[sec]*sm(5,3,abs(d[sec]))
+    for g,r,pts in T["KALCA"]:
+        g,r=min(1.75*g,.8),1.35*r
+        a,b=np.array(pts).T
+        yol=CubicSpline(a,b,bc_type="natural")
+        w=u.clip(a[0],a[-1])
+        d=(z-yol(w))/np.hypot(1,yol(w,1))
+        t=sm(a[0],a[0]+23,u)*sm(a[-1],a[-1]-65,u)
+        lif(d,t,g,r)
+        # Ana lif aralarındaki çok hafif, kesik ince rölyef.
+        faz=.93*d+.031*u+1.3*r
+        saten=t*tepe((d-6.8)/7.8)*(.70*np.sin(faz)+.30*np.sin(1.64*faz+.9))
+        ton+=.034*saten
+        h+=.084*saten
+    kivrim=sinir([0,36,78,122,164,202],[961,943,936,934,928,910])
+    k=sm(5,40,u)*sm(193,125,u)*tepe((z-kivrim)/10.5)
+    h-=1.22*k
+    ton-=.061*k
+
+    # Liflerin bitişi ile yan kas sınırı aynı üçgende karşılaşabilir.
+    # İşaretli mesafeleri ayırarak ara köşelerde sahte sıfırları önle.
+    lif_sd,lif_guc=sd,guc
+    sd=np.full(len(j),12.)
+    guc=np.zeros_like(u)
+    # Yan yüz. Eski uyluk eğrilerinin üst uçları yumuşak geçişin dışında.
+    yan=sm(106,147,x)*sm(60,30,y)*sm(-105,-72,y)
+    yan*=sm(918,982,z)*sm(1149,1101,z)
+    kenarlar=[]
+    for g,r,pts in T["YAN_KALCA"]:
+        g,r=min(1.5*g,.7),1.15*r
+        a,b=np.array(pts).T
+        yol=CubicSpline(a,b,bc_type="natural")
+        w=z.clip(a[0],a[-1])
+        d=(y-yol(w))/np.hypot(1,yol(w,1))
+        t=sm(a[0],a[0]+41,z)*sm(a[-1],a[-1]-26,z)*sm(102,141,x)
+        kenarlar.append(yol(w))
+        lif(d,t,g,r)
+    arka,orta,on=kenarlar
+    med=tepe((y-.5*(arka+orta))/(.48*(arka-orta)))*tepe((z-1064)/64)
+    tfl=tepe((y-.5*(orta+on))/(.44*(orta-on)))*tepe((z-1020)/69)
+    h+=yan*(2.6*med+2.85*tfl)
+    ton+=yan*(.024*med+.030*tfl)
+    # Yönü kas karnını izleyen düşük kontrastlı ton.
+    faz=2*np.pi*(y-orta)/(arka-orta)
+    ton+=yan*med*(.014*np.sin(4*faz+.018*z)+.008*np.sin(7*faz))
+    ton+=yan*tfl*.015*np.sin(.74*(y-.5*(orta+on)))
+    m=np.maximum(m,yan)
+    # Yalnız görüntüden gelen katmanları değiştir. Önceden ağ üzerine
+    # işlenmiş YD/YG eğrileri (özellikle iliotibial bant) korunur.
+    H[0,j]+=(taban+h-H[0,j])*m
+    H[1,j]*=1-m
+    for i in range(len(s["ad"])):
+        s[f"w{i}"][j]*=1-m
+    s["YS"][j]+=(1-s["YS"][j])*m
+    s["YT"][j]+=(ton+.014-s["YT"][j])*m
+    i=sum(k.startswith("YD") for k in s)
+    for k,(mesafe,guc) in enumerate(((lif_sd,lif_guc),(sd,guc)),i):
+        s[f"YD{k}"]=np.full(n,12,"f4")
+        s[f"YG{k}"]=np.zeros(n,"f4")
+        s[f"YD{k}"][j]=mesafe
+        s[f"YG{k}"][j]=guc*m
+kalca()
+
+def diz_arkasi():
+    j=np.flatnonzero((P[:,2]>.56)&(P[:,2]<.753)&(abs(P[:,0])<.185)&(P[:,1]>-.01))
+    x,y,z=P[j].astype(float).T*1000
+    x=abs(x)
+    def kiris(pts):
+        a,b,w=np.array(pts).T
+        return tepe((x-CubicSpline(a,b)(z))/CubicSpline(a,w)(z))
+    ic=kiris(T["KIRIS_IC"])
+    dis=kiris(T["KIRIS_DIS"])
+    ara=tepe((x-105+.10*(z-654))/19)*tepe((z-645)/38)
+    m=sm(561,605,z)*sm(752,690,z)*sm(-5,19,y)
+    # Kirişleri kendi kabartılarıyla göster, çizgi ekleme.
+    h=m*(5.4*ic+5.6*dis-3.4*ara)
+    H[0,j]+=h
+    s["YT"][j]+=m*(.030*(ic+dis)-.066*ara)
+diz_arkasi()
+def topuk():
+    j=np.flatnonzero((P[:,2]<.19)&(abs(P[:,0])<.24)); x,y,z=P[j].astype(float).T*1000; x=abs(x)
+    yer=lambda a,b,c,p,q,r:tepe(np.sqrt(((x-a)/p)**2+((y-b)/q)**2+((z-c)/r)**2))
+    h=3.2*yer(172,2,84,15,17,15)+2.6*yer(92,-6,96,15,18,16)          # ayak bileği kemikleri
+    h-=3.0*(yer(158,48,108,13,17,26)+yer(97,48,112,13,17,26))         # aşilin iki yanı
+    h-=2.6*yer(135,90,62,40,16,16); h+=2.4*yer(140,74,24,40,26,16)    # arkaya çıkan uç geri, taban yastığı dolgun
+    H[0,j]+=h; s["YT"][j]+=.010*h/3
+topuk()
+# BOLGE6
+
+np.save(ye+"_h.npy",H.astype("f4"))
 np.savez(ye+"_katman.npz",**s)
 print("bölge",(R>.5).sum(),"h",H[0].min().round(1),H[0].max().round(1))
