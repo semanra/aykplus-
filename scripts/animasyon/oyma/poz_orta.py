@@ -18,14 +18,14 @@ def nok2(x):
 def ris(x):
     n,T=nok2(x); r=[]
     for a in("diz","bil","uc","kt"):   # iki yanın hedefi, ortadan uzaklık olarak ortalanır
-        pL=izd(n[a+"L"],k)[0]; hL,hR=np.array(HD[a+"L"]),np.array(HD[a+"R"]); h=np.array([(hL[0]-hR[0])/2+645,(hL[1]+hR[1])/2]); r+=list((pL-h)/(6 if a in("diz","bil") else 9))
-    q=T["spine01"]; r+=list(Ro.from_matrix(q[:3,:3]@Rg.T).as_rotvec()/np.radians(1.5)); r+=list((ap(T,"spine01",h0[i1])-yer)/.006)
-    r+=[(ap(T,"upperleg01.L",h0[bi["upperleg01.L"]])[2]-.152)/.006]; z=np.array([ap(T,"foot.L",p)[2] for p in ayak]); r+=list((z-ZT-.001)/.003); r+=[x[8]/.25]+list(x[9:12]/np.array([.8,.35,.35]))
+        pL=izd(n[a+"L"],k)[0]; hL,hR=np.array(HD[a+"L"]),np.array(HD[a+"R"]); h=np.array([(hL[0]-hR[0])/2+645,(hL[1]+hR[1])/2]); r+=list((pL-h)/(14 if a in("diz","bil") else 20))
+    q=T["spine01"]; r+=list(Ro.from_matrix(q[:3,:3]@Rg.T).as_rotvec()/np.radians(1.5)); r+=list((ap(T,"spine01",h0[i1])-yer)/.015)
+    r+=[(ap(T,"upperleg01.L",h0[bi["upperleg01.L"]])[2]-.125)/.006]; z=np.array([ap(T,"foot.L",p)[2] for p in ayak]); r+=list((z-ZT-.001)/.003); r+=[(x[0]+.36)/.05,(x[1]-.34)/.10,(x[4]+2.15)/.05,x[5]/.3,x[6]/.3]; r+=[x[8]/.25]+list(x[9:12]/np.array([.8,.35,.35]))
     return np.array(r,float)
 en=None
 for a in(-1.9,-2.2,-1.6):
     for d in(1.6,2.1):
-        q=least_squares(ris,np.r_[-.4,.2,0,.19,a,.2,.2,d,0,-.2,0,0],x_scale=.2,max_nfev=300)
+        q=least_squares(ris,np.r_[-.3,.25,0,.19,a,.2,.2,d,0,-.2,0,0],x_scale=.2,max_nfev=300)
         if en is None or q.cost<en.cost: en=q
 x=en.x; n,T=nok2(x); print("maliyet",en.cost.round(1),"leğen %.0f omurga %.0f"%tuple(np.degrees(x[:2])),"kalça",np.degrees(x[4:7]).round(0),"diz",np.degrees(x[7:9]).round(0),"ayak",np.degrees(x[9:12]).round(0))
 for a in n: print(a,n[a].round(3),(izd(n[a],k)[0]-HD[a]).round(1))

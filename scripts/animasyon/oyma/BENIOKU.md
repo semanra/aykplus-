@@ -84,3 +84,14 @@ Hepsi: `bash hepsi50.sh`, sonra `python teslim50.py KLASOR`. **Hareketli deneme 
 Kullanıcı figürü cılız buldu. `oyma60/` kopyasında `irilik.py B 1` ve `irilik.py C 2` ayaktaki ve oturan figürü irileştirir (`D_0_B/C.npz`, `v_otur_B/C.npz`); bel, baş, el, ayak ve boy aynı, çizgiler köşeye bağlı olduğu için değişmez. Çizim: `GRI=1 bash sec_ciz.sh A|B|C` (sırayla), sonra `python teslim_sec.py KLASOR`. Omuz genişliği 54,1 / 57,7 / 61,3 cm. 51-57'nin yedeği: `oyma/yedek_tur51`.
 
 **Seçilen figürde temizlenecek:** omuz üstünde ince çizik (düz gride), dirsekte dikiş izi (C), C'nin omzu köşeli ve bacakları üst gövdeye göre ince. **Yarım bırakılan:** 90/90'ın orta anı, `poz_orta.py` (kemik + et hesabı bitti; gövde merkezi ~20 mm kayık, sıklaştırma ve yere oturtma kaldı); bitiş pozu = `v_otur`'un aynası. Uyluk çizgisi, bilek bandı, diz ve topuk işi Astra'da başlamıştı, durduruldu (`oyma-astra4/istek.txt`).
+
+## Seçilen B figürü ve 90/90'ın üç pozu (30-31 Aralık gecesi, 63-68 numara)
+
+Kullanıcı B'yi seçti. Çalışma kopyası `oyma60/`, bitmiş hâlin yedeği `oyma/yedek_B63` (yazmaya kapalı), seçim öncesi A/B/C `oyma/yedek_irilik`.
+
+1. **İrileşme pürüzsüz:** `irilik2.py B 1`. Kaydırma denetim ağında hesaplanıp Catmull-Clark ile sıklaştırılır; omuz çizikleri ve dirsek izi yüzeyden kalktı. Eski `irilik.py` kullanılmaz.
+2. **Pozlar:** `poz_orta.py govde3.npz p_orta.npz` + `et.py` (orta an, 6'nın klibinin 35. karesinden; kalça 129° bükülü) → `uret.sh bas` / `uret.sh orta` (`duz.py`: kaba et, el ve ayak yere; `irilik2.py`; `kivrim.py`: iç içe geçmeyi açar, kıvrımı gevşetir) → `bitis.py` (öbür yan = başlangıcın aynası). `ice.py` iç içe geçmeyi ve kaba et boşluğunu ölçer.
+3. **Yüzey (Astra):** `yuzey_egri.py`, `yuzey.py`, `kutle_d.npy`: uyluk ayrımı, kabarık bilek bandı, diz, topuk.
+4. Çizim: `gor.sh`, `acik.sh`, `hepsi60.sh 1|2`, sonra `teslim60.py KLASOR`. Blender'ı hep `blender_kilit.sh` ile çalıştır (aynı anda bir tane).
+
+**Kalan kusurlar:** öndeki ayağın parmak ucu yerden ~1 cm yukarıda; orta anda uyluk ile karın kıvrımın içinde ~1,5 cm iç içe (dışarıdan görünmüyor); orta anda baş ~6 cm alçalıyor; diz ve kaval 44 kadar keskin değil; topuğun dış kenarı arkadan hafif köşeli. **Hareket yapılmadı.**
