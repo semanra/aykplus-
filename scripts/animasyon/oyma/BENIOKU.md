@@ -67,3 +67,14 @@ Ton: en koyu gölgeyi kaldırmak için bütün görüntüye eğri uygulamak arka
 5. **Tek figür (video için):** `AB=b D6=d6b.png python bir.py tek v_t kutle_b.npy sil_a.npy`: her yer ayaktaki görünüşlerden, bacak içi 6'nın karesinden, iki yan aynı. Aynı yüzey ayakta temiz, 90/90 oturuşunda gövde ve kollar bozulmuyor; zayıf yer geriye bükülen baldır. 47'deki ayakta resimler ve 49 bununla çizildi. **Hareketli deneme yapılmadı; önce kullanıcıya sorulur.**
 
 Hepsini çizmek: `bash hepsi.sh` (büyük kareyle açıları aynı anda çizmek 16 GB belleği doldurdu; sırayla çiz), sonra `python teslim.py KLASOR`.
+
+## Tek figür geliştirildi (30 Aralık akşamüstü, 51-57 numara)
+
+44'e 8,3 verildi; 44 artık kalite hedefi ve `oyma/yedek_tur44/` içinde yazmaya kapalı (49'un sağındaki eski tek figür de orada). Bu tur `oyma50/` kopyasında yapıldı.
+
+1. **Çizgiler yüzeyde:** bacaktaki ana kas sınırları, bilek bandı, çapraz kayışlar ve ayak sırtı kirişleri `yuzey_egri.py`'deki noktalardan `yuzey.py` ile ağın kendi yüzeyine işlenir; o bölgede resimden gelen çizgi ve oyma silinir. Böylece her duruşta aynı yerde kalır. Çizgi rengi köşede saklanırsa kesik kesik çıkar; bu yüzden **işaretli mesafe** (YD0-2) ve güç (YG0-2) saklanır, çizgiyi `cok.py` çizim anında hesaplar. Nokta seçmek: `tekbacak.py`, `bacakciz.sh`, `izgara.py`.
+2. **Gövde:** `bir.py tek` kaburga ve karnı da 6'nın karesinden alır (`gv`); sınır göğüs kasının altında (`GUST` 1.425), daha aşağıda olursa en üst karın kası kırılır.
+3. **Astra:** `maske4.py` (şakak genişledi, `bas_*4.npz`), `ara_*.py` (iki ara duruş, uzuv boyları aynı), `topuk_c.py` (`kutle_c.npy`).
+4. **Kalan kusurlar:** ayakta arkadan topuk; ikinci ara duruşta diz arkası ve kasıkta sıkışma; öndeki bilek bandı 44'teki kadar kabarık değil; uyluk içi sade.
+
+Hepsi: `bash hepsi50.sh`, sonra `python teslim50.py KLASOR`. **Hareketli deneme yapılmadı; kullanıcı resimleri görünce karar verecek.**

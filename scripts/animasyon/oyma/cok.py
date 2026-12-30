@@ -31,7 +31,12 @@ else:
         for i,ad in enumerate(KT["ad"]):
             ozn(f"u{i}",KT[f"uv{i}"],"FLOAT2"); ozn(f"w{i}",KT[f"w{i}"]); ti=n.new("ShaderNodeTexImage"); ti.image=bpy.data.images.load(os.path.join(os.path.dirname(os.environ["KATMAN"]),str(ad)),check_existing=True); ti.image.colorspace_settings.name="Non-Color"; ti.interpolation="Cubic"; l.new(oku(f"u{i}").outputs["Vector"],ti.inputs["Vector"]); s=n.new("ShaderNodeSeparateColor"); l.new(ti.outputs[0],s.inputs[0]); w=oku(f"w{i}").outputs["Fac"]
             for j,v in enumerate((s.outputs[0],M("SUBTRACT",s.outputs[1],.5),M("SUBTRACT",s.outputs[2],.5))): q=M("MULTIPLY",v,w); top[j]=q if top[j] is None else M("ADD",top[j],q)
-        cz,lf,tn=top; ca=M("MULTIPLY",M("MULTIPLY_ADD",tn,E("TON",1.),1.),M("MULTIPLY",M("MULTIPLY_ADD",lf,E("LIF",.5),1.),M("MULTIPLY_ADD",cz,-E("CIZGI",.8),1.)))
+        cz,lf,tn=top
+        if "YS" in KT:   # yuzey.py: yüzeye işlenmiş ana sınırlar (işaretli mesafe, mm); o bölgede resmin çizgisi silinir
+            [ozn(k,KT[k]) for k in KT.files if k[0]=="Y"]; ys=oku("YS").outputs["Fac"]; k_=lambda g:M("MULTIPLY_ADD",ys,-g,1.); yc=None
+            for i in range(sum(k[:2]=="YD" for k in KT.files)): x=M("DIVIDE",oku(f"YD{i}").outputs["Fac"],E("KALIN",1.)); q=M("MULTIPLY",oku(f"YG{i}").outputs["Fac"],M("EXPONENT",M("MULTIPLY",M("MULTIPLY",x,x),-1.))); yc=q if yc is None else M("MAXIMUM",yc,q)
+            cz=M("ADD",M("MULTIPLY",cz,k_(E("SILC",1.))),M("MULTIPLY",yc,E("YCIZ",.95))); lf=M("MULTIPLY",lf,k_(E("SILL",.05))); tn=M("ADD",M("MULTIPLY",tn,k_(E("SILT",.85))),oku("YT").outputs["Fac"])
+        ca=M("MULTIPLY",M("MULTIPLY_ADD",tn,E("TON",1.),1.),M("MULTIPLY",M("MULTIPLY_ADD",lf,E("LIF",.5),1.),M("MULTIPLY_ADD",cz,-E("CIZGI",.8),1.)))
         v=n.new("ShaderNodeVectorMath"); v.operation="SCALE"; l.new(r.outputs[0],v.inputs[0]); l.new(ca,v.inputs["Scale"]); l.new(v.outputs[0],b.inputs["Base Color"])
         bu=n.new("ShaderNodeBump"); bu.inputs["Strength"].default_value=1.; bu.inputs["Distance"].default_value=.001; l.new(M("ADD",M("MULTIPLY",lf,E("LIFK",.6)),M("MULTIPLY",cz,-E("CIZK",.5))),bu.inputs["Height"]); l.new(bu.outputs[0],b.inputs["Normal"])
     elif dk:

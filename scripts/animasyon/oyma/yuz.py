@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter1d
-from bas import skull, S, ramp
+from bas_uretim import skull, S, ramp
 
 root=Path(__file__).resolve().parent
 def build():

@@ -23,7 +23,7 @@ if mod=="kare":
     w6=np.maximum(w6*(1-bald),bald*gor); wh=wh*(1-bald)
 if mod=="ayakta": w6=w6*0; wh=wh*0
 if mod=="tek":   # her duruş için tek figür: ayaktaki görünüşler + bacak içi 6 nın karesinden (sol bacak), sağa aynalanır
-    bi=np.where(P[:,0]>0,sm(.15,.5,-D["N"][:,0]),0)*(abs(P[:,0])<.33)*sm(1.0,.84,P[:,2])*sm(.10,.16,P[:,2]); w6=np.load("uK_wd.npy"); w6=sm(.35,.6,w6)*bi*sm(.05,.2,bak); wh=sm(.35,.6,np.load("uK_w.npy"))*bi*sm(.05,.2,bak)
+    bi=np.where(P[:,0]>0,sm(.15,.5,-D["N"][:,0]),0)*(abs(P[:,0])<.33)*sm(1.0,.84,P[:,2])*sm(.10,.16,P[:,2]); gv=e('GOVDE',1)*sm(-.02,.04,P[:,2]-.90-.9*abs(P[:,0]))*sm(e('GUST',1.425),e('GUST',1.425)-.03,P[:,2])*np.where(P[:,2]>1.30,sm(.180,.155,abs(P[:,0])),abs(P[:,0])<.2)*sm(.20,.42,bak); wd_,ww_=np.load('uK_wd.npy'),np.load('uK_w.npy'); w6=np.maximum(sm(.35,.6,wd_)*bi*sm(.05,.2,bak),sm(.35,.6,wd_)*gv); wh=np.maximum(sm(.35,.6,ww_)*bi*sm(.05,.2,bak),sm(.35,.6,ww_)*gv)   # gv: göğüs altı, kaburga ve karın önü de 6 nın karesinden
 bald=bald if mod=='kare' else 0; H=H*(1-.95*bald*gor) if mod=='kare' else H; w6m=sm(.35,.6,w6[mi])*(1-w6)*(1-bald); whm=sm(.35,.6,wh[mi])*(1-wh)*(1-bald); K=np.load("kK_h.npy").astype("f4")
 h=(1-wh-whm)*H+wh*K+whm*K[:,mi]
 if len(sys.argv)>3: ku=np.load(sys.argv[3]); si=np.load(sys.argv[4]); h=h*(1-si*e('SIL',1)); h[0]+=ku*e("KUT",1)

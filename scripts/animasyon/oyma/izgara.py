@@ -1,10 +1,11 @@
-"""python izgara.py bizim.png x0 y0 x1 y1 cikti.png : aynı kesiti (1280'lik piksel) ızgarayla yan yana"""
-import sys; from PIL import Image,ImageDraw,ImageEnhance
-f=sys.argv[1]; k=[int(q) for q in sys.argv[2:6]]; o=1100/(k[2]-k[0]); H=int((k[3]-k[1])*o); w=Image.new("RGB",(2210,H))
-i=Image.open(f).convert("RGBA"); b=Image.new("RGB",i.size,(0,0,0)); b.paste(i,(0,0),i)
-for n,a in enumerate((Image.open("v6_0.png").convert("RGB"),b)):
-    s=a.width/1280; c=ImageEnhance.Brightness(a.crop(tuple(int(q*s) for q in k)).resize((1100,H),Image.LANCZOS)).enhance(1.25); d=ImageDraw.Draw(c)
-    for x in range((k[0]//20+1)*20,k[2],20): d.line([((x-k[0])*o,0),((x-k[0])*o,H)],fill=(0,130,130) if x%100 else (220,180,0)); d.text(((x-k[0])*o+2,1),str(x),fill=(255,255,0))
-    for y in range((k[1]//20+1)*20,k[3],20): d.line([(0,(y-k[1])*o),(1100,(y-k[1])*o)],fill=(0,130,130) if y%100 else (220,180,0)); d.text((2,(y-k[1])*o+1),str(y),fill=(255,255,0))
-    w.paste(c,(n*1110,0))
-w.save(sys.argv[6])
+"""python izgara.py cikti y0 y1 x0 x1 a.png ... : aynı kırpma, piksel cetvelli yan yana"""
+import sys; from PIL import Image,ImageDraw
+o,y0,y1,x0,x1=sys.argv[1],*map(int,sys.argv[2:6]); R=[]
+for p in sys.argv[6:]:
+    i=Image.open(p).convert("RGBA"); b=Image.new("RGB",i.size,(12,14,13)); b.paste(i,(0,0),i); b=b.crop((x0,y0,x1,y1)); d=ImageDraw.Draw(b); b=b.resize(((x1-x0)*3//2,(y1-y0)*3//2),3); d=ImageDraw.Draw(b)
+    for x in range(-(-x0//50)*50,x1,50): X=(x-x0)*3//2; d.line((X,0,X,b.height),fill=(70,70,30)); d.text((X+2,2),str(x),fill=(255,220,0))
+    for y in range(-(-y0//50)*50,y1,50): Y=(y-y0)*3//2; d.line((0,Y,b.width,Y),fill=(70,70,30)); d.text((2,Y+1),str(y),fill=(255,220,0))
+    d.text((40,20),p,fill=(0,255,255)); R.append(b)
+S=Image.new("RGB",(sum(r.width+6 for r in R),R[0].height)); x=0
+for r in R: S.paste(r,(x,0)); x+=r.width+6
+S.save(o); print(S.size)
