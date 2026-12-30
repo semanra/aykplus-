@@ -41,3 +41,17 @@ Oyma köşelere yazılır (`uK_h.npy`), başka duruşta da kullanılır. **Kusur
 4. Son çizim: `FON=.018 KOYU=.07 DUNYA=.17 ANA=92 DOL=29 ALT=8 TON=1.0 LIF=.85 LIFK=.9 CIZGI=.8 HIZLI=1 ISIK=7 bash ciz_s.sh s0.npz p12.npz cikti.png 3200 -.56`. Ölçü `olc.py`, yakın plan `yak.py`.
 
 **Kusurlar:** arka bacakta bilekle baldır arasında ayrıntısız gri yama ve ayak 3 cm yukarıda; ayak bileği bantları silik; diz kapağında kemik yerine lif var; uyluk arası boşluk 6'dakinden hâlâ biraz geniş; gölgeler 6'dakinden biraz koyu. Katman yalnız bu karenin gördüğü yüzeyde var; başka açılar denenmedi. Önceki sürüm: `yedek_tur30/`.
+
+## Kütle, ton ve bütün açılar (30 Aralık öğlen, 38-43 numara)
+
+İş bölümü: kas kütlesi Astra 6.3 (`kutle_a.py`), ışık-ton-çizgi-birleştirme Opus 5.6. Sonunda ikisi birbirinin en büyük 3 kusurunu yazdı ve düzeltti. **Ders:** önce düz gri (çizgisiz, boyasız) görüntüde kütle doğru olmalı; resmin koyuluğu derinlik değildir.
+
+1. **Kütle:** `kutle_a.py` → `kutle_a.npy` (normal yönünde mm) ve `sil_a.npy` (bozuk oymayı silen maske). Kontrol: `KUTLE=1 bash ucisik.sh h.npy KLASOR onek` (düz gri, üç ışık).
+2. **Ayrıntı katmanı:** `doku2.py resim maske cikti büyütme oran [x]` üç sınıf çizgi ayırır (ana sınır, iç ayrım, lif). Her görünüş için bir tane: `d6.png` (6'nın karesi), `don`, `darka`, `dyan`, `dyan2`. `yansit_uv.py` ayaktaki görünüşlerin yerini köşelere yazar.
+3. **Birleştirme:** `bir.py kare|ayakta ONEK kutle_a.npy sil_a.npy` → `ONEK_h.npy`, `ONEK_katman.npz`. `kare` oturuş içindir (6'nın karesi, aynası, kalan yer ayaktaki görünüşler); `ayakta` yalnız ayaktaki görünüşler. Arka baldır 6'nın karesine nokta nokta oturtulur (`cift`); bu eşleme yalnız bu oturuş içindir.
+4. **Yere oturtma:** `yere.py` → `v_otur.npz`.
+5. **Çizim:** `. ./son_ayar.sh`, sonra `BOY=3200x1800 bash ab.sh ONEK KLASOR ad` (6'nın kamerası), `KATMAN=… bash acilar.sh h.npy KLASOR onek` (8 açı) ve `acisay.py`. Ölçü: `olc.py` (ton ve çizgi), `renk.py` (bölge rengi).
+
+Ton: en koyu gölgeyi kaldırmak için bütün görüntüye eğri uygulamak arka planı da grileştirir; yerine figürün malzemesine küçük öz ışık (`OZ`) verilir. **Windows büyük-küçük harf ayırmaz:** `b_h.npy` yazmak `B_h.npy`'yi ezer; yeni önekler `v_…` olsun.
+
+**Kusurlar:** oturuş ve ayakta için ayrı birleşim gerekiyor (hareketli videoda tek birleşim kurulmalı); ayak bileği bantları 6'dakinden silik; diz kapağı kemik gibi durmuyor; sol uyluğun içi yandan bakınca zayıf; arka ayak 6'dakinden yaklaşık 20 piksel yukarıda; en koyu gölge 6'dakinden biraz koyu.
