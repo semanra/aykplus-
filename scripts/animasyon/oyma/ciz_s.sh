@@ -8,6 +8,7 @@ P
 "$B" -b --factory-startup -P ag.py -- $W/$1 $W/govde2.npz $W/govde2.npz $W/Y 4 -.2 3 0 2>&1 | grep Error
 python uyarla.py B_din.npz Y_0.npz B_h_el.npy uY.npz uY_h.npy
 fi
-python kare.py uY.npz $2 uY_h.npy uK_h.npy uK_w.npy; [ -f kutle.py ] && python kutle.py uY.npz $2 uK_h.npy uK_h.npy uK_w.npy
-python kaldir.py uY.npz uZ.npz
-BAS=$W/bas_poz.npz "$B" -b --factory-startup -P ciz.py -- $W/B_din.npz $W/uZ.npz $W/uK_h.npy $W/$3 $K $g $((g*9/16)) 32 -.6 3 ${5:--.45} 0 2>&1 | grep -E "Traceback|Error:"
+python duzle.py uY.npz $2 uD.npz
+python kare.py uD.npz $2 uY_h.npy uK_h.npy uK_w.npy; [ -f kutle.py ] && python kutle.py uD.npz $2 uK_h.npy uK_h.npy uK_w.npy
+python kaldir.py uD.npz uZ.npz
+DOKU=$W/uK DOKU_RESIM=$W/doku.png BAS=$W/bas_poz.npz "$B" -b --factory-startup -P ciz.py -- $W/B_din.npz $W/uZ.npz $W/uK_h.npy $W/$3 $K $g $((g*9/16)) 32 -.6 3 ${5:--.45} 0 2>&1 | grep -E "Traceback|Error:"

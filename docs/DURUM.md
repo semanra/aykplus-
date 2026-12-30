@@ -1,6 +1,6 @@
 # AYK+ — Güncel durum
 
-Son güncelleme: 29 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır, her işin sonunda güncellenir. Biten iş buradan çıkar, `docs/SURUM-GECMISI.md`'ye yazılır.
+Son güncelleme: 30 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır, her işin sonunda güncellenir. Biten iş buradan çıkar, `docs/SURUM-GECMISI.md`'ye yazılır.
 
 ## Yayında
 
@@ -8,8 +8,8 @@ Son güncelleme: 29 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 |---|---|---|
 | App Store (uygulama no 6840189919) | 1.0.1 (içinde v96) | 24 Aralık 2026 |
 | Web sürümü (GitHub Pages, `main` = 72a3d38) | v104 | 28 Aralık 2026 |
-| App Store 1.3 (derleme 10) | Yüklendi, incelemeye gönderilmedi | 28 Aralık 2026 |
-| App Store 1.1 (v97 + v98, derleme 9) | **Reddedildi (24 Aralık, 2.5.1: Apple Sağlık arayüzde yeterince belirtilmiyor).** 28 Aralık'ta cevap yazıldı (hata düzeltmesi olarak geçmesi istendi, görünürlük sonraki sürümde sözü verildi); Apple'ın cevabı bekleniyor | — |
+| App Store 1.3 (derleme 10) | İncelemede sırada ("Waiting for Review"; 30 Aralık'ta bakıldı, yeni mesaj yok) | 29 Aralık 2026, 15:13 |
+| App Store 1.1 (v97 + v98, derleme 9) | Reddedildi (24 Aralık, 2.5.1: Apple Sağlık arayüzde yeterince belirtilmiyor); ayrıca yayımlanmayacak, içindekiler 1.3 ile gidiyor | — |
 
 ## Bekleyen işler (sırayla)
 
@@ -54,7 +54,8 @@ Son güncelleme: 29 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
      - **Yeni yol önerisi (Claude + Astra, 29 Aralık; kullanıcı onayladı: "Başlat bakalım"):** hedef 6 numara; elimizde aynı figürün ön / yan / arka görünüşü var (`build/video-deneme/figur-*.jpg`). Gövdeyi bu siluetlere oturt, kas oluklarını resimden çizip yüzeye gerçekten oy (Multires + displacement), harekete bağlı düzeltme şekilleri. **İlk deneme yalnız bel–uyluk ortası:** ayakta, dip squat, 90/90; kullanıcı en az 8/10 vermezse dur. Blender 5.3.1'de ekransız çalıştığı denendi: Multires, displacement / vektör pişirme, voxel ve QuadriFlow, Shrinkwrap, Data Transfer, kemik ağırlığı, Corrective Smooth, kemiğe bağlı shape key, CrazySpace. TRELLIS.2 tek resim alır, 24 GB ekran kartı ister (yalnız ücretsiz web kotası); yardımcı olarak sonra. Aday beceri paketi: `EL4CTEO/blender-skills` (MIT, incelenmedi, indirilmedi).
      - **Kalça denemesi yapıldı (29 Aralık):** kaslar 6 numaranın resimlerinden yüzeye oyuldu; ayakta, çömelme ve 90/90 resimleri masaüstünde 26 numara. Yöntem ve kusurlar: `scripts/animasyon/oyma/BENIOKU.md`. Kullanıcının notu: 8'in altı; en başarısız yer 90/90'da bel, 25 numara da beğenilmedi, "daha çok 6. figüre benzetilmeli, devam edin".
      - **Bütün figür, 6 numaranın oturuşunda (29 Aralık akşam):** yöntem değişti: kesik parça yok; baş, gövde, kol ve ayak dahil bütün vücut 6 numaranın ilk karesindeki 90/90'a aynı kameradan oturtuldu, bel–kasık–uyluk noktaları resimdeki yerlerine çekildi (üst gövde ve başı Astra oturttu). Masaüstünde 27 (6 numarayla yan yana), 28 (büyük), 29 (ayakta dört yön). Kullanıcının notu 5,5: gelişme var; 6 numarada göğüs daha belirgin, bel–kalça daha uyumlu, kanatlar, ön bacak lifleri, baldırlar ve eller daha iyi.
-     - **Parça parça oyma (29 Aralık gecesi; kullanıcı "devam edin" dedi):** iskelet ve duruş aynı kaldı, kaslar artık doğrudan 6 numaranın bu karesinden okunuyor; göğüs, omuz, kanat, diz ve baldıra kütle eklendi, dış hat otomatik eşlendi (alan farkı %15,6 → %6,3), elleri Astra yeniden yaptı. Aynı oyma yandan ve ayakta da tutuyor. Masaüstünde 30 (yan yana), 31 (büyük), 32 (yakından), 33 (başka açılar). **Kullanıcının notu bekleniyor;** beğenirse 90/90'ın öbür duruşları, sonra squat, parlama ve hareket. Beğenmeden video yok.
+     - **Parça parça oyma (29 Aralık gecesi; kullanıcı "devam edin" dedi):** iskelet ve duruş aynı kaldı, kaslar artık doğrudan 6 numaranın bu karesinden okunuyor; göğüs, omuz, kanat, diz ve baldıra kütle eklendi, dış hat otomatik eşlendi (alan farkı %15,6 → %6,3), elleri Astra yeniden yaptı. Aynı oyma yandan ve ayakta da tutuyor. Masaüstünde 30 (yan yana), 31 (büyük), 32 (yakından), 33 (başka açılar). Kullanıcının notu 6,5: kas ayrıntısı ve doluluk artmalı, çizgiler 6'daki gibi ince olmalı.
+     - **İnce çizgi ve dolu gövde (30 Aralık):** kalın oluklar sığlaştı, ince çizgi ve lifler 5120 piksellik katmanla geldi, ışık açıldı, uyluk arasına kütle eklendi. Masaüstünde 34 (6 numarayla yan yana), 35 (önceki ve yeni), 36 (büyük), 37 (yakından). Ayrıntı ve kusurlar `scripts/animasyon/oyma/BENIOKU.md`. **Kullanıcının notu bekleniyor;** beğenirse 90/90'ın öbür duruşları, sonra squat, parlama ve hareket. Beğenmeden video yok.
      - **Uygulama fikirleri:** seçildi, yukarıda. Önerilmeyenler: fotoğraftan kalori, hazır olma puanı, kamerayla tekrar sayma.
    - **Kestirmeler: kapandı (26 Aralık, kullanıcı kararı).** 1.4 yalnız kopyala-yapıştırla yapılacak. Neden: iPhone 13 Pro'da (iOS 27.2.1) "Ask ChatGPT" eyleminin mesaj alanı yok ve cevabı geri vermiyor; "Use Model" çıkmıyor. "Ask Claude" denenmedi.
 7. **Büyük cila (kullanıcı kararı, 25 Aralık):** bütün geliştirmeler bitince, çok sayıda ajanla (ultracode) eksikler, animasyonlar, pratiklik ve yaratıcı öneriler taranır. Önce liste ve örnekler, kullanıcı seçince kod.

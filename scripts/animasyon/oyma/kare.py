@@ -2,7 +2,7 @@
 Yükseklik köşeye yazılır: aynı kabartma başka duruşta da kullanılabilir."""
 import numpy as np,cv2,sys
 from scipy import ndimage as nd
-K=np.load(sys.argv[1]); P=K["P"].astype(float); N=K["N"].astype(float); H=np.load(sys.argv[3]).astype(float); f,el,d,hz=np.load(sys.argv[2])["kam"]
+K=np.load(sys.argv[1]); P=K["P"].astype(float); N=K["N"].astype(float); H=np.load(sys.argv[3]).astype(float); H[0]=np.where(H[0]<0,H[0]*.55,H[0]); H[1]*=.5; f,el,d,hz=np.load(sys.argv[2])["kam"]
 c=np.array([0,-d*np.cos(el),hz+d*np.sin(el)]); fw=np.array([0,0,hz])-c; fw/=np.linalg.norm(fw); r=np.array([1.,0,0]); u=np.cross(r,fw); q=P-c; z=q@fw; O=1.5; W_,H_=1920,1080
 x=(640+f*(q@r)/z)*O; y=(360-f*(q@u)/z)*O; bak=-(N*q).sum(1)/np.linalg.norm(q,axis=1)
 sm=lambda a,b,t:(lambda s:s*s*(3-2*s))(np.clip((t-a)/(b-a),0,1))
@@ -15,7 +15,7 @@ gor=z<zb[yi,xi]+.012
 g=cv2.cvtColor(cv2.imread("v6_0.png"),cv2.COLOR_BGR2GRAY).astype(np.float32)/255; g=cv2.resize(g,(W_,H_),interpolation=cv2.INTER_LANCZOS4)
 m=(cv2.GaussianBlur(g,(0,0),1.5)>.17).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)); l,k=nd.label(m); m=(l==1+np.argmax(np.bincount(l.ravel())[1:])); dl,dk=nd.label(~m); b_=np.bincount(dl.ravel()); m=m|((b_[dl]<900)&(~m)); m=m.astype(np.float32); cv2.imwrite("kare_mas.png",(m*255).astype("uint8"))
 def ort(a,w,s): A=cv2.GaussianBlur((a*w).astype(np.float32),(0,0),s); return A/np.maximum(cv2.GaussianBlur(w.astype(np.float32),(0,0),s),1e-3)
-G,GE,IN,OL=6.,1.9,1.65,2.1
+import os; G,GE,IN,OL,BG=[float(q) for q in os.environ.get('OYMA','6.8,1.5,.45,.75,.35').split(',')]
 g0=cv2.bilateralFilter(g,5,.05,2); n=(g0-ort(g0,m,45))*m; n/=np.maximum(np.sqrt(ort(n*n,m,60)),.03)
 bh=lambda k:cv2.morphologyEx(cv2.GaussianBlur(g0,(0,0),.8),cv2.MORPH_BLACKHAT,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k))); L=np.maximum(ort(g0,m,25),.18)
 b=np.maximum(bh(9),bh(17)*.9)*m*(.42/L); ic=nd.distance_transform_edt(m>0); gen=np.clip((cv2.GaussianBlur(b,(0,0),1.)-.07)/.10,0,1)*np.clip(ic/3,0,1)
@@ -32,8 +32,8 @@ def boyunca(a,L):
     k_=np.clip((coh-.15)/.35,0,1); return k_*top/say+(1-k_)*cv2.GaussianBlur(a,(0,0),1.3)
 gen=np.clip(.35*gen+.72*boyunca(gen,4),0,1)
 cek=gen>.45; l,k=nd.label(cek,np.ones((3,3))); sl=nd.find_objects(l); boy=np.array([0]+[np.hypot(s[0].stop-s[0].start,s[1].stop-s[1].start) for s in sl]); cek=boy[l]>38; zay=cv2.GaussianBlur((gen>.45).astype(np.float32)*(~cek),(0,0),2)
-dd=np.minimum(nd.distance_transform_edt(~cek),ic+6); gob=ort((1-np.exp(-dd/14.)).astype(np.float32),m,2.2); gs=g; genis=ort(n,m,6)-ort(n,m,26); nn=(gs-ort(gs,m,45))*m/np.maximum(np.sqrt(ort(((gs-ort(gs,m,45))*m)**2,m,60)),.03); ince=ort(nn,m,.55)-ort(nn,m,3.2); ince=.55*ince+.95*boyunca(ince,6); kes=cv2.GaussianBlur(gen*np.clip(1-zay*3,0,1),(0,0),1.2)
-h=G*gob+GE*np.clip(genis,-2,2)+IN*np.clip(ince,-1.8,1.2)-OL*kes-3.4; kb=1-np.exp(-np.minimum(nd.distance_transform_edt(~cek),ic+3)/7.); t=1.35*np.clip(ince,-2,1.5)-1.3*kes-.9*(1-cv2.GaussianBlur(kb.astype(np.float32),(0,0),1.5)); cv2.imwrite("kare_h.png",np.clip((h+5)*18,0,255).astype("uint8"))
+dd=np.minimum(nd.distance_transform_edt(~cek),ic+6); gob=ort((1-np.exp(-(dd+2.)/13.)).astype(np.float32),m,3.4); gs=g; genis=ort(n,m,6)-ort(n,m,26); nn=(gs-ort(gs,m,45))*m/np.maximum(np.sqrt(ort(((gs-ort(gs,m,45))*m)**2,m,60)),.03); ince=ort(nn,m,.55)-ort(nn,m,3.2); ince=.55*ince+.95*boyunca(ince,6); kes=cv2.GaussianBlur(gen*np.clip(1-zay*3,0,1),(0,0),1.2)
+h=G*gob+GE*np.clip(genis,-2,2)+IN*np.clip(ince,-1.8,1.2)-OL*kes-3.4; kb=1-np.exp(-np.minimum(nd.distance_transform_edt(~cek),ic+3)/7.); t=BG*(1.35*np.clip(ince,-2,1.5)-1.3*kes)-.55*(1-cv2.GaussianBlur(kb.astype(np.float32),(0,0),1.5)); cv2.imwrite("kare_h.png",np.clip((h+5)*18,0,255).astype("uint8"))
 # ağırlık: kameraya bakan, kenardan ve örtülme sınırından uzak, iki siluetin de içinde
 kd=nd.maximum_filter(np.where(bizim,zb,0),5)-nd.minimum_filter(np.where(bizim,zb,99),5)>.035; uz=nd.distance_transform_edt(~kd&bizim&(m>0)); wi=sm(1.5,6,nd.distance_transform_edt(~kd))*sm(.5,3.5,nd.distance_transform_edt(bizim&(m>0)))
 s=lambda a:nd.map_coordinates(a,[y,x],order=1,mode="nearest"); wv=gor*sm(.08,.28,bak)*s(cv2.GaussianBlur((bizim&(m>0)).astype(np.float32),(0,0),2)); wk=s(wi); w=wv.copy(); P0=np.load("B_din.npz")["P"]; w*=1-sm(-.135,-.150,P0[:,1])*sm(.07,.05,P0[:,2])
@@ -42,4 +42,13 @@ _x=P0.copy(); _x[:,0]=abs(_x[:,0]); boy=(_x-np.array([0.3961, -0.0676, 1.0632]))
 ay_=sm(.13,.09,P0[:,2])*(_x[:,0]<.33); sh=sh*(1-.35*ay_)*(1-.25*el_*sm(-.03,.02,boy)); st=s(t)*wk-.5*(1-wk); import scipy.sparse as sp; Q=np.load("B_din.npz")["Q"]; E=np.concatenate([Q[:,[0,1]],Q[:,[1,2]],Q[:,[2,3]],Q[:,[3,0]]]); A=sp.coo_matrix((np.ones(2*len(E),"f4"),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),(len(P),len(P))).tocsr(); A.data[:]=1; A=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
 sh=np.where(w>.02,sh,H[0]); st=np.where(w>.02,st,H[1])
 for _ in range(14): w=.5*w+.5*(A@w)
-np.save(sys.argv[5],w.astype("f4")); np.save(sys.argv[4],np.stack([H[0]*(1-w)+sh*w,H[1]*(1-w)+st*w]).astype("f4")); print("görülen",gor.mean().round(2),"ağırlık>0,5",(w>.5).mean().round(3),"h",h[m>0].min().round(1),h[m>0].max().round(1))
+
+# ayrıntı katmanının ağırlığı: kenara daha yakın gelir; ŞERİT'te iki parçanın üstünden kesintisiz geçer; GÖLGE'de renk koyulaşır (koltuk altı)
+def cizgi(pts,gn,yum): L=np.zeros((H_,W_),np.uint8); cv2.polylines(L,[np.round(np.array(pts)*O).astype(np.int32)],False,1); return sm(gn+yum,gn,nd.distance_transform_edt(L==0)/O)
+kenar=sm(0,2.5,nd.distance_transform_edt(~kd))*sm(0,2.5,nd.distance_transform_edt(m>0)); wd=gor*sm(.03,.18,bak)*s(kenar.astype(np.float32)); wd*=1-sm(-.135,-.150,P0[:,1])*sm(.07,.05,P0[:,2]); wd*=1-.8*el_*sm(0.105,0.129,boy)
+yakin=z<zb[yi,xi]+.05
+for pts in([(686,526),(705,519),(733,508)],[(690,580),(740,572),(800,577)]): wd=np.maximum(wd,s(cizgi(pts,8,4).astype(np.float32))*yakin)
+for _ in range(4): wd=.5*wd+.5*(A@wd)
+np.save("uK_wd.npy",wd.astype("f4"))
+golge=.86*sum(cizgi(p_,.5,8) for p_ in([(550,293),(554,312),(551,336)],[(744,293),(740,312),(743,336)])); np.save("uK_golge.npy",(s(golge.astype(np.float32))*yakin).astype("f4"))
+np.save('uK_uv.npy',np.stack([x/W_,1-y/H_],1).astype('f4')); np.save(sys.argv[5],w.astype("f4")); np.save(sys.argv[4],np.stack([H[0]*(1-w)+sh*w,H[1]*(1-w)+st*w]).astype("f4")); print("görülen",gor.mean().round(2),"ağırlık>0,5",(w>.5).mean().round(3),"h",h[m>0].min().round(1),h[m>0].max().round(1))

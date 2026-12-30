@@ -30,3 +30,14 @@ Hedef görünüm 6 numara. Hazır model yok, indirme yok, ücret yok, şort yok.
 4. `kes.py cikti.png`: göğüs, el, bacak, ayak yakın planları (k1–k4) ve s1.
 
 Oyma köşelere yazılır (`uK_h.npy`), başka duruşta da kullanılır. **Kusurlar:** sağ yandan kalça kıvrımında yırtık gibi oluk; sol uyluğun kalçaya bağlandığı yerde fazla kıvrım; iki uyluk arasındaki arka kas eksik; arka ayak 6 numaradakinden yaklaşık 3 cm yukarıda; öndeki (sol) ayak yerden 38 mm havada; ayakta sol ve sağ bacak oyması aynı değil (kare iki bacağı farklı gösteriyor).
+
+## İnce çizgi ve dolu gövde (30 Aralık, 34-37 numara)
+
+30 numaraya 6,5 verildi: çizgiler kalın, doluluk ve ayrıntı az, görüntü kalitesi düşük duruyor. **Ölçülen neden:** gövde alanı 6 numarayla aynı (fark %1), kare de HD değil (1280x720; bizimki 2560). Fark tondaydı: en koyu %5 bizde 7, 6'da 50; çizgi kalınlığı (karaşapka 7/15/31) 13,4/22,0/30,9, 6'da 8,1/14,5/22,2. Şimdi 9,5/15,9/23,0.
+
+1. `doku.py` (yaklaşık 2,5 dk): kareden 5120x2880 ayrıntı katmanı (`doku.png`: ton, lif, ince çizgi). Lif yönü, geniş gölge çıkarılmış ince dokudan okunur (yoksa lif gölgenin çevresini izler); karın blokları elle dikey.
+2. `kare.py`: oluklar sığ (`OYMA`), yüzeyin karedeki yeri `uK_uv.npy`'ye yazılır; katman ağdan bağımsız keskin kalır ve köşeyle birlikte taşınır.
+3. `duzle.py`: uyluk arasına kütle, kıvrıma yumuşatma. Derinlik onarımı (`DER`) kat kat deride yüzeyi yırttı, kullanılmıyor.
+4. Son çizim: `FON=.018 KOYU=.07 DUNYA=.17 ANA=92 DOL=29 ALT=8 TON=1.0 LIF=.85 LIFK=.9 CIZGI=.8 HIZLI=1 ISIK=7 bash ciz_s.sh s0.npz p12.npz cikti.png 3200 -.56`. Ölçü `olc.py`, yakın plan `yak.py`.
+
+**Kusurlar:** arka bacakta bilekle baldır arasında ayrıntısız gri yama ve ayak 3 cm yukarıda; ayak bileği bantları silik; diz kapağında kemik yerine lif var; uyluk arası boşluk 6'dakinden hâlâ biraz geniş; gölgeler 6'dakinden biraz koyu. Katman yalnız bu karenin gördüğü yüzeyde var; başka açılar denenmedi. Önceki sürüm: `yedek_tur30/`.
