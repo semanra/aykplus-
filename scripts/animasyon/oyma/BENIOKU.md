@@ -78,3 +78,9 @@ Hepsini çizmek: `bash hepsi.sh` (büyük kareyle açıları aynı anda çizmek 
 4. **Kalan kusurlar:** ayakta arkadan topuk; ikinci ara duruşta diz arkası ve kasıkta sıkışma; öndeki bilek bandı 44'teki kadar kabarık değil; uyluk içi sade.
 
 Hepsi: `bash hepsi50.sh`, sonra `python teslim50.py KLASOR`. **Hareketli deneme yapılmadı; kullanıcı resimleri görünce karar verecek.**
+
+## İrilik seçenekleri (30 Aralık gecesi, 58-62 numara)
+
+Kullanıcı figürü cılız buldu. `oyma60/` kopyasında `irilik.py B 1` ve `irilik.py C 2` ayaktaki ve oturan figürü irileştirir (`D_0_B/C.npz`, `v_otur_B/C.npz`); bel, baş, el, ayak ve boy aynı, çizgiler köşeye bağlı olduğu için değişmez. Çizim: `GRI=1 bash sec_ciz.sh A|B|C` (sırayla), sonra `python teslim_sec.py KLASOR`. Omuz genişliği 54,1 / 57,7 / 61,3 cm. 51-57'nin yedeği: `oyma/yedek_tur51`.
+
+**Seçilen figürde temizlenecek:** omuz üstünde ince çizik (düz gride), dirsekte dikiş izi (C), C'nin omzu köşeli ve bacakları üst gövdeye göre ince. **Yarım bırakılan:** 90/90'ın orta anı, `poz_orta.py` (kemik + et hesabı bitti; gövde merkezi ~20 mm kayık, sıklaştırma ve yere oturtma kaldı); bitiş pozu = `v_otur`'un aynası. Uyluk çizgisi, bilek bandı, diz ve topuk işi Astra'da başlamıştı, durduruldu (`oyma-astra4/istek.txt`).
