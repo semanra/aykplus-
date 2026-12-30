@@ -55,3 +55,15 @@ Oyma köşelere yazılır (`uK_h.npy`), başka duruşta da kullanılır. **Kusur
 Ton: en koyu gölgeyi kaldırmak için bütün görüntüye eğri uygulamak arka planı da grileştirir; yerine figürün malzemesine küçük öz ışık (`OZ`) verilir. **Windows büyük-küçük harf ayırmaz:** `b_h.npy` yazmak `B_h.npy`'yi ezer; yeni önekler `v_…` olsun.
 
 **Kusurlar:** oturuş ve ayakta için ayrı birleşim gerekiyor (hareketli videoda tek birleşim kurulmalı); ayak bileği bantları 6'dakinden silik; diz kapağı kemik gibi durmuyor; sol uyluğun içi yandan bakınca zayıf; arka ayak 6'dakinden yaklaşık 20 piksel yukarıda; en koyu gölge 6'dakinden biraz koyu.
+
+## Kas ayrımı, yüz maskesi ve tek figür (30 Aralık öğleden sonra, 44-50 numara)
+
+38 numaraya 7,7 verildi: "eksikler düzelsin, başarılı yerler bozulmasın". 38'in hâli `oyma/yedek_tur38/` içinde yazmaya kapalı; bu tur `oyma44/` kopyasında yapıldı.
+
+1. **Kas ayrımı:** `ayrim.py d6.png d6b.png` (TONB=.95) yalnız bacaklarda: 6'nın açık-koyusu daha keskin ölçekte okunur (kaslar çizgiyle değil kenarındaki ton geçişiyle ayrılıyor), lif %35'e iner, ana sınırlar `sinir.txt`'deki noktalar arasında en koyu vadiyi izleyen kesintisiz ince yoldur. Bilek bandı ve diz kapağı ayrı ölçek alır. `ayrim_ayak.py` aynısını ayaktaki dört görünüşe uygular (`donb`, `darkab`, `dyanb`, `dyan2b`).
+2. **Yüz:** `yuz.py` (Astra; `bas.py`'yi kullanır) maskeyi basamak gibi öne çıkarır, `panel.py` koyu yan paneli kulağa ve çeneye uzatır → `bas_poz3.npz`, `bas_ayak3.npz`. `cok.py` baş dosyasında `MAL`, `TON`, `PANEL` varsa kullanır.
+3. **Kütle:** `kutle_b.py` (Astra): karın %20 dolgun, sol uyluk içi çukuru dolu, topuk çok az yuvarlak (arkadan hâlâ biçimsiz; Astra üyelik sınırına takılıp yarım bıraktı).
+4. **Görülmeyen yer:** uyluk içini hiçbir kaynak resim görmüyor; `bir.py` orada sahte ayrıntı yerine düzgün yüzey bırakır (`ICU`).
+5. **Tek figür (video için):** `AB=b D6=d6b.png python bir.py tek v_t kutle_b.npy sil_a.npy`: her yer ayaktaki görünüşlerden, bacak içi 6'nın karesinden, iki yan aynı. Aynı yüzey ayakta temiz, 90/90 oturuşunda gövde ve kollar bozulmuyor; zayıf yer geriye bükülen baldır. 47'deki ayakta resimler ve 49 bununla çizildi. **Hareketli deneme yapılmadı; önce kullanıcıya sorulur.**
+
+Hepsini çizmek: `bash hepsi.sh` (büyük kareyle açıları aynı anda çizmek 16 GB belleği doldurdu; sırayla çiz), sonra `python teslim.py KLASOR`.

@@ -43,6 +43,27 @@ else:
 b.inputs["Emission Color"].default_value=(.95,1,.96,1); b.inputs["Emission Strength"].default_value=E("OZ",0) # gölge tabanı: yalnız figürde
 if os.environ.get("BAS"):
     H=np.load(os.environ["BAS"]); hm=bpy.data.meshes.new("b"); hm.from_pydata(H["V"].tolist(),[],H["F"].tolist()); hm.shade_smooth(); ho=bpy.data.objects.new("b",hm); sc.collection.objects.link(ho); ss=ho.modifiers.new("s","SUBSURF"); ss.render_levels=1; bm=bpy.data.materials.new("b"); bm.use_nodes=True; q=bm.node_tree.nodes["Principled BSDF"]; q.inputs["Base Color"].default_value=GRI; q.inputs["Roughness"].default_value=.5; q.inputs["Specular IOR Level"].default_value=.35; hm.materials.append(bm)
+    if "MAL" in H:
+        panel=bm.copy()
+        panel.name="Yan panel"
+        pq=panel.node_tree.nodes["Principled BSDF"]
+        pq.inputs["Base Color"].default_value=tuple(c*.54 for c in GRI[:3])+(1,)
+        pq.inputs["Roughness"].default_value=.56
+        hm.materials.append(panel)
+        hm.polygons.foreach_set("material_index",np.ascontiguousarray(H["MAL"],dtype=np.int32))
+        hm.update()
+    def yerel_ton(mat,key,ratio):
+        hm.attributes.new(key,"FLOAT","POINT").data.foreach_set("value",H[key])
+        t=mat.node_tree
+        ton=t.nodes.new("ShaderNodeAttribute")
+        ton.attribute_name=key
+        mul=t.nodes.new("ShaderNodeVectorMath")
+        mul.operation="SCALE"
+        mul.inputs[0].default_value=tuple(ratio*c for c in GRI[:3])
+        t.links.new(ton.outputs["Fac"],mul.inputs["Scale"])
+        t.links.new(mul.outputs[0],t.nodes["Principled BSDF"].inputs["Base Color"])
+    if "TON" in H: yerel_ton(bm,"TON",1)
+    if "MAL" in H and "PANEL" in H: yerel_ton(panel,"PANEL",.54)
 if os.environ.get("ZEMIN"):
     z=E("ZEMIN",0); f=bpy.data.meshes.new("z"); f.from_pydata([(-30,-30,z),(30,-30,z),(30,30,z),(-30,30,z)],[],[(0,1,2,3)]); fo=bpy.data.objects.new("z",f); sc.collection.objects.link(fo); fm=bpy.data.materials.new("z"); fm.use_nodes=True; q=fm.node_tree.nodes["Principled BSDF"]; q.inputs["Base Color"].default_value=(.016,.0172,.0165,1); q.inputs["Roughness"].default_value=1; q.inputs["Specular IOR Level"].default_value=0; q.inputs["Emission Color"].default_value=(.85,1,.93,1); q.inputs["Emission Strength"].default_value=E("FON",.018); f.materials.append(fm)
 w_=bpy.data.worlds.new("w"); sc.world=w_; w_.use_nodes=True; d_=E("DUNYA",.17); w_.node_tree.nodes["Background"].inputs[0].default_value=(d_,d_*1.045,d_*1.01,1)

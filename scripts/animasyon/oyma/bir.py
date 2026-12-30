@@ -22,16 +22,20 @@ if mod=="kare":
     uv6[m_]=uv6[m_]*(1-bald[m_,None])+yu*bald[m_,None]; import cv2; mk=cv2.GaussianBlur(cv2.erode((cv2.resize(cv2.imread("kare_mas.png",0),(1280,720))>127).astype("f4"),np.ones((3,3))),(0,0),1.2); gor=np.zeros(n,"f4"); gor[m_]=mk[np.clip(y_[:,1].round().astype(int),0,719),np.clip(y_[:,0].round().astype(int),0,1279)]*sm(.0,.09,bk[m_])   # 6 nın gövdesi dışına düşen yerde ayaktaki görünüş kalır
     w6=np.maximum(w6*(1-bald),bald*gor); wh=wh*(1-bald)
 if mod=="ayakta": w6=w6*0; wh=wh*0
+if mod=="tek":   # her duruş için tek figür: ayaktaki görünüşler + bacak içi 6 nın karesinden (sol bacak), sağa aynalanır
+    bi=np.where(P[:,0]>0,sm(.15,.5,-D["N"][:,0]),0)*(abs(P[:,0])<.33)*sm(1.0,.84,P[:,2])*sm(.10,.16,P[:,2]); w6=np.load("uK_wd.npy"); w6=sm(.35,.6,w6)*bi*sm(.05,.2,bak); wh=sm(.35,.6,np.load("uK_w.npy"))*bi*sm(.05,.2,bak)
 bald=bald if mod=='kare' else 0; H=H*(1-.95*bald*gor) if mod=='kare' else H; w6m=sm(.35,.6,w6[mi])*(1-w6)*(1-bald); whm=sm(.35,.6,wh[mi])*(1-wh)*(1-bald); K=np.load("kK_h.npy").astype("f4")
 h=(1-wh-whm)*H+wh*K+whm*K[:,mi]
 if len(sys.argv)>3: ku=np.load(sys.argv[3]); si=np.load(sys.argv[4]); h=h*(1-si*e('SIL',1)); h[0]+=ku*e("KUT",1)
-np.save(on+"_h.npy",h.astype("f4")); kal=1-w6-w6m; s=dict(ad=np.array(["d6.png","d6.png","don.png","darka.png","dyan2.png","dyan.png"]),uv0=uv6,w0=w6,uv1=np.load("uK_uv.npy")[mi],w1=w6m)
+np.save(on+"_h.npy",h.astype("f4")); kal=1-w6-w6m; s=dict(ad=np.array([os.environ.get("D6","d6.png")]*2+[f+os.environ.get("AB","")+".png" for f in("don","darka","dyan2","dyan")]),uv0=uv6,w0=w6,uv1=np.load("uK_uv.npy")[mi],w1=w6m)
 for i,v in enumerate(("on","arka","yan","yankol")): s[f"uv{i+2}"]=A[v]; s[f"w{i+2}"]=(A["w_"+v]*kal).astype("f4")
 import scipy.sparse as sp; Q=D["Q"]; E_=np.concatenate([Q[:,[0,1]],Q[:,[1,2]],Q[:,[2,3]],Q[:,[3,0]]]); G_=sp.coo_matrix((np.ones(2*len(E_),"f4"),(np.r_[E_[:,0],E_[:,1]],np.r_[E_[:,1],E_[:,0]])),(n,n)).tocsr(); G_.data[:]=1; G_=sp.diags((1/np.maximum(np.asarray(G_.sum(1)).ravel(),1)).astype("f4"))@G_
 W_=np.stack([s[f"w{i}"] for i in range(6)],1).astype("f4")
 by_=sm(1.54,1.57,P[:,2])*sm(1.67,1.64,P[:,2])*sm(.35,.65,abs(D["N"][:,0]))*(abs(P[:,0])<.12)   # boyun yanı: iki görünüşün çizgisi zikzak yapıyor, orada yumuşat
 if mod=="kare":   # koltuk altındaki minik kıvrım (6 nın karesinde 561,303 ve 727,301)
     kol_=np.maximum(sm(13,6,np.hypot(px[:,0]-561,px[:,1]-303)),sm(13,6,np.hypot(px[:,0]-727,px[:,1]-301)))*(bk>-.2)*(P[:,2]>1.1); by_=np.maximum(by_,np.maximum(kol_,kol_[mi]))
+# uyluk içi: hiçbir görünüş görmüyor; esnemiş ayrıntı yerine düzgün kas yüzeyi
+gor6=np.maximum(bak,bak[mi]); icu=sm(.55,.8,-np.sign(P[:,0])*D["N"][:,0])*sm(.50,.58,P[:,2])*sm(.92,.86,P[:,2])*(abs(P[:,0])<.2)*(1-sm(.3,.55,gor6 if mod!="ayakta" else gor6*0)); np.save(on+"_icu.npy",icu.astype("f4")); by_=np.maximum(by_,icu*e("ICU",1))
 yan_=sm(.98,1.04,P[:,2])*sm(1.45,1.38,P[:,2])*(abs(P[:,0])<.2)*sm(.3,.55,abs(D["N"][:,0])); yan_=np.maximum(yan_,sm(.72,.84,P[:,2])*sm(1.12,1.04,P[:,2])*(abs(P[:,0])<.3)*sm(.04,.09,abs(P[:,0]))); Wg=W_.copy()   # yan karın: birleşim geniş geçişle
 for _ in range(int(e("GENIS",150))): Wg=.3*Wg+.7*(G_@Wg)
 for _ in range(16): W_=.4*W_+.6*(G_@W_)
