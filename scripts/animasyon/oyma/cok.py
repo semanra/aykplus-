@@ -1,5 +1,5 @@
 """blender -b --factory-startup -P cok.py -- din.npz durus.npz h.npy CIKTI_KLASORU ad=kamera=isik[=GxY] ...   (tek açılışta çok görüntü)
-kamera: 'k6:...' (6 numaranın kamerası) ya da aci:yuk:uzak:hedefz[:hedefy].  isik: ust | yan | on | arka7 (son çizim ışığı)
+kamera: 'k6:...' (6 numaranın kamerası) ya da aci:yuk:uzak:hedefz[:hedefy[:hedefx]].  isik: ust | yan | on | arka7 (son çizim ışığı)
 Ortam: DUZ=1 düz gri, çizgi/lif/boya yok. KUTLE=1 oyma da yok, yalnız kütle (h yumuşatılır). DOKU=onek DOKU_RESIM=png ayrıntı katmanı. KATMAN=katman.npz (bir.py) çok görünüşlü ayrıntı. BAS=baş ağı. ORNEK, POZ, BAKIS, DUNYA, KOYU, TON, LIF, LIFK, CIZGI, CIZK, FON, ANA, DOL, ALT, ZEMIN (z, yoksa zemin yok)"""
 import bpy,sys,os,math,numpy as np
 from mathutils import Vector
@@ -83,7 +83,7 @@ for t in a[4:]:
     for x in LL: bpy.data.objects.remove(x)
     LL=[]
     if kam[0]=="k": f_,e_,uz,hz=[float(x) for x in kam.split(":")[1:]]; A=0.; T=Vector((0,0,hz)); LT=Vector((0,-.1,.35)); c.sensor_fit="HORIZONTAL"; c.sensor_width=36; c.lens=36*f_/1280
-    else: q=[float(x) for x in kam.split(":")]; A,e_=math.radians(q[0]),math.radians(q[1]); uz=q[2]; T=Vector((0,q[4] if len(q)>4 else 0,q[3])); LT=T; c.sensor_fit="AUTO"; c.sensor_width=36; c.lens=85
+    else: q=[float(x) for x in kam.split(":")]; A,e_=math.radians(q[0]),math.radians(q[1]); uz=q[2]; T=Vector((q[5] if len(q)>5 else 0,q[4] if len(q)>4 else 0,q[3])); LT=T; c.sensor_fit="AUTO"; c.sensor_width=36; c.lens=85
     co.location=T+Vector((math.sin(A)*math.cos(e_),-math.cos(A)*math.cos(e_),math.sin(e_)))*uz; co.rotation_euler=(T-co.location).to_track_quat("-Z","Y").to_euler()
     R=Vector((math.cos(A),math.sin(A),0)); U=Vector((math.sin(A),-math.cos(A),0))
     for sx,uy,z,guc,boy in IS[isik]: L=bpy.data.lights.new("l","AREA"); L.energy=guc; L.size=boy; lo=bpy.data.objects.new("l",L); sc.collection.objects.link(lo); lo.location=LT+R*sx+U*uy+Vector((0,0,z)); lo.rotation_euler=(LT-lo.location).to_track_quat("-Z","Y").to_euler(); LL.append(lo)

@@ -116,6 +116,21 @@ Kullanıcı 63-68'de kalça, kasık, diz arkası ve topuğu sorunlu buldu (Orca 
 3. **Denetim:** `denetim.py bas|orta|bit dosya…` (gerilme, sıkışma, iç içe geçme, zemine batma, temas, bölge dışı fark). Görünüşler `bak.sh` / `k.sh`, teslim `hepsi76.sh` + `teslim76.py`, kör karşılaştırma sayfaları `kor.py`.
 4. **Sonuç (Eski / Opus / Astra):** temas başlangıçta 240 / 327 / 354 cm², ortada 172 / 176 / 240; iç içe nokta 122 / 24 / 0 ve 879 / 687 / 659. Kör yapay zekâ puanı başlangıç 5,5 / 4,5-5 / 7, orta 4-4,5 / 6-6,5 / 7. Kötüleşen: deri gerilmesi başlangıçta %45 → %92.
 
-**Dersler:** başlangıçta leğen kemiği 4-5 cm yüksek kurulmuş, "iki torba" bundan; et sonradan aşağı çekilmez, leğen `IN` ile indirilir. Sol kalça dibindeki çukur üç denemede de (büyüme, ince levha dolgu, kabuk dolgu) kodla kapanmadı, elle şekil kapattı. Sayı iyi olunca resim iyi olmuyor: Opus'un başlangıcı sayıda iyi, kör gözde eskiden kötüydü. 63-68'in ortası eldeki `kivrim.py` ile 0,68 mm'ye kadar farklı üretiliyor; temel olarak kayıtlı dosya alınır.
+**Dersler:** başlangıçta leğen kemiği 4-5 cm yüksek kurulmuş, "iki torba" bundan (84 turunda ölçüldü: et çözümü kemiği zaten indirmişti, yüksek kalan gövde, ~2,5 cm); et sonradan aşağı çekilmez, leğen `IN` ile indirilir. Sol kalça dibindeki çukur üç denemede de (büyüme, ince levha dolgu, kabuk dolgu) kodla kapanmadı, elle şekil kapattı. Sayı iyi olunca resim iyi olmuyor: Opus'un başlangıcı sayıda iyi, kör gözde eskiden kötüydü. 63-68'in ortası eldeki `kivrim.py` ile 0,68 mm'ye kadar farklı üretiliyor; temel olarak kayıtlı dosya alınır.
 
 **Kalan kusurlar:** baştan ayağa liste `eksikler.md`; gerçek oturuş notları `kalca-notlar.md`. **Hareket yapılmadı.**
+
+## Ayak, leğen denemesi, kasık/yan kıvrım, iki çizgi (31 Aralık, 84-92 numara)
+
+Kullanıcı Astra'nın kalçasını seçti (temel = `oyma76/astra2/as_*`). Çalışma kopyası `oyma84/` (Opus) ve `oyma-astra84/` (Astra), yedek `oyma/yedek_84once`. Köşe sayısı ve numaraları aynı.
+
+1. **Ayak (Astra):** `ayak_sekil.py` → `ayak_sekil2.py` (ayakta, sol ayak yazılır, `ayakyaz.py` aynalar). Topuk eğimi 18° → 5°, topuk eni 9,2 → 7,2 cm, iç kemer açık, boy 29,7 cm aynı. Bakmak: `ayakbak.sh`, gerçek iç yüz `ic.sh`, sayılar `ayakolc.py`.
+2. **Oturuşa taşıma (Opus):** `python ayak_tasi.py y/ay2.npz T0_bas.npz Y_bas.npz y/ay1.npz` (yük taşımayan topuk yuvarlak kalır) ve `python ayak_tasi.py y/ay2.npz y/B_a4_orta.npz Y_orta.npz - 14` (aşil dibindeki çentik gevşetilir). Ayak bileğin, kaval dizin çevresinde döndürülüp yere oturtulur; z .66 üstü 0,0 mm aynı. Öbür yan `ayna84.py`.
+3. **Leğen denemesi (Opus, ayrı kopya, kullanıcı seçecek):** `OM=9 python legen.py 30 6 y/L30.npz y/L30_bas.npz .6`: gövde 30 mm, leğen 6 mm aşağı; el, ayak, diz 0 mm; dirsekler 175 → 151°. 32 mm ve üstü uylukta yama, 50 mm kaba ette keskin kenar yaptı.
+4. **Dizler yukarıda (Astra):** `sekil4.py`; yan kıvrımın parlak kancası gitti. Kasığın iki köşesindeki koyu çukur üç denemede de çözülmedi, eski hâli kaldı.
+5. **Çizgi (Astra):** `cizgi84.py` + `yuzey84.py`: sağ kalça halkaları (sıkışmış deri değil, liflerin uyluk çıkıntısında tek noktaya toplanması) seyreltildi; topuk altındaki yay izi silindi.
+6. **Teslim:** `hepsi84.sh`, `ic.sh`, `teslim84.py`; yarım kalan çizimi `eksik84.py` küçük parçalarla sürdürür (bellek 5 GB altındaysa bekler; bir çizim ~2,7 GB ister). Bitmiş hâlin yedeği `oyma/yedek_84`. **Hareket yapılmadı.**
+
+**Ders:** Blender kilidi adil değil; uzun toplu çizim Astra'yı bekletir, büyük çizim Astra boştayken yapılır.
+
+**Kalan:** kasık köşeleri (üç deneme), yan kıvrımın üst gölgesi, topuk yastığının kenarı düz gride belli, önden iç bilekte iki hafif çıkıntı, ayak boyu %17,3 (ortalama ~%15). Kullanıcı 88'de seçecek: şimdiki / indirilmiş.

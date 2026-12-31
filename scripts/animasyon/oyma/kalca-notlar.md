@@ -6,3 +6,4 @@ Görülenler (müze çizimleri, heykel, spor fotoğrafları):
 - 90/90 yapan sporcular: öndeki bacağın kalçası yerde, gövde ona doğru yük verir; arkadaki bacağın kalçası çoğunda biraz yukarıda, altında boşluk/gölge kalabiliyor. Yan kalça dolu (kalça kemiği kenarı ile uyluk çıkıntısı arası).
 - Dizler yukarıda oturuş: uyluk arkası ile kaba et tek eğri; kaba etin altı yerde yassı, arkaya doğru yuvarlak.
 Kas: yan kalçayı önde tensor fasciae latae (kalça kemiği dış dudağı + ön çıkıntı), arkasında gluteus medius doldurur; üstte sartorius içe, TFL dışa ayrılır. Oturma kemiği altında kas incelir ve yana kaçar (MR çalışmaları: ortalama yaklaşık 14 mm kayma; yönü kesin doğrulanamadı).
+84 turu eki: oturunca kaba et kası oturma kemiğinden YANA ve ARKAYA kayar (4 erkekli MR çalışması ve 1 kişilik çalışma; küçük örnek). Kemik altındaki doku kalınlığı %64'e kadar azalır.

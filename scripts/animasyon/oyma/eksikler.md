@@ -29,6 +29,8 @@
 21. [YENİ] Yüz maskesinin ortasında ince dikey çizgi ve burun yerinde küçük bir iz var; çok yakından görünüyor.
 ## Kod ve çizim
 22. [YENİ] Dizler yukarıdaki 63-68 duruşu, eldeki kodla yeniden üretilince 0,68 mm'ye kadar farklı çıkıyor (kaba ette 42.010 köşe); teslimden sonra küçük bir ayar değişmiş. Temel artık kodun çıktısı değil, kayıtlı dosya.
-23. [YENİ] Başlangıçta leğen kemiği yerden 4-5 cm fazla yukarıda kurulmuş; "torba" görüntüsünün asıl sebebi buydu. Kemik yeri düzelmeden et tam oturmaz (duruşa dokunmak bu gece yasaktı).
+23. **[84 turunda düzeltildi: bu bulgu 63-68 için doğruydu; et çözümü leğeni zaten indirmişti, seçilen figürde yüksek kalan gövde (~2,5 cm)]** Başlangıçta leğen kemiği yerden 4-5 cm fazla yukarıda kurulmuş; "torba" görüntüsünün asıl sebebi buydu. Kemik yeri düzelmeden et tam oturmaz (duruşa dokunmak bu gece yasaktı).
 24. [YENİ] Başlangıçta sol uyluk kemiği, benim hesabıma göre leğene göre 129 derece dönük (ölçü tanımına bağlı); bu normal bir kalçanın dönüşünden çok fazla. Uyluk üstündeki burulma izi buradan geliyor.
 25. [YENİ] Çizgiler ayakta duruşa göre çizilip köşelere bağlı: et gerilince lifler de seyreliyor, sıkışınca buruşuyor. Oturuş için ayrı lif düzeltmesi yok.
+
+**84 turunda kapananlar:** 4 (sağ kalça halkaları), 18 (köşeli topuk, düz taban).
