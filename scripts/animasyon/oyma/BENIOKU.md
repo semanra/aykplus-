@@ -150,3 +150,15 @@ Altı işlik liste Orca oturumundan geldi. Çalışma kopyası `oyma93/` (Opus) 
 **Dersler:** Astra'ya verilen bölge sınırı önce ölçülür. İnce levha (`biharmonik`) dinlenme ağının komşuluğuyla kurulunca sıkışmış kıvrımı düzgün sanıyor; pozdaki gerçek uzunlukla (kotanjant) kurulan akış işe yaradı.
 
 **Kalan:** dizler yukarıda kasık çukurları yumuşak ama görünür (iki deneme doldu, kıvrımın içi biraz daha sıkışık); sağ kalça yanındaki bulanık yer hâlâ seçiliyor. Kullanıcının puanı ve 88'deki seçimi (şimdiki / indirilmiş) bekleniyor; "şimdiki" seçilirse 1, 3, 4 ve 6 o kopyaya da taşınır.
+
+## İkinci (son) düzeltme turu (31 Aralık gecesi, 101-110 numara)
+
+Çalışma kopyası `oyma101/` (Opus) ve `oyma-astra101/` (Astra), bitmiş hâl `oyma/yedek_101`. "Şimdiki" yine bayt bayt aynı.
+
+1. **Eller (Opus):** `el_bas.py` destek ellerini dinlenme elinden yeniden kurar: düz avuç, parmak eklemleri tek tek yere, bilek yay gibi bükülür, kol iki kemikli ters kinematikle yetişir, dönme ön kola yayılır. Başlangıç `DIRSEK=168 DIRR=-45 DIRL=22 python el_bas.py P0_bas.npz ÇIKTI .352,.108 -.355,.055 45 118`; dizler yukarıda `DIRSEK=168 python el_bas.py P0_orta.npz ÇIKTI .385,.14 -.385,.14`; öbür yan `ayna84.py`. Ölçüm `elolc.py`, kol-gövde çakışması `koltuk.py`, bakmak `elbak.sh`.
+2. **Çizgi ve diz (Astra; dizin yuvarlak köşesi Opus):** `cizgi101.py` (uyluk içi, baldır altı, diz yüzeyi; *4_ → *5_ yüzeyleri, w4_s → w5_s), sonra `diz101.py` (Q0_* → Y_*, en çok 3,9 mm; oturuşlarda gücü .78 / .82). Bakmak `balbak.sh`, `dizbak.sh`.
+3. **Teslim:** `python ciz101.py 590 zbasG …` + `teslim101.py KLASOR`. **Hareket yapılmadı.**
+
+**Dersler:** iki elin çizgisi "farklı" sanılıyordu; veri eşti, eller farklı dönüktü (önce yüzeyi ayna ile ölç). Omuz sabitken avuç ancak gövdeye yaklaşınca yere yetişir.
+
+**Kalan:** oturuşta kollar ayaktakinden %10-12 uzun (eski turlardan; omuz inmeden düzelmez), bükülü dizde kapak hafif, kasık çukurları (dizler yukarıda). Kullanıcının puanı ve 88'deki seçimi bekleniyor.

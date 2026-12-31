@@ -36,3 +36,6 @@
 **84 turunda kapananlar:** 4 (sağ kalça halkaları), 18 (köşeli topuk, düz taban).
 
 **93 turunda kapananlar:** 1 (ayakta kare kasık arası), 7 (belin arkasındaki ton basamağı), 8 (belin yanındaki dikey kesik).
+
+**101 turunda kapananlar:** 2 (uyluk içi kırık çizgi ve leke), 12 (iki elin çizgisi), 13 (avuç yerde, dört el), 15 (diz kapağı; bükülüyken hâlâ hafif), 17 (baldır altı U çizgileri).
+**Yeni bulgu:** oturuşta kollar ayaktakinden %10-12 uzun; omuz inmeden düzelmez.
