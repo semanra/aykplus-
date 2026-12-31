@@ -1,0 +1,34 @@
+# Figürün baştan ayağa eksikleri (31 Aralık 2026, 63-68 figürü)
+[YENİ] = önceki konuşmalarda ve notlarda geçmeyen, bu gece görülen.
+
+## Kalça ve kasık
+1. [YENİ] Ayakta iki uyluğun arası yukarıda dümdüz, köşeli bir kapı gibi bitiyor (önden ve arkadan). Doğalı yumuşak, ters U. Şekil işi; ayakta duruş bu gece kapsamda değildi.
+2. [YENİ] Ayakta uyluğun iç üstünde kısa, kırık yatay çizgi ve küçük koyu leke var (arkadan, iki yanda). Çizgi işi.
+3. Sırta göre kalça dar; kaba et ağırlıkla yana yeterince yayılmıyor.
+4. Kaba et lifleri yan kalçada tek noktada yıldız gibi toplanıyor; arkadan sağda sıkışık halkalar yapıyor. Çizgi işi.
+5. Sağ kaba etteki dikey ton farkı. [YENİ] Sol kaba ette de daha hafifi var.
+6. [YENİ] Leğen kenarında, yandan bakınca bel kemeri gibi dört beş yatay kısa çizgi var; anatomide karşılığı yok.
+## Gövde
+7. [YENİ] Belin arkasında, kalçanın hemen üstünde yatay bir ton basamağı var: üstü koyu, altı açık. Arkadan her resimde görünüyor. İki resmin birleştiği yer.
+8. [YENİ] Belin yanında dikey, düz bir kesik var: önünde ince yatay, arkasında çapraz lif. Yine iki resmin birleşme yeri.
+9. [YENİ] Koltuk altının altında, göğsün yan kenarında kısa ve kırık bir çizgi parçası var.
+10. Karın kasları plaka gibi; kenar çizgileri çok düzgün, yanlardan kalın bir kabukmuş gibi duruyor.
+## Kollar ve eller
+11. [YENİ] Dirsek ucunda kemik okunmuyor; bölge parlak ve düz.
+12. [YENİ] İki el aynı değil: arkadan bakınca sağ elin sırtında kiriş çizgileri var, sol el düz (başlangıç duruşu).
+13. [YENİ] Oturuşta sol avucun topuğu ve başparmağı yere tam oturmuyor; el dış kenarında duruyor. Duruş işi.
+14. Bilekte çizgiler bir bantla aniden kesiliyor.
+## Bacaklar ve ayaklar
+15. Diz kapağı: ayakta düz bir kabarıklık, bükülünce kemik gibi durmuyor. [YENİ] Diz kapağı hafif dışa kaçık; altındaki çapraz çizgiler tek yanda.
+16. Diz arkası bükülünce sıkışıyor (bu gece yasaktı).
+17. Baldırın altında iki keskin U çizgi, yapıştırılmış gibi.
+18. Topuk arkadan köşeli. [YENİ] Ayak tabanı tamamen düz; başlangıç duruşunda taban kameraya bakınca boş görünüyor.
+19. [YENİ] Ayak parmakları birbirine yapışık başlıyor, tırnak yalnız belli belirsiz.
+## Baş
+20. [YENİ] Boyun lifleri kafatasının altında düz bir çizgide bitiyor (arkadan); başlık gibi duruyor.
+21. [YENİ] Yüz maskesinin ortasında ince dikey çizgi ve burun yerinde küçük bir iz var; çok yakından görünüyor.
+## Kod ve çizim
+22. [YENİ] Dizler yukarıdaki 63-68 duruşu, eldeki kodla yeniden üretilince 0,68 mm'ye kadar farklı çıkıyor (kaba ette 42.010 köşe); teslimden sonra küçük bir ayar değişmiş. Temel artık kodun çıktısı değil, kayıtlı dosya.
+23. [YENİ] Başlangıçta leğen kemiği yerden 4-5 cm fazla yukarıda kurulmuş; "torba" görüntüsünün asıl sebebi buydu. Kemik yeri düzelmeden et tam oturmaz (duruşa dokunmak bu gece yasaktı).
+24. [YENİ] Başlangıçta sol uyluk kemiği, benim hesabıma göre leğene göre 129 derece dönük (ölçü tanımına bağlı); bu normal bir kalçanın dönüşünden çok fazla. Uyluk üstündeki burulma izi buradan geliyor.
+25. [YENİ] Çizgiler ayakta duruşa göre çizilip köşelere bağlı: et gerilince lifler de seyreliyor, sıkışınca buruşuyor. Oturuş için ayrı lif düzeltmesi yok.

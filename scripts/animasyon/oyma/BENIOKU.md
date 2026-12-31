@@ -106,3 +106,16 @@ Kullanıcı 63-68'de kalça, kasık, diz arkası ve topuğu sorunlu buldu (Orca 
 4. Çizim: `gri.sh`, `yakin70.sh`, `hepsi70.sh 1|2|3`, sonra `teslim70.py KLASOR`.
 
 **Kalan kusurlar:** orta anda kaba et yandan hâlâ dar (temas 29 × 9 cm); uyluk ile karın ve bükülü diz arkasında kıvrımın içinde ~12 mm iç içe geçme (`ice.py`: orta 16.548, başlangıç 4.386 nokta; 63'te 4.434 ve 804 idi, yani sayı arttı); orta anda aşil üstünde küçük çentik (bilek ~50° uzanıyor); arkadaki ayağın topuğu havada; kalça gövdeye göre sade. `ITME=8` iç içe geçmeyi azaltır ama kasığı buruşturur. **Hareket yapılmadı.**
+
+## Kalça ve kasık, 63-68 temelinde (31 Aralık sabahı, 76-83 numara)
+
+69-75 notu 7,2 ("geriye gitmiş"): duruşu değiştirmek ve lifleri azaltmak beğenilmedi. **Temel yine 63-68**; bu turda yalnız kalça, uyluk üstü ve kasık değişti, duruş ve bölge dışı 0,000 mm aynı. Çalışma kopyası `oyma76/` (Opus), `oyma-astra76/` (Astra); yedek `oyma/yedek_76`.
+
+1. **Et çözümü (Opus):** `iskel.py` (kemik yerleri), `rehber.py` (kasık rehberi), `yogun.py` (6 mm deri ağı ve 9,5-12 mm kafes; bacak ayaktan başlayıp adım adım katlanır, zemin ve kendi kendine temas çözümün içindedir, `oturt()` kullanılmaz), `uygula.py` (yoğun ağa yayar, köşe numaraları aynı kalır), `bit76.py` (ayna). Ayarlar: başlangıç `AD=20 IC=8 BET=1 KB=120 WS=.3 KBT=.4 KK=4 YUV=sol YB=.6 YK=3 REHF=y/rB1.npz IN=.028 BUY=".075,.07,.93,.07,1.55;.13,.05,.92,.055,1.75;.10,.05,.86,.05,1.25"` ile `yogun.py bas y/b11.npz .012 40`; orta `AD=20 IC=8 BET=1 WS=.6 KB=55 PUB=1 KBT=.3 KK=3 REHF=y/rA3.npz REH="60,.035,.03,.86,1.25" BUY=".08,.075,.93,.07,1.55;.10,-.09,1.0,.06,.6"` ile `yogun.py orta y/o21.npz .0095 40`.
+2. **Son şekil (Astra):** `sekil.py` → `sekil2.py` → `sekil3.py` (y/op_* → a_* → a2_* → a3_orta). Seçilen Astra hâli: `a2_bas` + `a3_orta` + başlangıcın aynası. Üçüncü tur kullanım sınırında kesildi; kayıtlı hâli denetlendi ve betikten birebir üretiliyor.
+3. **Denetim:** `denetim.py bas|orta|bit dosya…` (gerilme, sıkışma, iç içe geçme, zemine batma, temas, bölge dışı fark). Görünüşler `bak.sh` / `k.sh`, teslim `hepsi76.sh` + `teslim76.py`, kör karşılaştırma sayfaları `kor.py`.
+4. **Sonuç (Eski / Opus / Astra):** temas başlangıçta 240 / 327 / 354 cm², ortada 172 / 176 / 240; iç içe nokta 122 / 24 / 0 ve 879 / 687 / 659. Kör yapay zekâ puanı başlangıç 5,5 / 4,5-5 / 7, orta 4-4,5 / 6-6,5 / 7. Kötüleşen: deri gerilmesi başlangıçta %45 → %92.
+
+**Dersler:** başlangıçta leğen kemiği 4-5 cm yüksek kurulmuş, "iki torba" bundan; et sonradan aşağı çekilmez, leğen `IN` ile indirilir. Sol kalça dibindeki çukur üç denemede de (büyüme, ince levha dolgu, kabuk dolgu) kodla kapanmadı, elle şekil kapattı. Sayı iyi olunca resim iyi olmuyor: Opus'un başlangıcı sayıda iyi, kör gözde eskiden kötüydü. 63-68'in ortası eldeki `kivrim.py` ile 0,68 mm'ye kadar farklı üretiliyor; temel olarak kayıtlı dosya alınır.
+
+**Kalan kusurlar:** baştan ayağa liste `eksikler.md`; gerçek oturuş notları `kalca-notlar.md`. **Hareket yapılmadı.**
