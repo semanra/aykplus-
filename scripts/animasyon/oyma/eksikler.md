@@ -34,3 +34,5 @@
 25. [YENİ] Çizgiler ayakta duruşa göre çizilip köşelere bağlı: et gerilince lifler de seyreliyor, sıkışınca buruşuyor. Oturuş için ayrı lif düzeltmesi yok.
 
 **84 turunda kapananlar:** 4 (sağ kalça halkaları), 18 (köşeli topuk, düz taban).
+
+**93 turunda kapananlar:** 1 (ayakta kare kasık arası), 7 (belin arkasındaki ton basamağı), 8 (belin yanındaki dikey kesik).

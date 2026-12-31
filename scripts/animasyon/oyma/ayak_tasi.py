@@ -1,6 +1,7 @@
 """ayak_tasi.py ayak.npz durus.npz cikti.npz : ayakta kurulan yeni ayağı oturuşa taşır, sonra yere oturtur.
 Ayak kendi içinde katı taşınır, bilekte eski bükülmeye yumuşak bağlanır; temas için ayak bilekten en az miktarda döner, kaval dizden çok az eğilir."""
-import numpy as np,sys
+import numpy as np,sys,os
+PAR=float(os.environ.get('PAR',0))/1000; PARG=float(os.environ.get('PARG',3))/1000   # PAR=30: öndeki (sol) ayağın parmakları en çok bu kadar mm yukarıda
 from scipy.optimize import minimize
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro
@@ -22,12 +23,13 @@ for s,k in(("L",1),("R",-1)):
     # yere oturtma
     A0=R@hd[B.index("foot."+s)]+t; Kn,_=eklem(P,"lowerleg01."+s); bol=[(d[:,1]>.0)&(dz<.09),(d[:,1]<-.10)&(d[:,1]>-.175)&(dz<.09),(d[:,1]<-.175)&(dz<.09),(dz>.085)&(dz<.17)]; X0=[X[m][::3] for m in bol]; esk=[1000*(p[m][:,2].min()-Z) for m in bol]
     ym=lambda a:-np.log(np.exp(-(a-a.min())/.0015).mean())*.0015+a.min()
+    parmak=PAR and k==1
     def hed(v):
         G=Ro.from_rotvec(v[:3]); e=0
         for i,Y in enumerate(X0):
             al=(G.apply(Y-A0)+A0)[:,2].min()+v[3]*.02-Z
             if i==3: al=Y[:,2].min()+v[3]*.02-Z
-            e+=((al-.001)/.001)**2 if i<2 else (min(al-.001,0)/.001)**2
+            e+=(max(al-PAR,0)/PARG)**2 if parmak and i==2 else ((al-.001)/.001)**2 if i<2 else (min(al-.001,0)/.001)**2
         return e+(no(v[:3])/np.radians(4))**2+(v[3]*.02/.012)**2
     r=min((minimize(hed,v0,method="Nelder-Mead",options=dict(maxiter=4000,xatol=1e-5,fatol=1e-5)) for v0 in(np.zeros(4),np.r_[R@[0,.1,0],0],np.r_[R@[0,-.1,0],0])),key=lambda r:r.fun); v=r.x; G=Ro.from_rotvec(v[:3]); lif=v[3]*.02
     ag=1-sm(.05,.17,dz); don=(Ro.from_rotvec(v[:3]*1.0).apply(X-A0)+A0-X); L=no(A0-Kn); tk=np.clip(((X-Kn)@(A0-Kn))/L**2,0,1); tk=tk*sm(.64,.50,dz); X=X+don*ag[:,None]; X[:,2]+=lif*tk

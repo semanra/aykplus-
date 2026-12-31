@@ -134,3 +134,19 @@ Kullanıcı Astra'nın kalçasını seçti (temel = `oyma76/astra2/as_*`). Çal�
 **Ders:** Blender kilidi adil değil; uzun toplu çizim Astra'yı bekletir, büyük çizim Astra boştayken yapılır.
 
 **Kalan:** kasık köşeleri (üç deneme), yan kıvrımın üst gölgesi, topuk yastığının kenarı düz gride belli, önden iç bilekte iki hafif çıkıntı, ayak boyu %17,3 (ortalama ~%15). Kullanıcı 88'de seçecek: şimdiki / indirilmiş.
+
+## Birinci düzeltme turu (31 Aralık akşamı, 93-100 numara)
+
+Altı işlik liste Orca oturumundan geldi. Çalışma kopyası `oyma93/` (Opus) ve `oyma-astra93/` (Astra), bitmiş hâl `oyma/yedek_93`. Başlangıç işleri yalnız **indirilmiş** kopyada yapıldı; "şimdiki" (`oyma/yedek_84/Y_bas.npz`) bayt bayt aynı.
+
+1. **Ayak (Astra):** `ayak_sekil3.py` (ay2 → ay3): topuk yastığının basamağı gitti, iç bilekte tek çıkıntı, dış oluk sığ. En 7,2 cm, boy 29,7 cm aynı.
+2. **Ayakta kasık arası (Astra + Opus):** `python kasik_ayakta.py --kemer` (ay3 → ay4_kemer), `python kemer_gecis.py y/ay4_kemer.npz y/ay4.npz 850`. Tavan z .964'te; ilk iki deneme sınır .92'de olduğu için boşa gitti.
+3. **Başlangıç kalçası (Astra):** `kalca93.py` (L30b → h_son): yere değen alan 354 → 421 cm², alt aralık 36 → 18 mm. Bedel: ortalama gerilme %90 → %102.
+4. **Bel:** `belton.py` (arkadaki ton basamağı), `belkivrim.py GİRDİ ÇIKTI 14` (aynı yerdeki gerçek kırık, 2,7 mm), `cizgi93.py` (Astra: yandaki dikey kesik ve sağ kalçaya altı ince lif), `lifbit.py` (lifleri öbür yana aynalar). Sıra: *2_ → *3_ → *4_ yüzeyleri.
+5. **Dizler yukarıda kasık (Opus):** `ayir.py` (iç içe geçeni yalnız orada ayırır, 0 tur yumuşatma) → `katuc.py y/g0.npz y/orta6.npz 35 -15.4 11.7 7` (kıvrımın alt ucunda eğrilik akışı). İç içe nokta 658 → 268.
+6. **Oturuşa taşıma:** `PAR=30 PARG=1.5 python ayak_tasi.py y/ay3.npz y/h_son.npz N_bas.npz y/ay1.npz` (öndeki parmaklar 40 → 32 mm), `python ayak_tasi.py y/ay3.npz y/orta6.npz N_orta.npz - 14`, öbür yan `ayna84.py`.
+7. **Teslim:** `YZ=4 python ciz93.py 590 zayG …` (eksik olanı küçük parçalarla çizer) + `teslim93.py KLASOR`. **Hareket yapılmadı.**
+
+**Dersler:** Astra'ya verilen bölge sınırı önce ölçülür. İnce levha (`biharmonik`) dinlenme ağının komşuluğuyla kurulunca sıkışmış kıvrımı düzgün sanıyor; pozdaki gerçek uzunlukla (kotanjant) kurulan akış işe yaradı.
+
+**Kalan:** dizler yukarıda kasık çukurları yumuşak ama görünür (iki deneme doldu, kıvrımın içi biraz daha sıkışık); sağ kalça yanındaki bulanık yer hâlâ seçiliyor. Kullanıcının puanı ve 88'deki seçimi (şimdiki / indirilmiş) bekleniyor; "şimdiki" seçilirse 1, 3, 4 ve 6 o kopyaya da taşınır.
