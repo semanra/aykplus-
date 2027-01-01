@@ -18,7 +18,7 @@ def isik(im,ma,r,hale=None,kad=None):
     if "yar" in q:      # yardımcı kas ana kastan ayrılsın; ışığın söndüğü yerde (diz, bel) şerit olmasın, renk griye yumuşak insin
         ms=bl(m,1.5*k); j=ms/max(.05,np.percentile(m[m>.1],98) if (m>.1).any() else 1); gy=np.hypot(cv2.Sobel(ms,cv2.CV_64F,1,0),cv2.Sobel(ms,cv2.CV_64F,0,1))/8*k/max(.05,m.max()); gec=bl(sm(.003,.010,gy),5*k)
         o=o*(1-q["yar"]*sm(.25,.42,j)*(1-sm(.62,.95,j))*(1-gec))[...,None]; n=int(34*k)|1; yer=cv2.dilate(ms,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))); rel=sm(.06,.62,ms/np.maximum(yer,.02)); rel=np.maximum(rel,(1-gec)*sm(.05,.2,j)); w=(m>0)*(1-rel)
-        o=o*(1-w[...,None])+(im[...,:3]/255.)*w[...,None]
+        o=o*(1-w[...,None])+(im[...,:3]/255.*A[...,None]+np.array((12,14,13))/255.*(1-A[...,None]))*w[...,None]      # kenar pikselleri arka planla karışmış hâliyle
     h=.55*bl(m,q['y'][0]*k)+.45*bl(m,q['y'][1]*k); h=np.clip(h-.02,0,1)*hale; dis=1-sm(.05,.6,m); e=h*dis       # hale yalnız ışığın dışına; figürün yanmayan yerinde daha zayıf
     gm=im[...,:3].mean(2)/255.
     if "kor" in q: n=int(7*k)|1; gv=bl(cv2.morphologyEx((gm*(A>.5)>.12).astype("u1"),cv2.MORPH_CLOSE,np.ones((n,n),"u1")).astype(float),1.2*k); e=e*(1-(1-q["kor"])*gv)      # gövde çizgileriyle birlikte korunur; hale yanmayan kasa bulaşmaz
