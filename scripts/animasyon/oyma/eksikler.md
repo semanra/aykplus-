@@ -49,3 +49,13 @@
 - Squat: ön omuzda çizgiler dalgalı, kalça kıvrımının üst ucunda küçük yarık, bilek önü hafif köşeli.
 - Üst trapezin grubu (Sırt / Omuz) kullanıcıya soruldu.
 - `ayna.npy` içinde 776 tutarsız eşleme var; tam simetri squat'ta 352 sıfır alanlı dörtgen bırakıyor (önce 70). Resimde görünmüyor.
+
+**128 ve sonrası (1 Ocak 2027) kapananlar:** kısa kollar ve uzun kaval (yeni oran), 25 (çizgiler artık duruşa uyuyor), uyluk, diz ve yan kalçadaki bulanık çizgiler, squat'ta yanmayan kalça.
+**128 ve sonrası, açık kalanlar:**
+- Squat altında kalça ile arka uyluğun birleştiği yer top gibi yuvarlak; lifler orada sıkışıyor (Astra'nın denetiminde de birinci sıradaydı).
+- Ön uyluğun çizgileri dizin hemen üstünde sıkışıyor; kirişe geçiş yeterince belli değil (Astra).
+- Squat altında kasık, karın-uyluk ve baldır-uyluk değmesinde et birbirine en çok 20 mm giriyor; dizler yukarıda 16, yarım yolda 14-19 mm. Kıvrımın içinde, dışarıdan belli olmuyor.
+- 90/90'da güçlü ışık önden neredeyse görünmüyor; iki açı birlikte gösterilmeli.
+- 90/90'da yerdeki et zemine 3-4 mm giriyor.
+- Kaynaklar 90/90'da arkadaki bacak için anlaşamıyor (Peloton: arka bacakta kalça kasları; Cleveland Clinic: psoas). Orası orta güçte yanıyor.
+- 90/90'da ayak topukta dönerken dış kenarı zemini süpürüyor: kare başına en çok 8,5 mm, bir geçişte 12-13 cm (`kayma.py vo`).

@@ -1,0 +1,5 @@
+"""temasbak.py kafes.npz cozum.npz : iç içe geçen deri, hangi parça hangisine, dinlenme yeri; ters dönen hücre yerleri"""
+import sys; from beden import *; B=Beden(sys.argv[1]); Y=np.load(sys.argv[2])["Y"]; x=np.load(sys.argv[2])["x"]; Nn=B.normal(Y); va,jj,g=B.temas(Y,Nn); b=va&(g<-.002); AD=["üstkolL","önkolL","elL","uylukL","kavalL","ayakL","üstkolR","önkolR","elR","uylukR","kavalR","ayakR","gövde"]; r={}
+for i in np.flatnonzero(b): r.setdefault((AD[B.bl[i]],AD[B.bl[jj[i]]]),[]).append(i)
+for k,v in sorted(r.items(),key=lambda q:-len(q[1]))[:8]: v=np.array(v); print(k,len(v),"derin",(-1000*g[v].min()).round(1),"yer",np.median(B.V[v]*[1,1,1],0).round(3),"karşı",np.median(B.V[jj[v]],0).round(3))
+J=np.linalg.det((B.G@x).reshape(B.m,3,3)); q=np.flatnonzero(J<=0); c=B.X[B.tets[q]].mean(1); c[:,0]=abs(c[:,0]); h,ed=np.histogramdd(c,bins=[np.arange(0,.5,.04)]*1+[np.arange(-.2,.2,.05),np.arange(0,1.8,.05)]); o=np.argsort(-h.ravel())[:8]; print("ters",[(int(h.ravel()[i]),*[float(ed[k][w].round(2)) for k,w in enumerate(np.unravel_index(i,h.shape))]) for i in o])

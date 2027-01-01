@@ -175,3 +175,19 @@ Altı işlik liste Orca oturumundan geldi. Çalışma kopyası `oyma93/` (Opus) 
 **Dersler:** ilk ön uyluk etiketi yanlıştı (rectus femoris iki parça çıkmıştı, büyük oval vastus lateralis sanılmıştı); etiket önce anatomiye göre okunmalı, kasın tek parça olması yetmez. Kaynaklar 90/90'da arkadaki bacak için anlaşamıyor, bu yüzden orası çok hafif yanıyor.
 
 **Kalan:** `eksikler.md`, "111 turu". Hareket ve video yapılmadı; kullanıcının puanı ve 88'deki seçimi bekleniyor.
+
+## Yeni oran, barlı squat, gerçek 90/90 yolu ve ilk video (1 Ocak 2027, 128 ve sonrası)
+
+Betikler `yeni/` içinde, çalışma kopyası `AYK-animasyon-deneme/yeni/` (Opus) ve `yeni-astra/` (Astra). Temel "İndirilmiş". Bu turda yöntem değişti: poz artık tek tek yontulmuyor, bütün vücut gerçek hareket yolu boyunca **tek et çözümüyle** bükülüyor; aşamalar ve video kareleri aynı yolun noktaları.
+
+1. **Oran (`oran.py`, `olcu.py`):** kaval 11 cm kısa, üst kol 6 cm ve ön kol 1,5 cm uzun, ayak %11 ve el %5 küçük; boy 173,8 cm. Ölçü kaynağı Drillis-Contini. Baldırı Astra yeniden biçimlendirdi.
+2. **İskelet (`kemikler.py`):** duruş sözlüğü → her kemiğin katı hareketi; bacak ve kol iki kemikli ters çözüm. `squat_d.py` (u: 0 ayakta, 1 alt), `otur_d.py` (f: -1 sol bacak önde, 0 dizler yukarıda, +1 sağ önde), `eller.py` (barı kavrayan / yere basan el), `taban.npz` (avuç, taban ve topuk noktaları: her pozda zemine tam değer, topuk yerinde döner).
+3. **Et çözümü (`kafes.py` → `beden.py`, sürücüler `squat_c.py`, `otur_c.py`):** 12 mm kafes, hacim korunur, deri eğilmeye direnir, kendine, zemine ve bara değer. Yarım tur 13-16 dakika. `DEVAM=` kayıttan sürdürür, `ARA=` adım başına tekrar, `YON=1` öbür yan. Kaba deneme için `kafes_k.npz`.
+4. **Tam ağ (`yogunla.py`, toplu `kareler.py`):** sonuç 2,4 milyon köşeye yayılır, ince biçim yerel dönüşle taşınır.
+5. **Lif çizgileri (Astra: `lif_alan.py`, `lif_poz.py`, `cok.py` içindeki `LIFN` / `LIFS`):** her kasta lif yönüne giden demet ve ince lif. Bulanıklığın sebebi buradaydı: eski lif resmi uyluk, diz ve yan kalçada zaten soluktu, gerilince büsbütün siliniyordu. Çizgiler köşeye bağlı, kayamaz; gerilen yerde araya yenisi belirir.
+6. **Işık (`siddet.py`, `isik10.py`, `maskeler.py`):** boşluklar en yakın kasa katıldı; hacim ve dışa taşan hale eklendi. Güç aşamaya göre değişir.
+7. **Resim:** `hizli.py` (saniyelik gri önizleme), `ciz.sh`, `asama.py` + `film.sh` + `sayfa5.py` (beş aşama), `aciciz.py` (resme açı yazar), `bar.py` (`GIZLE=1` yakın diski saklar).
+8. **Video:** `duzelt.py` (uzun çözülen karenin farkını komşulara yayar) → `zaman.py` (yavaş başlayıp yavaş biten zaman eğrisi, gerçek 3B ara kare) → `film.sh` (tek Blender oturumu, iki kamera) → `filmyap.py` (ışık + H.264). Ölçüm `olc_film.py`: el ve ayak kayması, kemik boyu, sıçrama, lif değişimi.
+
+**Dersler:** ayağı bilekten döndürmek topuğu 10 cm gezdiriyordu, gözle fark edilmedi, ölçüm yakaladı. Topuktan döndürünce 5-6 cm'ye indi; iskeletteki dönme noktasının sabit olması yetmez, kayma yere değen deriden ölçülür (`kayma.py`). Aşama karesini komşusundan uzun çözmek videoda sıçrama yapar. Yan kalçadaki çukur, oradaki deriyi eğilmeye daha dirençli yapınca kapandı. Blender'a çıktı yolu hep tam yol verilir, yoksa `C:\\` köküne yazar.
+
