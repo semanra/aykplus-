@@ -6,4 +6,4 @@ if __name__=="__main__":
     import subprocess; 
     J=json.load(open("y/film_s/is.json"))["kareler"]; u=[j["u"] for j in J]; I=[0,int(np.argmin(abs(np.array(u)-.5))),54]; print("kareler",I,[u[i] for i in I])
     for i in I:
-        a=y(f"{i:03d}","y/film_s"); print(i,{k:V(isik(*a,"turkuaz",kad=k)) for k in(0,1,2)}," (V en parlak %5, V orta, doygunluk, ton)")
+        a=y(f"{i:03d}","y/film_s"); print(i,{k:V(isik(*a,"turkuaz",kad=k)) for k in(0,3,4)}," (V en parlak %5, V orta, doygunluk, ton)")
