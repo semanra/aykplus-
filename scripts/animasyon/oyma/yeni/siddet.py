@@ -22,7 +22,7 @@ def alan(t):   # t: {(kas,yan):şiddet}
     return S
 def bitir(S,k=130): S=np.clip(yum(S,k),0,1); return np.stack([S,0*S,0*S+1],1).astype("f4")
 SQ={18:1.,19:1.,20:.92,21:.86,22:1.,23:1.,24:.64,25:.52,26:.32,27:.32,13:.30}
-def squat(g=1.): S=alan({(k,a):v*g for k,v in SQ.items() for a in(1,-1)}); S*=sm(.590,.650,z); S=np.where(no==13,S*sm(1.27,1.08,z),S); o=bitir(S); o[:,0]*=1-(1-sm(.018,.062,abs(x)))*sm(.90,.93,z)*sm(1.10,1.06,z)*sm(.012,-.012,y); return o   # kasık ortası yanmaz
+def squat(g=1.): S=alan({(k,a):v*g for k,v in SQ.items() for a in(1,-1)}); S*=sm(.590,.650,z); S=np.where(no==13,S*sm(1.27,1.08,z),S); o=bitir(S); o[:,0]*=1-(1-sm(.018,.062,abs(x)))*sm(.955,.988,z)*sm(1.10,1.06,z)*sm(.012,-.012,y); return o   # kasık ortası yanmaz; kasık z .965'te biter, altı iç uyluktur ve yanar
 ON={18:1.,19:1.,20:1.,22:0.}; AR={18:.46,19:.50,20:.50}; YU={18:.50,19:.50,20:.46}
 def otur(f):
     t={}

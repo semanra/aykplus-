@@ -59,3 +59,7 @@
 - 90/90'da yerdeki et zemine 3-4 mm giriyor.
 - Kaynaklar 90/90'da arkadaki bacak için anlaşamıyor (Peloton: arka bacakta kalça kasları; Cleveland Clinic: psoas). Orası orta güçte yanıyor.
 - 90/90'da ayak topukta dönerken dış kenarı zemini süpürüyor: kare başına en çok 8,5 mm, bir geçişte 12-13 cm (`kayma.py vo`).
+
+**143 turunda kapananlar (2 Ocak 2027):** ayakta kasık altındaki gri yama; en altta kalçanın top gibi durması ve lif yıldızı; diz üstünde sıkışan çizgiler; 90/90'da ayak kenarının süpürmesi (135 → 43 mm).
+**Kalan:** kalçanın yanında uyluk ve kalça liflerinin buluştuğu yerde küçük iz ve çentik (Astra iki kez denedi; video açısından görünmüyor). İnişin son yarısında kalçadaki lifler yön değiştirirken kısa süre soluklaşıyor.
+**Düzeltme:** 135 raporundaki "kalça dizden 2,7 cm yukarıda" tersti; en altta kalça eklemi dizden 2,7 cm AŞAĞIDA.

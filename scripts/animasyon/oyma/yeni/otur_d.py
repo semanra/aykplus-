@@ -4,12 +4,16 @@ import numpy as np; from kemikler import *; import os
 F=lambda a,b:float(os.environ.get(a,b))
 TOPX,TOPY=F("TOPX",.345),F("TOPY",-.525); KAY,YAW=F("KAY",.08),rd(F("LYAW",44)); GYAW=F("GYAW",.22); YAT=rd(F("YAT",-20)); HZ=F("HZ",.092); ELX,ELY=F("ELX",.30),F("ELY",.39); YUV=rd(F("YUV",6)); KZ=F("KZ",.062); HEX,HEY=F("HEX",.345),F("HEY",-.508)
 TB=np.load('taban.npz'); ALT=lambda a,R:-float((TB[a]@R.T)[:,2].min())   # ayak/el en alçak noktası zemine değsin diye bilek yüksekliği
+_yl=dict(np.load(os.environ.get("AYAKYOL","ayakyol.npz"))) if os.path.exists(os.environ.get("AYAKYOL","ayakyol.npz")) else None   # ayağın yuvarlanma payı (ayakyol.py): topuk, yere değen deri kaymayacak kadar yer değiştirir
+def pay(s,f):
+    if _yl is None: return np.zeros(2)
+    u=f if s=="L" else -f; return np.array([np.interp(u,_yl["f"],_yl["L"][:,0])*(1 if s=="L" else -1),np.interp(u,_yl["f"],_yl["L"][:,1])])
 bir=lambda t:np.clip(t,0,1)
 def otur(f):
     d=dict(DIN); g=-f   # g>0: sol önde
     d["pt"]=np.array([KAY*g,0,HZ+.012*(1-abs(f))*0]); d["pel"]=ex([0,0,YAW*g])@ex([0,YUV*g,0])@ex([YAT,0,0]); by=ex([0,0,-YAW*g*(1-GYAW)]); d["bel"]=lg(ex([YAT,0,0]).T@by@ex([0,-YUV*g*.8,0])@ex([YAT,0,0]))+np.array([rd(7),0,0]); d["boy"]=np.array([rd(7),0,-YAW*g*GYAW*.6])
     for s in "LR":
-        k=k_[s]; H=d["pel"]@(HC[s]-PC)+d["pt"]; za=.062; axy=np.array([TOPX*k,TOPY]); TP=np.array([HEX*k,HEY])   # TP: topuğun yerdeki sabit noktası; ayak bileği onun çevresinde dolaşır
+        k=k_[s]; H=d["pel"]@(HC[s]-PC)+d["pt"]; za=.062; axy=np.array([TOPX*k,TOPY]); TP=np.array([HEX*k,HEY])+pay(s,f)   # TP: topuğun yerdeki sabit noktası; ayak bileği onun çevresinde dolaşır
         for _ in range(14):
           A=np.array([*axy,za]); v=A-H; a=un(v); on=g*k   # on>0: bu bacak önde olur (diz dışa yatar)
           # diz dairesi: kalça-bilek ekseni çevresinde; 0 = yukarı, 90 = dışa

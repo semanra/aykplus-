@@ -8,9 +8,9 @@ KAD={0:dict(hale=.42,y=(9,26),nok=.34,kis=.80,R=None),
      2:dict(hale=.11,y=(5,11),nok=.06,kis=.64,R=_A+[(.58,"1abcae"),(.76,"30c6b9"),(1,"5bd2c7")]),
      3:dict(hale=.85,y=(9,30),nok=.40,kis=.97,ort=.62,can=.80,kor=.30,ciz=1.75,yar=.20,ren=(.25,1,.92),R=[(0,"00100f"),(.12,"03403c"),(.28,"08857b"),(.44,"10c8b8"),(.58,"1be2d0"),(.76,"30f0de"),(1,"78fbee")]),
      4:dict(hale=1.25,y=(10,36),nok=.48,kis=1.08,ort=.72,can=.74,kor=.22,ciz=2.3,yar=.32,ren=(.25,1,.92),R=[(0,"00100f"),(.12,"034a45"),(.28,"08998d"),(.44,"10dac8"),(.58,"1ceedb"),(.76,"30f8e6"),(1,"78fff2")])}      # 3, 4 = 133'ten bir / iki kademe parlak
-def isik(im,ma,r,hale=None,kad=None):
-    q=KAD[int(os.environ.get("KADEME",0)) if kad is None else kad] if r=='turkuaz' else KAD[0]; hale=q["hale"] if hale is None else hale
-    o=_i(im,ma,r,R=q["R"] if r=='turkuaz' else None,kis=q["kis"] if r=='turkuaz' else None,ort=q.get("ort",.30),can=q.get("can",1.),ciz=q.get("ciz",1.25)).astype(float)/255;
+def isik(im,ma,r,hale=None,kad=None,ol=1.):      # ol: 600 piksellik kareye göre büyütme; çizgi süzgeci boyla ölçeklensin
+    q=KAD[int(os.environ.get("KADEME",3)) if kad is None else kad] if r=='turkuaz' else KAD[0]; hale=q["hale"] if hale is None else hale
+    o=_i(im,ma,r,R=q["R"] if r=='turkuaz' else None,kis=q["kis"] if r=='turkuaz' else None,ort=q.get("ort",.30),can=q.get("can",1.),ciz=q.get("ciz",1.25),ol=ol).astype(float)/255;
     if r=='mor': mi=np.clip(ma[...,0]/255.,0,1)*(ma[...,3]/255.); gr=o.mean(2,keepdims=True); o=np.clip(gr+(o-gr)*(1+.38*sm(.15,.8,mi))[...,None],0,1)*(1-.04*sm(.15,.8,mi))[...,None]      # mor daha doygun
     m=np.clip(ma[...,0]/255.,0,1)*(ma[...,3]/255.); k=im.shape[1]/1000; A=im[...,3]/255.; c=np.array(HEX[r])
     g=(im[...,:3].astype(float)/255).mean(2)*A; b=bl(g,5*k); hac=np.clip((b-.47)/.30,-1,1)*sm(.1,.7,m)*(A>.5)      # hacim: aydınlık yüz açık, gölge yüz derin renkte

@@ -8,6 +8,7 @@ def kamera(q):   # q: aci:yuk:uzak:z[:y[:x]] ; ışıklar kamerayla döner
         if len(LS)<=n_i: l_=bpy.data.lights.new("l","AREA"); l_.energy=guc; l_.size=boy; lo=bpy.data.objects.new("l",l_); sc.collection.objects.link(lo); LS.append(lo)
         lo=LS[n_i]; lo.location=T+R*sx+U*uy+Vector((0,0,z)); lo.rotation_euler=(T-lo.location).to_track_quat("-Z","Y").to_euler()
 KM=[("",J["kam"])]+([("b_",J["kam2"])] if J.get("kam2") else []); kamera(J["kam"]); _o={}
+if os.environ.get('SEKIL'): import runpy; DUZ=runpy.run_path(os.path.join(W,'sekil_alt.py'))['duzelt']
 def oku_(n):   # son iki kare bellekte
     if n not in _o:
         while len(_o)>1: _o.pop(next(iter(_o)))
@@ -16,11 +17,16 @@ def oku_(n):   # son iki kare bellekte
 def kare_(k):   # iki adım arası gerçek 3B ara kare: b, t
     F=oku_(k["npz"]); M=np.load(k["maske"]).astype("f4")
     if k.get("t"): G=oku_(k["b"]); t=k["t"]; F={a:(1-t)*F[a]+t*G[a] for a in("P","N","s","bV","bar")}; M=(1-t)*M+t*np.load(k["maske2"])
+    if os.environ.get("SEKIL"):   # squat altı şekil düzeltmesi (sekil_alt.py); u<=.45 aynı kalır
+        F=dict(F); F["P"],F["N"],F["s"],so=DUZ(F["P"],F["N"],F["s"],k["u"]); me.attributes["lif_son"].data.foreach_set("value",so)
     return F,M
 rx=me.attributes.new("renk","FLOAT_VECTOR","POINT"); mm=bpy.data.materials.new("mask"); mm.use_nodes=True; t=mm.node_tree; t.nodes.clear(); em=t.nodes.new("ShaderNodeEmission"); ou=t.nodes.new("ShaderNodeOutputMaterial"); at=t.nodes.new("ShaderNodeAttribute"); at.attribute_name="renk"; t.links.new(at.outputs["Vector"],em.inputs[0]); t.links.new(em.outputs[0],ou.inputs[0])
 bars=[x for x in sc.objects if x.name.split(".")[0].rstrip("-1") in("mil","kol","disk","kelepce")]; b0=J.get("bar"); sc.render.resolution_x,sc.render.resolution_y=J["bo"]; vl=sc.view_layers[0]; gorunum=sc.view_settings.view_transform,sc.view_settings.look,sc.view_settings.exposure
+SAY=0
 for k in J["kareler"]:
     if os.path.exists(f"{J['cik']}/m_{KM[-1][0]}{k['ad']}.png"): continue
+    if SAY>=int(E('ENCOK',9999)): break      # parça parça çizim: ekran kartı arada başkasına kalsın
+    SAY+=1
     F,MA=kare_(k); me.vertices.foreach_set("co",(F["P"]+F["N"]*(hh*.001)[:,None]).astype("f4").ravel()); me.attributes["lif_s"].data.foreach_set("value",F["s"].astype("f4")); rx=me.attributes["renk"]; rx.data.foreach_set("vector",MA.astype("f4").ravel()); me.update(); hm.vertices.foreach_set("co",F["bV"].astype("f4").ravel()); hm.update()
     if b0:
         for x in bars: x.location=(0,float(F["bar"][1])-b0[0],float(F["bar"][2])-b0[1])

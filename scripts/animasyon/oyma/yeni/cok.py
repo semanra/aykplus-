@@ -150,6 +150,10 @@ else:
             cz=M("ADD",M("MULTIPLY",cz,k_(E("SILC",1.))),M("MULTIPLY",yc,E("YCIZ",.95))); lf=M("MULTIPLY",lf,k_(E("SILL",.05))); tn=M("ADD",M("MULTIPLY",tn,k_(E("SILT",.85))),oku("YT").outputs["Fac"])
         iz=None
         if os.environ.get("LIFN"): lf,iz,cz,oyuk=lif_dugumleri(lf,cz,KT)
+        if os.environ.get("LIFSON"):
+            import runpy
+            son_f = runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)),"sekil_alt.py"))["lif_son"]
+            lf,iz,cz,oyuk,tn = son_f(os.environ["LIFSON"],K,n_,ozn,oku,M,lf,iz,cz,oyuk if iz is not None else None,tn,r,l)
         ca=M("MULTIPLY",M("MULTIPLY_ADD",tn,E("TON",1.),1.),M("MULTIPLY",M("MULTIPLY_ADD",lf,E("LIF",.5),1.),M("MULTIPLY_ADD",cz,-E("CIZGI",.8),1.)))
         if iz is not None: ca=M("MULTIPLY",ca,M("MULTIPLY_ADD",iz,-E("LIFTON",.96),1.))
         v=n.new("ShaderNodeVectorMath"); v.operation="SCALE"; l.new(r.outputs[0],v.inputs[0]); l.new(ca,v.inputs["Scale"]); l.new(v.outputs[0],b.inputs["Base Color"])

@@ -9,7 +9,7 @@ for k in sys.argv[1:]:
     J=json.load(open(f"y/{k}/is.json"))["kareler"]; X=[];S=[];B=[];mn=[];G={a:[] for a in g}; kb=[]
     for q in J:
         f=np.load(q["npz"]); P=f["P"]; X.append(P[ge]); S.append(f["s"][ge]); B.append(f["bar"]); mn.append(P[:,2].min()); [G[a].append(P[i]) for a,i in g.items()]
-        n=q["npz"].split("/")[-1][:-4]; d=pickle.load(open({"fs":"y/s3/","gs":"y/s3/","fo":"y/o4/","f5":"y/o5/","fn":"y/o6n/","fp":"y/o6p/","gn":"y/o6n/"}.get(q["npz"].split("/")[1],"y/o6n/" if "o_-" in q["npz"] or "0.00" in q["npz"] else "y/o6p/")+n+".pkl","rb")); e=eklemler(d); kb.append([no(e[s][a]-e[s][b]) for s in "LR" for a,b in(("kalca","diz"),("diz","bilek"),("omuz","dirsek"),("dirsek","el"))])
+        n=q["npz"].split("/")[-1][:-4]; d=pickle.load(open({"fs":"y/s3/","gs":"y/s3/","f7n":"y/o7n/","f7p":"y/o7p/","fn":"y/o6n/","fp":"y/o6p/","gn":"y/o6n/"}.get(q["npz"].split("/")[1],("y/o7n/" if "o_-" in q["npz"] or "0.00" in q["npz"] else "y/o7p/") if "/g7/" in q["npz"] else "y/o6n/" if "o_-" in q["npz"] or "0.00" in q["npz"] else "y/o6p/")+n+".pkl","rb")); e=eklemler(d); kb.append([no(e[s][a]-e[s][b]) for s in "LR" for a,b in(("kalca","diz"),("diz","bilek"),("omuz","dirsek"),("dirsek","el"))])
     X=np.array(X); S=np.array(S); B=np.array(B); v=no(np.diff(X,axis=0))*1000; a=no(np.diff(X,2,axis=0))*1000; kb=np.array(kb)*1000; print(f"== {k} {len(J)} kare; en alçak {min(mn)*1000:.1f} mm; kemik boyu değişimi en çok {np.ptp(kb,axis=0).max():.3f} mm")
     for q,V in G.items():
         V=np.array(V); 
