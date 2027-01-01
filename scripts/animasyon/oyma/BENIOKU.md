@@ -162,3 +162,16 @@ Altı işlik liste Orca oturumundan geldi. Çalışma kopyası `oyma93/` (Opus) 
 **Dersler:** iki elin çizgisi "farklı" sanılıyordu; veri eşti, eller farklı dönüktü (önce yüzeyi ayna ile ölç). Omuz sabitken avuç ancak gövdeye yaklaşınca yere yetişir.
 
 **Kalan:** oturuşta kollar ayaktakinden %10-12 uzun (eski turlardan; omuz inmeden düzelmez), bükülü dizde kapak hafif, kasık çukurları (dizler yukarıda). Kullanıcının puanı ve 88'deki seçimi bekleniyor.
+
+## Kol boyu, kas etiketi ve ilk ışık (1 Ocak 2027 gecesi, 111-127 numara)
+
+Çalışma kopyaları `oyma111/`, `etiket/`, `isik90/`, `squat/` (Opus) ve `oyma-astra111/`, `etiket-astra/`, `squat-astra/` (Astra). Bitmiş hâller `oyma/yedek_111`, `yedek_etiket`, `yedek_isik`, `yedek_squat`. "Şimdiki" ve `yedek_101` bayt bayt aynı.
+
+1. **Kol boyu (`yasla.py`, `poz111.sh 4`, `omuz111.py`, `bitisle.py`):** oturuşta uzamış kol atılır, ayaktaki kol yeniden takılır. Fark omuzun inmesi, gövdenin geriye yatması ve hafif kamburlukla kapanır; avuçlar yerde kalır. Omuz ve koltuk altını Astra yonttu. Üst kol ve ön kol ayaktakinin %2'si içinde (önce %10-12 uzun). Teslim `ciz111.py` + `teslim111.py`.
+2. **Kas etiketi (`etiket/`):** `tohum.py` (33 kasın tohum çizgileri, uygulama grubu, renk) → `etiketle.py` (figürün koyu çizgilerini duvar sayan yüzey uzaklığı) → `etiket.npz` (`no` 0-33, `yan` ±1). Denetim `ebak.py`. Etiket köşeye bağlı olduğu için bütün duruşlarda geçerli. Üst trapez (33) düz bir kesimle ayrılır, çizimde sınırı yok.
+3. **Işık (`isik/`):** `siddet.py` duruşa göre kas şiddetini yazar (kenar yalnız içe yumuşar, komşuya taşmaz) → `ciz9.sh` aynı kamerayla gri resmi ve maskeyi çizer (`renkcek.py`) → `isik9.py` rengi figürün kendi aydınlığından geçirir, çizgiler okunur. Mor = esneyen, turkuaz = çalışan. Harita `hrenk.py` + `harita.py`, sayfalar `teslim_isik.py HEDEF c|d`.
+4. **Squat altı (`squat/`):** `squat_kur.py` (iskelet: uyluk yatay, diz 114°, kaval 26°, kollar önde) → `yogun.py squat y/s1.npz .012 60` (`AD=20 IC=8 BET=1 WS=.5 KB=55 PUB=1`; kalça eti, zeminsiz) → `uygula_s.py` → `squat_yont.py` (Astra). İç içe nokta 1146 → 0.
+
+**Dersler:** ilk ön uyluk etiketi yanlıştı (rectus femoris iki parça çıkmıştı, büyük oval vastus lateralis sanılmıştı); etiket önce anatomiye göre okunmalı, kasın tek parça olması yetmez. Kaynaklar 90/90'da arkadaki bacak için anlaşamıyor, bu yüzden orası çok hafif yanıyor.
+
+**Kalan:** `eksikler.md`, "111 turu". Hareket ve video yapılmadı; kullanıcının puanı ve 88'deki seçimi bekleniyor.

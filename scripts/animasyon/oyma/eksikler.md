@@ -39,3 +39,13 @@
 
 **101 turunda kapananlar:** 2 (uyluk içi kırık çizgi ve leke), 12 (iki elin çizgisi), 13 (avuç yerde, dört el), 15 (diz kapağı; bükülüyken hâlâ hafif), 17 (baldır altı U çizgileri).
 **Yeni bulgu:** oturuşta kollar ayaktakinden %10-12 uzun; omuz inmeden düzelmez.
+
+**111 turunda kapanan:** oturuşta uzun kollar (dört duruşta ayaktakinin %2'si içinde).
+**111 turu, yeni bulgular:**
+- Başlangıçta yandan bakınca gövde geriye yatınca karın göbek gibi öne çıkıyor.
+- Dizler yukarıda uyluk karna hâlâ giriyor (2322 nokta, 9,4 mm; önce 3270 / 11,8).
+- Ayaktaki kollar insana göre kısa (omuz-bilek boyun yaklaşık %26'sı, insanda %33 kadar). Uzatılması kullanıcının kararı.
+- 90/90'da önden çaprazdan ışığın çok azı görünüyor; ana kamera arkadan ya da yandan çapraz olmalı.
+- Squat: ön omuzda çizgiler dalgalı, kalça kıvrımının üst ucunda küçük yarık, bilek önü hafif köşeli.
+- Üst trapezin grubu (Sırt / Omuz) kullanıcıya soruldu.
+- `ayna.npy` içinde 776 tutarsız eşleme var; tam simetri squat'ta 352 sıfır alanlı dörtgen bırakıyor (önce 70). Resimde görünmüyor.
