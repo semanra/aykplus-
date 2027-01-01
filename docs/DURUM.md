@@ -8,7 +8,7 @@ Son güncelleme: 30 Aralık 2026. Yalnız bugünü ve bekleyen işleri anlatır,
 |---|---|---|
 | App Store (uygulama no 6840189919) | 1.0.1 (içinde v96) | 24 Aralık 2026 |
 | Web sürümü (GitHub Pages, `main` = 72a3d38) | v104 | 28 Aralık 2026 |
-| App Store 1.3 (derleme 10) | Henüz yayında değil: 1 Ocak 2027'de mağazada görünen sürüm 1.0.1 (TR ve ABD). Son bilinen durum "Waiting for Review" (30 Aralık); 1 Ocak'ta App Store Connect oturumu kapalıydı, içeriden bakılamadı | 29 Aralık 2026, 15:13 |
+| App Store 1.3 (derleme 10) | İncelemede sırada ("Waiting for Review"; 1 Ocak 2027'de bakıldı, Apple'dan yeni mesaj yok, yayın ayarı otomatik). Mağazada görünen sürüm 1.0.1 | 29 Aralık 2026, 15:13 |
 | App Store 1.1 (v97 + v98, derleme 9) | Reddedildi (24 Aralık, 2.5.1: Apple Sağlık arayüzde yeterince belirtilmiyor); ayrıca yayımlanmayacak, içindekiler 1.3 ile gidiyor | — |
 
 ## Bekleyen işler (sırayla)
