@@ -208,3 +208,15 @@ Plan: `PLAN_URETIM.txt` (bu klasörde; kullanıcı kararı bekliyor, yeni hareke
 - **Düzeltme şekli:** `duzeltme_sekli.py`; aynı harekette 5 çözülmüş poz arası karıştırma ortalama 0,3-0,4 mm, en kötü 25-28 mm; başka harekete taşınmaz.
 - **Boyut:** `mp4_d.py` (H264 / H265, CRF, genişlik). 900 piksel HEVC CRF 26 = 0,34 MB.
 - **Arka plan örneği:** `tema149.py`, uygulamanın gerçek hareket sayfasında.
+
+## 30 örnek hareket (2 Ocak 2027, sürüyor)
+
+Betikler `yeni/`, pozlar `yeni/h/hNO.py` (NO = uygulamadaki çizim numarası). Yol: poz → önizleme → sıçrama ölçümü → et çözümü → film → ölçüm → iki zeminde teslim.
+
+1. **Poz (`poz.py`, `h/`):** her hareketin `poz(u)` işlevi elle yazıldı (ayak yeri ve açısı, kalça, omurga, kollar, tutuş). `ayak` / `basan` tabanı yere basar, `kavrat` eli alete oturtur (bilek en az bükülecek dönüşü arar), `kavrat_db` serbest dambılda sapı ön kola dik tutar, `cekis` deadlift'te barı her fazda bacağa 1,5 mm yakın götürür.
+2. **Önizleme ve denetim:** `onizle_cok.sh NO..`, `birlik.py`, `say.py`. **`sicrama.py NO,NO`** kareler arası sıçramayı ölçer (film çizilmeden önce zorunlu; sabit karelerde görünmeyen 68 mm'lik diz atlamasını bu buldu). `bosluk.py` barın gövdeye uzaklığı.
+3. **Et:** `coz.py` beş pozu çözer, `yay.py` yoğun gövdeye yayar; fark `kukla.py` ile yerel eksende karıştırılır, küçük poz düzeltmesi yeniden çözüm istemez. `kuyruk.sh "NO:0,.25,.5,.75,1"`.
+4. **Film:** `film_kur.py` (otomatik kadraj, baş dahil), `film_k.sh` (EEVEE, saydam), `olc_film.py`, `teslim.py` (`zemin.py` ile koyu ve açık). Hepsi sırayla: `hat.sh NO..`. Karşılaştırma `grup.py N NO..`, rapor `rapor.py`.
+5. **El:** tutuş `el_gecis.py` (Astra'nın `kavra3`'ü), yere basan el `el_yer.py` → `el_duz.npz` (başparmak avuç düzleminde, avuç dibi ve parmak uçları birlikte yerde), öbürleri `el_bicim.py`.
+
+**Dersler:** (a) Kol 180 dereceye yakın dönünce dördey işareti atlıyordu, `kukla.py` işareti üst kemiğe göre seçer. (b) Kol ya da bacak tam düzken ters çözüm tekildir: dirsek 8-14 derece bükük bitir. (c) Ölçülen uzaklık işaretsizse alet etin içinde olsa da küçük görünür. (d) Baş ayrı nesnedir, kadraja ayrıca katılmalı. (e) Video paketleme aynı Blender kilidini bekler; kilit kısa işe öncelik verir.

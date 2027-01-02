@@ -9,8 +9,8 @@ def fr(a,c): a=un(a); c=np.asarray(c,float); c=un(c-(c@a)*a); return np.stack([a
 DN={s:un([np.cos(rd(6)),-k_[s]*np.sin(rd(6))*-1*0+0,0]) for s in "LR"}   # diz menteşesi (x ekseni)
 DIRN={s:un(np.cross(EL[s]-SH[s],WR[s]-EL[s])) for s in "LR"}             # dirsek menteşesi: artı açı = bükülme
 # omurga
-SS=np.linspace(.75,1.80,1051)+dz; C0=np.stack([0*SS,.030+0*SS,SS],1); w1=sm(1.07,1.38,SS-dz); w2=sm(1.49,1.66,SS-dz); SGO=1.42+dz
-def omurga(d): R=Ro.from_rotvec(np.outer(w1,d["bel"]))*Ro.from_rotvec(np.outer(w2,d["boy"])); Rm=R.as_matrix(); C=C0[0]+np.cumsum(np.einsum("nij,nj->ni",Rm,np.diff(C0,axis=0,prepend=C0[:1])),0); i0=np.searchsorted(SS,1.03+dz); C+=C0[i0]-C[i0]; return Rm,C
+SS=np.linspace(.75,1.80,1051)+dz; C0=np.stack([0*SS,.030+0*SS,SS],1); w1=sm(1.07,1.38,SS-dz); w2=sm(1.49,1.66,SS-dz); w3=sm(1.20,1.43,SS-dz); SGO=1.42+dz
+def omurga(d): R=Ro.from_rotvec(np.outer(w1,d["bel"])+np.outer(w3,[rd(d.get("sirt",0.)),0,0]))*Ro.from_rotvec(np.outer(w2,d["boy"])); Rm=R.as_matrix(); C=C0[0]+np.cumsum(np.einsum("nij,nj->ni",Rm,np.diff(C0,axis=0,prepend=C0[:1])),0); i0=np.searchsorted(SS,1.03+dz); C+=C0[i0]-C[i0]; return Rm,C
 def gov(d,p,s=None):   # gövde noktası p (dinlenme), yükseklik etiketi s -> dünya
     Rm,C=d["_om"]; s=p[:,2] if s is None else np.broadcast_to(s,len(p)); f=np.clip((s-SS[0])/(SS[1]-SS[0]),0,len(SS)-1.001); j=f.astype(int); t=(f-j)[:,None]; c0=np.stack([0*s,.030+0*s,s],1); q=np.einsum("nij,nj->ni",Rm[j]*(1-t[:,:,None])+Rm[j+1]*t[:,:,None],p-c0)+C[j]*(1-t)+C[j+1]*t; return (q-PC)@d["pel"].T+d["pt"]
 def kur(d):

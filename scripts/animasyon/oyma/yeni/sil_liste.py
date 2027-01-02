@@ -1,6 +1,6 @@
 """sil_liste.py : yalnız OKUR; silinecek dosyaların tam yol listelerini yazar (../SILINENLER_1.txt, _2.txt). Silme ayrı betikte ve onaydan sonra."""
 import os,hashlib,collections
-A="C:/Users/aykaraali/Desktop/AYK-animasyon-deneme"; Y=A+"/yeni/y/"
+A=__import__("os").path.expanduser("~/Desktop/AYK-animasyon-deneme").replace("\\","/"); Y=A+"/yeni/y/"
 D1=[Y+a for a in "fn fp go f5 fo asama_eski k1 k2 kd o1 o2 o3 o4 o5 s1 s2 va".split()]+["C:/g","C:/y"]
 D2=[A+"/oyma-astra"+a for a in ["","2","3","4","5","6","76","84","93","101","111"]]+[A+"/squat-astra",A+"/etiket-astra"]
 def gez(k,uz=None):

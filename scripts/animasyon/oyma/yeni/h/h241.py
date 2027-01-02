@@ -1,0 +1,8 @@
+"""241 Half-Kneeling Hip Flexor Stretch: sol diz yerde (ayak sırtı yerde), sağ ayak önde tam taban; leğen hafif geri devrik, kalça öne kayar, sol kol tavana. Mor."""
+from poz import *
+NO,AD=241,"29 Half-Kneeling Hip Flexor Stretch"; RENK="mor"; KAM=[62,6,5.2,.72,.08]; YAN=[90,2,5.2,.72,.08]; ON=[0,4,5.2,.72]; AYK=[70,10,2.2,.14,.30]; ALET=[]; TUTUS="duz"; KAS={(20,1):1.,(21,1):1.,(24,1):.8,(22,1):.55,(14,1):.35,(15,1):.45}; YAVAS="ileri"; DUR=(8,34); KARE=72; HIZ="ayni"
+def poz(u):
+    d=yeni(); t=u; y0=.02; kz=.056; Kn=np.array([.095,y0+.02,kz]); ly=.045-.155*t; H=np.array([.094,Kn[1]+ly,Kn[2]+np.sqrt(LU*LU-ly*ly)]); govde(d,[0,0,1],egim=-2-9*t,bel=[4-6*t,0,0],boyun=-2); d["bel"]=rd(np.array([5-9*t,-9*t,0])); T=kur(d); Hn=T["pelvis"][0]@HC["L"]+T["pelvis"][1]; d["pt"]=d["pt"]+H-Hn; d["pt"][0]=-.0
+    R=ters_ayak("L",172); W=np.array([.100,Kn[1]+np.sqrt(LK*LK-(ayak_alt("L",R)-kz)**2),ayak_alt("L",R)+.0005]); bacak(d,"L",W,np.array([0,-.6,-1.]),R); F=ayak("R",.100,-.455,4); basan(d,"R",*F,4)
+    kusak(d,yukari=26*gec(.15,1,t)-1,yan="L",geri=2); kusak(d,yukari=-1,geri=5,yan="R"); a=gec(0,1,t); S=omuz(d,"L"); th=rd(8+164*a); v=np.array([.22*np.sin(th)**1+.10*(1-a)-.05*a,-np.sin(th)*.93-.02,-np.cos(th)]); v=un(v); f,p,n=eller.eksen("L"); Rk=don2(f,n,v,un(np.cross(v,[0,1,.0])*-1*0+np.array([-1.,0,0]))); L=np.sqrt(LA*LA+LO*LO+2*LA*LO*np.cos(rd(12))); kol(d,"L",S+v*L,un(np.array([.4,.8*(1-a)+.1,-.3+.3*a])),Rk)
+    T=kur(d); Rp,tp=T["pelvis"]; f,p,n=eller.eksen("R"); W=Rp@np.array([-.205,-.045,1.045])+tp; Re=don2(f,n,Rp@un([.62,-.60,-.50]),Rp@un([.80,.45,.10])); kol(d,"R",W,np.array([-1.,.75,0]),Re); return d,{}
