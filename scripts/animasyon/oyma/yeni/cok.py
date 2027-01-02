@@ -199,6 +199,9 @@ if os.environ.get("ZEMIN"):
 w_=bpy.data.worlds.new("w"); sc.world=w_; w_.use_nodes=True; d_=E("DUNYA",.17); w_.node_tree.nodes["Background"].inputs[0].default_value=(d_,d_*1.045,d_*1.01,1)
 sc.render.engine="CYCLES"; sc.cycles.samples=int(E("ORNEK",24)); sc.cycles.use_denoising=True; sc.render.use_persistent_data=True; sc.view_settings.view_transform="AgX"; sc.view_settings.look=os.environ.get("BAKIS","AgX - High Contrast"); sc.view_settings.exposure=E("POZ",-.56); sc.render.film_transparent=True; sc.render.image_settings.color_mode="RGBA"
 try: pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="CUDA"; pr.get_devices(); [setattr(d,"use",d.type=="CUDA") for d in pr.devices]; sc.cycles.device="GPU"
+except Exception as x: print("AYGIT: ekran kartı seçilemedi, işlemci",x)
+try:      # sürücü eskiyse Blender sessizce işlemciye döner; burada yazılsın
+    import subprocess as _sp; _dr=float(_sp.run(["nvidia-smi","--query-gpu=driver_version","--format=csv,noheader"],capture_output=True,text=True).stdout.split(".")[0]); print("AYGIT:","ekran kartı (CUDA)" if _dr>=580 else f"İŞLEMCİ (sürücü {_dr:.0f}, Cycles en az 580 ister)",flush=True)
 except Exception as x: print("gpu",x)
 c=bpy.data.cameras.new("c"); co=bpy.data.objects.new("c",c); sc.collection.objects.link(co); sc.camera=co; LL=[]
 # ışıklar kameraya göredir: (sağ, kameraya doğru, yukarı, güç, boy)

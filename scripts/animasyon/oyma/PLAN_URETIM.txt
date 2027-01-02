@@ -1,0 +1,209 @@
+BÜTÜN HAREKETLER İÇİN ÜRETİM PLANI (2 Ocak 2027)
+Yalnız plan ve küçük denemeler. Yeni hareket çizilmedi, hiçbir şey silinmedi, sürücüye dokunulmadı.
+[Ö] = ölçtük   [T] = tahmin   "bilmiyorum" = gerçekten bilmiyoruz
+
+==================================================
+KISA CEVAP
+==================================================
+1. Neden uzun sürüyordu: çizim ekran kartında değil işlemcide yapılıyormuş. Ekran kartı seçiliydi ama sürücü
+   eski olduğu için Blender sessizce işlemciye dönmüş. Ben de "ekran kartı kullanılıyor" diye yazmıştım, yanlıştı.
+2. Çare bulundu: EEVEE adlı hızlı çizici aynı squat'ı 40 dakika yerine 8 dakikada çizdi [Ö]. Sürücü güncellemeden.
+   Görüntü çok yakın: resim 150, hareketli karşılaştırma 151.
+3. Çizim hızlanınca asıl yük "et hesabı" oluyor (bir harekette yaklaşık 34 dakika). Onu da her karede değil
+   5-6 örnek pozda hesaplayıp arasını karıştırmak mümkün görünüyor; ölçüm iyi çıktı (madde 4).
+4. Boyut artık sorun değil: 303 hareket toplam 56-104 MB olur (900 piksel, HEVC). Uygulamanın içine sığar.
+5. Önerimiz: kukla düzeni + EEVEE. Bilgisayar süresi 303 hareket için 11-16 gece. Ama önce TEK hareketle deneyelim.
+
+==================================================
+1. SEÇENEKLER
+==================================================
+Bir açı, 55 çizilmiş kare. "Gece" = 8 saat. İki açı isteyen harekette çizim süresi iki katına çıkar.
+
+                                     kare      bir hareket   303 hareket       kalite                    ön hazırlık
+A Şimdiki yol (Cycles, işlemci)      42-45 sn  78 dk         394 saat, 49 gece  beğendiğiniz              yok
+B Hızlı ayar (Cycles, işlemci)       15 sn     52 dk         263 saat, 33 gece  gözle aynı                1 saat
+C Cycles, ekran kartı, yeni sürücü   6-10 sn   44-47 dk      222-237 saat, 28-30 gece  aynı olmalı        sürücü + 1 saat
+D EEVEE                              9 sn      46 dk         232 saat, 29 gece  çok yakın                 1-2 saat
+E Kukla düzeni + EEVEE               9 sn      17-26 dk      86-131 saat, 11-16 gece  D ile aynı          4-8 saat
+
+Hangisi ölçüm: A, B, D kare süreleri ölçüldü. Et ve ağ süreleri squat ve 90/90'dan (15 + 19 dk). C ve E tahmin.
+Bir hareketin süresi = et hesabı 15 + ince gövde 19 + kas haritası 1,5 + çizim + ışık ve video 2,5 dakika.
+E'de et 6-9, ince gövde 4-5 dakikaya iner; ayrıca karelerin yarısı çizilip arası tamamlanır.
+TABLODA OLMAYAN: pozu yazmak, bakmak, düzeltmek. Hareket başına 15-40 dakika [T]; bu gündüz işidir ve asıl
+belirsiz olan budur. İlk squat'ta günler sürdü. Aynı ailede (ör. bütün curl'ler) ikinci hareket çok daha kısa olmalı.
+
+Riskler
+A: yok, yalnız yavaş.
+B: yok denecek kadar az. Maske aynı çizimde alınır; son filmde bir kez daha denetlenmeli.
+C: HENÜZ ÖLÇÜLEMEZ. Aralık şuna dayanıyor: 15 saniyenin 10-12'si çizim ve temizleme, kart bunu 2-5 kat
+   hızlandırabilir [T]. Kartın belleği 4 GB; 2,4 milyon noktalı gövde sığmayabilir, bilmiyorum. Sürücü kurulunca
+   ölçülecek. Kazancı küçük: bir harekette 5-8 dakika. Yani sürücü bizim için ŞART DEĞİL.
+D: ters ışıktaki bacakta çok hafif pürüz var, yakından bakınca görünür. Gölgeler biraz farklı.
+E: en çok kazandıran ama denenmemiş yol.
+
+42 saniye nereye gidiyordu [Ö]: resim 32 (ışın hesabı 23, temizleme 7, hazırlık 2), ayrı maske çizimi 10.
+Blender açılışı 7-10 saniye, bir kez. Temizleme de işlemcide. EEVEE'de kart belleği 1,26 GB, taşmıyor.
+Denenen kısaltmalar [Ö]
+  12 yerine 6 örnek: 29'dan 19 saniyeye; fark ortalama 0,16/255, gözle görülmez. ÖNERİLİR
+  Dar kadraj: 32'den 20 saniyeye, kalite aynı. ÖNERİLİR
+  Maskeyi aynı çizimde almak: 10 saniye kazanç. ÖNERİLİR
+  Gövdeyi sahnede tutmak: zaten yapılıyor (yeni pozu yazmak 1 saniye).
+  Karelerin yarısını çizip arasını tamamlamak: fark ortalama 0,7/255; en çok kasıkta. ÖNERİLİR, hızlı harekette bakılmalı
+  Çizgileri önceden pişirmek: 190 saniye sürdü ve görüntü bozuldu. ÖNERİLMEZ
+
+==================================================
+2. EEVEE DENEMESİ: OLDU
+==================================================
+İlk denemede gövde pembe çıktı: çizgi ve lif bilgisi 38 ayrı kanaldaydı, EEVEE bu kadarını okuyamıyor.
+Tek değerli 32 kanalı dörderli paketledik, kanal sayısı 14'e indi, gövde doğru çizildi. Aynı squat'ın 55 karesi
+483 saniyede çizildi [Ö]. Kareler arası titreme şimdiki çizimle neredeyse aynı (9,6'ya 9,2) [Ö].
+İlk filmde bar yerinde duruyordu: betik hatasıydı, düzeltildi, film yeniden çizildi. Yalnız squat denendi; 90/90 denenmedi.
+
+==================================================
+3. BOYUT
+==================================================
+143 numaranın aynısı, değişik sıkıştırmalarla [Ö]. Toplam = 303 ile çarpım.
+  genişlik  tür    bir hareket   303 hareket   görüntü
+  1200      H.264  0,94 MB       285 MB        kaynakla aynı gibi (bugünkü 143: 1,3 MB, toplam 394 MB)
+  900       H.264  0,60 MB       181 MB        çok iyi
+  900       HEVC   0,34 MB       104 MB        çok iyi                     ÖNERİMİZ
+  900       HEVC   0,18 MB       56 MB         ince lifler biraz yumuşak
+  720       HEVC   0,27 MB       81 MB         telefonda yeter, büyütünce yumuşak
+Telefondaki kart 1100 piksel civarı; 900 yeterli. HEVC dosyasının etiketi Apple'ın istediği tür (hvc1) [Ö].
+Telefonda oynatılıp denenmedi.
+Yalnız inişi saklayıp geri oynatmak: 0,14 MB. Kazanç az; videoyu tersine oynatmak iPhone'da takılabilir [T] ve
+çıkıştaki daha güçlü kas ışığı kaybolur. ÖNERİLMEZ.
+İki tema için ayrı video yapılırsa bu sayılar iki katına çıkar.
+
+==================================================
+4. "OYUN KARAKTERİ GİBİ OYNATALIM" (KUKLA DÜZENİ)
+==================================================
+Olur ve doğru fikir. Ayrı program gerekmez, Blender'ın içinde yapılır.
+Nasıl çalışır
+  1. Tutamaçlı iskelet: el ve ayak yere ya da bara sabitlenir, kalça çekilir, diz ve dirsek kendisi bükülür.
+     Kemik hesabımız hazır; Blender'ın kendi Rigify eklentisi denenecek, ölçülerimize uymazsa sade bir iskelet yazılır.
+  2. Hafif gövde (40 bin nokta) bu iskeletle canlı oynar. İskelet bükmesi karede 0,7 ms, 400 bin noktada 10 ms,
+     2,4 milyonda 44 ms [Ö]. Bunlar boş bir ağda ölçüldü, ekrana çizme süresi yok. Hafif gövde rahatça akıcı olur [T].
+  3. Hareket beğenilince 5-6 örnek pozda gerçek et hesabı yapılır, aradakiler karıştırılır, EEVEE ile film alınır.
+Düzeltme şekli ölçümü [Ö], bel altı, elimizdeki squat ve 90/90 ile:
+                            ortalama fark     noktaların %95'i     en kötü nokta
+  squat, 5 örnek poz        0,3 mm            1,4 mm içinde        28 mm
+  90/90, 5 örnek poz        0,4 mm            2,0 mm içinde        25 mm
+  squat, 3 örnek poz        0,6 mm            3,1 mm içinde        29 mm
+  İyi haber: 20 poz yerine 5-6 poz yetiyor. Kötü haber: birkaç noktada 2-3 cm fark var; yerine tek tek bakmadık,
+  büyük olasılıkla deri kıvrımları. Resimde görünüp görünmediği denemede anlaşılacak.
+  Squat'ın düzeltmesini 90/90'da kullanmak İŞE YARAMADI (pozun birinde 78 mm'lik fark ancak 74'e indi). Yani "bir kez yap,
+  303 harekette kullan" olmaz; her hareket kendi 5-6 pozunu ister. Benzer hareketler paylaşabilir, ölçülmedi.
+
+Başka programlar
+  Unreal: bu bilgisayara ağır (4 GB kart, 16 GB bellek). Unity, Godot: çalışır. Üçünde de çizgileri, et düzeltmesini ve
+  ışığı baştan yazmak gerekir; EEVEE'nin verdiğinden fazlasını kazandırmaz. ÖNERİLMEZ.
+  Cascadeur (poz verme programı): ücretsiz sürümü ticari kullanıma kapalı; ücretli. Şimdilik gerek yok.
+  Videodan hareket yakalama: ham hareket verir, el ve ayak kayar, yine düzeltilir. Başkasının videosunu kullanmak
+  ayrıca izin sorunu. Gerekirse kendi çekiminizle denenir.
+
+Uygulamanın içinde canlı 3B figür [hepsi T]: 40-60 bin nokta, figür 3-8 MB, hareket başına 0,2-0,4 MB. iPhone'da
+  akıcı olabilir, denenmedi. Kaybı: yumuşak gölge, hale, ince liflerin bir kısmı; beğendiğiniz görüntü gider.
+  Videoya göre boyut kazancı da yok. ÖNERİLMEZ.
+
+İLK KÜÇÜK DENEME (onay verirseniz): tek hareket, Romanian Deadlift, en çok 4 saat.
+  Bar hazır, hareket sade, ama kalça ve arka bacak yeni bir bükülme: yöntemi gerçekten sınar.
+  Ölçülecek: poz kaç dakikada verildi, 5-6 pozla et düzgün mü, video kaç dakikada çıktı. Beğenmezseniz durulur.
+  İkinci deneme kol yukarıda bir hareket olmalı (Lateral Raise): omuzu hiç sınamadık, en büyük bilinmeyen o.
+
+==================================================
+5. MAKİNELER VE EŞYALAR
+==================================================
+303 hareketin 71'i makine ya da kablo istiyor: 26 ayrı makine. 147'si küçük eşya ya da sehpa istiyor: 31 takım.
+85'i hiçbir şey istemiyor. (Liste Astra'nın; 303 çizimin 10'una bakarak çıkardı, sayılar biraz oynayabilir. Sizin 44 makine +
+36 kablo sayınızdan farkı, serbest ağırlıkla da yapılabilenleri öbür gruba koyması.)
+Hepsi 8 ortak parçadan kurulur: çerçeve, sehpa, ped, döner kol, kızak, makara, ağırlık bloğu, kablo.
+
+En çok hareketi açanlar
+  dambıl 40+ · ayarlı sehpa 30+ · tek kablo istasyonu 21 · düz bar ve plaka 20+ (bar hazır) · sehpalı bar askısı 10
+  köpük rulo 10 · barfiks ve paralel bar 9 · duvar ve kapı 8 · masaj topu 8 · çift kablo 6
+Aynı makineyi paylaşanlar
+  Smith: 61 62 87 96 115 128        Lat pulldown: 19 75 76          Oturarak kablo çekiş: 28 81
+  Göğüs/omuz pres: 5 35 60          Çekiş makineleri: 18 39 85      Bacak açma/bükme: 10 24 121
+  45 derece leg press: 31 134       Yatay leg press: 46 113         Kelebek: 3 7
+  Destekli dips/barfiks: 64 74      İç/dış bacak: 132 133           Ayakta baldır: 25 135
+  Çift kablo: 4 36 65 66 145 155
+  Tek kablo: 8 15 20 21 77 78 100 103 105 107 111 130 131 141 143 144 156 164 170 171 300
+Tek harekete bir makine: 9 11 13 16 51 93 101 116 117 125 159 303
+Yanlış gösterme riski yüksek olanlar: sarkaç squat (116), hack squat (9), leg press (31, 46), kemerli squat (117),
+  glute drive (51), destekli barfiks (74), eliptik (180), air bike (177). Bunlarda hangi parçanın hareket ettiği çizimden
+  tam anlaşılmıyor; gerçek makinenin çalışmasına bakılarak doğrulanacak.
+Kim yapar: şekil Astra, hareket eden parça ve kod Opus.
+Süre: Astra toplam 63 saat dedi. Bizce makine ya da eşya başına 15-40 dakika, toplam 15-38 saat [T]. İlk makine yapılınca bilinir.
+Modeller sade, gri, markasız olur; kaynak uygulamanın kendi çizimleri. Satın alma yok.
+
+==================================================
+6. HAREKET DOĞRU MU?
+==================================================
+Poz nereden gelir: uygulamadaki iki panelli çizim (başlangıç, bitiş) + kaynağı yazılı eklem açıları. Çizim ile kaynak
+çelişirse size sorulur. Ayak aralığı ve ayak ucu açısı ayarlanabilir olacak (squat notunuz).
+Her harekette kendiliğinden ölçülecekler: eklem açısı · ayak ve el kayması (sınır 1 cm) · gövdenin kendine ya da alete
+girmesi · el, sırt ve ayağın alete değmesi · denge · sıçrama · kemik boyu.
+  Açı, kayma, sıçrama ve kemik boyu ölçümü hazır [Ö]. Alet teması ve denge yazılacak [T: 1-2 saat].
+  Bugün 90/90'da kayma 4,3 cm; 1 cm sınırını geçemez. Ya orada hareketin doğası sayılacak ya düzeltilecek.
+Ölçüm yetmez: her hareketin beş anına gözle bakılır, sonra size gösterilir.
+Zorlanacağımız pozlar: kollar baş üstünde (omuz hiç denenmedi) · sırtüstü ve yüzüstü (ezilen et) · asılma ·
+derin öne eğilme (karın kıvrımı) · yana yatış. İlk haftada her birinden bir örnek yapılmalı; sorun baştan görünsün.
+
+==================================================
+7. ARKA TEMA (resim 149)
+==================================================
+Uygulamanın gerçek hareket sayfasında, tek squat karesiyle dört seçenek:
+  1 Koyu stüdyo: bugünkü. Açık temada siyah kutu gibi duruyor, arkada ufuk çizgisi görünüyor.
+  2 Saydam, kartsız: temiz, ama figür havada duruyor.
+  3 Uygulamanın kart rengi: koyu temada koyu, açık temada açık zemin, ayak altında gölge.   ÖNERİMİZ
+  4 Koyu kart + turkuaz arka ışık: gösterişli; açık temada yine koyu kutu, kas ışığıyla da yarışıyor.
+149'daki gölge ve açık zemin örnek amaçlı eklendi, gerçek çizimden değil.
+Saydam video: iPhone'da oynar ama dosyayı Apple'ın kodlayıcısı yapabiliyor; Blender yazamıyor [Ö], Mac'imiz yok.
+  Bu yüzden 3 için en sağlam yol iki ayrı video (koyu, açık). Figür bir kez çizilir, arka plan sonra eklenir; çizim
+  süresi artmaz, boyut iki katına çıkar: 900 HEVC ile toplam 112-208 MB.
+
+==================================================
+8. UYGULAMAYA BAĞLAMA (yalnız öneri, koda dokunulmadı)
+==================================================
+  Tek arka plan ya da sıkı ayar: hepsi uygulamanın içinde gelir. Sunucu yok, internetsiz çalışır, gizlilik metni değişmez.
+  İki temalı ve büyük ayar 200 MB'ı geçerse App Store mobil veride sorar. O zaman en çok kullanılan 60-80 hareket içeride,
+  gerisi ilk açılışta iner; bunun için barındırma ve gizlilik metni değişikliği gerekir.
+  Videosu olmayan harekette bugünkü çizim kalır. Böylece 20-30 hareketle yayına çıkılabilir, 303'ü beklemek gerekmez.
+  "Hareketi azalt" açıksa video yerine tek resim. Aynı anda bir video oynar.
+
+==================================================
+9. FİGÜRÜN KAYNAĞI VE KULLANIM İZNİ
+==================================================
+  Taban gövde ve iskelet: MPFB / MakeHuman. Hazır varlıkları CC0, yani ticari kullanım serbest, künye gerekmiyor.
+  Kas biçimleri, çizgiler, yüz ve ışık: bizim kodumuz. Örnek alınan görüntüler Gemini ve Flow ile üretilmiş kendi
+  resimleriniz (6 numara). Google çıktının sahipliğini istemediğini yazıyor; sizin hesabınızın koşulunu okumadık.
+  Satın alınmış model kullanılmadı. Aralıkta denenen "human-muscle-rig" (künye ister) bugünkü figürün betiklerinde geçmiyor.
+  Yapılacak: yayından önce Google koşulu bir kez okunsun. Hukuki görüş değildir.
+
+==================================================
+10. BİLMENİZ GEREKEN RİSKLER
+==================================================
+  Omuz ve baş üstü: çözülmezse hareketlerin büyük bölümü bekler. En önemli belirsizlik bu.
+  Süre: bilgisayar geceleri hesaplanabiliyor, düzeltme turları hesaplanamıyor. İlk 10 hareket bitince gerçek sayı verilir.
+  Küçük kusurlar sürüyor: squat'ta kalça yanındaki ufak çentik, inişin ikinci yarısında liflerin kısa solması.
+  Sıra konusunda fark: Astra'ya yalnız aletler soruldu, ortak parçalar ve ilk 10 aletle başlamayı önerdi. Opus önce iki zor
+  hareketi denemek istiyor: omuz çalışmazsa yapılan aletlerin çoğu boşa bekler.
+
+==================================================
+11. ÖNERİLEN SIRA
+==================================================
+  1. Romanian Deadlift denemesi, kukla + EEVEE (en çok 4 saat). Sizin notunuz.
+  2. Lateral Raise denemesi, omuz (en çok 4 saat [T]). Sizin notunuz.
+  3. Otomatik denetimler, dambıl, sehpa, düz bar.
+  4. En çok yapılan 20 hareket. Burada gerçek süre belli olur, plan yeniden yazılır.
+  5. Kablo istasyonu ve makineler; sonra mobilite ve rulo hareketleri.
+
+==================================================
+12. SİZDEN BEKLENEN KARARLAR
+==================================================
+  1. 151'e bakın: sağdaki (EEVEE) görüntü sizin için yeterli mi? Evetse bundan sonra hep onunla çizeriz.
+  2. Arka plan: 149'da hangisi, 1, 2, 3 ya da 4? (Önerimiz 3)
+  3. İlk deneme Romanian Deadlift olsun mu? (en çok 4 saat)
+  4. Önce en çok yapılan 20-30 hareket yayınlansın, gerisi sonra gelsin mi, yoksa 303'ü bitince mi?
+  5. Ekran kartı sürücüsü: bu iş için şart değil. Yine de güncellemek ister misiniz? Güncellerseniz C'yi ölçeriz.

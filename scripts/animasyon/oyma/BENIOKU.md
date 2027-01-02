@@ -198,3 +198,13 @@ Betikler `yeni/` içinde, çalışma kopyası `AYK-animasyon-deneme/yeni/` (Opus
 - `siddet.py`: kasık söndürmesi z .955'te biter (gri yama buradan geliyordu). `maskeler.py` yeniden çalıştırıldı.
 - `ayaksim.py`, `ayakyol.npz` (c=.85, dy=-.003): 90/90'da topuğun yuvarlanma yolu, `otur_d.py` okur. Çözüm `y/o7n`, `y/o7p`; gövdeler `y/f7n`, `y/f7p`, `y/g7`. Yerdeki kayma 135 mm → 43 mm.
 - `once_sonra.py`, `netlik.py`: karşılaştırma sayfaları. `sil_liste.py`: temizlik listelerini yazar, silmez.
+
+## Üretim planı ve hız ölçümleri (2 Ocak 2027)
+
+Plan: `PLAN_URETIM.txt` (bu klasörde; kullanıcı kararı bekliyor, yeni hareket çizilmedi).
+- **Cycles bu bilgisayarda İŞLEMCİDE çalışıyor:** sürücü 457.49, Cycles CUDA için en az 580 ister ve sessizce işlemciye döner. `cok.py` artık `AYGIT:` satırıyla yazar.
+- **EEVEE çalışıyor:** `sure_olc.py` `DENEY=8` bütün filmi çizer (kare 9 sn, Cycles 42-45 sn). EEVEE 38 ayrı nitelik okuyamaz (gövde pembe çıkar); tek değerli olanlar dörderli renk kanallarına paketlenir. Betikte bar konumu kare başına verilmeli.
+- **Hızlı Cycles:** 6 örnek + dar kadraj + maske aynı çizimde (`DENEY=5`), kare 15 sn.
+- **Düzeltme şekli:** `duzeltme_sekli.py`; aynı harekette 5 çözülmüş poz arası karıştırma ortalama 0,3-0,4 mm, en kötü 25-28 mm; başka harekete taşınmaz.
+- **Boyut:** `mp4_d.py` (H264 / H265, CRF, genişlik). 900 piksel HEVC CRF 26 = 0,34 MB.
+- **Arka plan örneği:** `tema149.py`, uygulamanın gerçek hareket sayfasında.
